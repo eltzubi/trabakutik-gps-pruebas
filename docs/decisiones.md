@@ -1943,3 +1943,42 @@ de 120 m (son el rebote conocido: al callar uno, el vecino deja de
 fusionarse) y **nueve no tienen explicación todavía**. Hasta entenderlos no
 se sube: un cambio que calla 161 avisos y enciende 9 sin saber por qué no es
 un arreglo, es una apuesta.
+
+### Por qué D tampoco sube: sus avisos nuevos se OYEN (29 de noviembre de 2026)
+
+Los 18 avisos que añade la variante D no son un detalle de la foto. Mirados
+uno a uno, son **avisos duplicados a pocos metros**: en elgetabira ida, donde
+hoy hay un «gira derecha 103°» en el km 15,335, D deja ese y añade otro
+«gira derecha 97°» en el 15,341. Seis metros.
+
+`juntaAvisosDelMismoSitio` no los junta porque su umbral son 5 m y estos
+están a 6. Y no vale subir ese umbral para que D pase: en el código de hoy,
+medido sobre las 76 rutas y sus 8.529 avisos, **no hay ni una pareja entre 5
+y 12 m**; las primeras aparecen a 12-15 m (26 parejas). O sea que subirlo no
+arreglaría nada de hoy y solo serviría para tapar lo que rompe D.
+
+**Y se oyen.** Con el banco de repetición, dos giros a 5 m a 18 km/h:
+
+```
+40 s · En 100 metros, gira a la derecha en el cruce y enseguida a la derecha
+54 s · Gira a la derecha en el cruce ahora
+61 s · Gira a la derecha en el cruce ahora      ← el segundo, en la misma esquina
+```
+
+El aviso temprano sí se encadena («y enseguida a la derecha»), pero **cada
+giro se queda con su «ahora»**, que es como tiene que ser: el «ahora» es el
+que dice dónde se gira. Dos «ahora» para una sola esquina es justo lo que el
+autor lleva semanas diciendo que sobra.
+
+**De paso, una cosa que NO es un fallo y conviene dejar escrita.** Dos avisos
+separados de 15 a 40 m dan sus dos «ahora» a **5-7 segundos**, y el hueco
+apenas cambia con la separación: el segundo giro no es «el próximo» hasta que
+pasas el primero. Cinco segundos no son un amontonamiento -el listón del
+proyecto son dos-, así que las 26 parejas de 12-15 m y las 109 de 15-20 m que
+hay hoy están bien como están. No hay nada que arreglar ahí.
+
+**Dónde queda esto.** Las cuatro variantes están descartadas o paradas. Lo que
+falta por entender, y es por donde seguir, es **por qué D hace aparecer un
+segundo aviso con otro nodo a seis metros del primero**: un `return null` solo
+puede callar, así que el aviso de más sale del reparto de nodos entre puntos
+vecinos, no de la regla nueva. Hasta saberlo, nada.
