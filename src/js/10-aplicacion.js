@@ -374,7 +374,15 @@ let bajadaMapa=null;
 
 // El pasillo de teselas de una ruta: las que pisa el track y MAPA_MARGEN
 // alrededor, en cada zoom.
-function teselasDeRuta(puntos,zMin,zMax,margen){
+// SE LLAMA «DEL MAPA» Y NO «DE RUTA» PORQUE HABIA DOS (29 nov 2026). La pieza
+// 08 tiene la suya con ese nombre -las del fichero de CRUCES- y las doce
+// piezas comparten un solo ambito: en nuevo.html ganaba esta, que va detras,
+// y la de los cruces acababa llamando a esta con un solo argumento. El bucle
+// «for(let z=undefined;z<=undefined;z++)» no da ni una vuelta, asi que
+// devolvia [] y las rutas que se salen de la caja de Mallabia se quedaban SIN
+// datos de cruces en ese trozo. Las pruebas no lo veian porque cargan cada
+// pieza por separado con require(), y ahi cada una tiene la suya.
+function teselasDelMapa(puntos,zMin,zMax,margen){
  const out=[];
  if(!Array.isArray(puntos)||puntos.length<2)return out;
  for(let z=zMin;z<=zMax;z++){
@@ -429,7 +437,7 @@ function borraMapaGuardado(){
   ks.filter(k=>k.indexOf('mapas-')===0).map(k=>caches.delete(k))));
 }
 function guardaMapaRuta(clave,puntos,alPaso){
- const lista=teselasDeRuta(puntos,MAPA_Z_MIN,MAPA_Z_MAX,MAPA_MARGEN);
+ const lista=teselasDelMapa(puntos,MAPA_Z_MIN,MAPA_Z_MAX,MAPA_MARGEN);
  const estado={total:lista.length,hechas:0,fallos:0,cancelada:false};
  bajadaMapa=estado;
  return cacheDeMapas().then(c=>{
@@ -474,7 +482,7 @@ function pintaBotonMapa(){
 function pintaDialogoMapa(){
  const puntos=puntosDelMapa(),clave=$('basemap').value;
  const guardable=!!CAPAS_GUARDABLES[clave];
- const lista=puntos?teselasDeRuta(puntos,MAPA_Z_MIN,MAPA_Z_MAX,MAPA_MARGEN):[];
+ const lista=puntos?teselasDelMapa(puntos,MAPA_Z_MIN,MAPA_Z_MAX,MAPA_MARGEN):[];
  $('mapaTexto').innerHTML=!puntos
   ?'Primero elige una ruta: lo que se guarda es el pasillo de mapa por donde pasa.'
   :!guardable
@@ -614,6 +622,6 @@ if($('closeSos'))$('closeSos').onclick=()=>$('sosDialog').classList.add('hidden'
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={ajustaCifras,compruebaBateria,pintaDespeja,actualizaDespeje,pintaBotonNavegar,reconciliaBotonera,recordingControls,pausaGrabacion,avisoDeCortes,confirmaParar,pideGasto,apagaGps,teselasDeRuta,urlTesela,cacheDeMapas,mapaGuardadoInfo,borraMapaGuardado,guardaMapaRuta,puntosDelMapa,pintaBotonMapa,pintaDialogoMapa,abreDialogoMapa,abreSos,pintaSos,bloquea,desbloquea,empiezaQuita,cancelaQuita};
+ module.exports={ajustaCifras,compruebaBateria,pintaDespeja,actualizaDespeje,pintaBotonNavegar,reconciliaBotonera,recordingControls,pausaGrabacion,avisoDeCortes,confirmaParar,pideGasto,apagaGps,teselasDelMapa,urlTesela,cacheDeMapas,mapaGuardadoInfo,borraMapaGuardado,guardaMapaRuta,puntosDelMapa,pintaBotonMapa,pintaDialogoMapa,abreDialogoMapa,abreSos,pintaSos,bloquea,desbloquea,empiezaQuita,cancelaQuita};
  Object.defineProperties(module.exports,{MAPA_Z_MIN:{get:()=>MAPA_Z_MIN,enumerable:true},MAPA_Z_MAX:{get:()=>MAPA_Z_MAX,enumerable:true},MAPA_MARGEN:{get:()=>MAPA_MARGEN,enumerable:true},CAPAS_GUARDABLES:{get:()=>CAPAS_GUARDABLES,enumerable:true},guiandoAntes:{get:()=>guiandoAntes,set:v=>{guiandoAntes=v},enumerable:true},pausado:{get:()=>pausado,set:v=>{pausado=v},enumerable:true},bajadaMapa:{get:()=>bajadaMapa,set:v=>{bajadaMapa=v},enumerable:true},bloqueada:{get:()=>bloqueada,enumerable:true}});
 }

@@ -27,7 +27,7 @@ test('El pasillo cubre la ruta entera y no se deja huecos entre puntos lejanos',
  const c=contexto();
  // Dos puntos a 3 km: sin rellenar, al zoom 17 faltarian trece teselas.
  const saltos=[[43.2,-2.55],[43.227,-2.55]];
- const t=c.teselasDeRuta(saltos,17,17,0);
+ const t=c.teselasDelMapa(saltos,17,17,0);
  const ys=t.map(q=>q.y).sort((a,b)=>a-b);
  assert(t.length>=12,`solo ${t.length} teselas para 3 km al zoom 17`);
  for(let i=1;i<ys.length;i++)assert.equal(ys[i]-ys[i-1],1,'hay un hueco en el pasillo');
@@ -35,7 +35,7 @@ test('El pasillo cubre la ruta entera y no se deja huecos entre puntos lejanos',
 test('Cada tesela sale una sola vez aunque el track pase dos veces',()=>{
  const c=contexto();
  const ida=recta(1),vuelta=ida.slice().reverse();
- const t=c.teselasDeRuta(ida.concat(vuelta),15,15,1);
+ const t=c.teselasDelMapa(ida.concat(vuelta),15,15,1);
  const claves=new Set(t.map(q=>q.z+'/'+q.x+'/'+q.y));
  assert.equal(claves.size,t.length,'hay teselas repetidas');
 });
@@ -44,7 +44,7 @@ test('Los zooms y el margen son los medidos: una ruta de 37 km cabe en unos 13 M
  assert.equal(c.val('MAPA_Z_MIN'),13);
  // Hasta el 17 y no mas: el IGN no tiene teselas propias por encima.
  assert.equal(c.val('MAPA_Z_MAX'),17);
- const t=c.teselasDeRuta(recta(37),c.val('MAPA_Z_MIN'),c.val('MAPA_Z_MAX'),c.val('MAPA_MARGEN'));
+ const t=c.teselasDelMapa(recta(37),c.val('MAPA_Z_MIN'),c.val('MAPA_Z_MAX'),c.val('MAPA_MARGEN'));
  assert(t.length>400&&t.length<2500,`${t.length} teselas para 37 km`);
 });
 test('Solo se pueden guardar las capas del IGN',()=>{
@@ -65,8 +65,8 @@ test('La URL de la tesela sale de la capa de Leaflet, no de una copia',()=>{
 });
 test('Sin ruta no hay pasillo que bajar',()=>{
  const c=contexto();
- assert.equal(c.teselasDeRuta([],13,17,1).length,0);
- assert.equal(c.teselasDeRuta([[43.2,-2.55]],13,17,1).length,0);
+ assert.equal(c.teselasDelMapa([],13,17,1).length,0);
+ assert.equal(c.teselasDelMapa([[43.2,-2.55]],13,17,1).length,0);
 });
 test('El service worker guarda el mapa bajado aparte y no lo tira nunca',()=>{
  assert(/indexOf\('mapas-'\)\s*===\s*0\)\s*return;/.test(sw),
