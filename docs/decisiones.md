@@ -1875,3 +1875,71 @@ ningun fallo suyo, y son 365 avisos mas en un navegador del que lleva dias
 diciendo que habla demasiado. Cuando haya una marca suya que la regla
 arregle, se pone. Mientras tanto, los numeros estan aqui para no volver a
 medirlo desde cero.
+
+## Tres marcas pegadas a su umbral: cuatro variantes medidas, ninguna puesta (29 de noviembre de 2026)
+
+Tres marcas ✋ del autor, las tres «sobraba», y las tres con el mismo aire: el
+aviso se decide a un puñado de grados de su umbral.
+
+| marca | dijo | umbral que cruza |
+|---|---|---|
+| eibar elgeta km 0,88 | gira derecha **75°** | 45 (cruce) |
+| eibar elgeta km 7,94 | gira izquierda **29°** | 25 (recto) |
+| Trabakua-Goierri-Aixola-Eitzaga km 9,37 | sigue-recto derecha **8°** | — (manda «de frente») |
+
+**El diagnóstico que parecía bueno y no lo era.** El primero fue «en ese nodo
+no hay ninguna rama que puedas coger, así que no es un cruce para ti»: en las
+tres es verdad. Pero no es la causa, es una coincidencia. Lo tumbó un duelo
+con GPT (`.duel/`, 29 nov): los ángulos no cuadraban con los rumbos
+apuntados, y al medir el track con siete ventanas distintas salió esto.
+
+**El giro del track, por ventanas** (el mismo punto, midiendo a N metros a
+cada lado):
+
+| ventana | km 0,88 | km 7,94 | km 9,37 |
+|---|---|---|---|
+| ±12 m | **22°** | **27°** | 11° |
+| ±25 m | 36° | 25° | 11° |
+| ±30 m | 41° | 23° | 11° |
+| ±100 m | 73° | 16° | 18° |
+| la mezcla que usa el código | **75°** | 14° | 20° |
+
+- **km 0,88 no es un giro: es una curva larga y suave.** Los 75° salen de
+  comparar la llegada tomada 100 m atrás (GIRO_CALLE_M) con la rama a 25 m.
+  Esa base ancha está puesta a propósito -un cruce sobre una carretera que ya
+  tuerce parece recto a 25 m-, pero aquí sobrelee la curva de antes.
+- **km 7,94**: los 29° son la llegada del track (197°) contra **la rama de
+  OSM** (168°); contra la salida del track (171°) serían 26. Cuatro grados, y
+  el lado del corte lo decide la ventana.
+- **km 9,37**: manda `deFrente`, que juzga la rama que compite por su punto a
+  25 m. Esa rama sale del nodo a 78° -21° de tu llegada, no es de frente-
+  pero curva enseguida hacia donde vas y a 25 m parece que sí.
+
+**Las cuatro variantes, medidas.** Todas contra las tres marcas, los cinco
+cruces revisados y los 9.130 avisos de la foto:
+
+| variante | marcas | cruces revisados | foto |
+|---|---|---|---|
+| **A** · acortar GIRO_CALLE_M (100→60) | ninguna; el km 0,88 baja a 62° y sigue avisando | **4 bien, 1 MAL** | 334 cambios, 9.171 avisos |
+| **A** · con 40 | ninguna; baja a 46° | **4 bien, 1 MAL** | 542 cambios, 9.222 |
+| **B** · el desvío, track contra track | ninguna; el km 7,94 baja a 27° y sigue | 5 bien | 502 cambios, 9.020 |
+| **C** · `deFrente` con el rumbo de la rama (x.r) | arregla el km 9,37, pero **añade** un segundo aviso en el km 0,88 | 5 bien | 156 cambios, 9.081 |
+| **D** · un giro de cruce tiene que verse también a ±25 m | **arregla el km 0,88** | 5 bien | 216 cambios, 8.983 |
+
+**Lo que queda descartado y por qué:**
+
+- **A, en las dos medidas: rompe un cruce revisado.** Es exactamente el
+  riesgo que la base ancha existe para evitar. No se vuelve a intentar por
+  ahí.
+- **B: no arregla su marca** (27 > 25) y mueve 502 avisos. Cambiar la fuente
+  del rumbo sin cambiar la escala no sirve.
+- **C: arregla una marca y empeora otra.** Añade un «sigue-curva derecha 43°»
+  donde el autor ya había dicho que sobraba el aviso que había.
+
+**D es la única viva, y no está resuelta.** De sus 216 cambios, 161 son
+«gira → callar» -la familia buscada: curvas largas leídas como giros- pero
+**18 son avisos NUEVOS**. De esos 18, nueve tienen un aviso callado a menos
+de 120 m (son el rebote conocido: al callar uno, el vecino deja de
+fusionarse) y **nueve no tienen explicación todavía**. Hasta entenderlos no
+se sube: un cambio que calla 161 avisos y enciende 9 sin saber por qué no es
+un arreglo, es una apuesta.
