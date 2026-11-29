@@ -266,8 +266,13 @@ Integración corre todo esto, pero se pasa **antes** de subir, no después.
   que preguntar una vez por maniobra». Él dudó -«¿estás seguro de esto?»- y al
   mirarlo era falso: ya hay un «una sola vez por cruce» (`crucesDichos` más
   `SALIDA_CRUCE_M`), escrito y comentado. Lo que de verdad falla es más
-  pequeño: ese guardián cuenta NODOS y no SITIOS, así que tres nodos de OSM
-  pegados pueden avisar tres veces.
+  pequeño: ese guardián cuenta NODOS y no SITIOS, así que dos nodos de OSM
+  pegados pueden avisar dos veces. Medido ese mismo día sobre las 76 rutas y
+  sus 8.529 avisos: **7 parejas con nodos distintos a menos de 15 m y 30 a
+  menos de 20** (elgetabira km 15,30 a 13,6 m; trabakuaondarroa km 27,41 a
+  13,9; galdaraminio km 26,87 a 17,0...). Si cada pareja es una maniobra o
+  dos, eso hay que mirarlo una a una; lo que ya no es una suposición es que
+  existen.
   Una descripción de memoria suena igual de segura que una comprobada y le
   hace perder el tiempo decidiendo sobre algo que no existe. Antes de afirmar
   cómo funciona algo -un umbral, un orden, una condición-, se abre el fichero.

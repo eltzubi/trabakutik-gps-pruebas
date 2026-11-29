@@ -1977,6 +1977,15 @@ pasas el primero. Cinco segundos no son un amontonamiento -el listón del
 proyecto son dos-, así que las 26 parejas de 12-15 m y las 109 de 15-20 m que
 hay hoy están bien como están. No hay nada que arreglar ahí.
 
+**Precisión sobre lo que está PROBADO y lo que es deducción** (29 de
+noviembre, repasando): del fallo de `teselasDeRuta` está probado que en
+nuevo.html ganaba la función de la pieza 10 (por el orden de las dos
+declaraciones) y que, llamada con un solo argumento, devuelve una lista
+vacía. Que por eso una ruta de fuera de la caja se quede sin datos de cruces
+se sigue de leer `cargaTeselas`, pero **no se llegó a reproducir en un
+navegador**: el intento no llegó ni a pedir el fichero de la zona. Es
+deducción sólida, no medición.
+
 **Dónde queda esto.** Las cuatro variantes están descartadas o paradas. Lo que
 falta por entender, y es por donde seguir, es **por qué D hace aparecer un
 segundo aviso con otro nodo a seis metros del primero**: un `return null` solo
