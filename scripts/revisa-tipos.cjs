@@ -12,16 +12,26 @@
 //   TS2448 usado antes de declarar   TS2454 usado sin asignar
 //   TS2300 declarado dos veces       TS2588 asignar a una constante
 //   TS2451 const/let repetido en el mismo ambito
+//   TS2323 el mismo nombre declarado dos veces (dos funciones, p.ej.)
 // TS2451 se anadio el 23 de noviembre de 2026: un «const JUNTOS_M» nuevo en la
 // pieza 08 choco con el de la 04, las diez piezas comparten un ambito y la
 // pagina entera murio al cargar. Esto decia «0 de nombres» y el fallo salio
 // en Chromium, tres minutos mas tarde y sin decir por que.
+// TS2323 se anadio el 29 de noviembre de 2026, y por la misma razon pero con
+// una funcion en vez de un const: las piezas 08 y 10 declaraban las dos
+// «teselasDeRuta», cosas distintas, y en la pagina ganaba la de la 10. La de
+// los cruces dejo de existir y las rutas de fuera de la caja de Mallabia se
+// quedaron sin datos de cruces. TS2451 no lo cogia -ese es de const y let- y
+// TS2300 tampoco. Lo decia TS2323, «cannot redeclare exported variable», que
+// estaba contado entre los avisos que no cortan: los 144 de entonces eran los
+// 142 de ahora mas estos dos. Las pruebas no podian verlo porque
+// cargan cada pieza por separado.
 // Lo demas -propiedades sobre any, un numero donde se espera un texto- sale
 // como aviso y no corta: en JavaScript funciona y el codigo lleva asi años.
 const {execFileSync}=require('node:child_process');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const raiz=path.resolve(__dirname,'..');
-const MORTALES=new Set(['TS2451','TS2304','TS2552','TS2448','TS2454','TS2300','TS2588']);
+const MORTALES=new Set(['TS2451','TS2304','TS2552','TS2448','TS2454','TS2300','TS2588','TS2323']);
 const html=fs.readFileSync(path.join(raiz,'nuevo.html'),'utf8');
 const a=html.indexOf('<script>'),b=html.lastIndexOf('</script>');
 if(a<0||b<a){console.error('No encuentro el bloque de JavaScript de nuevo.html');process.exit(1)}
