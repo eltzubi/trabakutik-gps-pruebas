@@ -66,6 +66,30 @@ function zonaDe(pts){
  }
  return c.juntaZonas(lista);
 }
+// LA MARCA GUARDA EL TITULO DE LA RUTA, NO EL NOMBRE DEL FICHERO (29 de
+// noviembre de 2026). El movil apunta «Trabakua, Goierri, Aixola y Eitzaga» y
+// el fichero publicado se llama «aixola.json»: la marca salia «SIN TRAZADO» y
+// no se podia comprobar, teniendo la ruta aqui al lado. El autor lo dijo asi:
+// «no tengo los GPX en Mis rutas, solo en la web». Ahora, cuando no hay
+// fichero con ese nombre, se busca el titulo en data/rutas.json. Va DESPUES de
+// los dos caminos de siempre, para no cambiar ni una marca de las que ya se
+// comprobaban: solo añade las que no se comprobaban.
+let porTitulo=null;
+function slugDelTitulo(titulo){
+ if(!porTitulo){
+  porTitulo=new Map();
+  try{
+   const j=JSON.parse(fs.readFileSync(path.join(DATOS,'data/rutas.json'),'utf8'));
+   for(const v of Object.values(j.es||{}))if(v&&v.n&&v.h)porTitulo.set(normaliza(v.n),String(v.h).replace('.html',''));
+  }catch(e){}
+ }
+ return porTitulo.get(normaliza(titulo))||null;
+}
+// Sin tildes, sin mayusculas y sin comas: «Galdaramiño» y «Galdaramino» son
+// la misma ruta, y el movil no siempre escribe la eñe.
+function normaliza(s){
+ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+}
 // El trazado: el de la ruta publicada si lo es, y si no el GPX que se haya
 // dejado en tests/referencia/trazados/.
 function trazado(m){
@@ -86,7 +110,18 @@ function trazado(m){
   if(Array.isArray(p)&&p.length>=2)return p.map(q=>[q[0],q[1]]);
  }
  const g=path.join(TRAZADOS,m.trazado||(slug+'.gpx'));
- if(!fs.existsSync(g))return null;
+ if(!fs.existsSync(g)){
+  // Ultimo recurso: la ruta esta publicada pero la marca trae su titulo.
+  const otro=slugDelTitulo(m.ruta);
+  if(otro){
+   const f=path.join(DATOS,'data/'+otro+'.json');
+   if(fs.existsSync(f)){
+    const j=JSON.parse(fs.readFileSync(f,'utf8')),p2=j.tracks?.[0]?.points;
+    if(Array.isArray(p2)&&p2.length>=2)return p2.map(q=>[q[0],q[1]]);
+   }
+  }
+  return null;
+ }
  const t=fs.readFileSync(g,'utf8');
  return [...t.matchAll(/lat="([\d.-]+)"\s+lon="([\d.-]+)"/g)].map(x=>[+x[1],+x[2]]);
 }
