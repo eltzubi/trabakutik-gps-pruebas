@@ -150,7 +150,16 @@ for(const m of marcas){
  // que en un circuito es lo unico que distingue la ida de la vuelta.
  // Una marca contada de viva voz no trae punto: se dice y se sigue, que
  // reventar por eso se lleva por delante el informe de todas las demas.
- const punto=Array.isArray(m.lugar)&&m.lugar.length>=2?m.lugar:null;
+ // EL PUNTO DE UNA MARCA NO SE SUBE (29 de noviembre de 2026). Las
+ // coordenadas del autor no van en nada que se publique -es su regla de
+ // siempre- y este fichero SI se sube: el 25 de noviembre se bloqueo un
+ // commit por eso y al mirarlo habia ya 14 marcas con las suyas dentro.
+ // Ahora cada marca guarda «iPunto»: el INDICE de su punto dentro de SU
+ // trazado. Sin el GPX -que no se sube- un numero de punto no dice donde esta
+ // nadie, y con el situa exactamente igual que las coordenadas. Se comprobo
+ // marca por marca: las 21 dicen lo mismo que decian.
+ const punto=Array.isArray(m.lugar)&&m.lugar.length>=2?m.lugar
+   :(Number.isInteger(m.iPunto)&&m.iPunto>=0&&r.pts[m.iPunto]?r.pts[m.iPunto]:null);
  if(!punto&&!Number.isFinite(m.km)){
   sinTrazado++;
   console.log('\n'+cabeza+'\n   SIN PUNTO NI KILOMETRO · no se puede situar; hace falta que la marque con ✋');
@@ -187,7 +196,10 @@ for(const m of marcas){
  // para elegir la pasada -que en un circuito es lo unico que la distingue- y
  // desde ahi se mira donde cae de verdad el punto.
  if(punto&&mejor.d<=CERCA_M)aqui=r.cum[mejor.k];
- const fuera=mejor.d>CERCA_M?' · la marca se hizo a '+mejor.d.toFixed(0)+' m del trazado (ibas fuera de la ruta)':'';
+ // «desvioM» es lo que distaba la marca del trazado, guardado aparte porque
+ // el indice de «iPunto» cae SOBRE el trazado y esa distancia se perderia.
+ const lejos=Number.isFinite(m.desvioM)?m.desvioM:(punto?mejor.d:0);
+ const fuera=lejos>CERCA_M?' · la marca se hizo a '+lejos.toFixed(0)+' m del trazado (ibas fuera de la ruta)':'';
  const lista=(m.sentido<0&&r.avisosReves)?r.avisosReves:r.avisos;
  const cerca=lista.filter(a=>Math.abs(a.m-aqui)<=MIRA_M);
  const suyo=cerca.filter(a=>Math.abs(a.m-aqui)<=CERCA_M);
