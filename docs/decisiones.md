@@ -1982,3 +1982,37 @@ falta por entender, y es por donde seguir, es **por qué D hace aparecer un
 segundo aviso con otro nodo a seis metros del primero**: un `return null` solo
 puede callar, así que el aviso de más sale del reparto de nodos entre puntos
 vecinos, no de la regla nueva. Hasta saberlo, nada.
+
+### Y una quinta variante, por si el agujero era la deduplicación (29 de noviembre de 2026)
+
+El aviso de más que añadía D sale de que **hay tres nodos de OSM distintos en
+setenta metros** y cuál «posee» el aviso depende del punto del track que se
+esté mirando. Al callar uno, el vecino habla, y la deduplicación de avisos
+pegados **no los junta porque los nodos son distintos**: esa excepción existe
+para dos cruces de verdad que caen juntos, pero no pide ninguna separación
+mínima, así que valía igual a seis metros.
+
+**Variante E**: que la excepción exija 12 m de separación. Predije que no
+cambiaría nada -hoy no hay ninguna pareja de avisos entre 5 y 12 m- y **me
+equivoqué**: mueve 178 avisos. La razón es que esa deduplicación corre
+MIENTRAS se construye la lista, antes de juntar tandas y antes de la lista
+final; hay muchos pares candidatos a menos de 12 m que hoy se resuelven de
+una manera y con el cambio de otra, y eso arrastra lo de después.
+
+**D + E juntas**: 389 cambios, peor que cualquiera de las dos por separado.
+
+| variante | marcas | cruces revisados | foto |
+|---|---|---|---|
+| E · nodos distintos a 12 m | ninguna | 5 bien | 178 cambios, 9.094 |
+| D + E | el km 0,88 | 5 bien | 389 cambios, 8.943 |
+
+**Conclusión del día: esta zona está muy acoplada.** Cinco variantes, y la que
+menos mueve toca 156 avisos de 9.130. No hay un retoque pequeño: cualquier
+cosa que se toque aquí mueve ciento y pico avisos, y la norma del proyecto
+pide mirarlos uno a uno.
+
+Lo que haría falta para avanzar no es otra variante a ciegas, sino **una idea
+nueva sobre el mecanismo**, o aceptar de antemano un método de revisión por
+muestreo -clasificar los cambios por familia, mirar una muestra de cada una y
+dejarlo escrito- que el autor dé por bueno. Mientras tanto, las tres marcas
+siguen vivas y el navegador, como está.
