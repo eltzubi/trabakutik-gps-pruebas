@@ -20,7 +20,7 @@ El navegador GPS de Trabakutik, en dos piezas que se publican juntas:
 
 ## nuevo.html NO SE EDITA A MANO
 
-Se monta con las diez piezas de `src/js/` (más `src/nuevo.plantilla.html`):
+Se monta con las doce piezas de `src/js/` (más `src/nuevo.plantilla.html`):
 
 ```
 node scripts/construye.cjs              # monta nuevo.html
@@ -42,9 +42,14 @@ No hay proyecto de reforma: cada pieza se cierra cuando haya que tocarla por
 un trabajo de verdad. Lo decidió el autor el 12 de noviembre de 2026.
 
 **Cerradas: 04, 05, 06, 07, 08, 09 y 10** (las seis últimas, el 15 de
-noviembre de 2026). **Sin cerrar: 01, 02 y 03.** Cómo es una pieza cerrada:
+noviembre de 2026). **Sin cerrar: 01, 02 y 03.** Las dos nuevas del 27 de
+noviembre de 2026 -**11-motor-senderismo** y **12-alternativas**, el motor de
+rutas a pie y las alternativas del creador- no siguen el molde: la 11 se
+encierra entera en `const MotorSenderismo=(()=>{…})()` y no exporta nada para
+`require()`, y la 12 declara su estado (`alt*`) en el ámbito compartido. Al
+tocarlas, se cierran como las demás. Cómo es una pieza cerrada:
 
-- **Se puede leer sola**: las diez lo hacen desde que la apertura y el cierre
+- **Se puede leer sola**: las doce lo hacen desde que la apertura y el cierre
   del bloque de la página (`(()=>{'use strict';` … `})();`) están en la
   plantilla y no en la 01 y la 10. Si una frontera entre piezas cae en mitad
   de una función, se mueve la frontera: `nuevo.html` tiene que salir
@@ -72,8 +77,8 @@ En este orden. Si algo falla, no se sube.
 ```
 node scripts/construye.cjs --comprueba   # src/ y nuevo.html cuadran
 node scripts/revisa-tipos.cjs            # fallos de nombre en el JavaScript
-node --test tests/*.test.cjs             # 320 pruebas
-node scripts/test-browser.cjs            # 12 bloques en Chromium de verdad
+node --test tests/*.test.cjs             # 331 pruebas
+node scripts/test-browser.cjs            # 16 bloques en Chromium de verdad
 python3 scripts/test-native-turns.py
 python3 tests/regression_tracking.py
 python3 tests/sin_senal_gps.py
@@ -176,22 +181,28 @@ Integración corre todo esto, pero se pasa **antes** de subir, no después.
   segundos, es el fallo. Asi salieron los tres de esta noche, que leyendo el
   codigo no se veian.
 
-- **LA PANTALLA DEL CRUCE NO SE TOCA SIN MEDIRLA, Y NUNCA SUPONIENDO COMO
-  LLEVA EL MOVIL.** Se rompio dos veces seguidas en dos dias, las dos con la
-  bateria en verde, porque ninguna prueba mira si la ficha APARECE de verdad:
-  1. Al moverla al primer pitido empezo a abrirse en todos los cruces y en
-     zona de cruces seguidos no se soltaba: «no se va de la pantalla de
-     cruces y no puedo marcar "falto aqui"».
-  2. Al arreglar eso se le puso «si la aplicacion esta delante, no se abre»,
-     suponiendo que iba con el movil dormido. Va con la aplicacion delante en
-     el soporte de la bici -lo habia dicho el mismo- y se quedo MUDA: «en la
-     ultima actualizacion me ha dejado de salir la pantalla de los cruces».
-  Asi que: una suposicion sobre como lleva el movil NO es base para un
-  cambio. Si el comportamiento depende de eso, se le pregunta, o se hace que
-  no dependa. Y antes de subir se mide sobre una ruta suya con el banco de
-  repeticion, contando CUANTAS fichas salen, cuanto tiempo esta la pantalla
-  encendida y si se solapan. El 24 de noviembre de 2026: 10 fichas en 9,3 km,
-  el 6 % del tiempo a 18 km/h y el 14 % a 40.
+- **LA PANTALLA DEL CRUCE YA NO EXISTE, Y LA LECCION SI.** La ficha que se
+  encendia en cada cruce -el dibujo del giro, el anillo de la rotonda con su
+  salida- se quito el 27 de noviembre de 2026, en dos pasos y por decision del
+  autor: primero dejo de encender el movil bloqueado («mantener apagada la
+  pantalla en los giros con el movil bloqueado») y esa misma tarde se fue
+  entera con GiroActivity, conservando los giros por voz y pitidos. No se
+  vuelve a poner sin que el lo pida; hay dos pruebas que lo sujetan
+  (`scripts/test-native-turns.py` comprueba que no quede ni «GiroActivity» ni
+  «abrePantallaGiro», y `scripts/test-browser.cjs` que no haya boton
+  `#pantallaCruces` en la pagina).
+
+  Lo que SI se queda, porque costo dos roturas en dos dias con la bateria en
+  verde: **una suposicion sobre como lleva el movil NO es base para un
+  cambio.** Las dos veces fue eso. La primera, moverla al primer pitido la
+  dejaba abierta en zona de cruces seguidos: «no se va de la pantalla de
+  cruces y no puedo marcar "falto aqui"». La segunda, al arreglarlo se le
+  puso «si la aplicacion esta delante, no se abre», suponiendo que iba con el
+  movil dormido; va con la aplicacion delante en el soporte de la bici -lo
+  habia dicho el mismo- y se quedo muda: «en la ultima actualizacion me ha
+  dejado de salir la pantalla de los cruces». Si un comportamiento depende de
+  como lleva el movil, se le pregunta o se hace que no dependa. Y lo que se
+  ve en pantalla se mide antes de subir, no se lee en el codigo.
 
 - **El cruce de Berriz, 24 de noviembre de 2026** (un CASO, no una regla; lo
   dijo el autor: «no es una regla, tal vez no valga para todos los lugares,

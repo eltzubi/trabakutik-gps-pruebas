@@ -1618,8 +1618,9 @@ public class TrackingService extends Service implements LocationListener {
  // --replay. El simulador le mete al servicio posiciones de mentira SOBRE la
  // ruta, una por segundo -el mismo ritmo que el GPS de verdad- y a la
  // velocidad que elija, asi que suena EXACTAMENTE lo que sonaria en la bici:
- // la misma voz, los mismos pitidos y la misma pantalla del cruce, porque es
- // el mismo checkTurns. La idea es de otro navegador que miro el autor.
+ // la misma voz y los mismos pitidos, porque es el mismo checkTurns. (Hasta
+ // el 27 de noviembre de 2026 tambien salia la ficha del cruce; se quito.)
+ // La idea es de otro navegador que miro el autor.
  //
  // VA EN TIEMPO REAL, A PROPOSITO. Correr cuatro veces mas deprisa dejaria las
  // distancias de los avisos bien pero las FRASES mal: la voz tarda lo que
