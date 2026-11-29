@@ -260,6 +260,20 @@ Integración corre todo esto, pero se pasa **antes** de subir, no después.
   Un cruce revisado no se borra ni se cambia su «debía» sin que lo diga el
   autor.
 
+- **NADA DE MEMORIA: se mira el código o los datos antes de afirmarlo.** Lo
+  pidió el autor el 29 de noviembre de 2026, y con motivo. Ese día le expliqué
+  que el cálculo de cruces «pregunta una vez por punto del trazado, y habría
+  que preguntar una vez por maniobra». Él dudó -«¿estás seguro de esto?»- y al
+  mirarlo era falso: ya hay un «una sola vez por cruce» (`crucesDichos` más
+  `SALIDA_CRUCE_M`), escrito y comentado. Lo que de verdad falla es más
+  pequeño: ese guardián cuenta NODOS y no SITIOS, así que tres nodos de OSM
+  pegados pueden avisar tres veces.
+  Una descripción de memoria suena igual de segura que una comprobada y le
+  hace perder el tiempo decidiendo sobre algo que no existe. Antes de afirmar
+  cómo funciona algo -un umbral, un orden, una condición-, se abre el fichero.
+  Lo mismo vale para los números: si no sale de una medición de hoy, se dice
+  que no se sabe.
+
 - **Nunca sus coordenadas** en nada que se suba. Un commit se bloqueó una vez
   por eso.
 - **Los avisos hablados no dicen nombres de sitios.** Medido y decidido: ver
