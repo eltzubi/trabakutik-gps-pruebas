@@ -2073,3 +2073,74 @@ cruces-: de los 35 avisos de la repetición andando quedan 33, y los dos que
 faltan son «Siguiente curva a 120 metros» y «Siguiente cruce a 120 metros»,
 que se caen solos porque al sonar el «ahora» trece metros más tarde lo que
 queda hasta el siguiente baja de su umbral.
+
+## 30 de noviembre de 2026 · la herradura se anunciaba antes del codo
+
+Diez marcas ✋ del autor ese día, en dos rutas. Tres caen en el mismo tramo de
+170 m -el zigzag de la cascada de Gerea- y se contradicen sólo en apariencia:
+«sobraba» en el km 2,72 y «faltó» en el 2,75 y el 2,89. **Una sola causa las
+explica.**
+
+Las horquillas se buscan abriendo una ventana de `VENTANA_HORQUILLA`=40 m
+desde cada punto y comparando el rumbo de entrada con el de salida. Encontrada,
+se apuntaba en el punto donde la ventana **empieza** -`horquillas.set(i, …)`-,
+que está hasta cuarenta metros antes de doblar. Y entonces el aviso bueno, el
+del propio codo, lo borraba el guardián de los 35 m (`dist(previo.point,b)<35`)
+por venir detrás de uno tan cerca.
+
+**Medido en las 76 rutas antes de tocar nada**, comparando cada aviso con el
+máximo de curvatura (±12 m) a menos de 60 m:
+
+| familia | avisos | desfase mediano | en el codo (±5 m) | adelantados >15 m |
+|---|---|---|---|---|
+| herradura | 316 | **+18 m** | **15 %** | **54 %** |
+| curva | 2.301 | 0 m | 65 % | 10 % |
+| cruce | 1.952 | 0 m | 40 % | 22 % |
+
+No era el zigzag: era la familia entera, hasta 60 m de adelanto.
+
+**Se probaron dos arreglos.** El primero movía la clave del mapa al codo: el
+desfase mediano se iba a 0 y el 67 % quedaba encima, pero cambiaba también
+**qué** se dice, porque la horquilla se clasifica donde se encuentra: 90
+herraduras pasaban a «curva», 37 avisos que no eran herradura se callaban y
+salían **18 «da la vuelta» nuevos**, que es una frase que el autor ya rechazó
+una vez. Descartado.
+
+El que se subió deja la horquilla donde se detecta -y por tanto su tipo, su
+lado y su `retorno` intactos- y mueve **sólo el punto que se anuncia**: el codo
+es donde el giro acumulado tramo a tramo pasa de la mitad. Resultado medido:
+
+- herraduras **encima del codo: del 15 % al 74 %**, adelantadas más de 15 m del
+  54 % al 8 %, y el número de avisos de la familia casi igual (316 → 314);
+- **ningún «da la vuelta» nuevo**, y tres falsos que desaparecen;
+- 4 herraduras pasan a «curva», en vez de 90.
+
+**Las 284 diferencias de la foto, familia por familia** (9.130 → 9.093 avisos):
+97 «herradura → callar» y 72 «callar → herradura» son la propia horquilla
+cambiando de sitio; 31 más pasan a herradura en el codo, donde antes había una
+curva o una curva cerrada; 22 «callar → curva» son codos que recuperan su
+aviso. Y los **38 que se callan sin ser herradura se miraron uno a uno**: 30
+tienen una herradura de 161-180° a menos de 40 m -la misma revuelta, dicha una
+vez en vez de dos-, tres más a 41-45 m, y los cuatro restantes siguen teniendo
+aviso a 3-31 m. No se pierde ninguna curva de verdad.
+
+Los seis cruces revisados, bien. El del km 2,749 de `iturrizuri` se añadió a
+`cruces-revisados.json` con «debía: herradura derecha», para que esto no se
+pueda deshacer sin que salte.
+
+### Lo que esas marcas enseñaron además, y no es esto
+
+El autor mandó luego su propia ruta de Wikiloc (7.562 puntos, 9,66 km) diciendo
+que era por donde iba. Medido: **las diez marcas caen a 0,2-6,2 m de esa ruta**,
+las cinco de «fuera de ruta» incluidas. Pero el kilómetro que apuntó la
+aplicación coincide **al metro** con las rutas publicadas (1,55 → 1,545 · 2,75 →
+2,749 · 2,89 → 2,893 · 2,72 → 2,722 · 4,52 → 4,516 · 4,55 → 4,557 · 7,18 →
+7,187), y en la suya esos puntos están en el km 1,412 · 2,333 · 2,493 · 2,368 ·
+6,179 · 6,209 · 7,940. Siete coincidencias al metro no son casualidad: **iba
+guiado por las publicadas mientras andaba por la suya**, que se separa hasta
+234 m. Eso explica los nueve minutos de «fuera de ruta» (12:47 → 12:56) y
+probablemente varias de las marcas que siguen vivas.
+
+Y sin medir más: en su ruta de Wikiloc, con un punto cada 1,3 m, salen 27
+avisos en 9,66 km y **nada a 90 m** de tres de sus cuatro marcas, contra 39 en
+10,23 km de la publicada. Queda apuntado para mirarlo aparte: es otro problema.

@@ -5955,12 +5955,30 @@ function calculaCrucesDe(){
   // izquierda». Lo saco el Garmin del autor: 63 grados reales a la derecha.
   // Se SUMA el giro tramo a tramo: con casi 180 grados, «salida menos
   // llegada» cambia de signo por un grado de mas o de menos.
-  let giroTotal=0;
+  let giroTotal=0;const giros=[];
   for(let k=i;k<=j;k++){
    const g=((rumboTramo(pts[k],pts[k+1])-rumboTramo(pts[k-1],pts[k]))%360+540)%360-180;
-   giroTotal+=g;
+   giroTotal+=g;giros.push([k,g]);
   }
-  horquillas.set(i,{grados:Math.round(d),lado:giroTotal>0?'derecha':'izquierda'});
+  // LA HORQUILLA SE DETECTA DONDE EMPIEZA SU VENTANA, PERO EL CODO ESTA MAS
+  // ADELANTE, Y ES EL CODO LO QUE HAY QUE ANUNCIAR. La ventana se abre en i y
+  // mira VENTANA_HORQUILLA metros hacia delante, asi que la revuelta se apunta
+  // hasta cuarenta metros antes de doblar. Medido el 30 de noviembre de 2026
+  // en las 76 rutas: de 316 herraduras, la mediana caia 18 m antes del codo y
+  // solo el 15% encima; 54% mas de quince metros antes. Y entonces el aviso
+  // bueno -el del propio codo- lo borraba el guardian de los 35 m de aqui
+  // abajo, por venir detras de uno tan cerca. Las dos marcas del autor del
+  // zigzag de la cascada de Gerea son eso mismo: «sobraba» en el km 2,72, que
+  // es donde se abria la ventana, y «falto» en el 2,75, que es el codo.
+  // El codo es donde el giro acumulado pasa de la mitad: con 160 grados o mas
+  // repartidos tramo a tramo, esa es la mitad de la revuelta. Se guarda aqui y
+  // se usa SOLO para el punto que se anuncia: la horquilla se sigue buscando y
+  // clasificando en i, asi que ni el tipo de aviso ni el «da la vuelta»
+  // cambian -se comprobo moviendo la clave entera y salian 90 herraduras
+  // convertidas en curva y 18 «da la vuelta» nuevos.
+  let acumulado=0,codo=i;
+  for(const [k,g] of giros){acumulado+=g;if(Math.abs(acumulado)>=Math.abs(giroTotal)/2){codo=k;break}}
+  horquillas.set(i,{grados:Math.round(d),lado:giroTotal>0?'derecha':'izquierda',codo});
   i=j;
  }
  for(let i=1;i<pts.length-1;i++){
@@ -5978,7 +5996,7 @@ function calculaCrucesDe(){
   // OSM y no de las propias rutas.
   const elCruce=cruceEn(b);
   const cruce=!!elCruce;
-  let grados=angle,ladoCruce=null,mantente=false,porElCruce=false,cruceAvisado=null,sigue=false,via=0,curvaCalle=false,iNodo=null,noRecto=false,nodoEnRuta=false,entradaLateral=false,ramales=null,cruceSinRamas=null;
+  let grados=angle,ladoCruce=null,mantente=false,porElCruce=false,cruceAvisado=null,sigue=false,via=0,curvaCalle=false,iNodo=null,noRecto=false,nodoEnRuta=false,entradaLateral=false,ramales=null,cruceSinRamas=null,iHorquilla=null;
   if(cruce){
    // El trozo de ruta de 60 m antes y despues del CRUCE (cortado en el punto
    // de la ruta mas cercano a su nodo y empalmado en el nodo), para reconocer
@@ -6106,7 +6124,7 @@ function calculaCrucesDe(){
     // y vuelve: por eso se consulta despues y no en vez de.
     const h=horquillas.get(i);
     if(!h)continue;
-    grados=h.grados;ladoCruce=h.lado;
+    grados=h.grados;ladoCruce=h.lado;iHorquilla=h.codo;
    }
   }
   // Dos avisos pegados serian dos «ahora» uno encima del otro. Pero EL CRUCE
@@ -6144,7 +6162,8 @@ function calculaCrucesDe(){
   // ahi «en 10 metros» se decia con el cruce a 35. Si lo ha decidido un cruce,
   // el aviso va en el punto de la ruta mas cercano a su nodo.
   const ultimo=junctions[junctions.length-1];
-  const iA=nodoAqui&&iNodo!=null&&iNodo!==i&&(!ultimo||iNodo>ultimo.i)?iNodo:i;
+  const iA=nodoAqui&&iNodo!=null&&iNodo!==i&&(!ultimo||iNodo>ultimo.i)?iNodo
+   :(iHorquilla!=null&&iHorquilla!==i&&pts[iHorquilla]?iHorquilla:i);
   junctions.push(Object.assign({i:iA,point:pts[iA],along:routeCumulative[iA],direction,hacia,angle:Math.round(grados),cruce:esCruce,mantente,retorno},sigue?{sigue:true,via}:{},noRecto?{noRecto:true}:{},entradaLateral?{entradaLateral:true}:{},nodoEnRuta&&!curvaCalle?{nodo:elCruce,ramales}:{}));
   if(nodoAqui)crucesDichos.set(nodoAqui,i);
  }
