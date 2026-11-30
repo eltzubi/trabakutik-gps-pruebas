@@ -2025,3 +2025,51 @@ nueva sobre el mecanismo**, o aceptar de antemano un método de revisión por
 muestreo -clasificar los cambios por familia, mirar una muestra de cada una y
 dejarlo escrito- que el autor dé por bueno. Mientras tanto, las tres marcas
 siguen vivas y el navegador, como está.
+
+## 30 de noviembre de 2026 · la escalera de avisos andando
+
+El autor, probando varias rutas a pie: «me da que está marcando demasiado,
+las curvas, a la derecha izquierda... con cincuenta cien metros de
+antelación; gira ahora, cuando se olvide será el primer aviso a esa
+distancia. Que voy andando. Andando revisaría un poco cómo están calculados
+los avisos».
+
+**Medido antes de tocar nada**, con su propia ruta `eibar-elgeta.gpx` (9,07 km,
+13 cruces) repetida a 1,2 m/s por el arnés que corre el `checkTurns` de
+producción: el primer aviso de voz caía a **34-35 m** y el «ahora» a
+**19-20 m**. En tiempo, 28 y 17 segundos.
+
+La escalera está escrita en tiempo -18 / 9 / 6 / 4 segundos antes de ENTRAR en
+el cruce- y en bici y en coche cumple:
+
+| velocidad | voz | largo | corto | ahora |
+|---|---|---|---|---|
+| andando 4,3 km/h | 35 m · 29 s | 34 · 28 s | 28 · 23 s | 20 · 17 s |
+| bici 18 km/h | 102 · 20 s | 57 · 11 s | 42 · 8 s | 32 · 6 s |
+| bici 40 km/h | 210 · 19 s | 111 · 10 s | 78 · 7 s | 56 · 5 s |
+| coche 60 km/h | 313 · 19 s | 162 · 10 s | 112 · 7 s | 79 · 5 s |
+
+Andando se derrumbaba, y por dos motivos que no son el tiempo:
+
+1. **La entrada era fija.** `ENTRADA_M=12` se suma a los cuatro avisos. Doce
+   metros son un segundo en coche y **diez segundos andando**.
+2. **Los suelos.** 35/34/28/20 m se pusieron pensando en andar, y son
+   justamente lo que manda a 1,2 m/s: los cuatro avisos caían entre 35 y 20
+   metros, **a seis metros unos de otros**.
+
+El arreglo no toca el tiempo, que está bien: la entrada pasa a ser 2,4 s de
+marcha con tope en los doce de siempre -`min(12, v·2,4)`: 2,9 m andando, 12
+de 5 m/s (18 km/h) para arriba- y los suelos bajan a 20/12/8/5. El «ahora»
+sigue dejándole dos segundos al pitido corto, ahora en tiempo
+(`corto − max(3, v·2)`) en vez de seis metros fijos.
+
+**De 18 km/h para arriba no cambia ni un metro**, porque ahí manda el tiempo y
+no el suelo: comprobado repitiendo la misma ruta a 5 m/s, donde la salida es
+la de siempre (100,6 / 30,6 m). Andando queda en 20 / 11 / 8 / 6 segundos, y
+en su ruta el primer aviso cae a 23,6-24,4 m y el «ahora» a 6,0-6,8.
+
+**Ninguna decisión de cruce cambia** -son distancias de aviso, no la foto de
+cruces-: de los 35 avisos de la repetición andando quedan 33, y los dos que
+faltan son «Siguiente curva a 120 metros» y «Siguiente cruce a 120 metros»,
+que se caen solos porque al sonar el «ahora» trece metros más tarde lo que
+queda hasta el siguiente baja de su umbral.

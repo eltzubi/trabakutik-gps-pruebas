@@ -1325,7 +1325,11 @@ test('la pagina dice «ahora» dos segundos antes del cruce, como el servicio',(
  const c=pieza('08-cruces.js');
  c.velocidadSuave=10;const a=c.distanciasDeAviso();
  assert.equal(a[3],52,'a 36 km/h: 12 m de la entrada y cuatro segundos de marcha');
- c.velocidadSuave=1.2;assert.equal(c.distanciasDeAviso()[3],20,'andando, el suelo: 20 m');
+ // ANDANDO, 7,08: 2,9 m de entrada -2,4 s de marcha- y cuatro segundos, que
+ // son 7,68, recortados por el pitido corto para dejarle sus dos segundos.
+ // Eran 20 m, el suelo viejo: diecisiete segundos de adelanto a pie, y el
+ // autor lo oyo como marcar de mas el 30 de noviembre de 2026.
+ c.velocidadSuave=1.2;assert.equal(Number(c.distanciasDeAviso()[3].toFixed(2)),7.08,'andando, cuatro segundos: 7,08 m');
  c.velocidadSuave=10;
 
  assert(a[3]<a[1],'siempre por debajo del aviso corto');
@@ -1333,7 +1337,7 @@ test('la pagina dice «ahora» dos segundos antes del cruce, como el servicio',(
  // cae 12 m antes del punto. Antes eran diez metros fijos, o sea dentro.
  assert.equal(a[4],62,'a 36 km/h, 62 m antes del punto de la curva');
  c.velocidadSuave=60/3.6;assert.equal(Math.round(c.distanciasDeAviso()[4]),95,'bajando a 60 km/h, 95 m');
- c.velocidadSuave=1.2;assert.equal(c.distanciasDeAviso()[4],18,'andando, el suelo: 18 m');
+ c.velocidadSuave=1.2;assert.equal(Number(c.distanciasDeAviso()[4].toFixed(2)),8.88,'andando, cinco segundos: 8,88 m');
  assert(String(pieza('09-navegacion.js',{window:{}},arranque09()).junctionGuidance).includes('ahead<=dCurva'),
   'la curva usa la distancia que va con la velocidad, no un numero fijo');
  const jg=String(pieza('09-navegacion.js',{window:{}},arranque09()).junctionGuidance);

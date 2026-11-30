@@ -4644,12 +4644,26 @@ function distanciasDeAviso(){
  // cambia ni un metro. Igual que el servicio, que es quien habla dormido.
  // Desde donde EMPIEZA la maniobra (12 m antes del punto), igual que el
  // servicio: ver el comentario de ENTRADA_M en TrackingService.
- return [Math.min(180,Math.max(34,12+v*9)),Math.min(130,Math.max(28,12+v*6)),
-         Math.min(360,Math.max(35,12+v*18)),
+ // LA ENTRADA TAMBIEN ES TIEMPO, Y LOS SUELOS ERAN DE ANDAR AL REVES. Los
+ // doce metros de la entrada son un segundo en coche y DIEZ ANDANDO, y los
+ // suelos (35/34/28/20 m) a 1,2 m/s dejaban los cuatro avisos entre 29 y 17
+ // segundos, a seis metros unos de otros, con el «ahora» diecisiete segundos
+ // antes del giro. Medido el 30 de noviembre de 2026 con la propia ruta del
+ // autor eibar-elgeta a 1,2 m/s: primer aviso a 34-35 m, «ahora» a 19-20.
+ // El lo dijo asi: «me da que esta marcando demasiado... gira ahora, cuando
+ // se olvide sera el primer aviso a esa distancia; que voy andando». La
+ // entrada pasa a ser 2,4 s de marcha con tope en los doce de siempre (2,9 m
+ // andando, 12 de 18 km/h para arriba) y los suelos bajan a 20/12/8/5: la
+ // escalera queda en 20/11/8/6 s andando y de 18 km/h arriba manda el
+ // tiempo, no el suelo, asi que no cambia ni un metro. Igual que entrada()
+ // en TrackingService, que es quien habla dormido.
+ const ent=Math.min(12,v*2.4);
+ return [Math.min(180,Math.max(12,ent+v*9)),Math.min(130,Math.max(8,ent+v*6)),
+         Math.min(360,Math.max(20,ent+v*18)),
          // El cuarto: donde se dice «… ahora». Dos segundos ANTES del cruce
          // (4-12 m), no encima: con el retraso del GPS y de la voz caia ya
          // dentro o pasado el giro. Igual que avisoYa() del servicio.
-         Math.min(Math.min(130,Math.max(28,12+v*6))-6,Math.min(90,Math.max(20,12+v*4))),
+         Math.min(Math.min(130,Math.max(8,ent+v*6))-Math.max(3,v*2),Math.min(90,Math.max(5,ent+v*4))),
          // EL QUINTO ES PARA LAS CURVAS, Y ANTES ERAN DIEZ METROS FIJOS.
          // El punto de una curva es donde mas se dobla el track, y se mide
          // con 12 m a cada lado: la ENTRADA cae 12 m antes de ese punto, asi
@@ -4662,7 +4676,7 @@ function distanciasDeAviso(){
          // dijo con que velocidades va: coche a 35-40 km/h y bici cuesta
          // abajo hasta 60. Son los 12 m de la entrada mas cinco segundos de
          // marcha: 18 m andando, 37 en bici a 18 km/h, 67 a 40 y 95 a 60.
-         Math.min(120,Math.max(18,12+v*5))];
+         Math.min(120,Math.max(8,ent+v*5))];
 }
 // Los pitidos de una tanda se programan todos de golpe para que suenen
 // seguidos. Se guardan para poder cortarlos: si no, al poner silencio

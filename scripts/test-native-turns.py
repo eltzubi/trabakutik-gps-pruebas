@@ -76,7 +76,7 @@ public class NativeTurnsTest {
  ' boolean confirmaMarchaCurva(double along,boolean fiable)',
  ' void checkTurns(Location l,NavigationMetrics.Projection position)',
  ' String siguienteManiobra(ArrayList<double[]> turns,int actual,boolean usaReves,double along)',
- ' String giroSeguido(ArrayList<double[]> turns,int actual,boolean usaReves)',' int seguidoDe(ArrayList<double[]> turns,int actual)',' double seguido()',' double desentenderse()',' double avisoLargo()',' double avisoCorto()',' double avisoVoz()',' double avisoYa()',' double avisoCurva()',
+ ' String giroSeguido(ArrayList<double[]> turns,int actual,boolean usaReves)',' int seguidoDe(ArrayList<double[]> turns,int actual)',' double seguido()',' double desentenderse()',' double entrada(double v)',' double avisoLargo()',' double avisoCorto()',' double avisoVoz()',' double avisoYa()',' double avisoCurva()',
  ' void decideSentido(double along,double lat,double lon)',' void decideSentido(double along)',' void ponSentido(int s)',
  ' void olvidaSentido()',' void tonoBien()',' void vuelveALaRuta()',
  ' static double[] puntoEn(ArrayList<double[]> ruta,double along)',' void protegeAvisoRuta()',' String avisoSalida(Location l)',' void checkDeviation(Location l,boolean ramalEquivocado)',' double closest(double lat,double lon,double[] punto)', ' double closest(double lat,double lon)'))+'''
@@ -235,13 +235,16 @@ public class NativeTurnsTest {
    for(int m=0;m<=110;m+=1){c.posActual=m;c.posicion(new Location(m));}
    double ya=c.avisoYa(),antes=100-c.tresEn;
    // CUATRO SEGUNDOS ANTES DE ENTRAR en el cruce, y la entrada son los
-   // ENTRADA_M metros de antes del punto: a 10 m/s, 12+4*10 = 52 m; andando,
-   // manda el suelo de 20. Antes eran dos segundos desde el PUNTO, y como la
+   // metros de entrada(v) de antes del punto: a 10 m/s, 12+4*10 = 52 m, y
+   // andando 2,9+4,8 = 7,7 m, que el aviso corto recorta a 7,08 para dejarle
+   // sus dos segundos. ANDANDO ERAN 20 M, el suelo viejo: diecisiete segundos
+   // de adelanto, y el autor lo oyo como marcar de mas (30 de noviembre de
+   // 2026). Antes eran dos segundos desde el PUNTO, y como la
    // frase tarda unos dos segundos en decirse y «ahora» va al final, la
    // palabra caia dentro del giro. El autor, el 24 de noviembre de 2026: «me
    // da la sensacion de que llega 3 o 4 segundos mas tarde, me lo indican en
    // plena curva; me gustaria cuatro o cinco segundos antes de entrar».
-   require(Math.abs(ya-(v>5?52:20))<0.01,"adelanto a "+v+" m/s: "+ya);
+   require(Math.abs(ya-(v>5?52:7.08))<0.01,"adelanto a "+v+" m/s: "+ya);
    require(antes>=ya-1.01&&antes<=ya+0.01,"el «ahora» suena "+ya+" m antes, no encima: sono a "+antes+" m");
   }
  }
