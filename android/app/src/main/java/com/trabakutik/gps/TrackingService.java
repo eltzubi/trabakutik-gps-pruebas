@@ -589,6 +589,28 @@ public class TrackingService extends Service implements LocationListener {
   return maniobra+" a "+cantidad+(km==1?" kilómetro":" kilómetros");
  }
  static final String[] ORDINALES={"","primera","segunda","tercera","cuarta","quinta","sexta","séptima","octava"};
+ // EL SUJETO DICE QUIEN GIRA (30 de noviembre de 2026). «Gira a la izquierda»
+ // es que giras TU: hay un cruce y hay donde equivocarse. «El camino gira a la
+ // izquierda» es que gira el camino y no hay nada que elegir. Es lo que hacen
+ // los navegadores de coche -«la carretera gira a la derecha»- y lo entiende
+ // cualquiera sin pensarlo, porque lo dice la gramatica y no una palabra
+ // tecnica. Lo pidio el autor: «palabras que suenen mas a navegacion, pero que
+ // se entiendan igual de bien».
+ // Y con eso, tres frases cambian y las demas se quedan:
+ //  - sin cruce, la curva: «El camino gira a la X» en vez de «Sigue por este
+ //    camino, que curva a la X». Medido: 2,0 s en vez de 2,9.
+ //  - con cruce y otra rama de frente (tipo 6): «sigue el camino a la X».
+ //    Antes sonaba EXACTAMENTE IGUAL que la anterior, y no son lo mismo: aqui
+ //    hay otro camino que sigue recto y el tuyo es el que dobla.
+ //  - el cruce pierde el «en el cruce», que ya no hace falta para
+ //    distinguirlo: la curva se identifica sola por su propia frase. El texto
+ //    ESCRITO ya lo habia quitado -ver textoDeGiro en 09-navegacion.js, «la
+ //    palabra cruce ya no se dice, que en una curva con una entrada al lado
+ //    confundia»-; esto termina lo mismo en la voz.
+ // Por que no al reves, «En el cruce, gira a la izquierda»: medido, el lado se
+ // oiria 0,7 s MAS TARDE (a los 2,0 s en vez de a los 1,3). Lo que importa es
+ // cuando oyes «izquierda», no donde acaba la frase. Quitando la cola se gana
+ // sin retrasarlo: 1,8 s en total en vez de 2,5, y el lado a los mismos 1,3.
  String fraseGiro(int lado,int tipo,String fase,double ahead,int salida){
   // Lo que pidio el autor fue que le avisaran de los CRUCES, asi que la voz
   // dice si es un cruce o una curva. Y «cambio de sentido» en un sendero
@@ -619,7 +641,7 @@ public class TrackingService extends Service implements LocationListener {
   }
   if(tipo==7)return "3".equals(fase)?"Sigue de frente":"En "+Math.max(5,Math.round(ahead/10)*10)+" metros, sigue de frente";
   if(tipo==6&&lado!=0){
-   String h="sigue por este camino, que curva a la "+(lado<0?"izquierda":"derecha");
+   String h="sigue el camino a la "+(lado<0?"izquierda":"derecha");
    if("3".equals(fase))return Character.toUpperCase(h.charAt(0))+h.substring(1);
    return "En "+Math.max(5,(int)(Math.round(ahead/10.0)*10))+" metros, "+h;
   }
@@ -642,7 +664,7 @@ public class TrackingService extends Service implements LocationListener {
     :(lado<0?"sigue recto por la izquierda":"sigue recto por la derecha"))
    :lado==0
    ?"da la vuelta"
-   :esCruce?(lado<0?"gira a la izquierda en el cruce":"gira a la derecha en el cruce")
+   :esCruce?(lado<0?"gira a la izquierda":"gira a la derecha")
            :(lado<0?"curva cerrada a la izquierda":"curva cerrada a la derecha");
   if("3".equals(fase))return Character.toUpperCase(hacia.charAt(0))+hacia.substring(1)+" ahora";
   // La distancia de VERDAD, no el umbral: decia «en 200 metros» estando a 170.
@@ -1379,7 +1401,7 @@ public class TrackingService extends Service implements LocationListener {
      // izquierda» en una recta: entonces, nada (revision con GPT).
      boolean rectaSinNumero=tipo==5&&salida==0&&giro.length>4&&giro[4]==1;
      if(curvaNueva&&ahead<=avisoCurva()&&warnedTurns.add((usaReves?"r":"")+mejor+":curva"))
-      hablaGiro("Sigue por este camino, que curva a la "+(lado<0?"izquierda":"derecha"),siguienteManiobra(turns,mejor,usaReves,along));
+      hablaGiro("El camino gira a la "+(lado<0?"izquierda":"derecha"),siguienteManiobra(turns,mejor,usaReves,along));
      if(fase!=null&&!rectaSinNumero){
       String clave=(usaReves?"r":"")+mejor+":"+fase;
       if(!warnedTurns.contains(clave)){

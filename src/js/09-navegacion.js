@@ -332,11 +332,16 @@ function junctionGuidance(p,accuracy,progress){
    setTimeout(()=>{autoZooming=false},300);
   }
  }
+ // EL SUJETO DICE QUIEN GIRA. «Gira a la izquierda» es que giras tú -hay
+ // cruce y hay dónde equivocarse-; «El camino gira a la izquierda» es que
+ // gira el camino y no hay nada que elegir. El mismo reparto que hace
+ // fraseGiro en el servicio, que es quien habla dormido: ver allí el porqué
+ // y los segundos medidos el 30 de noviembre de 2026.
  // Solo suena el cruce que está mostrando la ficha.
  if(turn.curvaNueva){
   if(ahead<=dCurva&&!junctionWarned.has(j+':curva')){
    junctionWarned.add(j+':curva');
-   hablarGiro('Sigue por este camino, que curva a la '+lado,siguienteManiobra(lista,turn,progress.along,sentidoRuta));
+   hablarGiro('El camino gira a la '+lado,siguienteManiobra(lista,turn,progress.along,sentidoRuta));
   }
   return;
  }
@@ -354,8 +359,8 @@ function junctionGuidance(p,accuracy,progress){
     ?(turn.retorno?'da la vuelta'
      :'curva de herradura a la '+ladoHerradura)
     :turn.mantente?(turn.noRecto?'sigue por la ':'sigue recto por la ')+lado
-    :turn.sigue?'sigue por este camino, que curva a la '+lado
-    :(esCruce?'gira a la '+lado+' en el cruce':'curva cerrada a la '+lado);
+    :turn.sigue?'sigue el camino a la '+lado
+    :(esCruce?'gira a la '+lado:'curva cerrada a la '+lado);
   // Si la primera lectura entra en fase 1, aún queda margen para la voz.
   if(fase==='v'||fase==='3'||(fase==='1'&&!junctionWarned.has(j+':v'))){
    if(fase==='1')junctionWarned.add(j+':v');

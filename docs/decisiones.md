@@ -2182,3 +2182,52 @@ caso en que **sí** hay un aviso 34 m antes.
 quedan vivas a propósito, apuntadas con su medida, por si algún día una regla
 más fina -o un dato de cruces nuevo- las resuelve sin pagar un 50 % más de
 avisos.
+
+## 30 de noviembre de 2026 · el sujeto dice quién gira
+
+El autor: «palabras que suenen más a navegación, pero que se entiendan igual
+de bien. ¿Alguna propuesta?»
+
+La idea que lo ordena todo es gramatical, no de vocabulario: **el sujeto dice
+quién gira.** «Gira a la izquierda» es que giras TÚ —hay cruce y hay dónde
+equivocarse—; «El camino gira a la izquierda» es que gira el camino y no hay
+nada que elegir. Es lo que hacen los navegadores de coche («la carretera gira
+a la derecha») y no hace falta aprenderse ninguna palabra técnica.
+
+Tres frases cambian y las demás se quedan:
+
+| antes | ahora | |
+|---|---|---|
+| «Sigue por este camino, que curva a la izquierda» *(sin cruce)* | «El camino gira a la izquierda» | 2,0 s en vez de 2,9 |
+| «Sigue por este camino, que curva a la izquierda» *(tipo 6: hay cruce y otra rama sigue de frente)* | «Sigue el camino a la izquierda» | eran **la misma frase** para dos cosas distintas |
+| «Gira a la izquierda en el cruce» | «Gira a la izquierda» | 1,8 s en vez de 2,5 |
+
+La segunda fila es la que más informa: hasta hoy una curva sin más y un cruce
+con otro camino de frente sonaban **exactamente igual**, y no son lo mismo.
+
+El «en el cruce» se quita porque ya no hace falta para distinguir: la curva se
+identifica sola por su propia frase. Y no es idea nueva —el texto ESCRITO ya
+lo había quitado; dice `textoDeGiro` en `09-navegacion.js`: «la palabra cruce
+ya no se dice, que en una curva con una entrada al lado confundía»—, así que
+esto termina lo mismo en la voz.
+
+**Por qué no al revés.** Se midió «En el cruce, gira a la izquierda», que deja
+el lado al final: sale peor. Lo que importa no es dónde acaba la frase sino
+**cuándo oyes «izquierda»**, y adelantando «en el cruce» se oiría 0,7 s más
+tarde (a los 2,0 s en vez de a los 1,3). Quitando la cola se gana sin
+retrasarlo: el lado sigue llegando a los 1,3 s y la frase acaba 0,7 antes.
+
+| frase | total | oyes el lado a los | cola detrás |
+|---|---|---|---|
+| «Gira a la izquierda en el cruce ahora» | 2,5 s | 1,3 s | 1,3 s |
+| «En el cruce, gira a la izquierda. Ahora» | 2,5 s | **2,0 s** | 0,5 s |
+| «Gira a la izquierda. Ahora» | **1,8 s** | 1,3 s | 0,5 s |
+
+Lo que **no** se tocó, y por qué: «curva cerrada a la X» ya es corta y
+estándar; «curva de herradura a la X» se midió («revuelta a la X» ahorra
+0,7 s) pero es una palabra que el autor ya tiene metida en el oído y cambiar
+vocabulario conocido confunde en el monte por poca ganancia; la rotonda,
+«sigue recto por la X» y «da la vuelta» se quedan igual.
+
+Esto vive en el servicio (`fraseGiro`), así que pide APK nueva; la página
+lleva el mismo reparto para cuando habla ella.

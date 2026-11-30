@@ -454,18 +454,18 @@ public class NativeTurnsTest {
   for(int m:new int[]{10,22,30})c.checkTurns(new Location(m));
   require(c.dicho.isEmpty(),"La curva no se canta a 70 m, que son siete segundos: "+c.dicho);
   c.checkTurns(new Location(40));
-  require(c.dicho.equals(Arrays.asList("Sigue por este camino, que curva a la izquierda")),
+  require(c.dicho.equals(Arrays.asList("El camino gira a la izquierda")),
     "a 60 m de la curva, cinco segundos antes de entrar: "+c.dicho);
   // La segunda del par espera a ser la de delante: hasta entonces manda la
   // primera. No se adelanta con «siguiente curva» porque se va a cantar
   // sola en unos segundos.
   for(int m:new int[]{60,80,100,108})c.checkTurns(new Location(m));
-  require(c.dicho.equals(Arrays.asList("Sigue por este camino, que curva a la izquierda","Sigue por este camino, que curva a la derecha")),"Dos curvas cercanas: "+c.dicho);
+  require(c.dicho.equals(Arrays.asList("El camino gira a la izquierda","El camino gira a la derecha")),"Dos curvas cercanas: "+c.dicho);
   require(c.beeps==0,"El aviso de curva nuevo tiene una sola locución");
   System.out.println("PASS: la curva se canta cinco segundos antes de entrar, una locución por curva");
   c=setup();c.turns.clear();c.turns.add(new double[]{10,-1,0,0,0,1});
   for(int m:new int[]{55,70,85,101,103})c.checkTurns(new Location(m,25));
-  require(c.dicho.equals(Arrays.asList("Sigue por este camino, que curva a la izquierda")),"Con 25 m de precisión y lectura pasada 1 m avisa una vez: "+c.dicho);
+  require(c.dicho.equals(Arrays.asList("El camino gira a la izquierda")),"Con 25 m de precisión y lectura pasada 1 m avisa una vez: "+c.dicho);
 
   c=setup();
   c.turns.clear();
