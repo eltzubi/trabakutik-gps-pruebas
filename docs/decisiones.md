@@ -2144,3 +2144,41 @@ probablemente varias de las marcas que siguen vivas.
 Y sin medir más: en su ruta de Wikiloc, con un punto cada 1,3 m, salen 27
 avisos en 9,66 km y **nada a 90 m** de tres de sus cuatro marcas, contra 39 en
 10,23 km de la publicada. Queda apuntado para mirarlo aparte: es otro problema.
+
+## 30 de noviembre de 2026 · el listón de la curva suelta se queda en 130
+
+De las diez marcas de ese día, el arreglo de la herradura resuelve la del km
+2,75 y explica la del 2,72. Quedaron cuatro vivas sobre las rutas publicadas,
+y **medidas una a una** son todas la misma cosa menos una:
+
+- `iturrizuri` km 2,89: codo de 45° en 25 m (37° en 12 m), herradura a +80 m.
+- `longa` km 4,55: dos codos a 41 m uno de otro, 104° -que sí se avisa- y 55°.
+- `longa` km 7,185 al revés: codos de 42 y 40° en 12 m, 49 y 53 en 25, y
+  ningún aviso a 90 m.
+- `iturrizuri` km 1,55: **el trazado va derecho** -nada que llegue a 25° en
+  45 m- y no hay nodo de OSM a 40 m. No hay nada que avisar: ahí se salía de
+  la ruta para abrir ruta nueva, y eso el navegador no lo puede saber.
+
+Las tres primeras piden avisar codos de 45-55°, y el listón de la curva sola
+está en 130° sobre 12 m porque el autor mandó quitar el de 85 («en realidad
+sólo quería que me indicaran los cruces, no las curvas»). El propio comentario
+del código dice «antes de volver a bajarlo, preguntárselo». Medido antes de
+preguntar, sobre 1.725 km y 4.554 avisos (uno cada 379 m), tomando los picos
+de curvatura en 25 m que no tengan ya un aviso a 35 m:
+
+| avisaría desde | avisos nuevos | total | uno cada | arregla |
+|---|---|---|---|---|
+| 60° | +856 (+19 %) | 5.410 | 319 m | ninguna (las suyas son de 45-55°) |
+| 55° | +1.209 (+27 %) | 5.763 | 299 m | una |
+| 50° | +1.668 (+37 %) | 6.222 | 277 m | dos de tres |
+| 45° | +2.293 (+50 %) | 6.847 | 252 m | las tres |
+
+Se probó también condicionarlo a la **soledad** del aviso -avisar de un codo
+flojo sólo si no hay ningún aviso en X metros-, y ayuda poco: 45° con 200 m de
+soledad siguen siendo +968 (+21 %). Y no arregla el km 4,55, que es justo el
+caso en que **sí** hay un aviso 34 m antes.
+
+**El autor, con la tabla delante: dejarlo como está.** Las tres marcas se
+quedan vivas a propósito, apuntadas con su medida, por si algún día una regla
+más fina -o un dato de cruces nuevo- las resuelve sin pagar un 50 % más de
+avisos.

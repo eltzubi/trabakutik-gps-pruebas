@@ -248,7 +248,7 @@
    "iPunto": 84,
    "desvioM": 4.6,
    "fecha": "2026-11-30 11:28",
-   "nota": "Apretó el ✋ dos veces en el mismo metro."
+   "nota": "Apretó el ✋ dos veces en el mismo metro. Mirado el 30 de noviembre de 2026: ahi el trazado VA DERECHO -nada que llegue a 25 grados en 45 m a la redonda, con ventanas de 12 y de 25- y no hay ningun nodo de OpenStreetMap a 40 m. No es una regla que falle: no hay nada que avisar. El autor conto ese dia que en esa salida se salia de la ruta a proposito para abrir ruta nueva; el navegador no puede saber que ahi iba a girar. Se queda viva por si algun dia llega el dato."
   },
   {
    "ruta": "Iturzuri, Zengotitagane subida por la cascada de Gerea",
@@ -269,7 +269,7 @@
    "iPunto": 181,
    "desvioM": 8.8,
    "fecha": "2026-11-30 11:45",
-   "nota": "Apretó el ✋ dos veces."
+   "nota": "Apretó el ✋ dos veces. Mirado el 30 de noviembre de 2026: el codo es de 45 grados medido en 25 m (y de 37 en 12 m), por debajo del liston de la curva suelta, que son 130 en 12 m. La herradura mas cercana queda a +80 m. Para avisar aqui habria que bajar el liston a 45 grados: medido ese dia, +2.293 avisos en las 76 rutas (+50%), uno cada 252 m en vez de cada 379. Preguntado al autor el 30 de noviembre de 2026, con la tabla delante: dijo DEJARLO COMO ESTA. La marca se queda viva a proposito."
   },
   {
    "ruta": "Iturzuri, Zengotitagane subida por la cascada de Gerea",
@@ -301,7 +301,8 @@
    "lugar": null,
    "iPunto": 124,
    "desvioM": 8.6,
-   "fecha": "2026-11-30 12:40"
+   "fecha": "2026-11-30 12:40",
+   "nota": "Mirado el 30 de noviembre de 2026: hay dos codos a 41 m uno de otro -104 grados, que SI se avisa, y 55 grados, que no-, asi que lo que pide es un segundo aviso 41 m despues del primero. Los 55 grados estan por debajo del liston de 130. Ni la condicion de «avisar solo si llevas rato sin oir nada» lo arregla, porque el aviso de los 104 queda a 34 m. Preguntado al autor ese dia: dejarlo como esta."
   },
   {
    "ruta": "Trabakua, Zengotitagane, Iturzuri y Longa",
@@ -352,7 +353,7 @@
    "iPunto": 232,
    "desvioM": 9.0,
    "fecha": "2026-11-30 12:59",
-   "nota": "Ya de vuelta en la ruta, haciéndola al revés. Apretó el ✋ dos veces."
+   "nota": "Ya de vuelta en la ruta, haciéndola al revés. Apretó el ✋ dos veces. Mirado el 30 de noviembre de 2026: codos de 42 y 40 grados en 12 m (49 y 53 en 25 m) y ningun aviso a 90 m. Por debajo del liston de 130. Preguntado al autor ese dia: dejarlo como esta."
   }
  ]
 }
