@@ -162,7 +162,7 @@ final class NavigationMetrics {
         // porcentaje, desnivel y distancia». Va al final, para no mover el
         // «y N metros de desnivel» que lee la prueba.
         String texto = largo + " y " + Math.round(gain) + " metros de desnivel";
-        if (length > 0) texto += ", con una media del " + Math.round(100 * gain / length) + " por ciento";
+        if (length > 0) texto += ", con una pendiente media del " + Math.round(100 * gain / length) + " por ciento";
         return texto;
     }
 

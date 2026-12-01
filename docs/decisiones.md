@@ -2351,7 +2351,7 @@ y eso no se ha tocado.
 que decían lo contrario: «pasados 60 m del arranque ya no» y «volver lejos del
 inicio no recupera el aviso». Ahora, si estás **dentro de una subida que no has
 oído** y te quedan al menos 300 m y 30 m de desnivel, se dice **lo que queda**:
-«Subida en curso: quedan 4,1 kilómetros y 463 metros de desnivel, con una media
+«Subida en curso: quedan 4,1 kilómetros y 463 metros de desnivel, con una pendiente media
 del 11 por ciento». Una sola vez por subida (la clave es la misma que la del aviso
 del principio), en los dos sentidos, y no a menos de 300 m de la cima. «Empieza»
 sólo se dice cuando de verdad empieza.
@@ -2377,3 +2377,9 @@ subida entera (desnivel entre longitud), al final de la frase para no mover el
   kilómetros y 417 metros, 14 por ciento».
 
 Sin cambios en la página: el aviso vive en el servicio. **Pide APK nueva.**
+
+**Y se dice «pendiente»** (mismo día). El autor, al ver el aviso: «el porcentaje
+de pendiente». «Con una media del 11 por ciento» no decía de qué era la media,
+así que ahora es «con una pendiente media del 11 por ciento». Sigue siendo la
+de la subida entera (desnivel entre longitud). Si algún día quiere también la
+**máxima** o la del último tramo, es otro número y habría que calcularlo.
