@@ -21,7 +21,9 @@ if(!piezas.length){console.error('No hay piezas en src/js');process.exit(1)}
 const js=piezas.map(f=>fs.readFileSync(path.join(dir,f),'utf8')).join('').replace(/\n$/,'');
 const plantilla=fs.readFileSync(path.join(raiz,'src','nuevo.plantilla.html'),'utf8');
 if(!plantilla.includes('\n@@JS@@\n')){console.error('La plantilla no tiene la marca @@JS@@');process.exit(1)}
-const salida=plantilla.replace('\n@@JS@@\n',js);
+// Con una funcion: como cadena, replace() interpretaria «$&», «$$» y compania
+// que lleve el JavaScript (tests/construye.test.cjs).
+const salida=plantilla.replace('\n@@JS@@\n',()=>js);
 const destino=path.join(raiz,'nuevo.html');
 const antes=fs.existsSync(destino)?fs.readFileSync(destino,'utf8'):'';
 if(process.argv.includes('--comprueba')){
