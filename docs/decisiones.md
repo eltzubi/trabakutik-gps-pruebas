@@ -2392,3 +2392,34 @@ sin «con una pendiente media del N por ciento», ni en «Empieza una subida» n
 cuando ya estás dentro de la subida**, que era el fallo de verdad. Hay tres
 comprobaciones en `scripts/test-native-turns.py` que exigen que no salga
 porcentaje, para que no se cuele otra vez sin que nadie lo decida.
+
+## 1 de diciembre de 2026 · el «sobra» del giro a la izquierda era un aviso temprano
+
+El autor, con su captura delante (la herradura a la izquierda con «PRÓX. CRUCE 0 m»
+y el zigzag todavía por delante) y a propósito de su marca «aquí sobra» del
+30 de noviembre: «avisaba demasiado temprano, y cuando me avisó era por la curva
+que aparece más adelante a la izquierda, que andando eran muchos metros; el
+"gira ahora" quedaba bastante todavía». Y: «te dije "sobra giro a la izquierda"».
+
+**Medido, repitiendo su ruta `iturrizuri` a 1,2 m/s** con el código de antes de las
+dos correcciones del 30 de noviembre (la escalera andando y la herradura en su
+codo) y con el de hoy, y contando a cuántos metros del giro REAL decía «ahora»:
+
+| giro | antes | ahora |
+|---|---|---|
+| herradura a la derecha (codo km 2,749) | «ahora» a **47 m** (y «en 30 metros» a 61 m) | a **8 m** |
+| herradura a la izquierda (codo km 2,970) | «ahora» a **58 m**, y otra vez a **19 m** | una sola vez, a **7 m** |
+
+La izquierda **se decía dos veces** porque la ruta tenía dos entradas para el
+mismo giro, el principio de la ventana de detección (km 2,932) y el codo
+(km 2,970), a 38 m una de otra; ahora es una. Lo que él oyó como «sobra» era el
+primer «ahora», que sonaba 58 m antes de girar; y el «faltó» de después, en el
+codo, era que ese aviso se había dicho ya (o lo había tapado el guardián de los
+35 m). Son los dos arreglos del 30 de noviembre -la entrada y los suelos de la
+escalera, y la herradura anunciada en su codo-, y no hay nada más que arreglar
+por esa marca. El replay pinta «curva cerrada» donde la aplicación dice
+«herradura» (no le pasa el tipo), pero las distancias son las de producción.
+
+Esto sustituye a lo que se escribió antes, el mismo día, sobre esas tres marcas
+(«el trazado viejo está mal», retirado, y «la Z que no anduvo»): la geometría de
+la ruta vieja no cambia, pero la causa del «sobra» era el aviso temprano.
