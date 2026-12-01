@@ -711,7 +711,7 @@ async function setup(context) {
       return [pts[0].slice(0,2),pts.at(-1).slice(0,2)];
     }),[[43.2,-2.5],[43.015,-2.01]]);
     await opciones.close();
-    console.log('PASS Chromium: solo Senderismo, vista quieta al dibujar y alternativas que se pueden elegir o descartar');
+    console.log('PASS Chromium: solo Senderismo, un fix de GPS no recentra la vista del creador y alternativas que se pueden elegir o descartar');
     const oiz=await personal.newPage();
     const inicioOiz=[43.21008,-2.546398,418],cimaOiz=[43.227608,-2.591572,1025];
     const trackOiz=Array.from({length:80},(_,i)=>
@@ -1181,10 +1181,18 @@ async function setup(context) {
       // en Linux no es lo mismo que «rutas-mallabia»: buscandolo solo en
       // minusculas esta prueba se saltaba siempre, y por eso nadie vio que el
       // enganche fallaba al norte de la zona. Se mira con los dos nombres.
-      const caminos = ['Rutas-Mallabia', 'rutas-mallabia']
-        .map(n => path.join(root, '..', n, 'data', 'caminos-zona.json'))
-        .find(f => { try { fs.accessSync(f); return true; } catch (e) { return false; } });
+      // RUTAS_MALLABIA, si esta puesta, manda: es la ruta que la bateria dice que
+      // tiene los datos (CLAUDE.md). Si esta puesta y el fichero NO esta, no es
+      // «sin datos en esta maquina» sino una bateria mal montada, y se falla en
+      // vez de dar 15 bloques por 16 (revision del 1 de diciembre de 2026).
+      const candidatos = process.env.RUTAS_MALLABIA
+        ? [path.join(process.env.RUTAS_MALLABIA, 'data', 'caminos-zona.json')]
+        : ['Rutas-Mallabia', 'rutas-mallabia'].map(n => path.join(root, '..', n, 'data', 'caminos-zona.json'));
+      const caminos = candidatos.find(f => { try { fs.accessSync(f); return true; } catch (e) { return false; } });
       const hayRed = !!caminos;
+      if (!hayRed && process.env.RUTAS_MALLABIA) {
+        throw new Error('RUTAS_MALLABIA esta puesta (' + process.env.RUTAS_MALLABIA + ') pero no tiene data/caminos-zona.json: el bloque «sin Valhalla» no puede saltarse');
+      }
       if (!hayRed) {
         console.log('SALTADO: falta ../Rutas-Mallabia/data/caminos-zona.json');
       } else {
