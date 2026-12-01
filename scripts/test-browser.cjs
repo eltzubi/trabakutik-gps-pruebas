@@ -31,6 +31,8 @@ const server = http.createServer((req, res) => {
     res.writeHead(404).end();
   }
 });
+// El cuadrito «⋯» (sonido, mapa sin cobertura y zoom) se abre antes de tocar lo de dentro.
+const abreMas = async p => { if (!(await p.locator('#masPanel').isVisible())) await p.click('#masMandos'); };
 async function setup(context) {
   await context.addInitScript(() => {
     window.__native = {
@@ -212,13 +214,21 @@ async function setup(context) {
     // Controles utilizables incluso cuando la columna no cabe completa.
     for (const size of [{width:320,height:568},{width:568,height:320},{width:390,height:844}]) {
       await page.setViewportSize(size);
-      for (const id of ['eye','locate','orient','audioMode','plus','minus']) {
+      for (const id of ['eye','locate','orient','masMandos']) {
+        const box=await page.locator('#'+id).boundingBox();
+        assert(box.width>=48&&box.height>=48,'zona táctil de '+id);
+      }
+      await abreMas(page);
+      for (const id of ['audioMode','guardaMapa','plus','minus']) {
         const box=await page.locator('#'+id).boundingBox();
         assert(box.width>=48&&box.height>=48,'zona táctil de '+id);
       }
       await page.locator('#minus').scrollIntoViewIfNeeded();
       const last=await page.locator('#minus').boundingBox();
       assert(last.y>=0&&last.y+last.height<=size.height,'zoom accesible con poca altura');
+      await page.click('#masMandos');
+      assert(!(await page.locator('#masPanel').isVisible()),'«⋯» cierra el cuadrito');
+      assert((await page.locator('#sos').count())===1,'el SOS sigue en la página');
     }
     assert.deepEqual(await page.locator('#navActions > button').allTextContents(),['Mis rutas','Importar GPX o KML','Crear ruta']);
     await page.click('#savedRoutes');
@@ -342,6 +352,7 @@ async function setup(context) {
     for(const modo of ['voz','pitidos','silencio']){
       assert.equal(await page.locator('#audioMode').getAttribute('data-modo'),modo);
       audioDrawings.push(await page.locator('#audioIcon').innerHTML());
+      await abreMas(page);
       await page.click('#audioMode');
     }
     assert.equal(new Set(audioDrawings).size,3,'cada modo sonoro tiene su propio dibujo');
@@ -367,7 +378,7 @@ async function setup(context) {
     for(const width of [320,390,768,1280]){
       await page.setViewportSize({width,height:844});
       const gpsBox=await page.locator('#gpsState').boundingBox();
-      const toolsBox=await page.locator('.tools').boundingBox();
+      const toolsBox=await page.locator('.tools:not(.mas-panel):not(.sos-aparte)').boundingBox();
       assert(gpsBox.x>=0&&gpsBox.x+gpsBox.width<toolsBox.x,'estado GPS sin tapar mandos a '+width);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'sin desborde durante la guía');
       await page.screenshot({path:path.join(root,'.test-artifacts/gps-activo-'+width+'.png')});
@@ -571,14 +582,16 @@ async function setup(context) {
     await creator.goto(base+'nuevo.html');
     const compruebaZoom=async()=>{
       const z=await creator.evaluate(()=>window.__creator.map.getZoom());
+      await abreMas(creator);
       await creator.tap('#plus');
       assert.equal(await creator.evaluate(()=>window.__creator.map.getZoom()),z+1,'el + acerca el mapa');
+      await abreMas(creator);
       await creator.tap('#minus');
       assert.equal(await creator.evaluate(()=>window.__creator.map.getZoom()),z,'el − aleja el mapa');
     };
     await compruebaZoom();
-    assert.deepEqual(await creator.locator('.tools button').evaluateAll(botones=>botones.slice(-2).map(b=>b.id)),
-      ['plus','minus'],'el zoom va después de los demás mandos');
+    assert.deepEqual(await creator.locator('#masPanel button').evaluateAll(botones=>botones.slice(-2).map(b=>b.id)),
+      ['plus','minus'],'el zoom va después de los demás mandos del cuadrito');
     await creator.click('#crearDesdeRuta');
     await compruebaZoom();
     await creator.waitForFunction(()=>window.__creator&&window.__creator.redGps!==null);
@@ -1132,12 +1145,14 @@ async function setup(context) {
       await p.waitForFunction(() => !document.querySelector("#guardaMapa").disabled);
       // Con OpenStreetMap no se baja nada: su politica lo prohibe.
       await p.selectOption("#basemap", "osm");
+      await abreMas(p);
       await p.click("#guardaMapa");
       assert.match(await p.locator("#mapaTexto").textContent(), /no se puede guardar/);
       assert(await p.locator("#mapaBajar").isDisabled());
       // Con el IGN si, y dice cuantos trozos y cuantos megas.
       await p.click("#closeMapa");
       await p.selectOption("#basemap", "ign");
+      await abreMas(p);
       await p.click("#guardaMapa");
       const aviso = await p.locator("#mapaTexto").textContent();
       assert.match(aviso, /Se guardarán \d+ trozos de mapa IGN/);
@@ -1161,6 +1176,7 @@ async function setup(context) {
       await ctx.unroute(ign);
       await ctx.setOffline(true);
       await p.click("#closeMapa");
+      await abreMas(p);
       await p.click("#plus");
       await p.waitForFunction(
         () => document.querySelector('img.leaflet-tile-loaded[src*="ign.es"]'),

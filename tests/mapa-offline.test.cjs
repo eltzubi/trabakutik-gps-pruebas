@@ -97,3 +97,21 @@ test('Sin sitio en el teléfono se dice eso, no «mejor cobertura»',()=>{
  assert(aviso.indexOf('e.sinSitio)notice')<aviso.indexOf('e.fallos)notice'),
   'el de sin sitio va antes, que si no lo tapa el de los fallos');
 });
+
+// «⋯»: sonido, mapa sin cobertura y zoom van dentro de un cuadrito que se abre
+// con un botón y se cierra solo.
+test('muestraMas abre y cierra el cuadrito de mandos y lo cierra solo a los 6 s',()=>{
+ const {pieza,arranque10}=require('./pieza.cjs');
+ const relojes=[],borrados=[],attrs={},clases=new Set();
+ const nodos={masPanel:{hidden:true,addEventListener(){}},masMandos:{setAttribute:(k,v)=>{attrs[k]=v},classList:{toggle:(k,v)=>{v?clases.add(k):clases.delete(k)}}}};
+ const a=arranque10(nodos);
+ const c=pieza('10-aplicacion.js',{$:a.$,setTimeout:(f,ms)=>{relojes.push([f,ms]);return relojes.length},clearTimeout:id=>borrados.push(id)},a);
+ c.muestraMas(true);
+ assert.equal(nodos.masPanel.hidden,false);assert.equal(attrs['aria-expanded'],'true');assert(clases.has('abierto'));
+ assert.equal(relojes.length,1);assert.equal(relojes[0][1],6000);
+ // Tocar dentro lo renueva: el reloj anterior se borra y empieza otro.
+ c.muestraMas(true);assert.equal(borrados.length,1);assert.equal(relojes.length,2);
+ relojes[1][0]();
+ assert.equal(nodos.masPanel.hidden,true);assert.equal(attrs['aria-expanded'],'false');assert(!clases.has('abierto'));
+ c.muestraMas(true);c.muestraMas(false);assert.equal(nodos.masPanel.hidden,true);
+});

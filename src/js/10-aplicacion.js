@@ -30,10 +30,25 @@ $('locate').onclick=()=>{
  if(!position||watch===null)startGPS();
  window.trabakutikSyncNative?.();pintaMandos();
 };
+// «⋯»: el cuadrito de sonido, mapa y zoom. Se cierra a los 6 s, y tocar dentro lo
+// renueva (para dar varios toques al zoom). Tocar el mapa tambien lo cierra.
+const MAS_CIERRA_MS=6000;
+let masReloj=null;
+function muestraMas(abierto){
+ const p=$('masPanel'),b=$('masMandos');if(!p||!b)return;
+ p.hidden=!abierto;b.setAttribute('aria-expanded',String(abierto));b.classList.toggle('abierto',abierto);
+ if(masReloj){clearTimeout(masReloj);masReloj=null}
+ if(abierto)masReloj=setTimeout(()=>muestraMas(false),MAS_CIERRA_MS);
+}
+if($('masMandos')){
+ $('masMandos').onclick=()=>muestraMas($('masPanel').hidden);
+ $('masPanel').addEventListener('click',()=>muestraMas(true));
+ if(typeof map.on==='function')map.on('click',()=>muestraMas(false));
+}
 $('plus').onclick=()=>map.zoomIn(1,{animate:false});
 $('minus').onclick=()=>map.zoomOut(1,{animate:false});
 if(window.ResizeObserver){
- const columna=$('plus').closest('.tools'),panel=$('creadorDock');
+ const columna=$('eye').closest('.tools'),panel=$('creadorDock');
  const mideColumna=()=>{
   const mandos=columna.getBoundingClientRect(),creador=panel.getBoundingClientRect();
   const seCruzan=creador.width>0&&creador.right>mandos.left&&creador.left<mandos.right;
@@ -649,6 +664,6 @@ if($('closeSos'))$('closeSos').onclick=()=>$('sosDialog').classList.add('hidden'
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={ajustaCifras,compruebaBateria,pintaDespeja,actualizaDespeje,pintaBotonNavegar,reconciliaBotonera,recordingControls,pausaGrabacion,avisoDeCortes,confirmaParar,pideGasto,apagaGps,teselasDelMapa,urlTesela,cacheDeMapas,mapaGuardadoInfo,borraMapaGuardado,guardaMapaRuta,puntosDelMapa,pintaBotonMapa,pintaDialogoMapa,abreDialogoMapa,abreSos,pintaSos,bloquea,desbloquea,empiezaQuita,cancelaQuita};
+ module.exports={muestraMas,ajustaCifras,compruebaBateria,pintaDespeja,actualizaDespeje,pintaBotonNavegar,reconciliaBotonera,recordingControls,pausaGrabacion,avisoDeCortes,confirmaParar,pideGasto,apagaGps,teselasDelMapa,urlTesela,cacheDeMapas,mapaGuardadoInfo,borraMapaGuardado,guardaMapaRuta,puntosDelMapa,pintaBotonMapa,pintaDialogoMapa,abreDialogoMapa,abreSos,pintaSos,bloquea,desbloquea,empiezaQuita,cancelaQuita};
  Object.defineProperties(module.exports,{MAPA_Z_MIN:{get:()=>MAPA_Z_MIN,enumerable:true},MAPA_Z_MAX:{get:()=>MAPA_Z_MAX,enumerable:true},MAPA_MARGEN:{get:()=>MAPA_MARGEN,enumerable:true},CAPAS_GUARDABLES:{get:()=>CAPAS_GUARDABLES,enumerable:true},guiandoAntes:{get:()=>guiandoAntes,set:v=>{guiandoAntes=v},enumerable:true},pausado:{get:()=>pausado,set:v=>{pausado=v},enumerable:true},bajadaMapa:{get:()=>bajadaMapa,set:v=>{bajadaMapa=v},enumerable:true},bloqueada:{get:()=>bloqueada,enumerable:true}});
 }
