@@ -2232,7 +2232,7 @@ vocabulario conocido confunde en el monte por poca ganancia; la rotonda,
 Esto vive en el servicio (`fraseGiro`), así que pide APK nueva; la página
 lleva el mismo reparto para cuando habla ella.
 
-## 1 de diciembre de 2026 · la circular de Gerea, y un trazado viejo que está mal
+## 1 de diciembre de 2026 · la circular de Gerea revisada, y una corrección propia
 
 Revisada la ruta nueva **`gereaiturzuri`** («Trabakua – Cascadas de Gerea –
 Hayedo de Iturzuri – Bajada nueva a Gerea», 9,66 km, +516 m), publicada esa
@@ -2254,48 +2254,63 @@ madrugada. **No tiene errores:**
 - **Seis de las diez marcas ✋ del 30 de noviembre ya tienen aviso en esta
   ruta**, que es por donde el autor iba de verdad.
 
-### Pero el trazado viejo de `iturrizuri` está mal en el km 2,72-2,75
+### Lo que NO se puede afirmar del trazado viejo de `iturrizuri` (corregido ese mismo día)
 
-Ahí la línea publicada **dibuja 30,1 m para avanzar 9,9 m** y su rumbo se
-invierte 177° entre los 60 m de antes y los 60 de después. En ese mismo punto
-—a 1,4 m— **la grabación del autor cambia 33°** y la ruta nueva, 36°. Él
-anduvo 6,8 m para avanzar 6,7: pasó de largo. El saliente se queda dentro de
-un pasillo de 15 m del camino bueno, así que la ruta no se va a otro sitio: la
-línea zigzaguea.
+Aquí se escribió primero que el trazado de `iturrizuri` «está mal» en el
+km 2,72-2,75, con un saliente de unos 10 m, y que había que rehacerlo. **No se
+sostiene**, y se retira. Se vio al dibujar los dos recorridos a escala con el
+ORDEN en que el autor los anduvo, que es lo que las medidas anteriores no
+miraban: comparaban cada punto con su vecino más cercano, y eso no distingue
+una línea recorrida una vez de la misma línea recorrida ida y vuelta.
 
-De ese saliente sale la «Curva de herradura a la derecha» de 172°. **El
-«sobraba» del autor en el km 2,72 era exacto**, y por una razón que no se vio
-el día 30: ese giro no existe en el terreno. No falla la regla, fallan los
-datos de la ruta.
+Lo que sí está medido:
 
-Por eso **se quitó de `cruces-revisados.json` la entrada que se había escrito
-el 30 de noviembre** («iturrizuri ida km 2,749 → debía: herradura derecha»):
-estaba anclada a una marca cuya causa se había diagnosticado mal. El arreglo
-de ese día —anunciar la herradura en su codo— sigue siendo bueno, que está
-medido sobre 316 herraduras; lo que no vale es haber dado por resuelta esa
-marca con un aviso que no debería existir.
+- La ruta vieja hace en ese sitio una **Z de tres tramos**: llega hacia el
+  oeste, da la vuelta y va unos 100 m al este (puntos 158-166), y vuelve al
+  oeste (167-199). Los dos últimos tramos quedan a unos 12 m uno de otro y la
+  altura **sube en los dos** (664 → 673 → 680 m), que es lo que hace un
+  sendero en zigzag de verdad. Con el trazado tal y como está dibujado, la
+  herradura de 172° existe para quien lo siga.
+- La grabación del autor **no recorre esa Z**. El tramo con el que la ruta
+  vieja llega por el este (puntos 128-149) queda de media a 51 m de CUALQUIER
+  punto de sus 4.973 -hasta 78 m-: vino por otra línea, la que sigue la ruta
+  nueva, y se junta con la vieja en el vértice y en el tercer tramo.
+- Por eso sus marcas del día 30 («sobraba» en el 2,72, «faltó» en el 2,75) no
+  miden un error de datos: miden que anduvo por una línea que la ruta vieja
+  no dibuja.
+
+Las tres medidas que llevaron al error, para no repetirlas: «anduvo 6,8 m para
+avanzar 6,7» (dos puntos cualesquiera de su línea, sin mirar el orden), «el
+saliente es de unos 10 m» (una medida local; las patas de la Z son de 100 m) y
+«su rumbo se invierte 177° y en el terreno 33°» (el terreno de aquel punto no
+era el mismo camino).
+
+**No se sabe si esa Z existe en el terreno**; sólo el autor puede decirlo. La
+ruta nueva se llama «Bajada nueva a Gerea», o sea que es una línea distinta a
+propósito. Por eso `iturrizuri` **no se toca**, y se retira lo que aquí
+decía de rehacerla.
+
+La entrada de `cruces-revisados.json` quitada ese día sigue quitada, pero por
+otra razón: la anclaban dos marcas hechas por una línea que el navegador no
+tenía dibujada, y dos marcas contradictorias no fijan lo que debe decir en un
+cruce.
 
 ### Por qué no se puede barrer las 77 rutas buscando salientes
 
-El autor pidió medir cuántas rutas tienen salientes así. **No se puede desde
-los datos de la ruta**, y se intentó por dos caminos:
+El autor pidió medir cuántas rutas tienen salientes así. Se intentó por dos
+caminos y ninguno sirve:
 
-1. *La vuelta pasa por encima de la ida* (el criterio de `quitaPicos`, 3 y 6 m
-   de tolerancia): señala 3 y 7 herraduras de 305, pero al comprobarlas una a
-   una **son revueltas de verdad** — eso es justo lo que hace una herradura.
-2. *El rumbo se invierte entre los 60 m de antes y los de después*: en el caso
-   de `iturrizuri` da 177°, o sea «herradura buena», porque se está midiendo
-   la ruta que tiene el defecto. Ciego por construcción.
+1. *La vuelta pasa por encima de la ida* (el criterio de `quitaPicos`, con 3 y
+   6 m): señala 3 y 7 herraduras de 305, y al mirarlas una a una son revueltas
+   de verdad, que es justo lo que hace una herradura.
+2. *El rumbo se invierte entre los 60 m de antes y los de después*: da «herradura
+   de verdad» para todas, incluida la de `iturrizuri`, porque lo que mide es
+   la forma de la propia ruta.
 
-Para saber que una herradura es falsa hace falta **el terreno**, y el terreno
-sólo existe donde el autor ha grabado. Así que esto no se arregla con un
-barrido: se arregla cuando una grabación suya contradice a una ruta, como aquí.
+Para saber que una herradura sobra hace falta **el terreno**, y sólo existe
+donde el autor ha grabado, y aun así -como se ha visto- hay que mirar el
+orden y no sólo la cercanía.
 
-Y `quitaPicos` no lo cazaría aunque se aplicara a las rutas publicadas —hoy
-sólo corre en las de «Mis rutas», ver `03-rutas.js:342`—, porque exige una
-media vuelta **seca** de más de 170° en un solo punto y aquí el giro está
-repartido en cuatro.
-
-**Queda abierto:** el trazado de `iturrizuri` necesita rehacerse sin ese
-saliente. Es contenido de la web, no código, así que no se toca sin que lo
-diga el autor.
+Y `quitaPicos` sólo corre hoy en las rutas de «Mis rutas» (`03-rutas.js:342`),
+no en las publicadas. Eso es un hecho, pero **no hay ningún caso medido** en
+las publicadas que lo necesite.
