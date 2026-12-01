@@ -8151,7 +8151,9 @@ function pintaDialogoMapa(){
    ?'Ya tienes guardados '+info.teselas+' trozos de mapa, unos '
      +Math.max(1,Math.round(info.bytes/1048576))+' MB.'
    :'Ahora mismo no hay ningún mapa guardado.';
-  $('mapaBorrar').disabled=!info.teselas;
+  // Mientras se baja, no: cerrar el dialogo no para la descarga, y borrar la
+  // cache bajo los obreros que siguen guardando la deja a medias.
+  $('mapaBorrar').disabled=!info.teselas||!!bajadaMapa;
  });
 }
 function abreDialogoMapa(){pintaDialogoMapa();$('mapaDialog').classList.remove('hidden')}

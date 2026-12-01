@@ -128,3 +128,23 @@ test('Service worker: la descarga de la APK no se contesta con una copia guardad
  assert.notEqual(r&&r.cuerpo,'apk vieja','no se entrega la copia vieja');
  assert.equal(w.pedidas.length,0,'el worker no la pide ni la guarda por su cuenta');
 });
+
+// BORRAR EL MAPA GUARDADO NO SE PUEDE MIENTRAS SE ESTA BAJANDO (revision del 1 de
+// diciembre de 2026). Cerrar el dialogo no para la descarga; al reabrirlo,
+// pintaDialogoMapa volvia a habilitar «Borrar» y borraba la cache bajo los
+// obreros que seguian guardando teselas.
+test('El dialogo del mapa no habilita Borrar mientras hay una descarga en marcha',async()=>{
+ const html=fs.readFileSync(path.join(root,'nuevo.html'),'utf8');
+ const nodes=new Map();
+ const nodo=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',disabled:false,value:'ign',selectedOptions:[{text:'IGN'}]});return nodes.get(id)};
+ const c={$:nodo,puntosDelMapa:()=>[[0,0],[0,1]],teselasDelMapa:()=>[1,2,3],MAPA_Z_MIN:10,MAPA_Z_MAX:16,MAPA_MARGEN:1,
+  CAPAS_GUARDABLES:{ign:'IGN'},mapaGuardadoInfo:async()=>({teselas:5,bytes:2e6}),pintaBotonMapa(){},hayMapaGuardado:false,bajadaMapa:null};
+ vm.createContext(c);
+ vm.runInContext(html.slice(html.indexOf('function pintaDialogoMapa(){'),html.indexOf('function abreDialogoMapa(){')),c);
+ c.bajadaMapa={hechas:3,fallos:0,total:100};
+ c.pintaDialogoMapa();await new Promise(r=>setImmediate(r));
+ assert.equal(nodo('mapaBorrar').disabled,true,'descargando: no se puede borrar');
+ c.bajadaMapa=null;
+ c.pintaDialogoMapa();await new Promise(r=>setImmediate(r));
+ assert.equal(nodo('mapaBorrar').disabled,false,'sin descarga y con mapa guardado: se puede');
+});
