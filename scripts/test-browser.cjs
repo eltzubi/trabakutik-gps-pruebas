@@ -223,7 +223,8 @@ async function setup(context) {
         const box=await page.locator('#'+id).boundingBox();
         assert(box.width>=48&&box.height>=48,'zona táctil de '+id);
       }
-      await page.locator('#minus').scrollIntoViewIfNeeded();
+      // Sin scrollIntoView: el cuadrito ya no va en una columna que desplace, y
+      // desplazar #map (overflow oculto) descolocaba el resto de la prueba.
       const last=await page.locator('#minus').boundingBox();
       assert(last.y>=0&&last.y+last.height<=size.height,'zoom accesible con poca altura');
       await page.click('#masMandos');
