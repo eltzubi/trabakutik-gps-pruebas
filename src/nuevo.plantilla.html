@@ -549,9 +549,21 @@ body.creating-route #plannerStatus:not(.hidden){display:block;position:absolute;
 #elevationPanel.navigation-profile.profile-empty:not(.collapsed){height:92px}
 #elevationPanel.navigation-profile.profile-empty .elevation-stats{display:none}
 #elevationPanel.navigation-profile.profile-empty:not(.collapsed) .elevation-foot{display:flex;line-height:1.4}
+/* Perfil limpio: tres cifras grandes con su etiqueta encima y el trazo por pendiente. */
+#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty){height:158px}
+#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) #elevationSvg{height:62px;margin-top:3px}
+#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:4px;font-size:10px;font-weight:700;line-height:1.1;margin-top:1px;font-variant-numeric:tabular-nums}
+#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats b{font-size:19px;font-weight:800;letter-spacing:-.01em}
+#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats small{font-size:10px;font-weight:600;opacity:.85}
+#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats span{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;min-width:0}
+#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats span::before{display:block;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7fa3b6;margin-bottom:1px}
+#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats span:nth-child(1)::before{content:"Distancia"}
+#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats span:nth-child(2)::before{content:"Subida"}
+#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats span:nth-child(3)::before{content:"Bajada"}
 @media(max-height:650px){
- #elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty){height:112px}
+ #elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty){height:140px}
  #elevationPanel.navigation-profile #elevationSvg{height:37px}
+ #elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) #elevationSvg{height:40px}
 }
 /* Zonas táctiles amplias sin agrandar los iconos. */
 .tools button,body.creating-route .tools button{width:48px;height:48px}
@@ -826,7 +838,7 @@ body.creating-route:has(#creaFuente:not([hidden])){--crea-extra:98px}
 <section id="elevationPanel" class="elevation-panel hidden" aria-label="Perfil de elevación">
  <div class="elevation-head"><strong id="elevationTitle">PERFIL DE ALTURA</strong><span id="elevationSlope">Marca dos puntos</span><button id="toggleProfile" type="button" aria-label="Plegar perfil" aria-controls="elevationSvg" aria-expanded="true">⌄</button></div>
  <div class="elevation-stats"><span id="profileDistance">0,00 km</span><span id="profileGain">↑ 0 m</span><span id="profileLoss">↓ 0 m</span></div>
- <svg id="elevationSvg" role="img" aria-label="Perfil de subidas y bajadas" viewBox="0 0 800 120" preserveAspectRatio="none"><path id="elevationFill" fill="#38bdf81c"/><path id="elevationPath" fill="none" stroke="#4de1ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle id="elevationEnd" r="5" fill="#a6f3ff" stroke="#0b1c29" stroke-width="2" cx="0" cy="99"/></svg>
+ <svg id="elevationSvg" role="img" aria-label="Perfil de subidas y bajadas" viewBox="0 0 800 120" preserveAspectRatio="none"><path id="elevationFill" fill="#38bdf81c"/><path id="elevationPath" fill="none" stroke="#4de1ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><g id="elevationPend"></g><circle id="elevationEnd" r="5" fill="#a6f3ff" stroke="#0b1c29" stroke-width="2" cx="0" cy="99"/></svg>
  <div class="elevation-foot"><span id="profileLow">Altura pendiente</span><span id="profileHigh">—</span></div>
  <div class="crea-resumen"><span id="creaTiempo">—</span><span id="creaEsfuerzo"></span></div>
  <a id="creaFuente" target="_blank" rel="noopener" hidden></a>

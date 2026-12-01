@@ -142,3 +142,47 @@ test('El servicio recibe alturas alineadas sin cambiar la geometría ni los índ
  c.routePoints=[[1,0],[1,.001]];
  assert.equal(c.run('nativeRouteJson()'),'[[1,0,null],[1,0.001,null]]');
 });
+
+// Perfil limpio: el trazo se colorea por la pendiente de cada tramo.
+const {pieza}=require('./pieza.cjs');
+function colores(){
+ const {colorPendiente,tramosPendiente}=pieza('05-creador-tramos.js');
+ return {colorPendiente,tramosPendiente};
+}
+test('colorPendiente: llano, subida y bajada tienen colores distintos y la subida se enciende con la cuesta',()=>{
+ const {colorPendiente:c}=colores();
+ assert.equal(c(0),c(2.9));assert.equal(c(0),c(-2.9));
+ assert.notEqual(c(0),c(5));assert.notEqual(c(0),c(-5));assert.notEqual(c(5),c(-5));
+ assert.notEqual(c(5),c(10));assert.notEqual(c(10),c(20));
+ assert.equal(c(NaN),c(0));
+});
+test('tramosPendiente junta tramos seguidos del mismo color y no se come puntos',()=>{
+ const {tramosPendiente:t}=colores();
+ const s=[];for(let i=0;i<=10;i++)s.push({d:i*50,h:i<=5?100:100+(i-5)*10});
+ const runs=t(s);
+ assert(runs.length>=2);
+ assert.equal(runs[0].pts[0][0],0);assert.equal(runs.at(-1).pts.at(-1)[0],500);
+ for(let i=1;i<runs.length;i++)assert.deepEqual(runs[i].pts[0],runs[i-1].pts.at(-1));
+ assert(runs.every((r,i)=>!i||r.c!==runs[i-1].c));
+});
+test('tramosPendiente con huecos sin altura no revienta',()=>{
+ const {tramosPendiente:t}=colores();
+ assert.deepEqual(t([{d:0,h:null},{d:10,h:null}]),[]);
+ assert.doesNotThrow(()=>t([{d:0,h:1},{d:50,h:null},{d:100,h:3}]));
+});
+test('en navegación se pinta la pendiente; en el creador no',()=>{
+ const c=fixture();c.updateElevation();
+ assert.match(c.$('elevationPend').innerHTML||'', /<path/);
+ const k=fixture();k.mode='create';k.drawPoints=k.routePoints;k.updateElevation();
+ assert.equal(k.$('elevationPend').innerHTML||'','');
+});
+test('adornaCifras envuelve el número sin cambiar el texto, y no toca un DOM de mentira',()=>{
+ const {adornaCifras}=pieza('05-creador-tramos.js');
+ const hijos=[];
+ globalThis.document={createElement:t=>({t,textContent:'',className:''})};
+ const el={textContent:'↑ 340 m aprox.',replaceChildren(...h){hijos.push(...h)}};
+ adornaCifras(el);
+ assert.deepEqual(hijos.map(h=>h.t+':'+h.textContent),['small:↑ ','b:340','small: m aprox.']);
+ const falso={textContent:'↑ 340 m'};adornaCifras(falso);assert.equal(falso.textContent,'↑ 340 m');
+ delete globalThis.document;
+});

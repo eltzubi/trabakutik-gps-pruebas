@@ -796,6 +796,39 @@ $('elevationPanel').querySelector('.elevation-head').addEventListener('click',e=
  if(!e.target.closest('button'))$('toggleProfile').click();
 });
 }
+// PERFIL LIMPIO: el trazo cambia de color con la pendiente de cada tramo
+// (llano, subida en tres grados, bajada). La pendiente se mide en una ventana
+// de ±75 m para que el ruido de un punto suelto no pinte rayas.
+function colorPendiente(p){
+ if(!Number.isFinite(p)||Math.abs(p)<3)return '#7fd3e6';
+ if(p<0)return '#5aa9ff';
+ return p>=15?'#ff5a4d':p>=8?'#ff8a3d':'#ffc266';
+}
+function tramosPendiente(samples,ventana=75){
+ const k=[];for(const s of samples)if(s.h!==null&&Number.isFinite(s.h))k.push(s);
+ const runs=[];let lo=0,hi=0;
+ for(let i=0;i<k.length-1;i++){
+  while(k[lo].d<k[i].d-ventana)lo++;
+  if(hi<i)hi=i;
+  while(hi+1<k.length&&k[hi+1].d<=k[i].d+ventana)hi++;
+  const a=k[lo],b=k[Math.max(hi,i+1)],span=b.d-a.d;
+  const c=colorPendiente(span>0?(b.h-a.h)/span*100:0);
+  const seg=[[k[i].d,k[i].h],[k[i+1].d,k[i+1].h]];
+  const last=runs[runs.length-1];
+  if(last&&last.c===c)last.pts.push(seg[1]);else runs.push({c,pts:seg});
+ }
+ return runs;
+}
+// Cifra grande y unidad pequeña: el texto no cambia (textContent igual), solo
+// se envuelve el número en <b> y el resto en <small>. Sin DOM de verdad, nada.
+function adornaCifras(el){
+ if(!el||typeof el.replaceChildren!=='function')return;
+ const m=/^(\D*?)(\d[\d.,]*)(.*)$/.exec(el.textContent);
+ if(!m)return;
+ const peque=(t,c)=>{const e=document.createElement('small');e.textContent=t;if(c)e.className=c;return e};
+ const b=document.createElement('b');b.textContent=m[2];
+ el.replaceChildren(...(m[1]?[peque(m[1],'sig')]:[]),b,peque(m[3]));
+}
 function updateElevation(){
  const panel=$('elevationPanel');
  if(!panel)return;
@@ -817,6 +850,7 @@ function updateElevation(){
  panel.classList.toggle('profile-distance-only',pts.length>=2&&available.length<2);
  if(pts.length<2||available.length<2){
   $('elevationPath').setAttribute('d','');$('elevationFill').setAttribute('d','');
+  $('elevationPend').innerHTML='';
   $('elevationEnd').style.display='none';
   const total=pts.reduce((sum,p,i)=>sum+(i?dist(pts[i-1],p):0),0);
   $('profileDistance').textContent=profileDistanceText(total,creating);$('profileGain').textContent='↑ —';$('profileLoss').textContent='↓ —';
@@ -884,11 +918,13 @@ function updateElevation(){
  const line=samples.map(p=>{if(p.h===null){continuar=false;return ''}const cmd=continuar?'L':'M';continuar=true;return cmd+x(p.d).toFixed(2)+' '+y(p.h).toFixed(2)}).join(' ');
  $('elevationPath').setAttribute('d',line);
  $('elevationFill').setAttribute('d',available.length<pts.length?'':line+' L'+coords[coords.length-1][0].toFixed(2)+' '+bottom+' L'+coords[0][0].toFixed(2)+' '+bottom+' Z');
+ $('elevationPend').innerHTML=creating?'':tramosPendiente(samples).map(r=>'<path d="M'+r.pts.map(q=>x(q[0]).toFixed(1)+' '+y(q[1]).toFixed(1)).join(' L')+'" fill="none" stroke="'+r.c+'" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>').join('');
  $('elevationEnd').style.display='';
  $('elevationEnd').setAttribute('cx',coords[coords.length-1][0]);$('elevationEnd').setAttribute('cy',coords[coords.length-1][1]);
  $('profileDistance').textContent=profileDistanceText(travelled,creating);
  $('profileGain').textContent=creating&&!desnivelCalculable?'↑ —':'↑ '+Math.round(up)+' m'+(creating?'':' aprox.');
  $('profileLoss').textContent=creating&&!desnivelCalculable?'↓ —':'↓ '+Math.round(down)+' m'+(creating?'':' aprox.');
+ if(!creating)for(const id of ['profileDistance','profileGain','profileLoss'])adornaCifras($(id));
  $('profileLow').textContent=(available.length<pts.length?'Alturas incompletas · ':'Mín. ')+Math.round(hMin)+' m';
  $('profileHigh').textContent='Máx. '+Math.round(hMax)+' m';
  if(!creating){
@@ -1106,4 +1142,4 @@ if(typeof map!=='undefined')map.on('click',e=>{
  else notice((segment.manual?'Tramo manual en recta · ':'Punto añadido · ')+(drawPoints.reduce((v,p,i)=>i?v+metros(drawPoints[i-1],p):0,0)/1000).toFixed(2)+' km · Guardar GPX cuando quieras');
 });
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports)module.exports={mismaCalzada,rumboDeCalzada,cargaRotondas,esperaRotondas,ofreceRectaTrasFallo,rotondasPorLaDerecha,rotondasDelCreador,letraPunto,tiempoMIDE,esfuerzoAndando,pendienteBloque,rampaUltimoTramo,textoEsfuerzo,textoMetros,textoHoras,pintaCreaResumen,porQueNoHayCamino,planLocalMapa,respuestaMapaGps,solicitaMapaGps,pideMapaGps,interpolaMapaGps,muestrasAlturaGps,aplicaMapaGps,anadeTramoMapa,cierraEnElInicio,uneEnRectaMapa,planificaTramoMapa,planificaMapaGps,metros,expireNavigationMetrics,paintNavigationMetrics,navigationProfilePoints,profileDistanceText,loadProfileHeights,updateElevation,updateDraw};
+if(typeof module==='object'&&module&&module.exports)module.exports={adornaCifras,colorPendiente,tramosPendiente,mismaCalzada,rumboDeCalzada,cargaRotondas,esperaRotondas,ofreceRectaTrasFallo,rotondasPorLaDerecha,rotondasDelCreador,letraPunto,tiempoMIDE,esfuerzoAndando,pendienteBloque,rampaUltimoTramo,textoEsfuerzo,textoMetros,textoHoras,pintaCreaResumen,porQueNoHayCamino,planLocalMapa,respuestaMapaGps,solicitaMapaGps,pideMapaGps,interpolaMapaGps,muestrasAlturaGps,aplicaMapaGps,anadeTramoMapa,cierraEnElInicio,uneEnRectaMapa,planificaTramoMapa,planificaMapaGps,metros,expireNavigationMetrics,paintNavigationMetrics,navigationProfilePoints,profileDistanceText,loadProfileHeights,updateElevation,updateDraw};
