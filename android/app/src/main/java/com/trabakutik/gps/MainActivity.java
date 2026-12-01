@@ -408,6 +408,29 @@ public class MainActivity extends Activity {
    }
   });
  }
+ // La voz propia de la actividad: dice «Voz activada» cuando no hay servicio
+ // (ver setAudioModo). Va aqui y no en el puente para que onDestroy la libere.
+ private android.speech.tts.TextToSpeech vozPrueba;private boolean vozPruebaLista=false,vozPruebaPide=false;
+ private void hablaPrueba(boolean hablar){
+  if(!hablar){vozPruebaPide=false;try{if(vozPrueba!=null)vozPrueba.stop();}catch(Exception ignored){}return;}
+  try{
+   if(vozPrueba==null){
+    vozPruebaPide=true;
+    vozPrueba=new android.speech.tts.TextToSpeech(this,estado->{
+     if(estado!=android.speech.tts.TextToSpeech.SUCCESS)return;
+     try{vozPrueba.setLanguage(new java.util.Locale("es","ES"));}catch(Exception ignored){}
+     vozPruebaLista=true;
+     if(vozPruebaPide){vozPruebaPide=false;try{vozPrueba.speak("Voz activada",android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,"voz-activada");}catch(Exception ignored){}}
+    });
+   }else if(vozPruebaLista)vozPrueba.speak("Voz activada",android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,"voz-activada");
+   else vozPruebaPide=true;
+  }catch(Exception ignored){}
+ }
+
+ @Override protected void onDestroy(){
+  try{if(vozPrueba!=null){vozPrueba.stop();vozPrueba.shutdown();vozPrueba=null;}}catch(Exception ignored){}
+  super.onDestroy();
+ }
  public class RouteBridge{
   /** Un GPX, un KML o el zip de todas las rutas, con el nombre que le pone la
    *  ficha. Llega del clic que intercepta el JavaScript de onPageFinished. */
@@ -572,10 +595,19 @@ public class MainActivity extends Activity {
   @JavascriptInterface public void setAudioModo(String modo){
    if(!"voz".equals(modo)&&!"pitidos".equals(modo)&&!"silencio".equals(modo))return;
    getSharedPreferences("tracking_live",MODE_PRIVATE).edit().putString("audioModo",modo).apply();
-   if(!TrackingService.ACTIVO)return;
+   if(!TrackingService.ACTIVO){
+    // SIN SERVICIO (mirando el mapa, sin empezar) nadie decia «Voz activada»:
+    // la pagina lo intentaba con la voz del navegador integrado, que en el
+    // WebView no suele existir. Lo dice la propia actividad.
+    final boolean voz="voz".equals(modo);
+    runOnUiThread(()->hablaPrueba(voz));
+    return;
+   }
    try{startService(new Intent(MainActivity.this,TrackingService.class).setAction("AUDIO").putExtra("modo",modo).putExtra("probar",true));}
    catch(Exception ignored){}
   }
+  // La pagina pregunta esto para no hablar ella tambien (se oiria doble).
+  @JavascriptInterface public boolean vozPropia(){return true;}
   @JavascriptInterface public void shareSos(){runOnUiThread(()->{
    if(!showingGps||web==null||appEnSegundoPlano||isFinishing()||isDestroyed())return;
    android.net.Uri page=android.net.Uri.parse(web.getUrl()==null?"":web.getUrl());

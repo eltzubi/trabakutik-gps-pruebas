@@ -661,11 +661,14 @@ function vuelveElGps(){
  sinGpsAvisado=false;
  hablar('Señal GPS recuperada');
 }
+function vozPropiaApp(){try{return !!window.TrabakutikAndroid?.vozPropia?.()}catch(e){return false}}
 function conmutaModoAudio(){
  audioModo=audioModo==='voz'?'pitidos':audioModo==='pitidos'?'silencio':'voz';
  try{localStorage.setItem('trabakutik-audio-modo',audioModo)}catch(e){}
  pintaModoAudio();avisaModoAudioNativo();notice('Avisos sonoros: '+(audioModo==='voz'?'voz y pitidos':audioModo==='pitidos'?'solo pitidos':'silencio'));
- if(audioModo==='voz')hablar('Voz activada');
+ // Si la aplicacion tiene voz propia, el «Voz activada» lo dice ella (con o sin
+ // servicio); si la pagina tambien hablara, se oiria doble.
+ if(audioModo==='voz'){if(!vozPropiaApp())hablar('Voz activada')}
  else callaYa(audioModo==='silencio');
 }
 function getAudio(){try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})}catch(e){}}

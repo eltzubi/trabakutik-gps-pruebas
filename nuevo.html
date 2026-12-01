@@ -644,7 +644,7 @@ body .info .ff b small{font-size:.45em;font-weight:600;color:#9fb8c6;margin-left
 .tools.mas-panel[hidden]{display:none}
 /* El mapa no se desplaza nunca por programa (foco, scrollIntoView): su rotacion es mas ancha que la pantalla y un desplazamiento movia toda la interfaz. */
 #map{overflow:clip!important}
-.tools.sos-aparte{right:auto;left:10px;top:55%}
+.tools.sos-aparte{left:auto;right:10px;top:max(55%,232px)}
 .tools.sos-aparte #sos{background:linear-gradient(180deg,#f0394f,#c4182e)!important;border-color:#ff8a98!important;color:#fff!important;box-shadow:0 0 14px #f0394f80!important;text-shadow:0 1px 2px #5008}
 .tools.sos-aparte .tool-stack{border-color:#ff6b7d;background:#4a0f18}
 #eye{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
@@ -4673,11 +4673,14 @@ function vuelveElGps(){
  sinGpsAvisado=false;
  hablar('Señal GPS recuperada');
 }
+function vozPropiaApp(){try{return !!window.TrabakutikAndroid?.vozPropia?.()}catch(e){return false}}
 function conmutaModoAudio(){
  audioModo=audioModo==='voz'?'pitidos':audioModo==='pitidos'?'silencio':'voz';
  try{localStorage.setItem('trabakutik-audio-modo',audioModo)}catch(e){}
  pintaModoAudio();avisaModoAudioNativo();notice('Avisos sonoros: '+(audioModo==='voz'?'voz y pitidos':audioModo==='pitidos'?'solo pitidos':'silencio'));
- if(audioModo==='voz')hablar('Voz activada');
+ // Si la aplicacion tiene voz propia, el «Voz activada» lo dice ella (con o sin
+ // servicio); si la pagina tambien hablara, se oiria doble.
+ if(audioModo==='voz'){if(!vozPropiaApp())hablar('Voz activada')}
  else callaYa(audioModo==='silencio');
 }
 function getAudio(){try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})}catch(e){}}

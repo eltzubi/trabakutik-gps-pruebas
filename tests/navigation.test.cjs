@@ -256,7 +256,7 @@ test('Poner silencio calla en el acto: la frase y los pitidos ya lanzados',()=>{
  vm.createContext(c);
  // conmutaModoAudio esta ANTES que los pitidos en el fichero, asi que son
  // dos trozos distintos y en este orden.
- vm.runInContext(source('function conmutaModoAudio(){','function getAudio('),c);
+ vm.runInContext(source('function vozPropiaApp(){','function getAudio('),c);
  vm.runInContext(source('let pitidosEnCurso=[];','function closestMeters('),c);
 
  // Suenan tres pitidos y, con «voz», se habla.
@@ -283,6 +283,20 @@ test('Poner silencio calla en el acto: la frase y los pitidos ya lanzados',()=>{
  c.conmutaModoAudio();
  assert.equal(c.audioModo,'voz');
  assert.equal(dicho,1);
+});
+test('«Voz activada»: si la aplicación tiene voz propia la dice ella y la página calla (no se oye doble); sin ella, habla la página',()=>{
+ for(const [propia,esperado] of [[true,0],[false,1]]){
+  let dicho=0;
+  const c={audioModo:'silencio',audio:null,
+   window:{speechSynthesis:{cancel(){}},TrabakutikAndroid:propia?{vozPropia:()=>true}:undefined},
+   localStorage:{setItem(){}},notice(){},pintaModoAudio(){},avisaModoAudioNativo(){},callaYa(){},hablar(){dicho++}};
+  c.window.window=c.window;
+  vm.createContext(c);
+  vm.runInContext(source('function vozPropiaApp(){','function getAudio('),c);
+  c.conmutaModoAudio();
+  assert.equal(c.audioModo,'voz');
+  assert.equal(dicho,esperado,propia?'con voz propia la página no habla':'sin voz propia habla la página');
+ }
 });
 // Reflejada norte-sur: lo que giraba a la izquierda gira a la derecha.
 const espejo=pts=>pts.map(([la,lo])=>[2*43.2-la,lo]);

@@ -230,6 +230,10 @@ async function setup(context) {
       await page.click('#masMandos');
       assert(!(await page.locator('#masPanel').isVisible()),'«⋯» cierra el cuadrito');
       assert((await page.locator('#sos').count())===1,'el SOS sigue en la página');
+      await page.evaluate(()=>{document.getElementById('sos').hidden=false});
+      const colu=await page.locator('.tools:not(.mas-panel):not(.sos-aparte)').boundingBox(),sosb=await page.locator('#sos').boundingBox();
+      assert(sosb.y>=colu.y+colu.height+8,'el SOS va a la derecha, separado en altura de la columna: '+JSON.stringify([size,colu,sosb]));
+      assert(sosb.x+sosb.width<=size.width,'el SOS cabe en pantalla');
     }
     assert.deepEqual(await page.locator('#navActions > button').allTextContents(),['Mis rutas','Importar GPX o KML','Crear ruta']);
     await page.click('#savedRoutes');
