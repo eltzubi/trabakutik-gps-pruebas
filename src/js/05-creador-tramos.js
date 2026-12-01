@@ -461,7 +461,11 @@ let manoLayers=[];
 let tramoSinCamino=null;
 function uneEnRectaMapa(){
  if(!tramoSinCamino)return;
- const [desde,hasta]=tramoSinCamino;tramoSinCamino=null;
+ const [desde,hasta,ancla]=tramoSinCamino;tramoSinCamino=null;
+ // SOLO DESDE EL ANCLA QUE FALLO (revision del 1 de diciembre de 2026). Si tras
+ // el fallo se ha deshecho o cambiado el trazado, la recta saldria de otro
+ // punto hacia el que fallo, con su aviso y todo: se descarta la oferta.
+ if((anclasGps.length?anclasGps[anclasGps.length-1]:null)!==ancla){estadoMapaGps('');return}
  if(!anclasGps.length){
   const ini=nodoManualGps(desde[0],desde[1]);
   anclasGps.push(ini);tramosGps.push([ini]);
@@ -520,7 +524,7 @@ async function planificaTramoMapa(desde,hasta){
    // Solo se ofrece trazarlo a mano cuando SABEMOS que no hay camino: con
    // los caminos de la zona ya bajados. Si todavia no estan, lo que toca es
    // esperar unos segundos, no ponerse a dibujar rectas.
-   tramoSinCamino=ofreceRectaTrasFallo(e,!!redOsm)?[desde,hasta]:null;
+   tramoSinCamino=ofreceRectaTrasFallo(e,!!redOsm)?[desde,hasta,anclasGps.length?anclasGps[anclasGps.length-1]:null]:null;
    estadoMapaGps(e.calzadaDudosa?e.message:porQueNoHayCamino(e),!!tramoSinCamino);
   }
  }finally{

@@ -394,6 +394,20 @@ test('sin camino se ofrece unir en recta, y solo entonces',async()=>{
  c.uneEnRectaMapa();
  assert.equal(c.state().anchors.length,2,'no se puede unir dos veces el mismo tramo');
 });
+// LA RECTA SOLO SE UNE DESDE EL ANCLA QUE FALLO (revision del 1 de diciembre de
+// 2026). Si tras el fallo se deshacia el ultimo punto, el boton seguia ahi y la
+// recta salia del ancla de ANTES hacia el punto que fallo, tramo y aviso incluidos.
+test('unir en recta no sirve si el trazado cambio despues del fallo',async()=>{
+ const c=creatorContext();
+ c.fetch=async()=>({ok:false,status:400,json:async()=>({error_code:171,error:'No suitable edges near location'})});
+ const a=c.nodoManualGps(43,-2),b=c.nodoManualGps(43.003,-2);
+ assert(a!==b);
+ c.draft([a,b],[[a],[a,b]]);
+ await c.planificaTramoMapa([43.003,-2],[43.006,-2]);      // falla desde b
+ c.draft([a],[[a]]);                                        // «Deshacer»: b ya no esta
+ c.uneEnRectaMapa();
+ assert.equal(c.state().anchors.length,1,'no se mete un tramo desde un ancla que no es la que fallo');
+});
 // Y EN UNA CALZADA SEPARADA TAMBIEN HAY SALIDA (23 nov 2026). En la N-634 de
 // Areitiogana el planificador no sabe en que calzada estas, dice «el punto
 // anterior esta en otra calzada» y antes no quedaba mas remedio que ir dando
