@@ -89,3 +89,29 @@ test('La hoja describe el envío de SOS según la capacidad de la APK',()=>{
   assert.equal(textos.includes('Si no respondes en 30 s'),envioManual!==true);
  }
 });
+
+// EL FOCO NO SE PIERDE AL REPINTAR LA HOJA (revision del 1 de diciembre de 2026).
+// pintaSos vacia y rehace toda la hoja: con teclado o TalkBack, al activar el
+// interruptor de «Aviso de caída» el foco caia al cuerpo de la pagina y habia
+// que recorrer la hoja desde el principio. Ahora vuelve al mismo control.
+test('Al activar un control de la hoja SOS, el foco vuelve al mismo control',()=>{
+ const doc={activeElement:null,createElement:tag=>{
+  const n=el(tag);
+  n.focus=function(){doc.activeElement=this};
+  n.getAttribute=function(k){return this.attrs[k]??null};
+  n.querySelectorAll=function(){return todos(this).filter(x=>x.tag==='button'||x.tag==='input')};
+  n.contains=function(x){return todos(this).includes(x)};
+  return n}};
+ const mk=t=>doc.createElement(t);
+ const nodos={sosDialog:mk('div'),sosCuerpo:mk('div'),closeSos:mk('button')};
+ let activo=true;
+ const app={shareSos(){},getSosConfig:()=>cfg({activo}),setFallDetection:v=>{activo=v},removeSosContact(){},pickSosContact(){},
+  addSosContact:()=>true,requestSmsPermission(){},testFall(){}};
+ const c=pieza('10-aplicacion.js',{window:{TrabakutikAndroid:app},document:doc,$:id=>nodos[id],confirm:()=>true,prompt:()=>null,alert:()=>{}},arranque10());
+ c.abreSos();
+ const viejo=todos(nodos.sosCuerpo).find(x=>x.type==='checkbox');
+ viejo.focus();viejo.checked=false;viejo.onchange();
+ const nuevo=todos(nodos.sosCuerpo).find(x=>x.type==='checkbox');
+ assert.notEqual(nuevo,viejo,'la hoja se ha rehecho');
+ assert.equal(doc.activeElement,nuevo,'el foco esta en el interruptor nuevo, no se ha perdido');
+});

@@ -8207,7 +8207,18 @@ function abreSos(){
  if(!app||typeof app.getSosConfig!=='function'||!$('sosDialog')||!$('sosCuerpo')){app?.shareSos?.();return}
  $('sosDialog').classList.remove('hidden');pintaSos();
 }
+// Repintar rehace toda la hoja, y con ella el control que tenia el foco: con
+// teclado o TalkBack el foco caia al cuerpo de la pagina. Se recuerda cual era
+// (por su etiqueta o su texto) y se devuelve al nuevo.
 function pintaSos(){
+ const caja=$('sosCuerpo');
+ const activo=caja&&typeof document!=='undefined'&&document.activeElement&&caja.contains&&caja.contains(document.activeElement)?document.activeElement:null;
+ const marca=activo?(activo.getAttribute('aria-label')||activo.textContent||''):'';
+ pintaSosHoja();
+ if(marca&&caja.querySelectorAll)for(const n of caja.querySelectorAll('button,input'))
+  if((n.getAttribute('aria-label')||n.textContent||'')===marca){n.focus();break}
+}
+function pintaSosHoja(){
  const app=window.TrabakutikAndroid,caja=$('sosCuerpo');if(!caja||!app?.getSosConfig)return;
  let c;try{c=JSON.parse(app.getSosConfig())}catch(e){return}
  const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
