@@ -431,7 +431,13 @@ public class NativeTurnsTest {
   NavigationMetrics cima=new NavigationMetrics();
   cima.configure(puerto,Collections.emptyList());
   require(cima.nextNotice(cima.total(),1,12)==null,"nada una vez en la cima");
-  require(cima.nextNotice(1900,1)==null,"a 100 m de la cima ya no merece un aviso");
+  // Con menos de 300 m tambien se dice lo que queda (lo pidio el autor), hasta 100 m.
+  NavigationMetrics cerca=new NavigationMetrics();
+  cerca.configure(puerto,Collections.emptyList());
+  NavigationMetrics.Notice nc150=cerca.nextNotice(1850,1);
+  require(nc150!=null&&nc150.text().startsWith("Subida en curso: quedan 150 metros y "),
+    "con 150 m por delante se dice lo que queda: "+(nc150==null?"nada":nc150.text()));
+  require(cima.nextNotice(1950,1)==null,"a 50 m de la cima ya no merece un aviso");
   // Dentro de una subida, en los dos sentidos, y con lo que queda de verdad:
   // 500 m y unos 90 de desnivel (18%).
   for(int dir:new int[]{1,-1}){

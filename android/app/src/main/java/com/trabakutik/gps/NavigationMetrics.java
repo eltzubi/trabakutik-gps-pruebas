@@ -47,7 +47,12 @@ final class NavigationMetrics {
     // una subida que no has oido y aun te quedan CLIMB_RESTO_LENGTH metros y
     // CLIMB_RESTO_GAIN de desnivel, se dice lo que QUEDA. Una sola vez, que la
     // clave es la misma que la del aviso del principio.
-    private static final double CLIMB_RESTO_LENGTH = 300, CLIMB_RESTO_GAIN = 30;
+    // MINIMO PARA DECIR LO QUE QUEDA: 100 m y 10 m de desnivel. Empezo en 300 y 30
+    // y el autor pidio que tambien avisara con menos de 300 m: «lo que falta,
+    // cuanto desnivel». Medido en las 77 rutas, bajarlo a 100/10 suma unas 3.000
+    // posiciones con aviso y andando desde el principio no cambia ni uno. Por
+    // debajo de 100 m ya estas arriba y un «quedan 40 metros» no informa.
+    private static final double CLIMB_RESTO_LENGTH = 100, CLIMB_RESTO_GAIN = 10;
     private static final double UMBRAL_DESNIVEL = 5, CIERRE_M = 300;
     private static final long MAX_GAP_MS = 10_000;
     record Water(String name, double lat, double lon, boolean approximate) {}
