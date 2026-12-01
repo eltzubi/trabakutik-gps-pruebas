@@ -98,7 +98,7 @@ final class DetectorCaidas {
         ultimaMuestra = t;
         moduloAnterior = m;
         if (golpeEn < 0) {
-            miraMarchaAcc(m, t);
+            miraMarchaAcc(m, t, antes);
             // El GPS manda; el acelerometro solo habla si el GPS lleva callado.
             boolean sinGps = t - ultimaVelocidad > SIN_VELOCIDAD_MS;
             boolean enMarcha = t - ultimoMovimiento <= MOVIENDO_MS
@@ -169,8 +169,10 @@ final class DetectorCaidas {
      * velocidad de GPS; uno solo no, para que una sacudida al sacar el movil
      * del bolsillo no cuente como ir andando.
      */
-    private void miraMarchaAcc(double m, long t) {
-        if (marchaSegundoEn < 0 || t < marchaSegundoEn || t - ultimaMuestra > HUECO_MS) {
+    private void miraMarchaAcc(double m, long t, long antes) {
+        // «antes» es la muestra ANTERIOR: ultimaMuestra ya vale t aqui, y mirarla
+        // dejaba el hueco sin detectar nunca (revision del 1 de diciembre de 2026).
+        if (marchaSegundoEn < 0 || t < marchaSegundoEn || t - antes > HUECO_MS) {
             marchaSegundoEn = t;
             marchaSuma = marchaSuma2 = 0;
             marchaN = 0;

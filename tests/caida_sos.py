@@ -128,6 +128,14 @@ public class CaidaSosTest{
   d=new DetectorCaidas();t=0;
   tramo(d,20,0.3,Double.NaN);tramo(d,1,3.0,Double.NaN);golpe(d,4.0);
   require(!tramo(d,12,0.05,Double.NaN,true),"una sacudida suelta no acredita marcha");
+  // 10d. UN HUECO DEL ACELEROMETRO NO ES MARCHA CONTINUA (revision del 1 de
+  //      diciembre de 2026). Dos rafagas de 0,6 s separadas por huecos de 3 s no
+  //      son «dos segundos seguidos» de agitacion: el hueco corta la cuenta. La
+  //      comprobacion de hueco de miraMarchaAcc miraba una variable que acababa
+  //      de poner a la hora de ahora, y nunca saltaba.
+  d=new DetectorCaidas();t=0;
+  tramo(d,0.6,3.0,Double.NaN);t+=3000;tramo(d,0.6,3.0,Double.NaN);t+=3000;tramo(d,0.6,3.0,Double.NaN);golpe(d,4.0);
+  require(d.golpes==0,"rafagas separadas por huecos no acreditan marcha");
   // 10d. Con el GPS hablando manda el GPS: si dice 0, no se arma aunque te
   //      muevas (es justo lo que tapa la falsa alarma de mirar el movil).
   d=new DetectorCaidas();t=0;
