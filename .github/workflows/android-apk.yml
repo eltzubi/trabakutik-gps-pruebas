@@ -154,6 +154,9 @@ jobs:
       - name: Comprobar que una nota del mapa no borra el informe de fallo
         working-directory: ${{ github.workspace }}
         run: python3 tests/informe_fallo.py
+      - name: Comprobar «Voz activada» sin servicio
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/voz_activada.py
       - name: Comprobar el resumen de bateria
         working-directory: ${{ github.workspace }}
         run: python3 scripts/test-gasto-bateria.py
