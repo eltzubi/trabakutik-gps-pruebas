@@ -277,7 +277,8 @@ se decidió y por qué:
   la vista. El SMS lo manda el propio teléfono y sale con menos cobertura que
   los datos. WhatsApp no deja enviar sin que alguien pulse.
 - **Tres condiciones seguidas** (DetectorCaidas): ir en marcha, un golpe de 3 g
-  y quedarse quieto 8 s dentro de los 30 s siguientes. Los números son de
+  (hoy son 2,5 g, `GOLPE_G` en `DetectorCaidas.java`, para incluir golpes
+  amortiguados) y quedarse quieto 8 s dentro de los 30 s siguientes. Los números son de
   partida, sin ninguna caída real medida: el registro de golpes de la hoja SOS
   está para ajustarlos con salidas de verdad.
 - **En los Android nuevos**, enviar SMS desde una app que no viene de Google
@@ -431,7 +432,9 @@ Ahora `cruces-zona.json` trae el centro y el radio de cada rotonda
 el que **sales** (30 m de brazo): menos de 35° es recto y no se dice nada,
 como en cualquier cruce que se pasa de largo; si no, un aviso a la entrada
 con el lado de la salida, y de 150° para arriba «da la vuelta». La ruta tiene
-que meterse en el anillo (radio + 3 m): pasar por una calle de al lado no
+que meterse en el anillo (radio + 3 m; **desde el 23 de noviembre de 2026 son
+radio + 8 m y además se barren 45° alrededor del centro**, `ROT_DENTRO` y
+`ROT_BARRIDO` en `08-cruces.js`): pasar por una calle de al lado no
 cuenta (markinaurjauziak y santaeufemia pasan a 10 m de una de 28 m).
 
 En las 72 rutas publicadas cambian 11, todas en rotondas que cruzan; en
@@ -1253,6 +1256,13 @@ en la zona cercana y tras cuatro segundos en la franja restante. Que empeore
 la precisión no basta para declarar un regreso. Cada regreso y cambio de
 ruta rearma los avisos; se conserva un único recordatorio a 50 m del track.
 
+**Corregido el 19 de noviembre de 2026 (anotado aquí el 1 de diciembre):** el
+corte de 35 m de precisión ya no vale para volver. Solo condiciona anunciar la
+primera entrada («Ya estás en la ruta»); volver exige estar a 15 m con cualquier
+precisión admitida (hasta 60 m). Con las dos cosas juntas, por encima de 35 m el
+aviso de fuera de ruta no se apagaba nunca. Ver `checkDeviation` en
+`TrackingService.java` y `updateOffRoute` en `07-servicio.js`.
+
 La primera entrada y cada regreso tienen tono de confirmación. Si el motor
 de voz aún se está preparando, se conserva solo el último estado de ruta;
 al prepararse se entrega una vez. Parar, cambiar de ruta o silenciar lo
@@ -1725,6 +1735,11 @@ de Otzarreta, que la hizo a 40 m del track yendo fuera de ruta).
 
 ## La pantalla se enciende en el cruce, en bici (23 nov 2026)
 
+> **RETIRADO el 27 de noviembre de 2026**, por decisión del autor: la pantalla del
+> cruce (`GiroActivity`), el botón de la columna del mapa y su ajuste ya no
+> existen; quedan los giros por voz y pitidos. Lo que sigue es histórico. Ver
+> `CLAUDE.md`, «La pantalla del cruce ya no existe, y la lección sí».
+
 Lo pidió el autor, con el móvil en el soporte de la bici: «¿hay alguna forma
 de que cuando venga al cruce se active la pantalla del móvil y se vean las
 indicaciones? Pero eso sería en caso de bicicleta… no quisiera en una ruta de
@@ -1811,6 +1826,11 @@ entre 18 y 120 m.
 Está en `distanciasDeAviso()` de la página (el quinto número) y en
 `avisoCurva()` del servicio, con el mismo cálculo, porque lo que se oye con
 la pantalla apagada lo dice el servicio.
+
+**Actualizado el 30 de noviembre de 2026:** la entrada ya no son 12 m fijos sino
+`min(12, v·2,4)`. Andando (1,1-1,2 m/s) la curva se avisa a unos 8-9 m y no a
+18; a partir de 18 km/h la entrada vuelve a ser de 12 m y la tabla de arriba
+sigue valiendo (bici, coche y bajada).
 
 **Lo que NO se ha tocado todavía**, medido el mismo día y pendiente: los
 techos de los otros cuatro avisos también se pusieron andando y en bici
@@ -2321,8 +2341,9 @@ Para saber que una herradura sobra hace falta **el terreno**, y sólo existe
 donde el autor ha grabado, y aun así -como se ha visto- hay que mirar el
 orden y no sólo la cercanía.
 
-Y `quitaPicos` sólo corre hoy en las rutas de «Mis rutas» (`03-rutas.js:342`),
-no en las publicadas. Eso es un hecho, pero **no hay ningún caso medido** en
+Y `quitaPicos` sólo corre hoy en las rutas de «Mis rutas» (la de `06-creador-formas.js`, llamada desde `compactRoutePoints`; no es la
+`quitaPicos` de `08-cruces.js`, que es otra función y corre para todas las
+rutas), no en las publicadas. Eso es un hecho, pero **no hay ningún caso medido** en
 las publicadas que lo necesite.
 
 ## 1 de diciembre de 2026 · la subida que te esperaba y no se avisó
@@ -2355,6 +2376,11 @@ oído** y te quedan al menos 300 m y 30 m de desnivel, se dice **lo que queda**:
 del 11 por ciento». Una sola vez por subida (la clave es la misma que la del aviso
 del principio), en los dos sentidos, y no a menos de 300 m de la cima. «Empieza»
 sólo se dice cuando de verdad empieza.
+
+**Cambiado después, ese mismo día:** el mínimo bajó de 300 m y 30 m de desnivel a
+**100 m y 10 m** (`CLIMB_RESTO_LENGTH` y `CLIMB_RESTO_GAIN` en
+`NavigationMetrics.java`), porque el autor pidió que avisara también con menos
+de 300 m: «lo que falta, cuánto desnivel». Por debajo de 100 m ya estás arriba.
 
 **Y el porcentaje (RETIRADO más abajo, ese mismo día).** El texto decía distancia y desnivel y **no** el porcentaje,
 por un comentario del código («ni el porcentaje ni los 200 m de la ventana»): el
