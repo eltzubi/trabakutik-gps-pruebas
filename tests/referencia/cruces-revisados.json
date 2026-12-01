@@ -79,26 +79,6 @@
     "accion": "de-frente"
    },
    "fuente": "commit b891b0f del autor, 20 nov 2026, «Indica el ramal correcto en la bifurcacion de Asuntza»: indicaciones comprobadas en el trazado detallado publicado"
-  },
-  {
-   "ruta": "iturrizuri",
-   "sentido": "ida",
-   "km": 2.749,
-   "llega": 110,
-   "sale": 268,
-   "lugar": [
-    43.21672,
-    -2.56982
-   ],
-   "dijo": {
-    "texto": "nada en el codo; la herradura se decia 27 m antes",
-    "fecha": "2026-11-30"
-   },
-   "debia": {
-    "accion": "herradura",
-    "lado": "derecha"
-   },
-   "fuente": "dos marcas ✋ del autor del 30 de noviembre de 2026 en el zigzag de la cascada de Gerea: «sobraba» en el km 2,72, que es donde se abria la ventana de la horquilla, y «falto» en el 2,75, que es el codo. Medido ese dia en las 76 rutas: de 316 herraduras, la mediana caia 18 m antes del codo y solo el 15% encima"
   }
  ]
 }

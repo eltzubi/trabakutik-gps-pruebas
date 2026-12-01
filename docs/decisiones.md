@@ -2231,3 +2231,71 @@ vocabulario conocido confunde en el monte por poca ganancia; la rotonda,
 
 Esto vive en el servicio (`fraseGiro`), así que pide APK nueva; la página
 lleva el mismo reparto para cuando habla ella.
+
+## 1 de diciembre de 2026 · la circular de Gerea, y un trazado viejo que está mal
+
+Revisada la ruta nueva **`gereaiturzuri`** («Trabakua – Cascadas de Gerea –
+Hayedo de Iturzuri – Bajada nueva a Gerea», 9,66 km, +516 m), publicada esa
+madrugada. **No tiene errores:**
+
+- El trazado publicado es el del autor: 514 puntos simplificados y ninguno se
+  aparta más de **5,8 m** de su grabación del 30 de noviembre. Cierra el
+  círculo con 20 m.
+- El desnivel anunciado, +516 m, cae entre lo que da su GPX con umbral de 1 m
+  (+526) y de 2 m (+504). Ese número se escribe a mano en la ficha
+  (`data-desnivel-m`), no lo calcula la web.
+- Las 114 referencias a ficheros de sus dos páginas existen. Está en el
+  sitemap, en el zip de las 77 y es la única con la marca «nueva»; castellano
+  y euskera dan los mismos números.
+- Avisos: 32 en la ida y 31 en la vuelta, uno cada 300 m (la media de las 77
+  es uno cada 379; ésta es más revirada). Ningún «da la vuelta» falso. Tres
+  parejas a menos de 30 m, que a esa separación se oyen bien. Un aviso a 4 m
+  de la meta, que tienen **25 de las 77 rutas**.
+- **Seis de las diez marcas ✋ del 30 de noviembre ya tienen aviso en esta
+  ruta**, que es por donde el autor iba de verdad.
+
+### Pero el trazado viejo de `iturrizuri` está mal en el km 2,72-2,75
+
+Ahí la línea publicada **dibuja 30,1 m para avanzar 9,9 m** y su rumbo se
+invierte 177° entre los 60 m de antes y los 60 de después. En ese mismo punto
+—a 1,4 m— **la grabación del autor cambia 33°** y la ruta nueva, 36°. Él
+anduvo 6,8 m para avanzar 6,7: pasó de largo. El saliente se queda dentro de
+un pasillo de 15 m del camino bueno, así que la ruta no se va a otro sitio: la
+línea zigzaguea.
+
+De ese saliente sale la «Curva de herradura a la derecha» de 172°. **El
+«sobraba» del autor en el km 2,72 era exacto**, y por una razón que no se vio
+el día 30: ese giro no existe en el terreno. No falla la regla, fallan los
+datos de la ruta.
+
+Por eso **se quitó de `cruces-revisados.json` la entrada que se había escrito
+el 30 de noviembre** («iturrizuri ida km 2,749 → debía: herradura derecha»):
+estaba anclada a una marca cuya causa se había diagnosticado mal. El arreglo
+de ese día —anunciar la herradura en su codo— sigue siendo bueno, que está
+medido sobre 316 herraduras; lo que no vale es haber dado por resuelta esa
+marca con un aviso que no debería existir.
+
+### Por qué no se puede barrer las 77 rutas buscando salientes
+
+El autor pidió medir cuántas rutas tienen salientes así. **No se puede desde
+los datos de la ruta**, y se intentó por dos caminos:
+
+1. *La vuelta pasa por encima de la ida* (el criterio de `quitaPicos`, 3 y 6 m
+   de tolerancia): señala 3 y 7 herraduras de 305, pero al comprobarlas una a
+   una **son revueltas de verdad** — eso es justo lo que hace una herradura.
+2. *El rumbo se invierte entre los 60 m de antes y los de después*: en el caso
+   de `iturrizuri` da 177°, o sea «herradura buena», porque se está midiendo
+   la ruta que tiene el defecto. Ciego por construcción.
+
+Para saber que una herradura es falsa hace falta **el terreno**, y el terreno
+sólo existe donde el autor ha grabado. Así que esto no se arregla con un
+barrido: se arregla cuando una grabación suya contradice a una ruta, como aquí.
+
+Y `quitaPicos` no lo cazaría aunque se aplicara a las rutas publicadas —hoy
+sólo corre en las de «Mis rutas», ver `03-rutas.js:342`—, porque exige una
+media vuelta **seca** de más de 170° en un solo punto y aquí el giro está
+repartido en cuatro.
+
+**Queda abierto:** el trazado de `iturrizuri` necesita rehacerse sin ese
+saliente. Es contenido de la web, no código, así que no se toca sin que lo
+diga el autor.
