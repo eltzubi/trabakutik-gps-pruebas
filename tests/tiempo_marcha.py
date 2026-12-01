@@ -45,6 +45,19 @@ public class TiempoTest{
   j.posicion(lat(100),-2.5,5,ms,0.05);ms+=1000;
   for(int k=0;k<10;k++){j.posicion(lat(0),-2.5,5,ms,0.05);ms+=1000;}
   require(j.totalMs()==0,"el salto no suma: "+j.totalMs());
+  // 7b. Lo mismo con velocidad Doppler de marcha: ahi el salto SI sumaria si no
+  //     lo filtrara el salto de posicion (revision del 1 de diciembre de 2026).
+  TiempoEnMarcha j2=new TiempoEnMarcha();ms=0;
+  for(int k=0;k<30;k++){j2.posicion(lat(0),-2.5,5,ms,0.05);ms+=1000;}
+  j2.posicion(lat(100),-2.5,5,ms,1.2);ms+=1000;
+  j2.posicion(lat(0),-2.5,5,ms,0.05);ms+=1000;
+  require(j2.totalMs()==0,"el salto con Doppler de marcha tampoco suma: "+j2.totalMs());
+  // 7c. Una posicion vieja intercalada no cambia nada de lo que viene despues.
+  TiempoEnMarcha limpia=new TiempoEnMarcha(),conVieja=new TiempoEnMarcha();m=0;
+  for(int k=0;k<20;k++){limpia.posicion(lat(m),-2.5,5,k*1000L,1.2);conVieja.posicion(lat(m),-2.5,5,k*1000L,1.2);m+=1.2;}
+  conVieja.posicion(lat(m),-2.5,5,15000L,1.2);
+  for(int k=20;k<30;k++){limpia.posicion(lat(m),-2.5,5,k*1000L,1.2);conVieja.posicion(lat(m),-2.5,5,k*1000L,1.2);m+=1.2;}
+  require(limpia.totalMs()==conVieja.totalMs(),"una vieja intercalada no suma ni descuadra: "+limpia.totalMs()+" / "+conVieja.totalMs());
   // 8. Pausado 10 min: lo pausado no suma.
   TiempoEnMarcha p=new TiempoEnMarcha();ms=0;m=0;
   for(int k=0;k<60;k++){p.posicion(lat(m),-2.5,5,ms,1.2);ms+=1000;m+=1.2;}

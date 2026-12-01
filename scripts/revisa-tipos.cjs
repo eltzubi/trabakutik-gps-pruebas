@@ -65,7 +65,16 @@ try{
  corre(cual,[...antes,'--noEmit','--allowJs','--checkJs','--noImplicitAny','false',
    '--strictNullChecks','false','--target','es2022','--lib','es2022,dom',
    'globales.d.ts','app.js']);
-}catch(e){salida=(e.stdout||'')+(e.stderr||'')}
+}catch(e){
+ salida=(e.stdout||'')+(e.stderr||'');
+ // tsc sale con 2 cuando hay avisos de tipos, y eso es lo normal aqui. Lo que NO
+ // es normal es salir mal SIN un solo diagnostico: es que ha muerto (sin
+ // memoria, opcion mal puesta, salida demasiado grande) y no ha mirado nada.
+ if(!/error TS\d+/.test(salida)){
+  console.error('tsc ha fallado sin dar diagnosticos (estado '+e.status+', senal '+e.signal+'): no se ha comprobado nada.\n'+salida.slice(0,500));
+  process.exit(1);
+ }
+}
 const lineas=salida.split('\n').filter(l=>/error TS\d+/.test(l));
 const mortales=lineas.filter(l=>MORTALES.has((l.match(/error (TS\d+)/)||[])[1]));
 for(const l of mortales)console.error('FALLO  '+l);

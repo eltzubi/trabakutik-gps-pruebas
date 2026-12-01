@@ -104,6 +104,13 @@ public class GirosLimiteTest {
   t=new GirosLimiteTest(100);t.escribe("[{\"i\":10,\"dir\":-1,\"t\":1,\"ro\":1,\"rs\":2},{\"i\":20,\"dir\":1,\"t\":1,\"rs\":3}]");t.loadTurns();
   require(t.turns.get(0).length==5&&(int)t.turns.get(0)[3]==2&&(int)t.turns.get(0)[4]==0,"rs leido, sin rr");
   require((int)t.turns.get(1)[3]==0,"rs sin rotonda no vale");
+  // 6a. Entrada rara (revision del 1 de diciembre de 2026): un tipo que no
+  //     conocemos se trata como cruce, una salida de rotonda fuera de 1-8 se
+  //     queda sin numero, y un lado fuera de -1..1 tira ese giro y solo ese.
+  t=new GirosLimiteTest(100);t.escribe("[{\"i\":10,\"dir\":1,\"t\":9},{\"i\":20,\"dir\":-1,\"t\":1,\"ro\":1,\"rs\":99},{\"i\":30,\"dir\":5,\"t\":1},{\"i\":40,\"dir\":1,\"t\":1}]");t.loadTurns();
+  require(t.turns.size()==3,"el lado 5 tira solo su giro: "+t.turns.size());
+  require((int)t.turns.get(0)[2]==1,"t desconocido: cruce");
+  require((int)t.turns.get(1)[2]==5&&(int)t.turns.get(1)[3]==0,"rs fuera de rango: rotonda sin numero");
   t=new GirosLimiteTest(100);t.escribe("[{\"i\":10,\"dir\":-1,\"t\":1,\"ro\":1,\"rs\":2,\"rr\":1}]");t.loadTurns();
   require((int)t.turns.get(0)[4]==1,"rr leido: rotonda recta");
   String sal=t.fraseGiro(-1,5,"1",48,2),salYa=t.fraseGiro(0,5,"3",0,2),salMal=t.fraseGiro(1,5,"1",48,9);

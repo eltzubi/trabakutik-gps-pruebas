@@ -42,6 +42,11 @@ public class LlegadaTest{
   AvisoLlegada q=new AvisoLlegada();
   q.posicion(lat(0),-2.5,5);q.posicion(lat(500),-2.5,5);q.posicion(lat(1000),-2.5,60);
   require(q.andado()==0,"ni saltos ni posiciones malas: "+q.andado());
+  // 4b. Solo posiciones malas, separadas 10 m (sin saltos que las descarten
+  //     por otra via): la precision es lo unico que decide (revision del 1 dic).
+  AvisoLlegada malas=new AvisoLlegada();
+  for(int m=0;m<=200;m+=10)malas.posicion(lat(m),-2.5,60);
+  require(malas.andado()==0,"60 m de precision no suman andado: "+malas.andado());
 
   // 5. Ruta creada de 200 m: avisa también al llegar.
   AvisoLlegada r=new AvisoLlegada();boolean dicho=false;

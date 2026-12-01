@@ -29,6 +29,8 @@ codigo='''public class NombreTest {
   igual("a b.gpx",limpiaNombre("a\\\\b.gpx"));
   // Ni saltos de linea ni caracteres de control.
   igual("a b.gpx",limpiaNombre("a\\nb.gpx"));
+  // Dos separadores seguidos salen como UN espacio (antes «a  b»).
+  igual("a b.gpx",limpiaNombre("a\\r\\nb.gpx"));
   igual("ruta.gpx",limpiaNombre("  ruta.gpx  "));
   // Sin nombre, sin invento: que lo adivine quien llama.
   igual(null,limpiaNombre(null));
