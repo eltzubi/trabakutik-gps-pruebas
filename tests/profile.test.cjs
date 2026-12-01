@@ -71,6 +71,7 @@ test('Un número de alturas incompatible no se asocia a puntos distintos y los h
 });
 test('Las 70 rutas usan sus alturas alineadas y la distancia publicada, sin modificar sus tracks',()=>{
  const c=fixture();c.tracks=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/trailhead.json'))).tracks;
+ assert(c.tracks.length>=70,'se comprueban las rutas publicadas, no un bucle vacio: '+c.tracks.length);
  const heights=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/alturas.json')));
  const metadata=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/rutas.json'))).es;
  for(const item of Object.values(metadata))c.datosDeRuta[item.h]=item.s;

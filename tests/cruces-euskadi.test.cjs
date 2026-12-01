@@ -79,9 +79,14 @@ test('Al juntar la zona y los cuadrados no se repiten cruces ni rotondas',()=>{
  const z=c.juntaZonas([{puntos:[a],rotondas:[[1,2,10]]},{puntos:[a,b],rotondas:[[1,2,10],[3,4,12]]}]);
  assert.equal(z.puntos.length,2);assert.equal(z.rotondas.length,2);
 });
-test('Los cuadrados de Euskadi publicados se leen con el lector del navegador',()=>{
- const dir='/home/user/Rutas-Mallabia/data/cruces/';
- if(!fs.existsSync(dir+'indice.json'))return;   // fuera de la maquina del autor
+test('Los cuadrados de Euskadi publicados se leen con el lector del navegador',(t)=>{
+ // El clon se llama «Rutas-Mallabia» en la maquina del autor y «rutas-mallabia»
+ // en la nube (revision del 1 de diciembre de 2026: con la grafia de siempre
+ // esta prueba salia verde SIN comprobar nada). Si no esta ninguno, se dice.
+ const raiz=[process.env.RUTAS_MALLABIA,'/home/user/Rutas-Mallabia','/home/user/rutas-mallabia']
+  .filter(Boolean).find(r=>fs.existsSync(r+'/data/cruces/indice.json'));
+ if(!raiz){t.skip('no hay clon de Rutas-Mallabia con data/cruces');return}
+ const dir=raiz+'/data/cruces/';
  const {c}=entorno({on:true});
  const ind=JSON.parse(fs.readFileSync(dir+'indice.json'));
  assert(ind.teselas.length>100,'toda Euskadi');

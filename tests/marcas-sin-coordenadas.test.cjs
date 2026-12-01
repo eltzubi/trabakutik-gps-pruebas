@@ -32,7 +32,7 @@ test('y en el fichero no hay ningun par de grados suelto',()=>{
  assert.deepEqual(pares,[],'hay coordenadas sueltas en el fichero');
 });
 
-test('cada marca se puede situar: por kilometro o por el indice de su punto',()=>{
+test('cuando una marca trae iPunto, es un indice entero (las que no lo traen salen en el informe)',()=>{
  const {marcas}=JSON.parse(fs.readFileSync(fichero,'utf8'));
  // Las que no traen ninguna de las dos cosas ya salen en el informe como
  // «SIN PUNTO NI KILOMETRO»; aqui solo se comprueba que «iPunto», cuando

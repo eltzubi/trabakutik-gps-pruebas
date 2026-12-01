@@ -1443,7 +1443,7 @@ test('la pagina y el servicio deciden igual el fuera de ruta (umbrales y franja)
  const java=fs.readFileSync(path.join(__dirname,'../android/app/src/main/java/com/trabakutik/gps/TrackingService.java'),'utf8');
  assert(/Math\.max\(11,accuracy\+4\)/.test(js)&&/Math\.max\(11,acc\+4\)/.test(java),'cerca: 11 m o precision+4 en los dos');
  assert(/Math\.max\(15,accuracy\+7\)/.test(js)&&/FUERA_M=15/.test(java),'lejos: 15 m o precision+7 en los dos');
- assert(/cercaDesdePag\)>=4000|-cercaDesdePag>=4000/.test(js)&&/cercaDesde/.test(java),'la franja devuelve en los dos');
+ assert(/cercaDesdePag\)>=4000|-cercaDesdePag>=4000/.test(js)&&/now-cercaDesde>=4000/.test(java),'la franja devuelve en los dos: 4 s en el servicio tambien');
 });
 // El segundo exacto (revision con GPT): a los 3,999 s sigue fuera y a los 4 s
 // justos vuelve; y salir y volver dos veces, y reiniciar con la cuenta en marcha.

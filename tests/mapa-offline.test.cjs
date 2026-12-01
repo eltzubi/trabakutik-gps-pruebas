@@ -75,6 +75,7 @@ test('El service worker guarda el mapa bajado aparte y no lo tira nunca',()=>{
   'la tesela se guarda con fetch y se pide con <img>: sin ignoreVary podria no casar');
  assert(/TESELAS_MAX\s*=\s*900/.test(sw),
   'el recorte de 900 es solo para las teselas que se guardan solas');
+ assert(sw.indexOf('function recorta')>=0,'sw.js ya no tiene «function recorta»: esta prueba cortaria el vacio');
  const recorte=sw.slice(sw.indexOf('function recorta'));
  assert(!recorte.slice(0,400).includes('mapas-'),
   'el recorte no puede tocar el mapa bajado a proposito');

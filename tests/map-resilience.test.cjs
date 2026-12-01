@@ -92,6 +92,7 @@ test('Las teselas: el worker las pide en CORS para ver su estado, y las capas no
  // Con crossOrigin en las capas, las teselas opacas ya guardadas en el movil
  // dejarian de valer de golpe. El worker pide en CORS por su cuenta.
  const html=fs.readFileSync(path.join(root,'nuevo.html'),'utf8');
+ assert(html.indexOf('const baseMaps={')>=0&&html.indexOf('// Se declara aqui')>html.indexOf('const baseMaps={'),'los marcadores de baseMaps ya no estan: esta prueba cortaria el vacio');
  const capas=html.slice(html.indexOf('const baseMaps={'),html.indexOf('// Se declara aqui'));
  assert(!/crossOrigin/.test(capas),'las capas siguen pidiendo como siempre');
  const tesela='https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&TILEMATRIX=14&TILEROW=2&TILECOL=3';
