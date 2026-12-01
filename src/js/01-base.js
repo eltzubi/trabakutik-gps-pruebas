@@ -16,11 +16,11 @@ const sinTildes=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase
 
 if(window.TrabakutikAndroid)document.documentElement.classList.add('android-app');
 const enLaApp=!!window.TrabakutikAndroid;
-const BASE_GPS='https://eltzubi.github.io/trabakutik-gps-pruebas/';
 // Un «intent://» de Android: si la app esta instalada, la abre con la ruta
 // puesta; si no, Chrome se va solo al S.browser_fallback_url, que es la
 // pagina de descarga. Un toque y, o navegas, o te la bajas.
 function enlaceApp(slug){
+ const BASE_GPS='https://eltzubi.github.io/trabakutik-gps-pruebas/';   // solo se usa aqui
  return 'intent://navegar?ruta='+encodeURIComponent(slug)
   +'#Intent;scheme=trabakutikgps;package=com.trabakutik.gps;S.browser_fallback_url='
   +encodeURIComponent(BASE_GPS+'instalar.html')+';end';
@@ -40,3 +40,12 @@ function enlaceApp(slug){
 })();
 const $=id=>document.getElementById(id),R=Math.PI/180,toName=t=>nombresDeRuta[t.href]||t.href.replace(/\.html$/,'').replace(/[-_]/g,' '),fmt=m=>m>=1000?(m/1000).toFixed(2).replace('.',',')+' km':Math.round(m)+' m';
 // ---------------------------------------------------------------------
+
+// Para las pruebas: en la pagina «module» no existe y esto no hace nada. El
+// estado se exporta con accesores, que leen y escriben la variable de verdad.
+if(typeof module==='object'&&module&&module.exports){
+ module.exports={enlaceApp,sinTildes,toName,fmt,enLaApp};
+ Object.defineProperties(module.exports,{
+  nombresDeRuta:{get:()=>nombresDeRuta,set:v=>{nombresDeRuta=v},enumerable:true},
+  datosDeRuta:{get:()=>datosDeRuta,set:v=>{datosDeRuta=v},enumerable:true}});
+}
