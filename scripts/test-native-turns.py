@@ -380,7 +380,7 @@ public class NativeTurnsTest {
   for(int m=0;m<=4000;m+=50){NavigationMetrics.Notice av=mte.nextNotice(m,1);if(av!=null)tend.add(av.text());}
   require(tend.size()==1,"una subida larga y tendida se avisa una vez (salieron "+tend.size()+")");
   require(tend.get(0).startsWith("Empieza una subida de 4,0 kil"),tend.get(0));
-  require(tend.get(0).endsWith("con una pendiente media del 6 por ciento"),"el porcentaje es el de la subida entera: "+tend.get(0));
+  require(tend.get(0).endsWith(" metros de desnivel")&&!tend.get(0).contains("por ciento"),"sin porcentaje, distancia y desnivel: "+tend.get(0));
   // Y un llano que sube poco (2%) sigue sin ser una subida.
   ArrayList<double[]> llano=new ArrayList<>();
   for(int m=0;m<=4000;m+=10)llano.add(new double[]{m/111195.,0,100+m*.02});
@@ -416,7 +416,7 @@ public class NativeTurnsTest {
   NavigationMetrics.Notice enCurso=mt2.nextNotice(80,1);
   require(enCurso!=null&&enCurso.text().startsWith("Subida en curso: quedan 1,9 kil"),
     "pasados 60 m del arranque se dice lo que queda: "+(enCurso==null?"nada":enCurso.text()));
-  require(enCurso.text().contains("por ciento"),"con su porcentaje: "+enCurso.text());
+  require(enCurso.text().endsWith(" metros de desnivel")&&!enCurso.text().contains("por ciento"),"sin porcentaje: "+enCurso.text());
   require(mt2.nextNotice(90,1)==null,"no repite la subida en curso");
   NavigationMetrics mt3=new NavigationMetrics();
   mt3.configure(puerto,Collections.emptyList());
@@ -445,7 +445,7 @@ public class NativeTurnsTest {
    String tx=nc.text();
    int resto=Integer.parseInt(tx.substring(tx.indexOf(" y ")+3,tx.indexOf(" metros de desnivel")));
    require(resto>=80&&resto<=100,"lo que queda de desnivel es lo que queda, sentido "+dir+": "+tx);
-   require(tx.contains("con una pendiente media del 1"),"y su porcentaje, sentido "+dir+": "+tx);
+   require(tx.endsWith(" metros de desnivel"),"y sin porcentaje, sentido "+dir+": "+tx);
    require(mc.nextNotice(1000+dir*520,dir)==null,"no repite, sentido "+dir);
   }
   long eta=-1;

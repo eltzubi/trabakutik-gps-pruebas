@@ -157,13 +157,11 @@ final class NavigationMetrics {
         String largo = length >= 1000
                 ? String.format(java.util.Locale.ROOT, "%.1f", length / 1000).replace('.', ',') + " kilómetros"
                 : Math.round(length / 10) * 10 + " metros";
-        // EL PORCENTAJE ES EL DE LA SUBIDA ENTERA (desnivel entre longitud), no el
-        // de los 200 m de la ventana que la detecta. El autor esperaba oir «tanto
-        // porcentaje, desnivel y distancia». Va al final, para no mover el
-        // «y N metros de desnivel» que lee la prueba.
-        String texto = largo + " y " + Math.round(gain) + " metros de desnivel";
-        if (length > 0) texto += ", con una pendiente media del " + Math.round(100 * gain / length) + " por ciento";
-        return texto;
+        // SIN PORCENTAJE (1 de diciembre de 2026). Se probo a decir la pendiente
+        // de la subida y el autor lo quito el mismo dia: «tampoco digas ahora la
+        // pendiente». El aviso es lo de siempre, distancia y desnivel; lo unico
+        // nuevo es que tambien se dice dentro de una subida ya empezada.
+        return largo + " y " + Math.round(gain) + " metros de desnivel";
     }
 
     private static String textoSubida(double length, double gain) {

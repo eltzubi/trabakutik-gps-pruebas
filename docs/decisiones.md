@@ -2356,7 +2356,7 @@ del 11 por ciento». Una sola vez por subida (la clave es la misma que la del av
 del principio), en los dos sentidos, y no a menos de 300 m de la cima. «Empieza»
 sólo se dice cuando de verdad empieza.
 
-**Y el porcentaje.** El texto decía distancia y desnivel y **no** el porcentaje,
+**Y el porcentaje (RETIRADO más abajo, ese mismo día).** El texto decía distancia y desnivel y **no** el porcentaje,
 por un comentario del código («ni el porcentaje ni los 200 m de la ventana»): el
 razonamiento era que el de la ventana no es el de la subida. Ahora se da el de la
 subida entera (desnivel entre longitud), al final de la frase para no mover el
@@ -2378,8 +2378,17 @@ subida entera (desnivel entre longitud), al final de la frase para no mover el
 
 Sin cambios en la página: el aviso vive en el servicio. **Pide APK nueva.**
 
-**Y se dice «pendiente»** (mismo día). El autor, al ver el aviso: «el porcentaje
+**Y se dice «pendiente» (RETIRADO más abajo, ese mismo día)** (mismo día). El autor, al ver el aviso: «el porcentaje
 de pendiente». «Con una media del 11 por ciento» no decía de qué era la media,
 así que ahora es «con una pendiente media del 11 por ciento». Sigue siendo la
 de la subida entera (desnivel entre longitud). Si algún día quiere también la
 **máxima** o la del último tramo, es otro número y habría que calcularlo.
+
+**Retirado el porcentaje, el mismo día.** Preguntado antes si la subida se avisaba
+al principio, y al oír que no decía la pendiente, el autor: «pues tampoco digas
+ahora la pendiente». El aviso vuelve a ser lo de siempre -distancia y desnivel-,
+sin «con una pendiente media del N por ciento», ni en «Empieza una subida» ni en
+«Subida en curso». Lo único que queda de lo de ese día es **decir lo que queda
+cuando ya estás dentro de la subida**, que era el fallo de verdad. Hay tres
+comprobaciones en `scripts/test-native-turns.py` que exigen que no salga
+porcentaje, para que no se cuele otra vez sin que nadie lo decida.
