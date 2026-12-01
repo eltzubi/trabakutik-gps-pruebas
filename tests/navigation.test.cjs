@@ -1916,3 +1916,20 @@ test('estadoTrack: solo se colorea «Al track» con la guía iniciada, y manda l
  assert.equal(e(2,true,true),'fuera');assert.equal(e(80,true,true),'fuera');
  assert.equal(e(NaN,false,true),'');
 });
+
+test('tendenciaAltura: sube, baja o nada, en el sentido de la marcha y con el mismo 3 % que colorea el perfil',()=>{
+ // Tres tramos de 100 m: sube 10 m, llano, baja 10 m.
+ const pts=rutaNorte([100,110,110,100]);
+ const {c}=cajaTrip({routePoints:pts,routeCumulative:acumula(pts)});
+ const P=c.perfilDeAlturas(),T=P.T;
+ assert.equal(c.tendenciaAltura(P,T*.05,1),'sube');
+ assert.equal(c.tendenciaAltura(P,T*.5,1),'');
+ assert.equal(c.tendenciaAltura(P,T*.8,1),'baja');
+ // Al revés, lo que viene es lo contrario.
+ assert.equal(c.tendenciaAltura(P,T*.8,-1),'sube');
+ assert.equal(c.tendenciaAltura(P,T*.2,-1),'baja');
+ // Sin altura o al final de la ruta: nada, no un invento.
+ assert.equal(c.tendenciaAltura(P,T,1),'');assert.equal(c.tendenciaAltura(P,0,-1),'');
+ const huecos=cajaTrip({routePoints:rutaNorte([100,null,200]),routeCumulative:acumula(rutaNorte([100,null,200]))}).c;
+ assert.equal(huecos.tendenciaAltura(huecos.perfilDeAlturas(),50,1),'');
+});

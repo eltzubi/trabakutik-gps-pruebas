@@ -280,6 +280,18 @@ function alturaEnPerfil(P,x){
  if(t===0)return a;if(t===1)return b;
  return a!==null&&b!==null?a+t*(b-a):null;
 }
+// HACIA DONDE VA LA ALTITUD: lo que dice el perfil de la ruta unos 75 m por
+// delante, en el sentido de la marcha, nunca la lectura suelta del GPS (que
+// tiembla). Mismo 3 % que el color del perfil; menos de eso, ni flecha. Con
+// un hueco sin altura o sin 20 m por delante, nada.
+function tendenciaAltura(P,pos,sentido,ventana=75){
+ const fin=Math.max(0,Math.min(P.T,pos+(sentido<0?-ventana:ventana)));
+ const m=Math.abs(fin-pos);if(m<20)return '';
+ const a=alturaEnPerfil(P,pos),b=alturaEnPerfil(P,fin);
+ if(a===null||b===null)return '';
+ const p=(b-a)/m*100;
+ return p>=3?'sube':p<=-3?'baja':'';
+}
 // El umbral de 5 m con su estado: se le van dando alturas en el orden en que
 // se andan. Un null (sin altura) corta: la siguiente vuelve a ser referencia.
 function nuevaCuenta(){return {ref:null,sube:0,baja:0,huecos:0}}
@@ -390,7 +402,7 @@ function pintaAlturas(fracRuta,estado){
   const d=$('tripDesnivel');if(d&&d.setAttribute)d.setAttribute('aria-label',sube===null?'Desnivel sin datos':'Subido '+(al?'unos ':'')+Math.round(sube)+' metros, bajado '+(al?'unos ':'')+Math.round(baja)+' metros');
  };
  if(conBaro)ponDesnivel(baroNativo.sube,baroNativo.baja,baroNativo.t&&Date.now()-baroNativo.t>BARO_VIEJO_MS?'~':'');
- if(!P){tb.classList.add('sin-alturas');faltaSubidaRuta=null;if(!conBaro)ponDesnivel(null,null,'');{const g=altitudGps();$('tripAltitud').textContent=g===null?'—':'≈'+Math.round(g);if($('ffAlt'))$('ffAlt').textContent=g===null?'—':'≈'+Math.round(g)+' m'}$('tripFalta').textContent='—';return}
+ if(!P){tb.classList.add('sin-alturas');faltaSubidaRuta=null;if(!conBaro)ponDesnivel(null,null,'');{if($('ffAltBox'))$('ffAltBox').setAttribute('data-tendencia','');const g=altitudGps();$('tripAltitud').textContent=g===null?'—':'≈'+Math.round(g);if($('ffAlt'))$('ffAlt').textContent=g===null?'—':'≈'+Math.round(g)+' m'}$('tripFalta').textContent='—';return}
  tb.classList.remove('sin-alturas');
  const S=subidaSesion(P);
  if(!conBaro){if(!S)ponDesnivel(null,null,'');else ponDesnivel(S.sube,S.baja,S.parcial?'~':'')}
@@ -402,6 +414,7 @@ function pintaAlturas(fracRuta,estado){
  const gps=altura===null?altitudGps():null;
  $('tripAltitud').textContent=altura!==null?String(Math.round(altura)):gps!==null?'≈'+Math.round(gps):'—';
  if($('ffAlt'))$('ffAlt').textContent=altura!==null?Math.round(altura)+' m':gps!==null?'≈'+Math.round(gps)+' m':'—';
+ if($('ffAltBox'))$('ffAltBox').setAttribute('data-tendencia',altura!==null?tendenciaAltura(P,pos,sentidoRuta):'');
  // Lo que falta, desde la ultima posicion buena en la ruta; fuera de ella se
  // deja lo ultimo dicho, que salirse unos metros no cambia lo que queda.
  if(pos!==null&&estado==='ruta'){
@@ -698,6 +711,6 @@ function flechaGiro(deg,dir,tam,grosor){
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={pasoMarcas,textoFalta,pintaMarcasFalta,avisoSalida,altitudGps,pintaVersion,versionMayor,miraActualizacion,decideSentido,pintaBrujula,guiaIniciada,metrosGrabados,pintaAvance,clavePerfil,mismaClave,perfilDeAlturas,primeroDesde,alturaEnPerfil,nuevaCuenta,cuenta,recorrePerfil,subidaEntre,casaEnRuta,subidaSesion,pintaAlturas,marcaAlReves,resetOffRoute,updateOffRoute,formatoTiempo,avisaModoAudioNativo,pintaModoAudio,hablarGiro,hablar,hablaPagina,vuelvePagALaRuta,avisaSinGps,vuelveElGps,conmutaModoAudio,getAudio,flechaGiro};
+ module.exports={tendenciaAltura,pasoMarcas,textoFalta,pintaMarcasFalta,avisoSalida,altitudGps,pintaVersion,versionMayor,miraActualizacion,decideSentido,pintaBrujula,guiaIniciada,metrosGrabados,pintaAvance,clavePerfil,mismaClave,perfilDeAlturas,primeroDesde,alturaEnPerfil,nuevaCuenta,cuenta,recorrePerfil,subidaEntre,casaEnRuta,subidaSesion,pintaAlturas,marcaAlReves,resetOffRoute,updateOffRoute,formatoTiempo,avisaModoAudioNativo,pintaModoAudio,hablarGiro,hablar,hablaPagina,vuelvePagALaRuta,avisaSinGps,vuelveElGps,conmutaModoAudio,getAudio,flechaGiro};
  Object.defineProperties(module.exports,{altGpsNativa:{get:()=>altGpsNativa,set:v=>{altGpsNativa=v},enumerable:true},rumboSuave:{get:()=>rumboSuave,set:v=>{rumboSuave=v},enumerable:true},textoFuera:{get:()=>textoFuera,set:v=>{textoFuera=v},enumerable:true},sentidoRuta:{get:()=>sentidoRuta,set:v=>{sentidoRuta=v},enumerable:true},refAvance:{get:()=>refAvance,set:v=>{refAvance=v},enumerable:true},refAvanceT:{get:()=>refAvanceT,set:v=>{refAvanceT=v},enumerable:true},alongPrevio:{get:()=>alongPrevio,set:v=>{alongPrevio=v},enumerable:true},alongAcum:{get:()=>alongAcum,set:v=>{alongAcum=v},enumerable:true},ultimoAlong:{get:()=>ultimoAlong,set:v=>{ultimoAlong=v},enumerable:true},ultimoPuntoAlong:{get:()=>ultimoPuntoAlong,set:v=>{ultimoPuntoAlong=v},enumerable:true},cortesGrabacion:{get:()=>cortesGrabacion,set:v=>{cortesGrabacion=v},enumerable:true},nativeTrackComplete:{get:()=>nativeTrackComplete,set:v=>{nativeTrackComplete=v},enumerable:true},anguloBrujula:{get:()=>anguloBrujula,set:v=>{anguloBrujula=v},enumerable:true},anguloFlecha:{get:()=>anguloFlecha,set:v=>{anguloFlecha=v},enumerable:true},metrosAndados:{get:()=>metrosAndados,set:v=>{metrosAndados=v},enumerable:true},enRutaUltimo:{get:()=>enRutaUltimo,set:v=>{enRutaUltimo=v},enumerable:true},perfilTrip:{get:()=>perfilTrip,set:v=>{perfilTrip=v},enumerable:true},subSes:{get:()=>subSes,set:v=>{subSes=v},enumerable:true},baroNativo:{get:()=>baroNativo,set:v=>{baroNativo=v},enumerable:true},sinGpsAvisado:{get:()=>sinGpsAvisado,set:v=>{sinGpsAvisado=v},enumerable:true},entradaAvisada:{get:()=>entradaAvisada,set:v=>{entradaAvisada=v},enumerable:true},tiempoMovNativo:{get:()=>tiempoMovNativo,set:v=>{tiempoMovNativo=v},enumerable:true}});
 }

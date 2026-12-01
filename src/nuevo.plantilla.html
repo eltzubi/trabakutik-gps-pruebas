@@ -624,6 +624,8 @@ body.despejado .info .ff b{font-size:28px;line-height:1.05}
 .info .ff b .n,.info .ff b small{display:inline}
 .info .ff b small{font-size:.5em;font-weight:600;color:#9fb8c6;margin-left:2px}
 .info .ff.sin-dato b{color:#4f6879;font-weight:700}
+#ffAltBox[data-tendencia="sube"] .ff-lab::after{content:' ▲';color:#ffb35c}
+#ffAltBox[data-tendencia="baja"] .ff-lab::after{content:' ▼';color:#74c8ff}
 #ffTrackBox[data-estado="cerca"] .n{color:#7fe08a}
 #ffTrackBox[data-estado="lejos"] .n{color:#ffc266}
 #ffTrackBox[data-estado="fuera"] .n,#ffTrackBox[data-estado="fuera"] .ff-lab{color:#ff7a7a}
