@@ -29,7 +29,7 @@
 // guardado en el movil para siempre-, pero las teselas NO se tocan: son
 // hasta 900 imagenes del monte descargadas para andar sin cobertura, y
 // volver a bajarlas cuesta datos y tiempo en un sitio donde no hay.
-const VERSION_CONCHA = 'gps-15';
+const VERSION_CONCHA = 'gps-16';
 const VERSION_TESELAS = 'gps-2';
 const CONCHA = 'concha-' + VERSION_CONCHA;
 const TESELAS = 'teselas-' + VERSION_TESELAS;
@@ -251,6 +251,13 @@ self.addEventListener('fetch', function (e) {
   // Lo nuestro: la pagina y los datos, primero la red; el resto, primero la
   // copia.
   if (new URL(url).origin !== self.location.origin) return;
+
+  // LA APK NO PASA POR AQUI (1 de diciembre de 2026). Un enlace a la APK es una
+  // navegacion, y por «primero la red» con su plazo de 4 s, con mala cobertura
+  // se entregaba la copia de una descarga anterior -la APK VIEJA- mientras la
+  // nueva se bajaba por detras. Medido con tests/map-resilience.test.cjs. Sin
+  // respondWith, la descarga va directa al servidor y trae siempre la ultima.
+  if (/\.apk$/i.test(new URL(url).pathname)) return;
 
   var esDato = /\.(html|json)$/.test(new URL(url).pathname) ||
                peticion.mode === 'navigate';

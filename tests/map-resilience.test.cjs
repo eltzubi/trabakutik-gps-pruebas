@@ -114,3 +114,17 @@ test('Service worker: un 204 no tumba la respuesta: si hay copia, la copia',asyn
  const r=await w.pide(url);
  assert(!r.error,'no se convierte en un error de red');assert.equal(r.cuerpo,'copia');
 });
+
+// LA APK NUNCA PASA POR EL WORKER (revision del 1 de diciembre de 2026). Era una
+// navegacion, asi que iba por «primero la red» con su plazo de 4 s: con mala
+// cobertura el cuerpo (2 MB) no llegaba a tiempo y, si ya habia una copia de una
+// descarga anterior, se entregaba la APK VIEJA mientras la nueva se bajaba por
+// detras. El worker no contesta: la descarga va directa al servidor.
+test('Service worker: la descarga de la APK no se contesta con una copia guardada',async()=>{
+ const url='https://eltzubi.github.io/trabakutik-gps-pruebas/TrabakutikGPS.apk';
+ const lenta={ok:true,status:200,headers:{},clone(){return this},blob:()=>new Promise(()=>{})};
+ const w=trabajador({red:async()=>lenta,copias:{[url]:ok('apk vieja')},plazoYa:true});
+ const r=await Promise.race([w.pide(url,{mode:'navigate',sinEsperar:true}),new Promise(res=>setTimeout(()=>res('sin respuesta del worker'),200))]);
+ assert.notEqual(r&&r.cuerpo,'apk vieja','no se entrega la copia vieja');
+ assert.equal(w.pedidas.length,0,'el worker no la pide ni la guarda por su cuenta');
+});
