@@ -551,6 +551,16 @@ public class NativeTurnsTest {
   late.checkTurns(new Location(72));require(late.spoken.size()==1,"Late turn voice is deduplicated");
   NativeTurnsTest c=setup();c.checkTurns(new Location(0));require(c.spoken.equals(Arrays.asList(-1)),"Debe anunciar solo la izquierda próxima, no la derecha posterior: "+c.spoken);require(c.upcomingTurn.startsWith("Izquierda"),c.upcomingTurn);
   c.checkTurns(new Location(0));require(c.spoken.size()==1,"No repetir la misma fase");
+  // Sin navegar no se avisa nada (revision del 1 de diciembre de 2026): el doble
+  // tenia navigating=true fijo y quitar esa guarda no rompia ninguna prueba.
+  c=setup();c.navigating=false;c.checkTurns(new Location(0));
+  require(c.spoken.isEmpty()&&c.beeps==0&&c.dicho.isEmpty(),"sin navegar, ni voz ni pitidos: "+c.dicho);
+  // Una rotonda que se cruza RECTO, sin numero de salida, no se avisa; con el
+  // lado de salida SI. Quitar la guarda «rectaSinNumero» no rompia ninguna prueba.
+  c=setup();c.turns.clear();c.turns.add(new double[]{10,0,5,0,1});c.checkTurns(new Location(85));
+  require(c.dicho.isEmpty()&&c.beeps==0,"rotonda recta sin numero: callada: "+c.dicho);
+  c=setup();c.turns.clear();c.turns.add(new double[]{10,1,5,0,0});c.checkTurns(new Location(85));
+  require(!c.dicho.isEmpty()||c.beeps>0,"la misma rotonda con salida a un lado si se avisa");
   c=setup();c.sentido=-1;c.checkTurns(new Location(280));require(c.spoken.equals(Arrays.asList(-1)),"En inverso, la derecha próxima se convierte en izquierda: "+c.spoken);
   c=setup();c.checkTurns(new Location(145));require(c.upcomingTurn.startsWith("Derecha"),"Un giro ya pasado no debe tapar el siguiente");
   // Dos cruces dentro de la misma ventana, uno detras y otro delante: manda
