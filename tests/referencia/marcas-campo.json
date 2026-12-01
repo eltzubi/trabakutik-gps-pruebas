@@ -355,6 +355,45 @@
    "desvioM": 9.0,
    "fecha": "2026-11-30 12:59",
    "nota": "Ya de vuelta en la ruta, haciéndola al revés. Apretó el ✋ dos veces. Mirado el 30 de noviembre de 2026: codos de 42 y 40 grados en 12 m (49 y 53 en 25 m) y ningun aviso a 90 m. Por debajo del liston de 130. Preguntado al autor ese dia: dejarlo como esta."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "marca-grabacion-km16,131.gpx",
+   "porPunto": true,
+   "sentido": -1,
+   "km": 16.13,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "lugar": null,
+   "iPunto": 5,
+   "fecha": "2026-12-01 20:03",
+   "nota": "Marca del autor, 1 de diciembre de 2026, haciendo la ruta al reves. Dice que los ramales de ese sitio eran casi todos sin salida. El trozo (10 puntos, 486 m) es lo que traia la marca; el punto marcado es el 5."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "marca-grabacion-km13,454.gpx",
+   "porPunto": true,
+   "sentido": -1,
+   "km": 13.45,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "lugar": null,
+   "iPunto": 7,
+   "fecha": "2026-12-01 20:06",
+   "nota": "Marca del autor, 1 de diciembre de 2026, al reves. Mismo comentario: ramales sin salida. Trozo de 13 puntos y 378 m; punto marcado, el 7."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "marca-grabacion-km9,517.gpx",
+   "porPunto": true,
+   "sentido": -1,
+   "km": 9.52,
+   "que": "sobraba",
+   "aviso": "Sigue por la izquierda",
+   "lugar": null,
+   "iPunto": 9,
+   "fecha": "2026-12-01 20:11",
+   "nota": "Marca del autor, 1 de diciembre de 2026, al reves. El aviso era «Sigue por la izquierda» (un cruce de los de seguir por un lado), no un giro. Trozo de 18 puntos y 468 m; punto marcado, el 9."
   }
  ]
 }
