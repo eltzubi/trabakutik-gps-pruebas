@@ -614,15 +614,16 @@ body.creating-route #plannerStatus:not(.hidden){display:block;position:absolute;
 body.despejado .info{padding:6px 10px 7px;row-gap:2px;grid-template-columns:repeat(3,minmax(0,1fr))}
 body.despejado #compass{min-width:0}
 body.despejado #gpsState{font-size:14px}
-body.despejado .info .ff-lab,body.despejado #compass::before{font-size:9px;letter-spacing:.1em}
+body.despejado .info .ff-lab,body.despejado #compass::before{font-size:10px;letter-spacing:.1em}
 body.despejado #compass::before{color:#a6ff4dcc}
-body.despejado .info .ff b{font-size:28px;line-height:1.05}
-@media (max-width:389px){body.despejado .info .ff-lab,body.despejado #compass::before{font-size:8px;letter-spacing:.06em}body.despejado .info .ff b{font-size:23px}}
-@media (max-width:339px){body.despejado .info .ff b{font-size:19px}}
+body.despejado .info .ff b{font-size:36px;line-height:1.05}
+@media (max-width:389px){body.despejado .info .ff-lab,body.despejado #compass::before{font-size:9px;letter-spacing:.06em}body.despejado .info .ff b{font-size:30px}}
+@media (max-width:339px){body.despejado .info .ff b{font-size:24px}}
 /* La ficha, con significado (opcion elegida por el autor, 1 dic 2026): unidad
    pequeña, «Al track» con su color y el cruce apagado cuando no hay. */
 .info .ff b .n,.info .ff b small{display:inline}
-.info .ff b small{font-size:.5em;font-weight:600;color:#9fb8c6;margin-left:2px}
+body .info .ff b .n{font-size:1em;font-weight:inherit;color:inherit;letter-spacing:inherit}
+body .info .ff b small{font-size:.45em;font-weight:600;color:#9fb8c6;margin-left:2px}
 .info .ff.sin-dato b{color:#4f6879;font-weight:700}
 #ffAltBox[data-tendencia="sube"] .ff-lab::after{content:' ▲';color:#ffb35c}
 #ffAltBox[data-tendencia="baja"] .ff-lab::after{content:' ▼';color:#74c8ff}
