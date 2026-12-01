@@ -453,3 +453,12 @@ let redGps=null,anclasGps=[],tramosGps=[],alturasGps=null,createdSavedItem=null;
 // Se quedan declaradas -en el valor de «Caminos»- porque las miran el
 // manejador del mapa y mueveAnclaGps; ya nadie las cambia.
 let trazadoManual=false;
+
+// Para las pruebas: en la pagina «module» no existe y esto no hace nada. El
+// estado se exporta con accesores, que leen la variable de verdad.
+if(typeof module==='object'&&module&&module.exports){
+ module.exports={routeLength,distanciaCerca,dentroDeCerca,coincideActividad,indicesCercanos,recalculaCerca,nearTrack,
+  calculaFlechasRuta,haloRutaActiva,fetchRouteJson,nearbyRadius,nearbyPaso,nearbyMaximo};
+ Object.defineProperties(module.exports,{
+  nearbyCercanas:{get:()=>nearbyCercanas,enumerable:true}});
+}

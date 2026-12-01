@@ -8,26 +8,21 @@ function source(start,end){
  assert(a>=0&&b>a,`No se encontró ${start}`);
  return html.slice(a,b);
 }
-// El mismo codigo que corre en el movil: dist, closestMeters y el filtro.
+// El mismo codigo que corre en el movil: la 03 (el filtro), la 02 (dist) y la 08
+// (closestMeters), las tres cerradas y pedidas con require().
 function cerca(tracks){
- const c={tracks,nearbyOnly:true,nearbyOrigin:null,nearbyCount:0,
-   R:Math.PI/180,refreshRouteLayers(){},$:()=>({textContent:'',title:''})};
- vm.createContext(c);
- // dist es de la 02 y closestMeters de la 08, cerradas: se piden con require().
- const {pieza,arranque02}=require('./pieza.cjs');
- c.dist=pieza('02-mapa.js',{R:Math.PI/180},arranque02()).dist;
- c.closestMeters=pieza('08-cruces.js',{R:Math.PI/180}).closestMeters;
- vm.runInContext(source('const nearbyRadius=','function applyNearbyPosition('),c);
- // nearbyCercanas se declara con let: no es una propiedad del contexto, hay
- // que pedirsela al vm. Y se copia a un array de AQUI, que el deepStrictEqual
- // de node no da por iguales dos arrays de mundos distintos.
- c.cuantas=()=>vm.runInContext('nearbyCercanas.size',c);
- c.medir=c.dist;
+ const {pieza,arranque02,arranque10}=require('./pieza.cjs');
+ const R=Math.PI/180;
+ const dist=pieza('02-mapa.js',{R},arranque02()).dist;
+ const closestMeters=pieza('08-cruces.js',{R}).closestMeters;
+ const c=pieza('03-rutas.js',{tracks,nearbyOnly:true,nearbyOrigin:null,nearbyCount:0,R,dist,closestMeters,
+  refreshRouteLayers(){},$:()=>({textContent:'',title:''})},arranque10());
+ c.medir=dist;
+ c.cuantas=()=>c.nearbyCercanas.size;
  // SIN REORDENAR AQUI. El conjunto conserva el orden en que se mete, que es
  // el que decide la pagina; si la prueba volviera a ordenar por su cuenta,
  // estaria comprobando su propio orden y no el del movil.
- c.desde=p=>{c.nearbyOrigin=p;c.recalculaCerca();
-   return Array.from(vm.runInContext('[...nearbyCercanas]',c))};
+ c.desde=p=>{c.nearbyOrigin=p;c.recalculaCerca();return Array.from(c.nearbyCercanas)};
  return c;
 }
 // Tramo recto de `largo` metros que empieza en (lat,lon) y va hacia el este.

@@ -41,8 +41,11 @@ que reordenar cambia cuándo existe cada cosa.
 No hay proyecto de reforma: cada pieza se cierra cuando haya que tocarla por
 un trabajo de verdad. Lo decidió el autor el 12 de noviembre de 2026.
 
-**Cerradas: 04, 05, 06, 07, 08, 09 y 10** (las seis últimas, el 15 de
-noviembre de 2026). **Sin cerrar: 01, 02 y 03.** Las dos nuevas del 27 de
+**Cerradas: 01, 02, 03, 04, 05, 06, 07, 08, 09 y 10** (de la 04 a la 10, el 15 de
+noviembre de 2026; la 01, la 02 y la 03, el 1 de diciembre de 2026; de la 02 y la
+03 quedan recortes de texto en las pruebas de integración y en una que cambia
+`setTimeout` en lo global, que `pieza()` no restaura hasta la siguiente carga).
+**Sin cerrar: 11 y 12.** Las dos nuevas del 27 de
 noviembre de 2026 -**11-motor-senderismo** y **12-alternativas**, el motor de
 rutas a pie y las alternativas del creador- no siguen el molde: la 11 se
 encierra entera en `const MotorSenderismo=(()=>{…})()` y no exporta nada para

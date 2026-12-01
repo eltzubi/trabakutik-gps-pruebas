@@ -18,8 +18,8 @@ function meters(a,b){
  return 12742000*Math.asin(Math.min(1,Math.sqrt(q)));
 }
 test('Las flechas se espacian en pantalla y despejan los cruces consecutivos',()=>{
- const c={dist:meters,bearingBetween:()=>90};vm.createContext(c);
- vm.runInContext(source('function calculaFlechasRuta(','let ubicacionesFlechas'),c);
+ // calculaFlechasRuta es de la 03, cerrada: se pide con require().
+ const c=pieza('03-rutas.js',{dist:meters,bearingBetween:()=>90},arranque10());
  const recta=[point(0,0),point(300,0)],proyecta=(ancho)=>[{x:0,y:0},{x:ancho,y:0}];
  const cerca=c.calculaFlechasRuta(recta,proyecta(600),[70,95],1);
  assert.deepEqual(Array.from(cerca,f=>f.x),[50,250,350,450,550]); // se omite la de x=150
@@ -27,9 +27,8 @@ test('Las flechas se espacian en pantalla y despejan los cruces consecutivos',()
  assert.equal(c.calculaFlechasRuta(recta,proyecta(300),[],-1)[0].angulo,270);
 });
 test('La tangente suaviza un vértice y una ida y vuelta no superpone flechas opuestas',()=>{
- const c={R:Math.PI/180,dist:meters};vm.createContext(c);
- c.bearingBetween=pieza('02-mapa.js',{R:Math.PI/180},arranque02()).bearingBetween;   // la 02 esta cerrada
- vm.runInContext(source('function calculaFlechasRuta(','let ubicacionesFlechas'),c);
+ const bearingBetween=pieza('02-mapa.js',{R:Math.PI/180},arranque02()).bearingBetween;   // la 02 esta cerrada
+ const c=pieza('03-rutas.js',{R:Math.PI/180,dist:meters,bearingBetween},arranque10());   // y la 03
  const puntos=[point(0,0),point(49,0),point(50,1),point(51,0),point(100,0)];
  const proyectados=[{x:0,y:0},{x:49,y:0},{x:50,y:1},{x:51,y:0},{x:100,y:0}];
  const [flecha]=c.calculaFlechasRuta(puntos,proyectados,[],1);
