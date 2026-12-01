@@ -2295,6 +2295,16 @@ otra razón: la anclaban dos marcas hechas por una línea que el navegador no
 tenía dibujada, y dos marcas contradictorias no fijan lo que debe decir en un
 cruce.
 
+**Lo que el autor contó después, el 1 de diciembre**, preguntado si esa Z existe
+en el terreno. Sus palabras: «al principio en línea, luego giro a la
+izquierda y hago algunos zigzag amplios». Cuadra con la ruta nueva: una línea,
+un giro a la izquierda (el de 138° del km 2,547) y los zigzags amplios de los
+km 2,59-2,62. **No describe** la Z de la ruta vieja, esa ida de unos 100 m al
+este y vuelta, y eso es todo lo que se puede decir: no recuerda un zigzag
+ahí, pero eso no prueba que no exista un sendero así, y la foto de satélite
+-bosque cerrado- tampoco lo enseña. Queda como «no descrito por quien lo
+anduvo», no como «no existe». `iturrizuri` se sigue sin tocar.
+
 ### Por qué no se puede barrer las 77 rutas buscando salientes
 
 El autor pidió medir cuántas rutas tienen salientes así. Se intentó por dos
