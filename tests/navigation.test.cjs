@@ -500,7 +500,7 @@ function endSessionFlow(){
   fuenteNativa:true,ultimoTiempoNativo:1,apagadoHasta:0,position:point(10,0),me:{},
   routePoints:corner(140),lastCourse:1,courseFix:point(0,0),ultimoFix:1,refParado:point(0,0),refParadoT:1,
   rumboSuave:82,rumboMapa:82,anguloFlecha:82,pintaBrujula:h=>calls.push(['compass',h]),aplicaGiroMapa:b=>calls.push(['map-orientation',b]),
-  followGps:false,manualMapUntil:1,routeCumulative:[],ultimoAlong:null,lastNativeSync:0,lastNativeTrackVersion:'',cortesGrabacion:0,reconciliaBotonera(){},
+  followGps:false,manualMapUntil:1,routeCumulative:[],ultimoAlong:null,lastNativeSync:0,grabacionPedidaEn:0,lastNativeTrackVersion:'',cortesGrabacion:0,reconciliaBotonera(){},
   map:{removeLayer(){calls.push('remove-layer')}},resetJunctionView(){calls.push('reset-turn');c.junctionActive=-1},resetOffRoute(){calls.push('reset-off-route')},
   pintaBotonNavegar(){calls.push('nav-button')},recordingControls:state=>c.controls=state,
   notice:text=>c.status=text,confirmaParar:()=>true,avisoDeCortes:()=>'',
@@ -536,6 +536,35 @@ test('Después de terminar, los sondeos y las posiciones pendientes no reactivan
  c.miraPosicionNativa();c.onFix({});
  assert.equal(c.calls.length,calls);
  c.window.trabakutikSyncNative();assert.equal(c.recording,false);assert.equal(c.controls,'stopped');assert.equal(c.status,status);assert.equal(c.ultimoFix,0);
+});
+// UN SERVICIO QUE AUN NO HA ARRANCADO NO ES UN SERVICIO PARADO (revision del 1 de
+// diciembre de 2026): con el dialogo de permisos abierto el sondeo de 4,5 s veia
+// «recording:false» y apagaba el GPS de una grabacion que estaba a punto de empezar.
+test('Pulsar Grabar: un recording:false del servicio recien pedido no apaga nada',()=>{
+ const c=endSessionFlow();
+ c.window.TrabakutikAndroid.getTrackingSnapshot=()=>JSON.stringify({recording:false});
+ c.grabacionPedidaEn=Date.now();
+ const antes=c.calls.length;
+ c.window.trabakutikSyncNative();
+ assert.equal(c.recording,true);assert.equal(c.gpsApagadoPorTi,false);
+ assert.equal(c.calls.length,antes,'no se llama a stopNavigation ni a nada');
+});
+test('Pulsar Grabar: pasado el plazo, recording:false si es una parada desde la notificacion',()=>{
+ const c=endSessionFlow();
+ c.window.TrabakutikAndroid.getTrackingSnapshot=()=>JSON.stringify({recording:false});
+ c.grabacionPedidaEn=Date.now()-60000;
+ c.window.trabakutikSyncNative();
+ assert.equal(c.recording,false);assert.equal(c.gpsApagadoPorTi,true);assert(c.calls.includes('stop-navigation'));
+});
+test('Pulsar Grabar: en cuanto el servicio dice recording:true, se acaba la tregua',()=>{
+ const c=endSessionFlow();
+ c.window.TrabakutikAndroid.getTrackingSnapshot=()=>JSON.stringify({recording:true});
+ c.grabacionPedidaEn=Date.now();
+ c.window.trabakutikSyncNative();
+ assert.equal(c.grabacionPedidaEn,0);
+ c.window.TrabakutikAndroid.getTrackingSnapshot=()=>JSON.stringify({recording:false});c.lastNativeSync=0;
+ c.window.trabakutikSyncNative();
+ assert.equal(c.recording,false,'parado de verdad desde la notificacion: se entera');
 });
 test('Guardar en Mis rutas o exportar limpia el track y deja el GPS y la voz apagados',()=>{
  for(const nativeExport of [false,true]){

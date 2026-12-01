@@ -952,6 +952,7 @@ window.trabakutikSyncNative=()=>{
  // anterior no lo manda y la casilla dice «—».
  tiempoMovNativo=data.recording&&Number.isFinite(data.tiempoMov)?data.tiempoMov:null;
  baroNativo=data.recording&&data.baro===true&&Number.isFinite(data.baroSube)&&Number.isFinite(data.baroBaja)?{sube:data.baroSube,baja:data.baroBaja,t:Number(data.baroT)||0}:null;
+  if(data.recording)grabacionPedidaEn=0;
   if(data.recording&&!recordingPendingSave){
    recording=true;
    // Sin esto, el sondeo del servicio pisaba la pausa un segundo despues de
@@ -959,6 +960,14 @@ window.trabakutikSyncNative=()=>{
    // es anotar puntos, no la grabacion entera.
    recordingControls(pausado?'paused':'recording');
   }else if(recording){
+   // UN SERVICIO QUE AUN NO HA ARRANCADO NO ES UN SERVICIO PARADO (revision del
+   // 1 de diciembre de 2026). Al pulsar Grabar la pagina pone «recording» al
+   // momento, pero el servicio solo lo escribe cuando arranca; con el dialogo
+   // de permisos abierto el sondeo de 4,5 s caia antes y lo tomaba por «se paro
+   // desde la notificacion»: apagaba el GPS y la pagina se quedaba en «ready»
+   // mientras el servicio grababa. Hasta ver una vez «recording:true», o 20 s,
+   // un «recording:false» no cuenta.
+   if(grabacionPedidaEn&&Date.now()-grabacionPedidaEn<20000)return;
    apagaGps(); // También cuando se termina desde la notificación de Android.
    recording=false;
    // OJO con «data.points»: getTrackingSnapshotIfChanged devuelve SOLO los

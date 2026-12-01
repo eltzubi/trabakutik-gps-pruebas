@@ -158,7 +158,7 @@ function warnGps(err){
 let navegaNativo=false;
 let gpsApagadoPorTi=false;
 let gpsSolicitado=false;
-let ultimoFix=0,fuenteNativa=false,ultimoTiempoNativo=0,apagadoHasta=0,lastCourse=null,courseFix=null,followGps=true,manualMapUntil=0,lastNativeSync=0,lastNativeTrackVersion='',lastBrowserRecordTime=0,lastBrowserRecordPoint=null;
+let ultimoFix=0,fuenteNativa=false,ultimoTiempoNativo=0,apagadoHasta=0,lastCourse=null,courseFix=null,followGps=true,manualMapUntil=0,lastNativeSync=0,grabacionPedidaEn=0,lastNativeTrackVersion='',lastBrowserRecordTime=0,lastBrowserRecordPoint=null;
 // Solo presentación: reutiliza las lecturas y los relojes existentes.
 // No pide posiciones, no arranca servicios y no cambia los avisos.
 let fixVisualGps=null,ubicacionVisualGps=null,errorVisualGps=null;
