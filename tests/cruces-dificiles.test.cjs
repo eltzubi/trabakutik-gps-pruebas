@@ -10,14 +10,14 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../nuevo.html'),'utf8');
-const {pieza,arranque10}=require('./pieza.cjs');
+const {pieza,arranque02,arranque10}=require('./pieza.cjs');
 const R=Math.PI/180;
 function meters(a,b){
  const q=Math.sin((b[0]-a[0])*R/2)**2+Math.cos(a[0]*R)*Math.cos(b[0]*R)*Math.sin((b[1]-a[1])*R/2)**2;
  return 12742000*Math.asin(Math.min(1,Math.sqrt(q)));
 }
-const ayudas={R,dist:meters};vm.createContext(ayudas);
-{const a=html.indexOf('function bearingBetween(a,b){'),b=html.indexOf('// EL RUMBO DE LA FLECHA',a);vm.runInContext(html.slice(a,b),ayudas)}
+// bearingBetween es de la 02, cerrada: se pide con require().
+const ayudas={bearingBetween:pieza('02-mapa.js',{R},arranque02()).bearingBetween};
 const nodoMudo=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){},removeProperty(){}},textContent:''});
 function detector(){
  const c=pieza('08-cruces.js',{R,dist:meters,bearingBetween:ayudas.bearingBetween,

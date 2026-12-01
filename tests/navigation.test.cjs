@@ -28,7 +28,7 @@ test('Las flechas se espacian en pantalla y despejan los cruces consecutivos',()
 });
 test('La tangente suaviza un vértice y una ida y vuelta no superpone flechas opuestas',()=>{
  const c={R:Math.PI/180,dist:meters};vm.createContext(c);
- vm.runInContext(source('function bearingBetween(a,b){','// EL RUMBO DE LA FLECHA'),c);
+ c.bearingBetween=pieza('02-mapa.js',{R:Math.PI/180},arranque02()).bearingBetween;   // la 02 esta cerrada
  vm.runInContext(source('function calculaFlechasRuta(','let ubicacionesFlechas'),c);
  const puntos=[point(0,0),point(49,0),point(50,1),point(51,0),point(100,0)];
  const proyectados=[{x:0,y:0},{x:49,y:0},{x:50,y:1},{x:51,y:0},{x:100,y:0}];
@@ -42,11 +42,11 @@ test('La tangente suaviza un vértice y una ida y vuelta no superpone flechas op
 // todavia- se recorta aparte y se le deja en lo global, como lo comparte la
 // pagina. Su propio enviaGirosNativos y resetJunctionView corren de verdad,
 // con un puente y una pantalla de mentira.
-const {pieza,arranque09,arranque10,trozo}=require('./pieza.cjs');
+const {pieza,arranque02,arranque09,arranque10,trozo}=require('./pieza.cjs');
 const ayudas={R:Math.PI/180,dist:meters};vm.createContext(ayudas);
 // compactRoutePoints es de la 06, cerrada: se coge de la pieza cargada.
 ayudas.compactRoutePoints=pieza('06-creador-formas.js',{R:Math.PI/180,dist:meters},arranque10()).compactRoutePoints;
-vm.runInContext(source('function bearingBetween(a,b){','// EL RUMBO DE LA FLECHA'),ayudas);
+ayudas.bearingBetween=pieza('02-mapa.js',{R:Math.PI/180},arranque02()).bearingBetween;   // la 02 esta cerrada
 const nodoMudo=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){},removeProperty(){}},textContent:''});
 function detector(){
  const c=pieza('08-cruces.js',{R:Math.PI/180,dist:meters,bearingBetween:ayudas.bearingBetween,compactRoutePoints:ayudas.compactRoutePoints,
@@ -65,7 +65,7 @@ function entornoIntegracion(){
  const calls=[],c={R:Math.PI/180,dist:meters,routePoints:[],crucesOsm:[],junctions:[],junctionWarned:new Set(),junctionZoomOnce:new Set(),routeCumulative:[],resetJunctionView(){},enviaGirosNativos(){calls.push(c.junctions.map(j=>({...j})))},window:{TrabakutikAndroid:{setJunctions(){calls.push([])}}}};
  vm.createContext(c);
  vm.runInContext(source('function compactRoutePoints(','function loadSaved(item){'),c);
- vm.runInContext(source('function bearingBetween(a,b){','// EL RUMBO DE LA FLECHA'),c);
+ c.bearingBetween=pieza('02-mapa.js',{R:Math.PI/180},arranque02()).bearingBetween;   // la 02 esta cerrada
  vm.runInContext(source('const CRUCE_RECTO=25;','function computeJunctions(){'),c);
  vm.runInContext(source('function computeJunctions(){','// Punto de avance sobre la ruta'),c);
  return c;

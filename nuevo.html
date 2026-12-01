@@ -1120,6 +1120,16 @@ function suavizaRumbo(anterior,nuevo){
  if(anterior===null)return nuevo;
  return (anterior+diferenciaRumbo(anterior,nuevo)*0.45+360)%360;
 }
+
+// Para las pruebas: en la pagina «module» no existe y esto no hace nada. El
+// estado se exporta con accesores, que leen y escriben la variable de verdad.
+if(typeof module==='object'&&module&&module.exports){
+ module.exports={dist,bearingBetween,rumboAndando,diferenciaRumbo,suavizaRumbo,estadoGpsVisual,pintaEstadoGps,aplicaGiroMapa,notice,warnGps};
+ Object.defineProperties(module.exports,{
+  cursoArriba:{get:()=>cursoArriba,set:v=>{cursoArriba=v},enumerable:true},
+  rumboMapa:{get:()=>rumboMapa,set:v=>{rumboMapa=v},enumerable:true},
+  anguloMapa:{get:()=>anguloMapa,set:v=>{anguloMapa=v},enumerable:true}});
+}
 // CERCA DE MI: salida a 4 km o trazado a 1,5 km, y como mucho las 20 mas
 // cercanas.
 //

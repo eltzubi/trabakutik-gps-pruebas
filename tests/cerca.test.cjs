@@ -13,15 +13,16 @@ function cerca(tracks){
  const c={tracks,nearbyOnly:true,nearbyOrigin:null,nearbyCount:0,
    R:Math.PI/180,refreshRouteLayers(){},$:()=>({textContent:'',title:''})};
  vm.createContext(c);
- vm.runInContext(source('const dist=(a,b)=>','function bearingBetween('),c);
- // closestMeters es de la 08, cerrada: se pide con require().
- c.closestMeters=require('./pieza.cjs').pieza('08-cruces.js',{R:Math.PI/180}).closestMeters;
+ // dist es de la 02 y closestMeters de la 08, cerradas: se piden con require().
+ const {pieza,arranque02}=require('./pieza.cjs');
+ c.dist=pieza('02-mapa.js',{R:Math.PI/180},arranque02()).dist;
+ c.closestMeters=pieza('08-cruces.js',{R:Math.PI/180}).closestMeters;
  vm.runInContext(source('const nearbyRadius=','function applyNearbyPosition('),c);
  // nearbyCercanas se declara con let: no es una propiedad del contexto, hay
  // que pedirsela al vm. Y se copia a un array de AQUI, que el deepStrictEqual
  // de node no da por iguales dos arrays de mundos distintos.
  c.cuantas=()=>vm.runInContext('nearbyCercanas.size',c);
- c.medir=vm.runInContext('dist',c);   // dist tambien es const: igual que arriba
+ c.medir=c.dist;
  // SIN REORDENAR AQUI. El conjunto conserva el orden en que se mete, que es
  // el que decide la pagina; si la prueba volviera a ordenar por su cuenta,
  // estaria comprobando su propio orden y no el del movil.

@@ -57,4 +57,10 @@ function arranque10(nodos={}){
  for(const k of ['conmutaModoAudio','pintaModoAudio','pintaEstadoGps','fetchRouteJson','closeSaveDialog','routePoints','drawPoints','hayMapaGuardado'])a[k]=mudo;
  return a;
 }
-module.exports={pieza,arranque09,arranque10,trozo};
+// La 02 crea el mapa de Leaflet, mira localStorage y conecta dos botones al
+// arrancar: con esto se carga sin que nada de eso haga nada.
+function arranque02(nodos={}){
+ const $=id=>nodos[id]||(nodos[id]=new Proxy({},{get:(t,k)=>k in t?t[k]:mudo,set:(t,k,v)=>{t[k]=v;return true}}));
+ return {$,window:mudo,document:mudo,localStorage:mudo,L:mudo,ResizeObserver:mudo,R:Math.PI/180,mode:'nav'};
+}
+module.exports={pieza,arranque02,arranque09,arranque10,trozo};

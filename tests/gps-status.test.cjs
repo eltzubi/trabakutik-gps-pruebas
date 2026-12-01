@@ -4,7 +4,10 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const html=fs.readFileSync(path.join(__dirname,'../nuevo.html'),'utf8');
 const start=html.indexOf('function estadoGpsVisual('),end=html.indexOf('function pintaEstadoGps(',start);
 assert(start>=0&&end>start);
-const c={};vm.createContext(c);vm.runInContext(html.slice(start,end),c);
+// estadoGpsVisual es de la 02, cerrada: se pide con require(). pintaEstadoGps toca
+// mucho estado compartido y se sigue recortando mas abajo.
+const {pieza,arranque02}=require('./pieza.cjs');
+const c={estadoGpsVisual:pieza('02-mapa.js',{},arranque02()).estadoGpsVisual};
 const ahora=100000;
 const estado=extra=>c.estadoGpsVisual({solicitado:true,apagado:false,error:null,
  fix:{time:ahora,accuracy:8},ubicacion:true,ahora,...extra});

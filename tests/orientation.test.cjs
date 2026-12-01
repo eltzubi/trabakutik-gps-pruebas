@@ -15,16 +15,11 @@ function source(start,end){
 }
 // La 09 esta cerrada: progressOnRoute, rumboDeLaRuta, pintaPosicionGps y
 // onFix se piden con require(); lo de las demas piezas va en lo global.
-const {pieza,arranque09}=require('./pieza.cjs');
-const ayuda={R:Math.PI/180};vm.createContext(ayuda);vm.runInContext(source('const dist=(a,b)=>','\n')+';this.dist=dist;',ayuda);
-function nav(estado){return pieza('09-navegacion.js',{R:Math.PI/180,dist:ayuda.dist,window:{},...estado},arranque09())}
-function rumbos(){
- const c={R:Math.PI/180};
- vm.createContext(c);
- vm.runInContext(source('const dist=(a,b)=>','\n'),c);
- vm.runInContext(source('function bearingBetween(','// CERCA DE MI:'),c);
- return c;
-}
+const {pieza,arranque02,arranque09}=require('./pieza.cjs');
+// La 02 esta cerrada: dist y los rumbos se piden con require().
+const p02=()=>pieza('02-mapa.js',{R:Math.PI/180},arranque02());
+function nav(estado){return pieza('09-navegacion.js',{R:Math.PI/180,dist:p02().dist,window:{},...estado},arranque09())}
+function rumbos(){return p02()}
 // Punto a x metros al este e y al norte del origen de las pruebas.
 const punto=(x,y)=>[43.2+y/111195,-2.5+x/(111195*Math.cos(43.2*Math.PI/180))];
 const vuelta=(a,b)=>Math.abs((a-b+540)%360-180);
