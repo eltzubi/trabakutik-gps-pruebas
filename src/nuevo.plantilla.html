@@ -240,8 +240,8 @@ body.con-panel #elevationPanel{display:none!important}
    pasan a dos lineas, sin partir ninguna cifra (revision con GPT). */
 #tripBox #tripDesnivel{white-space:normal}
 #tripBox #tripDesnivel .par{white-space:nowrap;display:inline-block}
-#tripBox .trip-g .sube{color:#5fe08a;font-size:15px}
-#tripBox .trip-g .baja{color:#ff9a7a;font-size:15px}
+#tripBox .trip-g .sube{color:#ffb35c;font-size:15px}
+#tripBox .trip-g .baja{color:#74c8ff;font-size:15px}
 #tripBox .trip-p{font-size:12px;color:#9fb3c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tripBox .trip-p b{color:#e6edf0}
 #tripBox .trip-pista{height:4px;background:#22323b;border-radius:2px;margin:4px 12px 0;overflow:hidden}
@@ -619,6 +619,14 @@ body.despejado #compass::before{color:#a6ff4dcc}
 body.despejado .info .ff b{font-size:28px;line-height:1.05}
 @media (max-width:389px){body.despejado .info .ff-lab,body.despejado #compass::before{font-size:8px;letter-spacing:.06em}body.despejado .info .ff b{font-size:23px}}
 @media (max-width:339px){body.despejado .info .ff b{font-size:19px}}
+/* La ficha, con significado (opcion elegida por el autor, 1 dic 2026): unidad
+   pequeña, «Al track» con su color y el cruce apagado cuando no hay. */
+.info .ff b .n,.info .ff b small{display:inline}
+.info .ff b small{font-size:.5em;font-weight:600;color:#9fb8c6;margin-left:2px}
+.info .ff.sin-dato b{color:#4f6879;font-weight:700}
+#ffTrackBox[data-estado="cerca"] .n{color:#7fe08a}
+#ffTrackBox[data-estado="lejos"] .n{color:#ffc266}
+#ffTrackBox[data-estado="fuera"] .n,#ffTrackBox[data-estado="fuera"] .ff-lab{color:#ff7a7a}
 .actions .red{background:linear-gradient(180deg,#e2475d,#b52a3f);border-color:#ff6a7f;box-shadow:none}
 .actions .amber{border-color:#ffd089;box-shadow:none}
 .actions .blue{border-color:#5aa9ff}

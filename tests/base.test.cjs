@@ -49,3 +49,14 @@ test('sinTildes, toName y fmt',()=>{
  assert.equal(c.toName({href:'zengotita-garai_x.html'}),'zengotita garai x','sin título: el nombre del archivo, sin guiones');
  assert.equal(c.fmt(950),'950 m');assert.equal(c.fmt(1500),'1,50 km');
 });
+
+test('partesCifra separa signo, número y unidad sin perder ni cambiar el texto',()=>{
+ const {partesCifra:p}=carga().c;
+ assert.deepEqual(p('178 m'),{pre:'',num:'178',uni:' m'});
+ assert.deepEqual(p('≈456 m'),{pre:'≈',num:'456',uni:' m'});
+ assert.deepEqual(p('46,18 km'),{pre:'',num:'46,18',uni:' km'});
+ assert.deepEqual(p('12 min'),{pre:'',num:'12',uni:' min'});
+ assert.deepEqual(p('1:05'),{pre:'',num:'1:05',uni:''});
+ assert.equal(p('—'),null);assert.equal(p(''),null);assert.equal(p(null),null);
+ for(const t of ['178 m','≈456 m','46,18 km','1:05']){const x=p(t);assert.equal(x.pre+x.num+x.uni,t)}
+});

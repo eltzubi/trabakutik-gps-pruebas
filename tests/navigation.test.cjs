@@ -1908,3 +1908,11 @@ test('El aviso bueno de salida no se borra en la siguiente posición (23 nov 202
  assert(n9.includes("if(alerted)notice(textoFuera||'Fuera del recorrido"),
    'onFix tiene que repetir el aviso que decidió updateOffRoute');
 });
+
+test('estadoTrack: solo se colorea «Al track» con la guía iniciada, y manda la decisión de fuera de ruta',()=>{
+ const {estadoTrack:e}=pieza('09-navegacion.js',{window:{}},arranque09());
+ assert.equal(e(5,true,false),'');assert.equal(e(500,true,false),'');
+ assert.equal(e(15,false,true),'cerca');assert.equal(e(15.1,false,true),'lejos');
+ assert.equal(e(2,true,true),'fuera');assert.equal(e(80,true,true),'fuera');
+ assert.equal(e(NaN,false,true),'');
+});

@@ -818,6 +818,15 @@ function proximoCruceAviso(lista,along,sentido){
  }
  return mejor;
 }
+// El color de «Al track»: solo con la guia iniciada (antes de empezar estas
+// lejos de la ruta y no es un fallo). «fuera» es la decision de updateOffRoute;
+// «cerca» es estar encima del camino (d<=15, el mismo corte que usa ella).
+function estadoTrack(d,fuera,guiando){
+ if(!guiando||!Number.isFinite(d))return '';
+ if(fuera)return 'fuera';
+ return d<=15?'cerca':'lejos';
+}
+function pintaEstadoTrack(d,fuera,guiando){const b=$('ffTrackBox');if(b)b.setAttribute('data-estado',estadoTrack(d,fuera,guiando))}
 function pintaProximoCruce(progreso){
  const b=$('ffProx');if(!b)return;
  const lista=sentidoRuta<0&&Array.isArray(junctionsReves)?junctionsReves:junctions;
@@ -922,9 +931,11 @@ function onFix(pos){
   // En la ruta solo con posicion fiable; con una mala se queda lo ultimo dicho.
   pintaAvance(fiable&&!progreso.ambiguous&&progreso.distance<=30?progreso.along:ultimoAlong,{enRuta:fiable?progreso.distance<=30:null,distRuta:d,precision:pos.coords.accuracy});
   liveProfileAlong=guiaIniciada()&&fiable&&!progreso.ambiguous&&progreso.distance<=30?progreso.along:null;
+  if(!guiaIniciada())pintaEstadoTrack(d,false,false);
   if(guiaIniciada()){
    const ramal=compruebaRamalWeb(p,pos.coords.accuracy,progreso,Number.isFinite(pos.timestamp)?pos.timestamp:Date.now());
    updateOffRoute(d,pos.coords.accuracy,p,ramal<0);
+   pintaEstadoTrack(d,alerted,true);
    junctionGuidance(p,pos.coords.accuracy,progreso);
    if(alerted){liveProfileAlong=null;liveNativeMetrics=null;}
   }
@@ -1119,7 +1130,7 @@ setInterval(()=>{
  }
  if(ubicacionApagada){
   if(junctionActive>=0)resetJunctionView();
-  if(routePoints.length>1){$('distance').textContent='Sin posición reciente del GPS';if($('ffTrack'))$('ffTrack').textContent='—';if($('ffProx'))$('ffProx').textContent='—'}
+  if(routePoints.length>1){$('distance').textContent='Sin posición reciente del GPS';pintaEstadoTrack(NaN,false,false);if($('ffTrack'))$('ffTrack').textContent='—';if($('ffProx'))$('ffProx').textContent='—'}
   const mensaje='Ubicación del teléfono apagada · actívala para recibir posición GPS';
   if($('status').textContent!==mensaje)notice(mensaje);
   avisaSinGps(true);
@@ -1127,7 +1138,7 @@ setInterval(()=>{
  }
  if(ultimoErrorGps!==null){
   if(junctionActive>=0)resetJunctionView();
-  if(routePoints.length>1){$('distance').textContent='Sin posición reciente del GPS';if($('ffTrack'))$('ffTrack').textContent='—';if($('ffProx'))$('ffProx').textContent='—'}
+  if(routePoints.length>1){$('distance').textContent='Sin posición reciente del GPS';pintaEstadoTrack(NaN,false,false);if($('ffTrack'))$('ffTrack').textContent='—';if($('ffProx'))$('ffProx').textContent='—'}
   if($('status').textContent!==ultimoErrorGpsText)notice(ultimoErrorGpsText);
   avisaSinGps(false);
   return;
@@ -1213,7 +1224,7 @@ if(window.TrabakutikAndroid?.shareSos){$('sos').hidden=false;$('sos').onclick=()
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={girosDeLaRuta,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
+ module.exports={estadoTrack,girosDeLaRuta,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
  Object.defineProperty(module.exports,'avisoMarcable',{get:()=>avisoMarcable,set:v=>{avisoMarcable=v}});
  Object.defineProperty(module.exports,'estadoGuia',{get:()=>estadoGuia,set:v=>{estadoGuia=v}});
  Object.defineProperties(module.exports,{anclaRumbo:{get:()=>anclaRumbo,set:v=>{anclaRumbo=v},enumerable:true},refParado:{get:()=>refParado,set:v=>{refParado=v},enumerable:true},refParadoT:{get:()=>refParadoT,set:v=>{refParadoT=v},enumerable:true},listaCrucesActiva:{get:()=>listaCrucesActiva,set:v=>{listaCrucesActiva=v},enumerable:true}});

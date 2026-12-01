@@ -128,9 +128,23 @@ function cancelaQuita(){
 // altitud no caben a ese tamaño en su columna: entonces se encogen lo justo,
 // de px en px, solo esa cifra. Se vuelve a medir cada vez que cambia el texto.
 const CIFRAS_FICHA=['compassText','ffProx','ffTrack','ffAlt'];
+// La unidad pequeña: el numero se queda grande y « m», «km» o « min» van en
+// <small>. El texto no cambia (textContent igual). Idempotente: si ya esta
+// envuelto no toca nada, asi que el observador no se cicla.
+function cifraYUnidad(b){
+ if(!b||typeof b.replaceChildren!=='function'||typeof document==='undefined')return;
+ if(b.querySelector&&b.querySelector('small,.n'))return;
+ const t=b.textContent,x=partesCifra(t);
+ if(b.parentElement&&b.parentElement.classList)b.parentElement.classList.toggle('sin-dato',!x);
+ if(!x||!x.uni.trim())return;
+ const n=document.createElement('span');n.className='n';n.textContent=x.pre+x.num;
+ const u=document.createElement('small');u.textContent=x.uni;
+ b.replaceChildren(n,u);
+}
 function ajustaCifras(){
  for(const id of CIFRAS_FICHA){
   const b=$(id);if(!b||!b.parentElement||typeof getComputedStyle!=='function')continue;
+  cifraYUnidad(b);
   b.style.fontSize='';
   // La del rumbo comparte columna con la brujula: su ancho no cuenta.
   const caja=b.parentElement,brujula=caja.querySelector('svg');

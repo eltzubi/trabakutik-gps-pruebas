@@ -39,12 +39,15 @@ function enlaceApp(slug){
  location.replace(enlaceApp(slug));
 })();
 const $=id=>document.getElementById(id),R=Math.PI/180,toName=t=>nombresDeRuta[t.href]||t.href.replace(/\.html$/,'').replace(/[-_]/g,' '),fmt=m=>m>=1000?(m/1000).toFixed(2).replace('.',',')+' km':Math.round(m)+' m';
+// Cifra de la ficha en tres partes (signo, numero, unidad) para pintar la unidad
+// pequeña. pre+num+uni es siempre el texto original.
+const partesCifra=t=>{const m=/^([^\d]*?)(\d[\d.,:]*)(.*)$/.exec(typeof t==='string'?t:'');return m?{pre:m[1],num:m[2],uni:m[3]}:null};
 // ---------------------------------------------------------------------
 
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. El
 // estado se exporta con accesores, que leen y escriben la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={enlaceApp,sinTildes,toName,fmt,enLaApp};
+ module.exports={enlaceApp,sinTildes,toName,fmt,enLaApp,partesCifra};
  Object.defineProperties(module.exports,{
   nombresDeRuta:{get:()=>nombresDeRuta,set:v=>{nombresDeRuta=v},enumerable:true},
   datosDeRuta:{get:()=>datosDeRuta,set:v=>{datosDeRuta=v},enumerable:true}});

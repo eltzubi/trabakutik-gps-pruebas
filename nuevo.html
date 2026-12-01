@@ -240,8 +240,8 @@ body.con-panel #elevationPanel{display:none!important}
    pasan a dos lineas, sin partir ninguna cifra (revision con GPT). */
 #tripBox #tripDesnivel{white-space:normal}
 #tripBox #tripDesnivel .par{white-space:nowrap;display:inline-block}
-#tripBox .trip-g .sube{color:#5fe08a;font-size:15px}
-#tripBox .trip-g .baja{color:#ff9a7a;font-size:15px}
+#tripBox .trip-g .sube{color:#ffb35c;font-size:15px}
+#tripBox .trip-g .baja{color:#74c8ff;font-size:15px}
 #tripBox .trip-p{font-size:12px;color:#9fb3c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tripBox .trip-p b{color:#e6edf0}
 #tripBox .trip-pista{height:4px;background:#22323b;border-radius:2px;margin:4px 12px 0;overflow:hidden}
@@ -619,6 +619,14 @@ body.despejado #compass::before{color:#a6ff4dcc}
 body.despejado .info .ff b{font-size:28px;line-height:1.05}
 @media (max-width:389px){body.despejado .info .ff-lab,body.despejado #compass::before{font-size:8px;letter-spacing:.06em}body.despejado .info .ff b{font-size:23px}}
 @media (max-width:339px){body.despejado .info .ff b{font-size:19px}}
+/* La ficha, con significado (opcion elegida por el autor, 1 dic 2026): unidad
+   pequeña, «Al track» con su color y el cruce apagado cuando no hay. */
+.info .ff b .n,.info .ff b small{display:inline}
+.info .ff b small{font-size:.5em;font-weight:600;color:#9fb8c6;margin-left:2px}
+.info .ff.sin-dato b{color:#4f6879;font-weight:700}
+#ffTrackBox[data-estado="cerca"] .n{color:#7fe08a}
+#ffTrackBox[data-estado="lejos"] .n{color:#ffc266}
+#ffTrackBox[data-estado="fuera"] .n,#ffTrackBox[data-estado="fuera"] .ff-lab{color:#ff7a7a}
 .actions .red{background:linear-gradient(180deg,#e2475d,#b52a3f);border-color:#ff6a7f;box-shadow:none}
 .actions .amber{border-color:#ffd089;box-shadow:none}
 .actions .blue{border-color:#5aa9ff}
@@ -891,12 +899,15 @@ function enlaceApp(slug){
  location.replace(enlaceApp(slug));
 })();
 const $=id=>document.getElementById(id),R=Math.PI/180,toName=t=>nombresDeRuta[t.href]||t.href.replace(/\.html$/,'').replace(/[-_]/g,' '),fmt=m=>m>=1000?(m/1000).toFixed(2).replace('.',',')+' km':Math.round(m)+' m';
+// Cifra de la ficha en tres partes (signo, numero, unidad) para pintar la unidad
+// pequeña. pre+num+uni es siempre el texto original.
+const partesCifra=t=>{const m=/^([^\d]*?)(\d[\d.,:]*)(.*)$/.exec(typeof t==='string'?t:'');return m?{pre:m[1],num:m[2],uni:m[3]}:null};
 // ---------------------------------------------------------------------
 
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. El
 // estado se exporta con accesores, que leen y escriben la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={enlaceApp,sinTildes,toName,fmt,enLaApp};
+ module.exports={enlaceApp,sinTildes,toName,fmt,enLaApp,partesCifra};
  Object.defineProperties(module.exports,{
   nombresDeRuta:{get:()=>nombresDeRuta,set:v=>{nombresDeRuta=v},enumerable:true},
   datosDeRuta:{get:()=>datosDeRuta,set:v=>{datosDeRuta=v},enumerable:true}});
@@ -7326,6 +7337,15 @@ function proximoCruceAviso(lista,along,sentido){
  }
  return mejor;
 }
+// El color de «Al track»: solo con la guia iniciada (antes de empezar estas
+// lejos de la ruta y no es un fallo). «fuera» es la decision de updateOffRoute;
+// «cerca» es estar encima del camino (d<=15, el mismo corte que usa ella).
+function estadoTrack(d,fuera,guiando){
+ if(!guiando||!Number.isFinite(d))return '';
+ if(fuera)return 'fuera';
+ return d<=15?'cerca':'lejos';
+}
+function pintaEstadoTrack(d,fuera,guiando){const b=$('ffTrackBox');if(b)b.setAttribute('data-estado',estadoTrack(d,fuera,guiando))}
 function pintaProximoCruce(progreso){
  const b=$('ffProx');if(!b)return;
  const lista=sentidoRuta<0&&Array.isArray(junctionsReves)?junctionsReves:junctions;
@@ -7430,9 +7450,11 @@ function onFix(pos){
   // En la ruta solo con posicion fiable; con una mala se queda lo ultimo dicho.
   pintaAvance(fiable&&!progreso.ambiguous&&progreso.distance<=30?progreso.along:ultimoAlong,{enRuta:fiable?progreso.distance<=30:null,distRuta:d,precision:pos.coords.accuracy});
   liveProfileAlong=guiaIniciada()&&fiable&&!progreso.ambiguous&&progreso.distance<=30?progreso.along:null;
+  if(!guiaIniciada())pintaEstadoTrack(d,false,false);
   if(guiaIniciada()){
    const ramal=compruebaRamalWeb(p,pos.coords.accuracy,progreso,Number.isFinite(pos.timestamp)?pos.timestamp:Date.now());
    updateOffRoute(d,pos.coords.accuracy,p,ramal<0);
+   pintaEstadoTrack(d,alerted,true);
    junctionGuidance(p,pos.coords.accuracy,progreso);
    if(alerted){liveProfileAlong=null;liveNativeMetrics=null;}
   }
@@ -7627,7 +7649,7 @@ setInterval(()=>{
  }
  if(ubicacionApagada){
   if(junctionActive>=0)resetJunctionView();
-  if(routePoints.length>1){$('distance').textContent='Sin posición reciente del GPS';if($('ffTrack'))$('ffTrack').textContent='—';if($('ffProx'))$('ffProx').textContent='—'}
+  if(routePoints.length>1){$('distance').textContent='Sin posición reciente del GPS';pintaEstadoTrack(NaN,false,false);if($('ffTrack'))$('ffTrack').textContent='—';if($('ffProx'))$('ffProx').textContent='—'}
   const mensaje='Ubicación del teléfono apagada · actívala para recibir posición GPS';
   if($('status').textContent!==mensaje)notice(mensaje);
   avisaSinGps(true);
@@ -7635,7 +7657,7 @@ setInterval(()=>{
  }
  if(ultimoErrorGps!==null){
   if(junctionActive>=0)resetJunctionView();
-  if(routePoints.length>1){$('distance').textContent='Sin posición reciente del GPS';if($('ffTrack'))$('ffTrack').textContent='—';if($('ffProx'))$('ffProx').textContent='—'}
+  if(routePoints.length>1){$('distance').textContent='Sin posición reciente del GPS';pintaEstadoTrack(NaN,false,false);if($('ffTrack'))$('ffTrack').textContent='—';if($('ffProx'))$('ffProx').textContent='—'}
   if($('status').textContent!==ultimoErrorGpsText)notice(ultimoErrorGpsText);
   avisaSinGps(false);
   return;
@@ -7721,7 +7743,7 @@ if(window.TrabakutikAndroid?.shareSos){$('sos').hidden=false;$('sos').onclick=()
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={girosDeLaRuta,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
+ module.exports={estadoTrack,girosDeLaRuta,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
  Object.defineProperty(module.exports,'avisoMarcable',{get:()=>avisoMarcable,set:v=>{avisoMarcable=v}});
  Object.defineProperty(module.exports,'estadoGuia',{get:()=>estadoGuia,set:v=>{estadoGuia=v}});
  Object.defineProperties(module.exports,{anclaRumbo:{get:()=>anclaRumbo,set:v=>{anclaRumbo=v},enumerable:true},refParado:{get:()=>refParado,set:v=>{refParado=v},enumerable:true},refParadoT:{get:()=>refParadoT,set:v=>{refParadoT=v},enumerable:true},listaCrucesActiva:{get:()=>listaCrucesActiva,set:v=>{listaCrucesActiva=v},enumerable:true}});
@@ -7856,9 +7878,23 @@ function cancelaQuita(){
 // altitud no caben a ese tamaño en su columna: entonces se encogen lo justo,
 // de px en px, solo esa cifra. Se vuelve a medir cada vez que cambia el texto.
 const CIFRAS_FICHA=['compassText','ffProx','ffTrack','ffAlt'];
+// La unidad pequeña: el numero se queda grande y « m», «km» o « min» van en
+// <small>. El texto no cambia (textContent igual). Idempotente: si ya esta
+// envuelto no toca nada, asi que el observador no se cicla.
+function cifraYUnidad(b){
+ if(!b||typeof b.replaceChildren!=='function'||typeof document==='undefined')return;
+ if(b.querySelector&&b.querySelector('small,.n'))return;
+ const t=b.textContent,x=partesCifra(t);
+ if(b.parentElement&&b.parentElement.classList)b.parentElement.classList.toggle('sin-dato',!x);
+ if(!x||!x.uni.trim())return;
+ const n=document.createElement('span');n.className='n';n.textContent=x.pre+x.num;
+ const u=document.createElement('small');u.textContent=x.uni;
+ b.replaceChildren(n,u);
+}
 function ajustaCifras(){
  for(const id of CIFRAS_FICHA){
   const b=$(id);if(!b||!b.parentElement||typeof getComputedStyle!=='function')continue;
+  cifraYUnidad(b);
   b.style.fontSize='';
   // La del rumbo comparte columna con la brujula: su ancho no cuenta.
   const caja=b.parentElement,brujula=caja.querySelector('svg');
