@@ -34,6 +34,20 @@ final class NavigationMetrics {
     private static final double CLIMB_LONG_LENGTH = 1000, CLIMB_LONG_GRADE = .05;
     private static final double WATER_NOTICE = 150, WATER_OFFSET = 30;
     private static final double CLIMB_LATE = 60;
+    // UNA SUBIDA YA EMPEZADA TAMBIEN SE AVISA (1 de diciembre de 2026). El aviso
+    // de una subida solo se daba pasando por su principio -entre el arranque y
+    // CLIMB_LATE metros despues-, y una vez descartado no volvia. Pero casi
+    // nunca empiezas a andar justo en el principio de la ruta: el autor aparco
+    // a 87 m del principio de «iturrizuri» y a 123 m del de «longa», se
+    // incorporo ya dentro de la subida -en el metro 133 y hacia el 340- y no
+    // oyo nada, con 440-470 m de desnivel por delante. Medido sobre sus dos
+    // rutas con su grabacion del 30 de noviembre: ningun fijo cae dentro de la
+    // ventana. Pasa igual con una ruta que se crea en la aplicacion, que
+    // empieza donde se pulsa y no donde se aparca. Ahora, si estas dentro de
+    // una subida que no has oido y aun te quedan CLIMB_RESTO_LENGTH metros y
+    // CLIMB_RESTO_GAIN de desnivel, se dice lo que QUEDA. Una sola vez, que la
+    // clave es la misma que la del aviso del principio.
+    private static final double CLIMB_RESTO_LENGTH = 300, CLIMB_RESTO_GAIN = 30;
     private static final double UMBRAL_DESNIVEL = 5, CIERRE_M = 300;
     private static final long MAX_GAP_MS = 10_000;
     record Water(String name, double lat, double lon, boolean approximate) {}
@@ -139,11 +153,35 @@ final class NavigationMetrics {
     // «Empieza una subida de 5,5 kilometros y 344 metros». Lo que hace falta
     // saber antes de meterse: cuanto dura y cuanto sube. Ni el porcentaje ni
     // los 200 metros de la ventana, que no son la subida.
-    private static String textoSubida(double length, double gain) {
+    private static String medidasSubida(double length, double gain) {
         String largo = length >= 1000
                 ? String.format(java.util.Locale.ROOT, "%.1f", length / 1000).replace('.', ',') + " kilómetros"
                 : Math.round(length / 10) * 10 + " metros";
-        return "Empieza una subida de " + largo + " y " + Math.round(gain) + " metros de desnivel";
+        // EL PORCENTAJE ES EL DE LA SUBIDA ENTERA (desnivel entre longitud), no el
+        // de los 200 m de la ventana que la detecta. El autor esperaba oir «tanto
+        // porcentaje, desnivel y distancia». Va al final, para no mover el
+        // «y N metros de desnivel» que lee la prueba.
+        String texto = largo + " y " + Math.round(gain) + " metros de desnivel";
+        if (length > 0) texto += ", con una media del " + Math.round(100 * gain / length) + " por ciento";
+        return texto;
+    }
+
+    private static String textoSubida(double length, double gain) {
+        return "Empieza una subida de " + medidasSubida(length, gain);
+    }
+
+    private static String textoSubidaEnCurso(double length, double gain) {
+        return "Subida en curso: quedan " + medidasSubida(length, gain);
+    }
+
+    // Lo acumulado (subida o bajada) en un punto cualquiera, interpolando.
+    private double acumulado(double[] valores, double d) {
+        if (d <= 0) return valores[0];
+        if (d >= total()) return valores[valores.length - 1];
+        int i = segment(d);
+        double tramo = distance[i] - distance[i - 1];
+        return tramo <= 0 ? valores[i]
+                : valores[i - 1] + (valores[i] - valores[i - 1]) * (d - distance[i - 1]) / tramo;
     }
 
     double total() { return distance.length == 0 ? 0 : distance[distance.length - 1]; }
@@ -329,11 +367,25 @@ final class NavigationMetrics {
             boolean recoverClimb = !water && ahead < -CLIMB_LATE
                     && atRejoin >= -CLIMB_LATE && atRejoin <= CLIMB_NOTICE
                     && (event.end - along) * dir > 0;
-            if (!recoverClimb && (ahead < (water ? -.01 : -CLIMB_LATE)
+            // Ya dentro de la subida y sin haberla oido: se dice lo que queda.
+            boolean enCurso = false;
+            double restoLength = 0, restoGain = 0;
+            if (!water && !recoverClimb && ahead < -CLIMB_LATE) {
+                restoLength = (event.end - along) * dir;
+                if (restoLength >= CLIMB_RESTO_LENGTH) {
+                    restoGain = dir > 0
+                            ? acumulado(ascent, event.end) - acumulado(ascent, along)
+                            : acumulado(descent, along) - acumulado(descent, event.end);
+                    enCurso = restoGain >= CLIMB_RESTO_GAIN;
+                }
+            }
+            if (!recoverClimb && !enCurso && (ahead < (water ? -.01 : -CLIMB_LATE)
                     || ahead > (water ? WATER_NOTICE : CLIMB_NOTICE))) continue;
             if (!water) {
                 announced.add(key);
-                return event.notice;
+                return enCurso
+                        ? new Notice(textoSubidaEnCurso(restoLength, restoGain), event.notice.beeps)
+                        : event.notice;
             }
             if (ahead < nearest) { best = key; nearest = ahead; }
         }

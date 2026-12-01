@@ -2324,3 +2324,56 @@ orden y no sólo la cercanía.
 Y `quitaPicos` sólo corre hoy en las rutas de «Mis rutas» (`03-rutas.js:342`),
 no en las publicadas. Eso es un hecho, pero **no hay ningún caso medido** en
 las publicadas que lo necesite.
+
+## 1 de diciembre de 2026 · la subida que te esperaba y no se avisó
+
+El autor: «no me ha avisado en una ruta la subida que me esperaba, tanto
+porcentaje, desnivel y distancia», y añadió: «en una ruta creada en la
+aplicación también tiene que avisar al usarla».
+
+**La causa, medida con el código real (`NavigationMetrics`) y su grabación del
+30 de noviembre.** El aviso de una subida sólo se daba pasando por su principio,
+entre el arranque y 60 m después (`CLIMB_LATE`), y una vez descartado no volvía.
+Pero casi nunca empiezas a andar en el principio de la ruta: `iturrizuri`
+empieza a **87 m** de donde aparcó y `longa` a **123 m**. Su primer fijo cae en
+el metro 133 de la primera y se incorpora hacia el 340 de la segunda: **ningún
+fijo cae dentro de la ventana**. Cada una tiene por delante 4 o 5 km y 440-470 m
+de desnivel, y no se dijo nada. El código estaba bien para quien arranca en el
+metro 0; no lo estaba para nadie más.
+
+Pasa igual con una **ruta creada en la aplicación**: empieza donde se pulsa, no
+donde se aparca. Las rutas creadas sí llevan alturas -el planificador las pide a
+un servicio de terreno para cada punto-, así que el mismo hueco las alcanza. Si
+el servicio no devuelve alguna altura, esa ventana no tiene subida calculable,
+y eso no se ha tocado.
+
+**Lo que se cambió, y lo que se invirtió a propósito.** Antes había dos pruebas
+que decían lo contrario: «pasados 60 m del arranque ya no» y «volver lejos del
+inicio no recupera el aviso». Ahora, si estás **dentro de una subida que no has
+oído** y te quedan al menos 300 m y 30 m de desnivel, se dice **lo que queda**:
+«Subida en curso: quedan 4,1 kilómetros y 463 metros de desnivel, con una media
+del 11 por ciento». Una sola vez por subida (la clave es la misma que la del aviso
+del principio), en los dos sentidos, y no a menos de 300 m de la cima. «Empieza»
+sólo se dice cuando de verdad empieza.
+
+**Y el porcentaje.** El texto decía distancia y desnivel y **no** el porcentaje,
+por un comentario del código («ni el porcentaje ni los 200 m de la ventana»): el
+razonamiento era que el de la ventana no es el de la subida. Ahora se da el de la
+subida entera (desnivel entre longitud), al final de la frase para no mover el
+«y N metros de desnivel».
+
+**Medido antes y después sobre las 77 rutas, 154 rutas × sentido:**
+
+- Empezando en medio (cada 50 m), posiciones desde las que sale aviso:
+  **565 → 21.197**; 153 de las 154 ganan alguna.
+- Andando desde el principio: 146 de 154 dan exactamente los mismos avisos en los
+  mismos sitios. **Los otros 8 ganan uno cada una** (528 → 536) y son subidas
+  reales que el código viejo nunca avisaba, por caer su arranque en un tramo en
+  bajada: `7pago16`, `asuntzabira`, `lekeitio`, `potrera`, `sarrimendi` (dos
+  sentidos), `vueltaoiz` y `zengotitamaguna`. Mirado el perfil de cada una, el
+  aviso dice cosas ciertas.
+- Con las alturas de sus dos rutas y el punto donde se incorporó: `iturrizuri`
+  «quedan 4,1 kilómetros y 463 metros, 11 por ciento» y `longa` «quedan 3,0
+  kilómetros y 417 metros, 14 por ciento».
+
+Sin cambios en la página: el aviso vive en el servicio. **Pide APK nueva.**

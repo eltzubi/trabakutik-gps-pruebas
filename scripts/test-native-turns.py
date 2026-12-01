@@ -380,6 +380,7 @@ public class NativeTurnsTest {
   for(int m=0;m<=4000;m+=50){NavigationMetrics.Notice av=mte.nextNotice(m,1);if(av!=null)tend.add(av.text());}
   require(tend.size()==1,"una subida larga y tendida se avisa una vez (salieron "+tend.size()+")");
   require(tend.get(0).startsWith("Empieza una subida de 4,0 kil"),tend.get(0));
+  require(tend.get(0).endsWith("con una media del 6 por ciento"),"el porcentaje es el de la subida entera: "+tend.get(0));
   // Y un llano que sube poco (2%) sigue sin ser una subida.
   ArrayList<double[]> llano=new ArrayList<>();
   for(int m=0;m<=4000;m+=10)llano.add(new double[]{m/111195.,0,100+m*.02});
@@ -404,15 +405,49 @@ public class NativeTurnsTest {
   NavigationMetrics mt=new NavigationMetrics();
   mt.configure(puerto,Collections.emptyList());
   require(mt.nextNotice(40,1)!=null,"recien empezada la subida todavia se avisa");
+  // PASADOS 60 M DEL ARRANQUE SE DICE LO QUE QUEDA (1 de diciembre de 2026).
+  // Antes «pasados 60 m del arranque ya no» y «volver lejos del inicio no
+  // recupera el aviso»: la subida se perdia para siempre. El autor aparco a
+  // 87 y 123 m del principio de dos rutas, entro ya dentro de la subida y no
+  // oyo nada con 440-470 m de desnivel por delante. Ahora se dice lo que queda,
+  // una sola vez (la clave es la misma que la del aviso del principio).
   NavigationMetrics mt2=new NavigationMetrics();
   mt2.configure(puerto,Collections.emptyList());
-  require(mt2.nextNotice(80,1)==null,"pasados 60 m del arranque ya no");
-  require(mt2.nextNotice(80,1,12)!=null,"recupera la subida tras volver al pie y esperar a la voz");
-  require(mt2.nextNotice(90,1,12)==null,"no repite la subida recuperada");
+  NavigationMetrics.Notice enCurso=mt2.nextNotice(80,1);
+  require(enCurso!=null&&enCurso.text().startsWith("Subida en curso: quedan 1,9 kil"),
+    "pasados 60 m del arranque se dice lo que queda: "+(enCurso==null?"nada":enCurso.text()));
+  require(enCurso.text().contains("por ciento"),"con su porcentaje: "+enCurso.text());
+  require(mt2.nextNotice(90,1)==null,"no repite la subida en curso");
+  NavigationMetrics mt3=new NavigationMetrics();
+  mt3.configure(puerto,Collections.emptyList());
+  NavigationMetrics.Notice recup=mt3.nextNotice(80,1,12);
+  require(recup!=null&&recup.text().startsWith("Empieza una subida"),"recupera la subida tras volver al pie y esperar a la voz");
+  require(mt3.nextNotice(90,1,12)==null,"no repite la subida recuperada");
   NavigationMetrics vueltaTarde=new NavigationMetrics();
   vueltaTarde.configure(puerto,Collections.emptyList());
-  require(vueltaTarde.nextNotice(150,1,100)==null,"volver lejos del inicio no recupera el aviso");
-  require(vueltaTarde.nextNotice(vueltaTarde.total(),1,12)==null,"no recupera el aviso una vez en la cima");
+  NavigationMetrics.Notice tarde=vueltaTarde.nextNotice(150,1,100);
+  require(tarde!=null&&tarde.text().startsWith("Subida en curso"),
+    "volver lejos del inicio dice lo que queda: "+(tarde==null?"nada":tarde.text()));
+  NavigationMetrics cima=new NavigationMetrics();
+  cima.configure(puerto,Collections.emptyList());
+  require(cima.nextNotice(cima.total(),1,12)==null,"nada una vez en la cima");
+  require(cima.nextNotice(1900,1)==null,"a 100 m de la cima ya no merece un aviso");
+  // Dentro de una subida, en los dos sentidos, y con lo que queda de verdad:
+  // 500 m y unos 90 de desnivel (18%).
+  for(int dir:new int[]{1,-1}){
+   ArrayList<double[]> va=new ArrayList<>();
+   for(int m=0;m<=2000;m+=10)va.add(new double[]{m/111195.,0,100+Math.abs(m-1000)*.18});
+   NavigationMetrics mc=new NavigationMetrics();
+   mc.configure(va,Collections.emptyList());
+   NavigationMetrics.Notice nc=mc.nextNotice(1000+dir*500,dir);
+   require(nc!=null&&nc.text().startsWith("Subida en curso: quedan 500 metros y "),
+     "en curso, sentido "+dir+": "+(nc==null?"nada":nc.text()));
+   String tx=nc.text();
+   int resto=Integer.parseInt(tx.substring(tx.indexOf(" y ")+3,tx.indexOf(" metros de desnivel")));
+   require(resto>=80&&resto<=100,"lo que queda de desnivel es lo que queda, sentido "+dir+": "+tx);
+   require(tx.contains("con una media del 1"),"y su porcentaje, sentido "+dir+": "+tx);
+   require(mc.nextNotice(1000+dir*520,dir)==null,"no repite, sentido "+dir);
+  }
   long eta=-1;
   for(int i=0;i<=60;i++)eta=metrics.eta(i*2,1,i*2/111195.,0,100000+i*1000,true);
   require(Math.abs(eta-190000)<1,"ETA from real movement");
