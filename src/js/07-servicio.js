@@ -433,6 +433,9 @@ function pintaAlturas(fracRuta,estado){
   m.forEach((v,s)=>{if(v===null)cierra();else tramo.push([(s/M*W).toFixed(1),y(v)])});cierra();
   $('tripPerfilLinea').setAttribute('d',linea.trim());
   $('tripPerfilArea').setAttribute('d',area.trim());$('tripPerfilHecho').setAttribute('d',area.trim());
+  // El trazo por pendiente (el mismo color que el perfil de la 05), en el sentido
+  // de la marcha: cada muestra esta a T/M metros de la anterior.
+  if($('tripPerfilPend'))$('tripPerfilPend').innerHTML=typeof tramosPendiente!=='function'?'':tramosPendiente(m.map((v,s)=>({d:s*P.T/M,h:v}))).map(r=>'<path d="M'+r.pts.map(q=>(q[0]/P.T*W).toFixed(1)+' '+y(q[1])).join(' L')+'" fill="none" stroke="'+r.c+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>').join('');
   perfilTrip.dibujo=sentidoRuta;
  }
  // Sombreado lo que de verdad has pisado, a trozos: si entras en el km 5,

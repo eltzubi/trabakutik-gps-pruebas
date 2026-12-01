@@ -963,7 +963,8 @@ function cajaTrip(extra={}){
  const nodo=()=>({textContent:'',innerHTML:'',style:{},attrs:{},setAttribute(k,v){this.attrs[k]=v},classList:{h:new Set(['hidden']),add(x){this.h.add(x)},remove(x){this.h.delete(x)},contains(x){return this.h.has(x)}}});
  const n={};const $=id=>n[id]||(n[id]=nodo());
  // La 07 esta cerrada: se pide con require() y lo de las demas va en lo global.
- const c=pieza('07-servicio.js',{$,gpsApagadoPorTi:false,mode:'nav',routePoints:[[0,0],[0,1]],recording:true,navegaNativo:false,recorded:[],
+ const tramosPendiente=pieza('05-creador-tramos.js').tramosPendiente;
+ const c=pieza('07-servicio.js',{$,tramosPendiente,gpsApagadoPorTi:false,mode:'nav',routePoints:[[0,0],[0,1]],recording:true,navegaNativo:false,recorded:[],
   routeCumulative:[0,39200],fmt:m=>String(m),document:{body:nodo()},map:undefined,navigationProfilePoints:undefined,faltaSubidaRuta:null,
   dist:(a,b)=>Math.hypot((a[0]-b[0])*111195,(a[1]-b[1])*111195*Math.cos(43*Math.PI/180))});
  const {sentidoRuta=1,...resto}=extra;
@@ -1932,4 +1933,16 @@ test('tendenciaAltura: sube, baja o nada, en el sentido de la marcha y con el mi
  assert.equal(c.tendenciaAltura(P,T,1),'');assert.equal(c.tendenciaAltura(P,0,-1),'');
  const huecos=cajaTrip({routePoints:rutaNorte([100,null,200]),routeCumulative:acumula(rutaNorte([100,null,200]))}).c;
  assert.equal(huecos.tendenciaAltura(huecos.perfilDeAlturas(),50,1),'');
+});
+
+test('El perfil de «lo que llevas» se pinta por pendiente, en el sentido de la marcha',()=>{
+ // Sube 20 m al principio, llano y vuelve a subir 20 m: de ida sale naranja primero; de vuelta, que empieza bajando, azul.
+ const pts=rutaNorte([100,120,120,140]);
+ for(const [sentido,primero] of [[1,'#ff5a4d'],[-1,'#5aa9ff']]){
+  const {c,n}=cajaTrip({routePoints:pts,routeCumulative:acumula(pts),sentidoRuta:sentido});
+  c.pintaAvance(150);
+  const html=n.tripPerfilPend.innerHTML;
+  assert.match(html,/<path/);
+  assert.equal(/stroke="(#\w+)"/.exec(html)[1],primero,'de '+(sentido>0?'ida':'vuelta')+' empieza en '+primero);
+ }
 });
