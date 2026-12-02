@@ -243,6 +243,15 @@ async function setup(context) {
       const choca=!(sosb.x+sosb.width<=colu.x||colu.x+colu.width<=sosb.x||sosb.y+sosb.height<=colu.y||colu.y+colu.height<=sosb.y);
       assert(!choca,'y no pisa la columna de mandos a '+size.width+'x'+size.height);
     }
+    await page.setViewportSize({width:390,height:844});
+    const mapaAntes=await page.locator('#map').boundingBox();
+    await page.locator('#pantallaCompleta').click();
+    assert.equal(await page.locator('#pantallaCompleta').getAttribute('aria-pressed'),'true');
+    assert(await page.locator('footer.bottom').isHidden(),'pantalla completa oculta pie');
+    assert((await page.locator('#map').boundingBox()).height>=mapaAntes.height,'mapa ampliado');
+    await page.locator('#pantallaCompleta').click();
+    assert.equal(await page.locator('#pantallaCompleta').getAttribute('aria-pressed'),'false');
+    assert(await page.locator('footer.bottom').isVisible(),'recupera pie');
     assert.deepEqual(await page.locator('#navActions > button').allTextContents(),['Mis rutas','Importar GPX o KML','Crear ruta']);
     await page.click('#savedRoutes');
     assert(await page.locator('#savedItems').isVisible());

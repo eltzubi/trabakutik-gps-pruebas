@@ -48,6 +48,30 @@ function colocaMasPanel(){
   p.style.setProperty('--mas-top',Math.round(Math.max(8,Math.min(alto-h-8,r.bottom+6)))+'px');
  }catch(e){}
 }
+// No modifica los estados de GPS, grabación, navegación ni creación.
+const mandoCompleto=$('pantallaCompleta');
+function pintaPantallaCompleta(activa){
+ document.body.classList.toggle('mapa-completo',activa);
+ if(mandoCompleto){
+  mandoCompleto.setAttribute('aria-pressed',String(activa));
+  const nombre=activa?'Salir de pantalla completa':'Pantalla completa';
+  mandoCompleto.setAttribute('aria-label',nombre);mandoCompleto.title=nombre;
+  mandoCompleto.querySelector('path').setAttribute('d',activa?'M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5':'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5');
+ }
+ if($('masPanel')&&!$('masPanel').hidden)muestraMas(false);
+ requestAnimationFrame(()=>{try{map.invalidateSize()}catch(e){}try{colocaGiro()}catch(e){}});
+}
+if(mandoCompleto)mandoCompleto.onclick=()=>{
+ const activa=!document.body.classList.contains('mapa-completo');
+ pintaPantallaCompleta(activa);
+ // En WebView o navegadores sin soporte, permanece el modo de mapa ampliado.
+ if(activa&&document.documentElement.requestFullscreen&&!document.fullscreenElement){
+  try{const p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}catch(e){}
+ }else if(!activa&&document.fullscreenElement&&document.exitFullscreen){
+  try{const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{});}catch(e){}
+ }
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('mapa-completo'))pintaPantallaCompleta(false);});
 function muestraMas(abierto){
  const p=$('masPanel'),b=$('masMandos');if(!p||!b)return;
  p.hidden=!abierto;b.setAttribute('aria-expanded',String(abierto));b.classList.toggle('abierto',abierto);
