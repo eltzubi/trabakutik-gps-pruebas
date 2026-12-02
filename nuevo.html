@@ -5665,7 +5665,18 @@ function decideCrucePorCalle(cruce,ramas,ruta){
   return {grados:Math.round(Math.abs(desvio)),lado:difRumbo(rumboDe(m),rumboDe(recta))<0?'izquierda':'derecha',mantente:true,entradaLateral,
    recto:Math.abs(desvio)<=Math.abs(difRumbo(rumboDe(recta),entra)),porCalle:true};
  const masRecta=!!recta&&Math.abs(difRumbo(rumboDe(recta),entra))<Math.abs(desvio)-5;
- if(!masRecta&&Math.abs(desvio)<CRUCE_RECTO)return null;
+ if(!masRecta&&Math.abs(desvio)<CRUCE_RECTO){
+  // UN ENLACE SE AVISA (2 dic 2026, el autor, km 13,9 de «Grabacion», la entrada
+  // de la autovia: «gira a la derecha o continua por la derecha», una vez). Si
+  // cambias de calle casi recto pero el nodo tiene ramas de un solo sentido -un
+  // enlace-, y otra salida legal queda a GEO_HORQUILLA grados o mas de la tuya,
+  // hay una opcion de verdad: «sigue recto por» tu lado. Solo en enlaces: sin
+  // esa condicion eran 643 avisos nuevos en las 76 rutas y se rompia un cruce
+  // revisado; asi son 80, y los cinco revisados siguen bien.
+  if(m.g!==a.g&&recta&&otraValida(recta)&&ramas.some(x=>x.prohibida)&&Math.abs(difRumbo(rumboDe(m),rumboDe(recta)))>=GEO_HORQUILLA)
+   return {grados:Math.round(Math.abs(desvio)),lado:difRumbo(rumboDe(m),rumboDe(recta))<0?'izquierda':'derecha',mantente:true,recto:true,porCalle:true};
+  return null;
+ }
  const mantente=Math.abs(desvio)<CRUCE_RECTO;
  const lado=mantente?(difRumbo(rumboDe(m),rumboDe(recta))<0?'izquierda':'derecha'):(desvio<0?'izquierda':'derecha');
  return {grados:Math.round(Math.abs(desvio)),lado,mantente,entradaLateral:mantente&&entradaLateral,recto:!mantente||!recta||Math.abs(desvio)<=Math.abs(difRumbo(rumboDe(recta),entra)),porCalle:true};

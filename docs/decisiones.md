@@ -2449,3 +2449,37 @@ por esa marca. El replay pinta «curva cerrada» donde la aplicación dice
 Esto sustituye a lo que se escribió antes, el mismo día, sobre esas tres marcas
 («el trazado viejo está mal», retirado, y «la Z que no anduvo»): la geometría de
 la ruta vieja no cambia, pero la causa del «sobra» era el aviso temprano.
+
+## 2 de diciembre de 2026 · un enlace con otra salida se avisa («sigue recto por la derecha»)
+
+**Marca del autor** (en `tests/referencia/marcas-campo.json`, «Grabacion», km 13,87,
+subiendo, la entrada de la autovía): «gira a la derecha o continúa por la derecha,
+una vez». Antes no había ningún aviso a menos de 150 m.
+
+**Por qué callaba** (medido, no supuesto): el nodo de OSM a 8 m tiene cuatro ramas, y
+la ruta cambia de vía casi recto (15° respecto a la rama de salida, 3° a 34° repartidos
+en 60 m del track). `decideCrucePorCalle` devolvía `null` porque «cambias de vía sin
+girar y nada va más recto que la tuya» no se avisa, que es lo que se decidió para no
+llenar de avisos los cruces donde sigues el camino. Las cuatro ramas son «carretera»,
+así que la clase de la vía no distingue una autovía de otra carretera.
+
+**Lo que se cambió:** si cambias de calle casi recto, el nodo tiene ramas de un solo
+sentido -un enlace- y otra salida legal queda a `GEO_HORQUILLA` (40°) o más de la tuya,
+se avisa «sigue recto por» tu lado.
+
+**Lo que se descartó, con sus números:**
+- «Cambias de vía y giras 22° o más» (o 18°): 237 y 302 diferencias en las 76 rutas, y
+  no arreglaba su cruce (el giro ahí es de 15° contra la rama).
+- Esa misma idea sin la condición del enlace: 716 diferencias (643 avisos nuevos) y se
+  rompía un cruce revisado.
+
+**Con la condición del enlace:** 84 diferencias en 9.235 avisos (80 avisos nuevos y 1 que
+se calla; unos 45 sitios, casi todos con su pareja de ida y vuelta), los cinco cruces
+revisados siguen bien y la marca del autor queda resuelta. Los 80 son todos «sigue recto
+por la derecha/izquierda». Varios caen en el mismo tipo de sitio, por ejemplo el km 2,4
+de muchas rutas que salen de casa: si molestan, aquí está de dónde salió.
+Pruebas: `tests/cruces-dificiles.test.cjs`, casos E1 a E4 (E3 sujeta que sin ramas de
+un solo sentido no se avisa; mutándolo, salta).
+
+**No se añadió a `cruces-revisados.json`**: «Grabacion» no es de las rutas publicadas y
+el fichero se ancla a rutas publicadas; la fuente fechada es la marca.

@@ -326,3 +326,31 @@ test('los ramales que te pueden engañar: los del nodo menos los tuyos',()=>{
  assert.deepEqual(c.ramalesQueConfunden(null,otz),[]);
  assert.deepEqual(c.ramalesQueConfunden({i:2,nodo:[43,-2,[[90,270],[180]]]},null),[]);
 });
+
+// UN ENLACE: entras en otra vía casi recto y sale otra a un lado (2 dic 2026,
+// el autor, km 13,9 de «Grabacion», la entrada de la autovía: «gira a la
+// derecha o continúa por la derecha», una vez). Solo cuando el nodo tiene ramas
+// de un solo sentido -un enlace-, hay otra salida legal a 40 grados o más de la
+// tuya y cambias de calle. Sin eso, seguir casi recto sigue sin avisarse.
+const conProhibidas=(c,lista)=>{c.prohibidas=lista;return c};
+test('E1. Enlace: cambias de vía casi recto a la derecha y otra sale a la izquierda: «recto por la derecha», una vez',()=>{
+ const mia={tramos:[[15,150]],calle:'B'},otra={tramos:[[315,150]],calle:'C'};
+ const j=detector()(ruta(sur,mia),[conProhibidas(cruce([sur,mia,otra]),[true,false,false])]);
+ assert.deepEqual(dice(enCruce(j)),['recto por derecha'],dice(j).join(' | '));
+});
+test('E2. El espejo: casi recto a la izquierda y otra sale a la derecha: «recto por la izquierda»',()=>{
+ const mia={tramos:[[345,150]],calle:'B'},otra={tramos:[[45,150]],calle:'C'};
+ const j=detector()(ruta(sur,mia),[conProhibidas(cruce([sur,mia,otra]),[true,false,false])]);
+ assert.deepEqual(dice(enCruce(j)),['recto por izquierda'],dice(j).join(' | '));
+});
+test('E3. Lo mismo SIN ramas de un solo sentido (no es un enlace): sigue sin avisarse',()=>{
+ const mia={tramos:[[15,150]],calle:'B'},otra={tramos:[[315,150]],calle:'C'};
+ const j=detector()(ruta(sur,mia),[cruce([sur,mia,otra])]);
+ assert.deepEqual(dice(enCruce(j)),[],dice(j).join(' | '));
+});
+test('E4. Enlace pero la otra salida va casi pegada a la tuya (menos de 40 grados): no es otra opcion, nada nuevo',()=>{
+ const mia={tramos:[[15,150]],calle:'B'},otra={tramos:[[345,150]],calle:'C'};
+ const j=detector()(ruta(sur,mia),[conProhibidas(cruce([sur,mia,otra]),[true,false,false])]);
+ // 30 grados entre las dos: es una horquilla, y ya la cubre la regla de siempre.
+ assert.deepEqual(dice(enCruce(j)),['recto por derecha'],'la horquilla de siempre sigue igual: '+dice(j).join(' | '));
+});
