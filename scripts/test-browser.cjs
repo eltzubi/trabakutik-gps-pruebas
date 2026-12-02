@@ -392,7 +392,7 @@ async function setup(context) {
       await page.setViewportSize({width,height:844});
       const gpsBox=await page.locator('#gpsState').boundingBox();
       const toolsBox=await page.locator('.tools:not(.mas-panel):not(.sos-aparte)').boundingBox();
-      assert(gpsBox.x>=0&&gpsBox.x+gpsBox.width<toolsBox.x,'estado GPS sin tapar mandos a '+width);
+      assert(gpsBox.x>=0&&(gpsBox.x+gpsBox.width<=toolsBox.x||toolsBox.x+toolsBox.width<=gpsBox.x||gpsBox.y+gpsBox.height<=toolsBox.y||toolsBox.y+toolsBox.height<=gpsBox.y),'estado GPS sin tapar mandos a '+width);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'sin desborde durante la guía');
       await page.screenshot({path:path.join(root,'.test-artifacts/gps-activo-'+width+'.png')});
     }
