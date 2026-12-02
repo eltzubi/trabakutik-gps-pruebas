@@ -2625,3 +2625,21 @@ El autor pidió buscar el error que hubiera metido yo. Se comprobó sin fiarse d
 Lo que no se pudo comprobar: cómo tenía guardada la ruta el móvil antes. El borde de 35° es
 tan estrecho (35,0° con la ruta entera, 34,9° con la de 1 m) que cualquier otra
 simplificación o regrabación pudo dejarla por encima o por debajo.
+
+## 2 de diciembre de 2026 · dos salidas que se confunden se resuelven mirando más lejos (km 12,9 de «Grabacion»)
+
+**Lo que dijo el autor:** «esa rotonda siempre me ha indicado la salida». Con el código de
+cada commit desde el 30 de nov (ver la entrada anterior) la ida no la llevaba nunca; la vuelta sí
+(«segunda»). No se pudo saber qué tenía el móvil antes, pero el dato sí pedía número: la ruta
+sale a 4° y las salidas del OSM están a 2° y 25°.
+
+**Por qué no salía:** la salida se medía a radio+20 m del centro, donde la ruta caía a 6° de una
+boca y a 17° de la otra; `SAL_DUDA` (15°) manda no decir número si dos salidas se confunden.
+Medida más lejos (40-75 m del centro) la ruta va fija a 4°: a 2° y 21°.
+
+**Lo que se cambió:** si a radio+20 hay duda, se mide otra vez a radio+55 m y se usa solo si
+resuelve la duda **y cae en la misma boca** que la primera medida; si no, sigue sin número.
+Resultado: ida «toma la cuarta salida» (con la ruta entera y con 8 simplificaciones distintas),
+vuelta «segunda». Medido sobre las 77 rutas: solo cambia esa rotonda (6 avisos de 6 rutas:
+los de 4 rutas que antes se callaban pasan a «recto, salida 3» y 2 ganan su número); el resto
+de rotondas, igual. Test: `tests/navigation.test.cjs` (falla sin el cambio).

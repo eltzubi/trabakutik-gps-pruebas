@@ -1348,6 +1348,15 @@ test('rotonda: el numero de la salida, contado en el sentido de giro',()=>{
  assert.equal(c.salidaDeRotonda(r,3,242),0,'una calle solo de entrada nunca se anuncia como salida en bici o coche');
  assert.equal(c.salidaDeRotonda(r,224,3),4,'al reves, hasta el norte hay que dar casi toda la vuelta');
  assert.equal(c.salidaDeRotonda(r,3,320),0,'una salida que no casa con ninguna: sin numero');
+ // DOS SALIDAS A 23° SE RESUELVEN MIRANDO MAS LEJOS (2 dic 2026, km 12,9 de
+ // «Grabacion»): a radio+20 m la ruta sale a 8° (6° de una boca y 17° de la
+ // otra: dudoso) y a 40-75 m del centro va fija a 4° (2° y 21°).
+ const dos={sentido:1,salidas:[2,25,92,174,224,602]};const rr=[0,0,9,dos];
+ assert.equal(c.salidaDeRotonda(rr,222,8),0,'a radio+20 m solo: dudoso, sin numero');
+ assert.equal(c.salidaDeRotonda(rr,222,8,4),4,'mirando mas lejos se resuelve: la cuarta');
+ assert.equal(c.salidaDeRotonda(rr,222,8,NaN),0,'sin segunda medida, como antes');
+ assert.equal(c.salidaDeRotonda(rr,222,8,14),0,'si la medida lejana sigue dudando, sin numero');
+ assert.equal(c.salidaDeRotonda(rr,222,8,100),0,'si cae en otra boca, no se fia: sin numero');
  assert.equal(c.salidaDeRotonda([0,0,9],3,224),0,'un fichero sin bocas: sin numero');
  assert.equal(c.salidaDeRotonda([0,0,9,{sentido:1,salidas:[1,50,100,150,200,250,300,330]}],3,200),0,'mas de 7 bocas: sin numero');
  // La del km 6: cinco carreteras de dos calzadas, una boca cada una.

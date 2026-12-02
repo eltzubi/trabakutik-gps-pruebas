@@ -6601,7 +6601,21 @@ function girosEnNodo(pts,cum){
 var SAL_CASA=35,SAL_ENTRADA=15,SAL_MAX=6,SAL_BOCAS=7,SAL_DUDA=15;
 // La ultima APK que no sabe decir el numero de salida («rs»).
 var APK_SIN_SALIDAS='4.9.47';
-function salidaDeRotonda(rot,rIn,rOut){
+// SI DOS SALIDAS SE CONFUNDEN, SE MIRA MAS LEJOS (2 dic 2026). Dos salidas a 23°
+// una de otra (el km 12,9 de «Grabacion»: 2° y 25°) se separan mas cuanto mas te
+// alejas: a radio+20 m la ruta quedaba a 6° de una y a 17° de la otra -dudoso-,
+// pero a 40-75 m del centro iba fija a 4°, a 2° de una y a 21° de la otra. Solo se
+// usa esa segunda medida si resuelve la duda Y cae en la MISMA boca que la
+// primera; en cualquier otro caso sigue sin numero, como antes.
+function salidaDeRotonda(rot,rIn,rOut,rOutLejos){
+ const n=salidaDeRotondaA(rot,rIn,rOut);
+ if(n||!Number.isFinite(rOutLejos))return n;
+ const m=salidaDeRotondaA(rot,rIn,rOutLejos);
+ if(!m)return 0;
+ const S=rot[3],cerca=a=>S.salidas.map(x=>x%360).reduce((b,x)=>Math.abs(difRumbo(x,a))<Math.abs(difRumbo(b,a))?x:b);
+ return cerca(rOut)===cerca(rOutLejos)?m:0;
+}
+function salidaDeRotondaA(rot,rIn,rOut){
  const S=rot&&rot[3];
  if(!S||!Array.isArray(S.salidas)||!S.salidas.length||S.salidas.length>SAL_BOCAS||!Number.isFinite(rIn)||!Number.isFinite(rOut))return 0;
  const bocas=S.salidas.map(a=>({r:a%360,libre:a<360}));
@@ -6710,7 +6724,8 @@ function resuelveRotondas(pts){
    // las bocas del fichero); si no llega a alejarse tanto, en el borde.
    const lejos=rot[2]+20,aLejos=(m0,paso)=>{for(let m=m0,k=0;k<90&&m>=0&&m<=total;k++,m+=paso)if(dist(enMetro(m),c)>=lejos)return enMetro(m);return enMetro(m0)};
    const rIn=bearingBetween(c,aLejos(mIn,-1)),rOut=bearingBetween(c,aLejos(mOut,1));
-   const salida=salidaDeRotonda(rot,rIn,rOut);
+   const lejano=(()=>{const L=rot[2]+55;for(let m=mOut,k=0;k<140&&m<=total;k++,m+=1)if(dist(enMetro(m),c)>=L)return bearingBetween(c,enMetro(m));return NaN})();
+   const salida=salidaDeRotonda(rot,rIn,rOut,lejano);
    const recto=Math.abs(neto)<ROT_RECTO;
    // SIN SALIDA CONOCIDA SOLO SE CALLA SI VAS CASI RECTO (2 dic 2026). Con
    // ROT_RECTO a secas, el km 12,9 de «Grabacion» (35,0° con la ruta entera,
