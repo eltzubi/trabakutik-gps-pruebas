@@ -43,9 +43,9 @@ function colocaMasPanel(){
   if(!p||!b||!p.style||!b.getBoundingClientRect)return;
   const r=b.getBoundingClientRect(),alto=window.innerHeight||0,ancho=window.innerWidth||0;
   if(!alto||!ancho)return;
-  const h=p.offsetHeight||224;
-  p.style.setProperty('--mas-right',Math.round(Math.max(8,ancho-r.right))+'px');
-  p.style.setProperty('--mas-top',Math.round(Math.max(8,Math.min(alto-h-8,r.bottom+8)))+'px');
+  const h=p.offsetHeight||124;
+  p.style.setProperty('--mas-right',Math.round(Math.max(8,ancho-r.left+8))+'px');
+  p.style.setProperty('--mas-top',Math.round(Math.max(8,Math.min(alto-h-8,r.top)))+'px');
  }catch(e){}
 }
 function muestraMas(abierto){
