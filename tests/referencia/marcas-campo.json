@@ -394,6 +394,20 @@
    "iPunto": 9,
    "fecha": "2026-12-01 20:11",
    "nota": "Marca del autor, 1 de diciembre de 2026, al reves. El aviso era «Sigue por la izquierda» (un cruce de los de seguir por un lado), no un giro. Trozo de 18 puntos y 468 m; punto marcado, el 9."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "grabacion-2026-11-24-noche.gpx",
+   "porPunto": true,
+   "km": 13.87,
+   "que": "falto",
+   "cerca": null,
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 1111,
+   "sentido": 1,
+   "fecha": "2026-12-02",
+   "nota": "La entrada a la autovia, subiendo, a unos 400 m del cruce del 24 de noviembre (km 13,47, que ya avisa). El autor: «es la misma de siempre; ayer mismo con la version anterior no me avisó», «entro en otra carretera mas importante, gira un poco a la derecha, aunque parezca que va recto», «derecha una vez». Medido el 2 de diciembre de 2026: en la ida no hay ningun aviso a menos de 150 m de ese punto, que cae a 6 m del trazado. El punto lo dio el autor y no se sube; se guarda su indice en la grabacion."
   }
  ]
 }
