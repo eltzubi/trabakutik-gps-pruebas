@@ -142,6 +142,11 @@ function cancelaQuita(){
 // queria mas grandes). Van a 28 px, pero «46,18 km» al track o «1331 m» de
 // altitud no caben a ese tamaño en su columna: entonces se encogen lo justo,
 // de px en px, solo esa cifra. Se vuelve a medir cada vez que cambia el texto.
+// El registro de la hoja SOS, con el numero concordado («1 golpe», no «1 golpes»).
+function textoRegistroCaidas(golpes,caidas){
+ return 'Registro: '+golpes+(golpes===1?' golpe fuerte':' golpes fuertes')+' en marcha · '
+  +(caidas===0?'ninguno contó':caidas+(caidas===1?' contó':' contaron'))+' como caída';
+}
 const CIFRAS_FICHA=['compassText','ffProx','ffTrack','ffAlt'];
 // La unidad pequeña: el numero se queda grande y « m», «km» o « min» van en
 // <small>. El texto no cambia (textContent igual). Idempotente: si ya esta
@@ -656,7 +661,7 @@ function pintaSosHoja(){
  const probar=el('button','sos-boton prueba','Probar la alarma (no envía nada)');probar.type='button';
  probar.onclick=()=>{$('sosDialog').classList.add('hidden');app.testFall()};
  sec.append(probar);
- sec.append(el('p','sos-registro','Registro: '+(c.golpes|0)+' golpes fuertes en marcha · '+(c.caidas|0)+' contaron como caída'));
+ sec.append(el('p','sos-registro',textoRegistroCaidas(c.golpes|0,c.caidas|0)));
  caja.append(sec);
 }
 window.trabakutikSosActualizado=()=>{if(!$('sosDialog').classList.contains('hidden'))pintaSos()};
@@ -664,6 +669,6 @@ if($('closeSos'))$('closeSos').onclick=()=>$('sosDialog').classList.add('hidden'
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={muestraMas,ajustaCifras,compruebaBateria,pintaDespeja,actualizaDespeje,pintaBotonNavegar,reconciliaBotonera,recordingControls,pausaGrabacion,avisoDeCortes,confirmaParar,pideGasto,apagaGps,teselasDelMapa,urlTesela,cacheDeMapas,mapaGuardadoInfo,borraMapaGuardado,guardaMapaRuta,puntosDelMapa,pintaBotonMapa,pintaDialogoMapa,abreDialogoMapa,abreSos,pintaSos,bloquea,desbloquea,empiezaQuita,cancelaQuita};
+ module.exports={textoRegistroCaidas,muestraMas,ajustaCifras,compruebaBateria,pintaDespeja,actualizaDespeje,pintaBotonNavegar,reconciliaBotonera,recordingControls,pausaGrabacion,avisoDeCortes,confirmaParar,pideGasto,apagaGps,teselasDelMapa,urlTesela,cacheDeMapas,mapaGuardadoInfo,borraMapaGuardado,guardaMapaRuta,puntosDelMapa,pintaBotonMapa,pintaDialogoMapa,abreDialogoMapa,abreSos,pintaSos,bloquea,desbloquea,empiezaQuita,cancelaQuita};
  Object.defineProperties(module.exports,{MAPA_Z_MIN:{get:()=>MAPA_Z_MIN,enumerable:true},MAPA_Z_MAX:{get:()=>MAPA_Z_MAX,enumerable:true},MAPA_MARGEN:{get:()=>MAPA_MARGEN,enumerable:true},CAPAS_GUARDABLES:{get:()=>CAPAS_GUARDABLES,enumerable:true},guiandoAntes:{get:()=>guiandoAntes,set:v=>{guiandoAntes=v},enumerable:true},pausado:{get:()=>pausado,set:v=>{pausado=v},enumerable:true},bajadaMapa:{get:()=>bajadaMapa,set:v=>{bajadaMapa=v},enumerable:true},bloqueada:{get:()=>bloqueada,enumerable:true}});
 }

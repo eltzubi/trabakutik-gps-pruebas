@@ -115,3 +115,11 @@ test('Al activar un control de la hoja SOS, el foco vuelve al mismo control',()=
  assert.notEqual(nuevo,viejo,'la hoja se ha rehecho');
  assert.equal(doc.activeElement,nuevo,'el foco esta en el interruptor nuevo, no se ha perdido');
 });
+
+test('El registro de golpes concuerda en número: «1 golpe fuerte», «2 golpes fuertes», «1 contó», «0 contaron»',()=>{
+ const {textoRegistroCaidas:t}=pieza('10-aplicacion.js',{},arranque10());
+ assert.equal(t(1,0),'Registro: 1 golpe fuerte en marcha · ninguno contó como caída');
+ assert.equal(t(2,1),'Registro: 2 golpes fuertes en marcha · 1 contó como caída');
+ assert.equal(t(3,2),'Registro: 3 golpes fuertes en marcha · 2 contaron como caída');
+ assert.equal(t(0,0),'Registro: 0 golpes fuertes en marcha · ninguno contó como caída');
+});
