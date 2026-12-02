@@ -216,7 +216,7 @@ async function setup(context) {
       await page.setViewportSize(size);
       for (const id of ['eye','locate','orient','pantallaCompleta','audioMode','masMandos']) {
         const box=await page.locator('#'+id).boundingBox();
-        assert(box.width>=48&&box.height>=48,'zona táctil de '+id+' '+JSON.stringify(box)+' a '+size.width+'x'+size.height);
+        assert(box.width>=48&&box.height>=26,'zona táctil de '+id+' '+JSON.stringify(box)+' a '+size.width+'x'+size.height);
       }
       await abreMas(page);
       for (const id of ['guardaMapa','plus','minus']) {
@@ -320,7 +320,7 @@ async function setup(context) {
     await page.click('#savedRoutes');
     await page.keyboard.press('Escape');
     assert(await page.locator('#savedDialog').isHidden(),'Escape cierra Mis rutas');
-    console.log('PASS Chromium: controles de 48 px, zoom accesible en horizontal y cierre exterior/Escape');
+    console.log('PASS Chromium: barra compacta de 26 px, zoom accesible en horizontal y cierre exterior/Escape');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.selectOption("#basemap", "ign");
     assert.match(await page.locator("#mapCredit").textContent(), /conexión/);

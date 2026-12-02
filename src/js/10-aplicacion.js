@@ -107,6 +107,9 @@ function cierraRelieve(){
  $('relieveMapa').hidden=true;$('relieveMandos').hidden=true;relieveDatos='';
 }
 let relieveFondo='ign';
+function pliegaRelieve(abierto){$('relieveMandos').classList.toggle('abierto',abierto);$('relieveToggle').setAttribute('aria-expanded',String(abierto));$('relieveToggle').textContent=abierto?'3D −':'3D ⚙'}
+$('relieveToggle').onclick=()=>pliegaRelieve(!$('relieveMandos').classList.contains('abierto'));
+
 function pintaFondoRelieve(){
  $('relieveIgn').setAttribute('aria-pressed',String(relieveFondo==='ign'));
  $('relieveSat').setAttribute('aria-pressed',String(relieveFondo==='sat'));
@@ -116,13 +119,13 @@ function pintaFondoRelieve(){
   $('relieveEstado').textContent=relieveFondo==='sat'?'PNOA / IGN · conexión necesaria':'Relieve IGN · conexión necesaria';
  }
 }
-$('relieveIgn').onclick=()=>{relieveFondo='ign';pintaFondoRelieve()};
-$('relieveSat').onclick=()=>{relieveFondo='sat';pintaFondoRelieve()};
+$('relieveIgn').onclick=()=>{relieveFondo='ign';pintaFondoRelieve();pliegaRelieve(false)};
+$('relieveSat').onclick=()=>{relieveFondo='sat';pintaFondoRelieve();pliegaRelieve(false)};
 async function abreRelieve(){
  if(mode==='create'){ $('basemap').value=relieveBase;notice('Para editar el trazado utiliza un mapa 2D');return}
  if(relieveActivo)return;
  const token=++relieveGeneracion;relieveActivo=true;relieveBase=Object.keys(baseMaps).find(k=>baseMaps[k]===currentBase)||'ign';
- $('relieveMandos').hidden=false;$('relieveEstado').textContent='Cargando relieve…';
+ pliegaRelieve(false);$('relieveMandos').hidden=false;$('relieveEstado').textContent='Cargando relieve…';
  try{
  await cargaRelieve();if(token!==relieveGeneracion)return;
  if(!window.maplibregl)throw new Error('MapLibre no disponible');
