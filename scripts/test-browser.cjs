@@ -1177,8 +1177,9 @@ async function setup(context) {
       const ps = await ctxSos.newPage();
       await ps.goto(base + 'nuevo.html');
       await ps.evaluate(() => { document.getElementById('sos').hidden = false; });
-      for (const tam of [{ width: 568, height: 320 }, { width: 640, height: 360 }, { width: 360, height: 480 }, { width: 320, height: 568 }, { width: 390, height: 844 }]) {
-        await ps.setViewportSize(tam);
+      for (const tam of [{ width: 568, height: 320 }, { width: 568, height: 320, mapa: 60 }, { width: 640, height: 360 }, { width: 360, height: 480 }, { width: 320, height: 568 }, { width: 390, height: 844 }]) {
+        await ps.setViewportSize({ width: tam.width, height: tam.height });
+        await ps.evaluate((h) => { const m = document.getElementById('map'); m.style.height = h ? h + 'px' : ''; m.style.flex = h ? 'none' : ''; }, tam.mapa || 0);
         const m = await ps.evaluate(() => {
           const g = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
           return { sos: g('#sos'), mapa: g('#map'), col: g('.tools:not(.mas-panel):not(.sos-aparte)') };
