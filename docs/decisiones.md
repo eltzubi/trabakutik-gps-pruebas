@@ -2504,3 +2504,43 @@ verdad -el trazado gira- sigue avisando (caso G1 de `tests/cruces-dificiles.test
 galdaraminio ida km 2,22 y zaldibar vuelta km 8,78), los cinco cruces revisados siguen bien
 y la marca de las 20:03 queda resuelta. No se pudo reproducir con un cruce inventado: lo
 sujetan la marca y la foto de avisos (quitar la guarda hace saltar `avisos-referencia`).
+
+## 2 de diciembre de 2026 · la llave de firma sale del repositorio (corrección del 13 de noviembre)
+
+**Lo que se decidió mal el 13 de noviembre:** guardar `android/firma/trabakutik.p12` en el
+repositorio PÚBLICO («opción A»), con el argumento «sin la contraseña no sirve de nada». Es
+cierto solo si la contraseña es fuerte, y la decisión no dejó escrito cómo se generaba ni
+qué hacer si era débil. Un `.p12` público se puede atacar sin límite y sin que nadie se
+entere. Lo vio una auditoría externa el 2 de diciembre; lo comprobado: el fichero está en
+`main`, el repositorio es público y la contraseña no está en el repositorio. Sigue sin saberse
+si es fuerte (solo la sabe el autor).
+
+**La opción buena era la de siempre:** la llave solo como secreto de GitHub, en base64, sin
+subirla nunca. Misma firma fija en cada versión, sin dejar el fichero a la vista.
+
+**Lo que se cambió:**
+- El flujo (`android-apk.yml`, paso «Preparar la llave de firma») **ya no crea la llave ni
+  la sube**. La llave nueva sale del secreto `FIRMA_P12_B64`, se decodifica en una carpeta
+  temporal de la máquina de compilación y se la pasa a Gradle con `FIRMA_P12`.
+- **Mientras no exista ese secreto, sigue usando la llave antigua del repositorio**, con un
+  aviso en el flujo, para no dejar de compilar. Sin ninguna de las dos, para con un mensaje.
+- `scripts/crea-llave-firma.sh` crea la llave en el ordenador del autor, con una contraseña
+  aleatoria de 32 caracteres, y enseña los dos valores que hay que guardar.
+- `tests/firma_flujo.py` ejecuta de verdad el script del paso con `keytool` en cuatro casos
+  (secreto nuevo, contraseña equivocada, sin ninguna llave, llave antigua) y comprueba que el
+  repositorio queda intacto. Mutado (volver a hacer `git add` de la llave), salta.
+
+**Para cambiar de llave (lo hace el autor; la llave antigua ya es pública y la rotación es lo
+único que lo arregla):**
+1. Antes, **exportar las grabaciones** de la app a Descargas: al cambiar de firma hay que
+   desinstalar UNA vez y desinstalar borra lo que la app guarda dentro.
+2. `bash scripts/crea-llave-firma.sh` en su ordenador. Copiar la contraseña a su gestor.
+3. En GitHub (Settings > Secrets and variables > Actions): poner **a la vez** `FIRMA_CLAVE`
+   (la contraseña nueva) y `FIRMA_P12_B64` (la llave). Si solo cambia uno, el flujo falla con
+   «FIRMA_CLAVE no abre la llave».
+4. La siguiente versión sale firmada con la llave nueva. Desinstalar la app e instalar esa.
+5. Cuando todo funcione: borrar `android/firma/trabakutik.p12` del repositorio. Reescribir el
+   historial (`git filter-repo` y push forzado) solo con su visto bueno explícito: quien clonó el
+   repositorio ya tiene la llave antigua, así que lo único que lo arregla es haber rotado.
+
+**No se tocó la llave antigua ni se reescribió el historial.**
