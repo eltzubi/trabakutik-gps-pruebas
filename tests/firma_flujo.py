@@ -23,6 +23,10 @@ assert 'FIRMA_P12_B64' in flujo and 'base64 -d' in flujo, 'la llave nueva sale d
 assert 'FIRMA_P12=' in flujo and 'GITHUB_ENV' in flujo, 'y se la pasa a Gradle por una variable'
 assert 'System.getenv("FIRMA_P12")' in gradle, 'Gradle lee esa variable'
 assert 'firma/trabakutik.p12' in gradle, 'y sin ella sigue con la llave antigua'
+# Dentro de android {} «java» es la extension de Gradle, no el paquete: java.io.File(...) no compila
+# («Unresolved reference: io», roto el APK en f1a8050). Se importa y se usa File a secas.
+assert gradle.lstrip().startswith('import java.io.File'), 'build.gradle.kts importa java.io.File al principio'
+assert 'java.io.File(' not in gradle, 'y no usa java.io.File(...) cualificado dentro del bloque android'
 
 # --- el script del paso, de verdad -----------------------------------------------
 a = flujo.index('- name: Preparar la llave de firma')

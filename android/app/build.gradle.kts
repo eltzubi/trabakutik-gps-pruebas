@@ -1,3 +1,5 @@
+import java.io.File
+
 plugins { id("com.android.application") }
 android {
  namespace = "com.trabakutik.gps"
@@ -13,7 +15,7 @@ android {
  // firma como antes, y ese APK no se publica: el flujo lo comprueba.
  // FIRMA_P12: la llave que el flujo decodifica del secreto FIRMA_P12_B64 en una carpeta temporal
  // (2 dic 2026). Sin ella, la antigua del repositorio.
- val llaveFija = System.getenv("FIRMA_P12")?.takeIf { it.isNotEmpty() }?.let { java.io.File(it) } ?: rootProject.file("firma/trabakutik.p12")
+ val llaveFija = System.getenv("FIRMA_P12")?.takeIf { it.isNotEmpty() }?.let { File(it) } ?: rootProject.file("firma/trabakutik.p12")
  val claveFirma = System.getenv("FIRMA_CLAVE")
  if (llaveFija.exists() && !claveFirma.isNullOrEmpty()) {
   signingConfigs {
