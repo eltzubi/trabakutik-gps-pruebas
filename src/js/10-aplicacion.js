@@ -24,6 +24,7 @@ if(!enLaApp){
 $('audioMode').onclick=conmutaModoAudio;pintaModoAudio();
 pintaEstadoGps();
 $('locate').onclick=()=>{
+ if(relieveActivo)relieveManual=false;
  if(mode==='create')centrarEditorAlLocalizar=!position;
  else{followGps=true;manualMapUntil=0}
  if(position)map.setView(position,Math.max(16,map.getZoom()),{animate:false});
@@ -73,7 +74,7 @@ if(mandoCompleto)mandoCompleto.onclick=()=>{
 };
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('mapa-completo'))pintaPantallaCompleta(false);});
 // Relieve opcional: Leaflet sigue siendo el motor de navegación.
-let relieve=null,relieveActivo=false,relieveGeneracion=0,relieveReloj=null,relieveBase='ign',relieveCarga=null,relieveDatos='',relieveSincroniza=false;
+let relieve=null,relieveActivo=false,relieveGeneracion=0,relieveReloj=null,relieveBase='ign',relieveCarga=null,relieveDatos='',relieveSincroniza=false,relieveManual=false;
 function cargaRelieve(){
  if(window.maplibregl)return Promise.resolve();
  if(relieveCarga)return relieveCarga;
@@ -95,14 +96,14 @@ function actualizaRelieve(){
  if(!relieve||!relieve.isStyleLoaded())return;
  const d=datosRelieve(),firma=JSON.stringify(d);
  if(firma!==relieveDatos){relieve.getSource('datos').setData(d);relieveDatos=firma}
- if(relieve.isMoving())return;
+ if(relieveManual||relieve.isMoving())return;
  const c=map.getCenter(),g=relieve.getCenter(),z=map.getZoom()-1,bearing=-anguloMapa;
  if(Math.abs(c.lat-g.lat)>0.00001||Math.abs(c.lng-g.lng)>0.00001||Math.abs(z-relieve.getZoom())>.02||Math.abs(diferenciaRumbo(relieve.getBearing(),bearing))>1){
   relieveSincroniza=true;relieve.jumpTo({center:[c.lng,c.lat],zoom:z,bearing});relieveSincroniza=false;
  }
 }
 function cierraRelieve(){
- relieveGeneracion++;relieveActivo=false;clearInterval(relieveReloj);relieveReloj=null;
+ relieveGeneracion++;relieveActivo=false;relieveManual=false;clearInterval(relieveReloj);relieveReloj=null;
  if(relieve){relieve.remove();relieve=null}
  $('relieveMapa').hidden=true;$('relieveMandos').hidden=true;relieveDatos='';
 }
@@ -120,7 +121,7 @@ function pintaFondoRelieve(){
  }
 }
 $('relieveIgn').onclick=()=>{relieveFondo='ign';pintaFondoRelieve();pliegaRelieve(true)};
-$('relieveSat').onclick=()=>{relieveFondo='sat';pintaFondoRelieve();pliegaRelieve(false)};
+$('relieveSat').onclick=()=>{relieveFondo='sat';pintaFondoRelieve();pliegaRelieve(true)};
 async function abreRelieve(){
  if(mode==='create'){ $('basemap').value=relieveBase;notice('Para editar el trazado utiliza un mapa 2D');return}
  if(relieveActivo)return;
@@ -135,7 +136,8 @@ async function abreRelieve(){
  relieve=new window.maplibregl.Map({container:'relieveMapa',style,center:[c.lng,c.lat],zoom:map.getZoom()-1,pitch,bearing:-anguloMapa,maxPitch:75});
  relieve.on('load',()=>{if(token!==relieveGeneracion)return;pintaFondoRelieve();actualizaRelieve()});
  relieve.on('error',()=>{if(token===relieveGeneracion){$('relieveEstado').textContent='Alguna capa no carga · vuelve a IGN si falla';$('relieveMandos').classList.add('error-relieve');$('relieveToggle').title='Alguna capa no carga'}});
- relieve.on('moveend',e=>{if(!relieveActivo||relieveSincroniza||!e.originalEvent)return;const p=relieve.getCenter();manualMapUntil=Date.now()+8000;map.setView([p.lat,p.lng],Math.round(relieve.getZoom()+1),{animate:false})});
+ relieve.on('movestart',e=>{if(!relieveSincroniza&&e.originalEvent)relieveManual=true});
+ relieve.on('moveend',e=>{if(!relieveActivo||relieveSincroniza||!e.originalEvent)return;relieveManual=true});
  relieve.on('pitch',()=>{if(!relieve)return;const p=Math.round(relieve.getPitch());$('relievePitch').value=p;$('relieveGrados').value=p+'°'});
  relieveReloj=setInterval(actualizaRelieve,700);
  }catch(e){if(token!==relieveGeneracion)return;cierraRelieve();changeBase(relieveBase);notice('No se pudo abrir el relieve 3D · mapa normal disponible')}
@@ -159,7 +161,7 @@ pintaMapas();
 
 $('relievePitch').oninput=e=>{const p=Number(e.target.value);$('relieveGrados').value=p+'°';if(relieve)relieve.setPitch(p)};
 map.on('fondoCambiado',()=>{if(relieveActivo)cierraRelieve()});
-if(window.ResizeObserver)new ResizeObserver(()=>{if(relieve)relieve.resize()}).observe($('relieveMapa'));
+if(window.ResizeObserver)new window.ResizeObserver(()=>{if(relieve)relieve.resize()}).observe($('relieveMapa'));
 function muestraMas(abierto){
  if(abierto)abreMapas(false);
  const p=$('masPanel'),b=$('masMandos');if(!p||!b)return;
