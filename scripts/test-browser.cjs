@@ -214,12 +214,12 @@ async function setup(context) {
     // Controles utilizables incluso cuando la columna no cabe completa.
     for (const size of [{width:320,height:568},{width:568,height:320},{width:390,height:844}]) {
       await page.setViewportSize(size);
-      for (const id of ['eye','locate','orient','masMandos']) {
+      for (const id of ['eye','locate','orient','pantallaCompleta','audioMode','masMandos']) {
         const box=await page.locator('#'+id).boundingBox();
         assert(box.width>=48&&box.height>=48,'zona táctil de '+id+' '+JSON.stringify(box)+' a '+size.width+'x'+size.height);
       }
       await abreMas(page);
-      for (const id of ['audioMode','guardaMapa','plus','minus']) {
+      for (const id of ['guardaMapa','plus','minus']) {
         const box=await page.locator('#'+id).boundingBox();
         assert(box.width>=48&&box.height>=48,'zona táctil de '+id+' '+JSON.stringify(box)+' a '+size.width+'x'+size.height);
       }
@@ -229,7 +229,7 @@ async function setup(context) {
       assert(last.y>=0&&last.y+last.height<=size.height,'zoom accesible con poca altura');
       // Con «Sobraba» y «Faltó aquí» en pantalla, el cuadrito sigue por encima: ningun boton del zoom queda tapado.
       await page.evaluate(() => { document.getElementById('avisoMal').classList.remove('hidden'); document.getElementById('avisoMal').textContent = '✋ Sobraba: «Gira a la derecha»'; document.getElementById('avisoFalta').classList.remove('hidden'); });
-      for (const id of ['audioMode', 'guardaMapa', 'plus', 'minus']) {
+      for (const id of ['guardaMapa', 'plus', 'minus']) {
         const tapado = await page.evaluate((i) => { const r = document.getElementById(i).getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(e && (e.id === i || document.getElementById(i).contains(e))); }, id);
         assert(!tapado, id + ' no queda tapado por los botones ✋ a ' + size.width + 'x' + size.height);
       }
@@ -374,7 +374,6 @@ async function setup(context) {
     for(const modo of ['voz','pitidos','silencio']){
       assert.equal(await page.locator('#audioMode').getAttribute('data-modo'),modo);
       audioDrawings.push(await page.locator('#audioIcon').innerHTML());
-      await abreMas(page);
       await page.click('#audioMode');
     }
     assert.equal(new Set(audioDrawings).size,3,'cada modo sonoro tiene su propio dibujo');
