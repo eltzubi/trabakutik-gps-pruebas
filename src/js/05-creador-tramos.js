@@ -964,7 +964,7 @@ function updateElevation(){
  toggle.setAttribute('aria-expanded',String(!collapsed));
  toggle.setAttribute('aria-label',collapsed?'Desplegar perfil':'Plegar perfil');
  toggle.textContent=collapsed?'⌃':'⌄';
- if(!visible)return;
+ if(!visible){limpiaCursorPerfil();if($('elevationCuestas'))$('elevationCuestas').innerHTML='';return}
  if(!creating)loadProfileHeights();
  const pts=creating?drawPoints:navigationProfilePoints(),available=pts.filter(p=>Number.isFinite(p[2]));
  panel.classList.toggle('profile-empty',pts.length<2||available.length<2);

@@ -1085,6 +1085,12 @@ async function setup(context) {
       await p.click('#simBanda');
       await p.waitForFunction(() => document.getElementById('simBanda').classList.contains('hidden'));
       assert.equal(await p.evaluate(() => window.__native.simulando), false, 'la banda para la simulacion');
+      // Quitar la ruta con el simulacro en marcha: el servicio se para (active=false) y la
+      // banda roja NO se queda (2 dic 2026: se quedaba «SIMULANDO · toca para parar»).
+      await p.evaluate(() => { window.__native.active = true; window.__native.navigating = true; window.__native.simulando = true; });
+      await p.waitForSelector('#simBanda:not(.hidden)');
+      await p.evaluate(() => { window.__native.active = false; window.__native.navigating = false; window.__native.simulando = false; });
+      await p.waitForFunction(() => document.getElementById('simBanda').classList.contains('hidden'), null, { timeout: 8000 });
       // A la vuelta, al otro lado del giro y marcada como vuelta.
       await p.click('#girosRuta');
       await p.click('#girosVuelta');
@@ -1129,6 +1135,15 @@ async function setup(context) {
         await pd.locator('.cuesta').first().click();
         assert.notEqual(await pd.locator('#elevPunto').evaluate(e => e.style.left), antes, 'una ficha lleva el cursor a su cuesta');
       }
+      // Quitar la ruta con el cursor puesto: ni lectura ni fichas se quedan colgadas.
+      await pd.click('#clearActiveRoute');
+      assert(!(await pd.locator('#elevEtiqueta').isVisible()), 'quitada la ruta, la lectura desaparece');
+      assert.equal(await pd.locator('.cuesta').count(), 0, 'y las fichas de cuestas tambien');
+      assert(!(await pd.locator('#simBanda').isVisible()), 'y no queda banda de simulacro');
+      assert(!(await pd.locator('#avisoMal').isVisible()) && !(await pd.locator('#avisoFalta').isVisible()), 'ni botones ✋');
+      await pd.goto(base + 'nuevo.html?ruta=' + conAlturas);
+      await pd.waitForFunction(() => /^M/.test(document.getElementById('elevationPath').getAttribute('d') || ''));
+      if (!(await pd.locator('#elevationSvg').isVisible())) await pd.click('#toggleProfile');
       await pd.click('#toggleProfile');
       assert(!(await pd.locator('#elevEtiqueta').isVisible()), 'plegado el perfil, la lectura desaparece');
       await pd.click('#toggleProfile');

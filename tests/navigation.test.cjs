@@ -1761,6 +1761,14 @@ test('«✋ Faltó aquí»: siempre a mano guiando, apunta el sitio, el aviso m�
  c.avisoMarcable=null;c.pintaAvisoMal();
  assert(!nodo('avisoFalta').classList.contains('hidden'),'«Faltó aquí» tambien');
  c.junctionActive=-1;
+ // QUITAR LA RUTA, O PARAR EL SERVICIO, NO DEJA LOS ✋ COLGADOS (2 dic 2026: tras
+ // un simulacro y quitar la ruta se quedaban «Sobraba» y «Faltó aquí» en pantalla).
+ c.buscaAvisoMarcable(lista,{along:1040});
+ assert(!nodo('avisoMal').classList.contains('hidden'),'antes de quitar la ruta, «Sobraba» esta');
+ c.guiaIniciada=()=>false;
+ c.olvidaAvisosMarcables();
+ assert(nodo('avisoMal').classList.contains('hidden')&&nodo('avisoFalta').classList.contains('hidden'),'sin ruta ni guia no sale ninguno');
+ assert.equal(c.avisoMarcable,null);
 });
 
 test('el giro se oye despues del regreso, sin cortar el aviso ni perderse',()=>{

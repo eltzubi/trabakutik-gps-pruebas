@@ -532,6 +532,8 @@ function clearActiveRoute(){
  // El dibujo provisional del creador es otra capa distinta de la ruta activa.
  // Al quitar la ruta creada hay que eliminar ambas capas.
  if(drawPoints.length||drawLayer||drawMarks.length)clearDraft();
+ if(typeof paraLaSimulacion==='function')paraLaSimulacion();
+ if(typeof olvidaAvisosMarcables==='function')olvidaAvisosMarcables();
  routePoints=[];chosen=-1;activeSavedId=null;hitosDeAviso=[];updateElevation();updateNativeLaunchLink();pintaBotonNavegar();directionArrows.clearLayers();
  junctions=[];junctionsReves=null;junctionWarned.clear();routeCumulative=[];crucesOsm=[];
  if(typeof pintaGirosRuta==='function')pintaGirosRuta();

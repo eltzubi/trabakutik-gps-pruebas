@@ -448,6 +448,11 @@ function buscaAvisoMarcable(lista,progress){
  }
  pintaAvisoMal();
 }
+// Sin ruta o sin servicio, los botones ✋ no tienen a que apuntar: se quitan.
+function olvidaAvisosMarcables(){
+ avisoMarcable=null;
+ pintaAvisoMal();
+}
 function pintaAvisoMal(){
  if(typeof $!=='function')return;const b=$('avisoMal');if(!b)return;
  // LOS BOTONES NO SE QUITAN CON LA FICHA DEL GIRO DELANTE. Se escondian
@@ -1061,6 +1066,11 @@ function miraPosicionNativa(){
  if(typeof altGpsNativa!=='undefined')altGpsNativa=Number.isFinite(d.alt)&&d.alt>-9000?{v:d.alt,error:Number(d.altError),t:Number(d.altTiempo)}:null;
  if(!d.active){
   navegaNativo=false;
+  // El servicio ya no esta: no hay simulacro ni ✋ que valgan. Antes esta rama
+  // volvia SIN tocar «simulandoNativo» y la banda roja «SIMULANDO · toca para
+  // parar» se quedaba para siempre (2 dic 2026, tras quitar la ruta).
+  if(simulandoNativo){simulandoNativo=false;pintaSimulacion()}
+  olvidaAvisosMarcables();
 
   if(fuenteNativa){fuenteNativa=false;ultimoTiempoNativo=0;if(mode!=='create')startGPS()}
   reconciliaBotonera();
@@ -1224,7 +1234,7 @@ if(window.TrabakutikAndroid?.shareSos){$('sos').hidden=false;$('sos').onclick=()
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={estadoTrack,girosDeLaRuta,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
+ module.exports={olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
  Object.defineProperty(module.exports,'avisoMarcable',{get:()=>avisoMarcable,set:v=>{avisoMarcable=v}});
  Object.defineProperty(module.exports,'estadoGuia',{get:()=>estadoGuia,set:v=>{estadoGuia=v}});
  Object.defineProperties(module.exports,{anclaRumbo:{get:()=>anclaRumbo,set:v=>{anclaRumbo=v},enumerable:true},refParado:{get:()=>refParado,set:v=>{refParado=v},enumerable:true},refParadoT:{get:()=>refParadoT,set:v=>{refParadoT=v},enumerable:true},listaCrucesActiva:{get:()=>listaCrucesActiva,set:v=>{listaCrucesActiva=v},enumerable:true}});
