@@ -2643,3 +2643,12 @@ Resultado: ida «toma la cuarta salida» (con la ruta entera y con 8 simplificac
 vuelta «segunda». Medido sobre las 77 rutas: solo cambia esa rotonda (6 avisos de 6 rutas:
 los de 4 rutas que antes se callaban pasan a «recto, salida 3» y 2 ganan su número); el resto
 de rotondas, igual. Test: `tests/navigation.test.cjs` (falla sin el cambio).
+
+## 2 de diciembre de 2026 · el zoom del cuadrito «⋯» va en vertical en el lateral
+
+**Lo pidió el autor** (con la captura del cuadrito abierto): «me gusta donde abre el zoom, mapa
++ − en vertical en un lateral mejor». Sonido y mapa siguen abajo en el centro; el + y el − pasan
+a una columna vertical en el lateral izquierdo, fija a la ventana y centrada en la altura del
+mapa sin salirse de la pantalla (`colocaZoomMas` en `10-aplicacion.js`). Siguen dentro de
+`#masPanel`, así que se abren, se cierran y se renuevan igual (6 s). No se pudo mirar una
+captura aquí; lo cubren los tests de tamaño, de no quedar tapados y de cierre de `test-browser.cjs`.

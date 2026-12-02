@@ -34,9 +34,22 @@ $('locate').onclick=()=>{
 // renueva (para dar varios toques al zoom). Tocar el mapa tambien lo cierra.
 const MAS_CIERRA_MS=6000;
 let masReloj=null;
+// El zoom va en vertical en el lateral: centrado en la altura del mapa, pero
+// sin salirse de la ventana (con el mapa muy bajito, en horizontal, el centro
+// del mapa queda casi fuera).
+function colocaZoomMas(){
+ try{
+  const m=$('map'),z=$('plus')&&$('plus').closest('.tool-stack');
+  if(!m||!z||!z.style||!m.getBoundingClientRect)return;
+  const r=m.getBoundingClientRect(),h=z.offsetHeight||103,alto=window.innerHeight||0;
+  if(!alto)return;
+  z.style.top=Math.round(Math.max(8,Math.min(alto-h-8,r.top+r.height/2-h/2)))+'px';
+ }catch(e){}
+}
 function muestraMas(abierto){
  const p=$('masPanel'),b=$('masMandos');if(!p||!b)return;
  p.hidden=!abierto;b.setAttribute('aria-expanded',String(abierto));b.classList.toggle('abierto',abierto);
+ if(abierto)colocaZoomMas();
  if(masReloj){clearTimeout(masReloj);masReloj=null}
  if(abierto)masReloj=setTimeout(()=>muestraMas(false),MAS_CIERRA_MS);
 }
