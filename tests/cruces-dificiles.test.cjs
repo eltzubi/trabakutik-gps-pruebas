@@ -354,3 +354,19 @@ test('E4. Enlace pero la otra salida va casi pegada a la tuya (menos de 40 grado
  // 30 grados entre las dos: es una horquilla, y ya la cubre la regla de siempre.
  assert.deepEqual(dice(enCruce(j)),['recto por derecha'],'la horquilla de siempre sigue igual: '+dice(j).join(' | '));
 });
+
+// EL NODO DE LA OTRA CALZADA NO INVENTA GIROS (2 dic 2026, la marca del autor
+// del 1 dic a las 20:03, km 16,13 al reves: «gira a la izquierda» sobraba). En un
+// enlace el nodo de OSM puede estar a 10 m del trazado -la otra calzada-; al
+// empalmarlo en la ruta salia un quiebro falso de 47 grados con el trazado recto.
+// El arreglo no se pudo reproducir con un cruce inventado: lo sujetan la marca
+// (scripts/marcas-campo.cjs) y la foto de avisos de las rutas publicadas. Este caso
+// protege lo contrario: un giro de verdad sigue avisando.
+test('G1. Enlace en el que el trazado SI gira 45 a la izquierda en el nodo: sigue avisando',()=>{
+ const r84={tramos:[[84,150]],calle:'A'},r264={tramos:[[264,150]],calle:'A'},r120={tramos:[[120,150]],calle:'B'},r300={tramos:[[300,150]],calle:'B'};
+ const nodo=conProhibidas(cruce([r84,r264,r120,r300]),[true,false,false,true]);
+ // Llega desde el este (rumbo 264) y sale por 219 (45 a la izquierda), sobre el propio nodo.
+ const entra={tramos:[[84,150]],calle:'A'},sale={tramos:[[219,150]],calle:'C'};
+ const j=detector()(ruta(entra,sale),[conProhibidas(cruce([r84,r264,r120,r300,sale]),[true,false,false,true,false])]);
+ assert(j.length>=1&&j.every(x=>x.direction==='izquierda'||x.hacia==='izquierda'),'sigue avisando a la izquierda: '+dice(j).join(' | '));
+});

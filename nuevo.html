@@ -5578,7 +5578,13 @@ function decideCrucePorCalle(cruce,ramas,ruta){
    const ramal=eligePorForma(ramas.filter(x=>!x.prohibida),ruta.despues,ruta.d25);
    // Si la llegada es dudosa pero la salida coincide con un giro claro
    // del track, el rumbo de los primeros metros del ramal puede engañar.
-   if(ramal&&Math.abs(giro)>=CRUCE_GIRO_CALLE&&Math.abs(difRumbo(rumboDe(ramal),salida))<CRUCE_RECTO
+   // El giro de verdad es el del TRAZADO: con el nodo a 10 m de la ruta -la otra
+   // calzada- empalmarlo mete un quiebro falso (47 grados con el trazado recto;
+   // la marca del autor del 1 dic, 20:03, km 16,13 al reves). Medido sobre las 76
+   // rutas: solo cambian 2 avisos de 9.233.
+   const pa=ruta.antes[ruta.antes.length-2],pd=ruta.despues[1];
+   const giroTrazado=pa&&pd?difRumbo(bearingBetween(pd,ruta.d25),bearingBetween(ruta.a25,pa)):giro;
+   if(ramal&&Math.abs(giro)>=CRUCE_GIRO_CALLE&&Math.abs(giroTrazado)>=CRUCE_RECTO&&Math.abs(difRumbo(rumboDe(ramal),salida))<CRUCE_RECTO
       &&!eligePorForma(ramas,ruta.antes,ruta.a25))
     return {grados:Math.round(Math.abs(giro)),lado:giro<0?'izquierda':'derecha',mantente:false,porCalle:true};
   }

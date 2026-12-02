@@ -2483,3 +2483,24 @@ un solo sentido no se avisa; mutándolo, salta).
 
 **No se añadió a `cruces-revisados.json`**: «Grabacion» no es de las rutas publicadas y
 el fichero se ancla a rutas publicadas; la fuente fechada es la marca.
+
+## 2 de diciembre de 2026 · el nodo de la otra calzada no inventa giros
+
+**Marca del autor** (1 dic, 20:03, «Grabacion», km 16,13, al revés): «Gira a la izquierda»
+sobraba. Medido el 2 de diciembre: el aviso era «gira izquierda 47°» en la vuelta, en el
+km 16,16 de la ida, con el trazado casi recto (4-5° de giro local).
+
+**Por qué salía** (con el código de producción instrumentado, no supuesto): el nodo de OSM,
+un enlace con dos ramas de un solo sentido, estaba a 11 m del trazado -era la otra
+calzada-. `decideCrucePorCalle`, en su tramo de enlaces, medía el giro como el ángulo
+entre `a25 → nodo` y `nodo → d25`; al empalmar un nodo que no está sobre la ruta sale un
+quiebro falso (47° con el trazado recto).
+
+**Lo que se cambió:** ahí se exige además que el giro del PROPIO TRAZADO (el rumbo antes y
+después del punto de la ruta, sin el nodo) sea de `CRUCE_RECTO` (25°) o más. Un giro de
+verdad -el trazado gira- sigue avisando (caso G1 de `tests/cruces-dificiles.test.cjs`).
+
+**Medido sobre las 76 rutas:** 2 diferencias en 9.233 avisos («gira derecha → callar» en
+galdaraminio ida km 2,22 y zaldibar vuelta km 8,78), los cinco cruces revisados siguen bien
+y la marca de las 20:03 queda resuelta. No se pudo reproducir con un cruce inventado: lo
+sujetan la marca y la foto de avisos (quitar la guarda hace saltar `avisos-referencia`).
