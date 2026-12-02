@@ -636,9 +636,10 @@ body .info .ff b small{font-size:.45em;font-weight:600;color:#9fb8c6;margin-left
    «⋯» y se cierra solo. El SOS va aparte, a la izquierda. «Rutas» es el
    antiguo icono de capas, que parecia el selector de mapa. */
 .tools.mas-panel{position:fixed;inset:auto;right:var(--mas-right,70px);top:var(--mas-top,120px);bottom:auto;left:auto;width:max-content;max-width:none;max-height:none;transform:none;z-index:1200;display:flex;flex-direction:column;gap:7px;padding:0;border:0;background:none;box-shadow:none;overflow:visible;animation:masAparece .16s ease-out}
-/* En vertical a la derecha, junto a «⋯» (lo pidio el autor el 2 de diciembre de
-   2026: «lo de horizontal, que abra vertical en la derecha»). Su sitio lo pone
-   muestraMas: la base de la columna a la altura de la base de «⋯». */
+/* En vertical a la derecha, DEBAJO de «⋯», en la misma columna (lo pidio el
+   autor el 2 de diciembre de 2026: ni horizontal, ni encima de la tarjeta, ni
+   abajo del todo). Su sitio lo pone muestraMas: borde derecho de «⋯» y justo
+   debajo. */
 .mas-panel .tool-stack{grid-auto-flow:row}
 @keyframes masAparece{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.mas-panel{animation:none}}

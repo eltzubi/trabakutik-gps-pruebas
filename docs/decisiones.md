@@ -2644,13 +2644,11 @@ vuelta «segunda». Medido sobre las 77 rutas: solo cambia esa rotonda (6 avisos
 los de 4 rutas que antes se callaban pasan a «recto, salida 3» y 2 ganan su número); el resto
 de rotondas, igual. Test: `tests/navigation.test.cjs` (falla sin el cambio).
 
-## 2 de diciembre de 2026 · el cuadrito «⋯» se abre en vertical a la derecha
+## 2 de diciembre de 2026 · el cuadrito «⋯» se abre en vertical DEBAJO de «⋯»
 
-**Lo pidió el autor**, en tres pasos: primero «el zoom en vertical en un lateral», luego «casi
-prefiero donde estaba, a la derecha», y al final lo dejó claro: «lo de horizontal, que abra
-vertical en la derecha». Quedó así: el cuadrito entero (voz, mapa, + y −) es una columna
-vertical a la izquierda de la columna de mandos de la derecha, con su base a la altura de la
-base de «⋯» (`colocaMasPanel` en `10-aplicacion.js`); si no cabe por arriba, baja lo justo sin
-salirse de la ventana. Sigue siendo `#masPanel`: se cierra solo a los 6 s y tocar dentro lo
-renueva. No se pudo mirar una captura aquí; lo cubren los tests de tamaño, de no quedar
-tapados y de cierre de `test-browser.cjs`.
+**Lo pidió el autor**: en la columna de la derecha, a la izquierda de ella tapaba la tarjeta de
+arriba, y en horizontal o abajo del todo «ya lo probamos y no puede ser». Quedó así: el cuadrito
+entero (voz, mapa, + y −) es una columna vertical justo debajo de «⋯», con su mismo borde
+derecho (`colocaMasPanel` en `10-aplicacion.js`); si no cupiera por abajo, sube lo justo sin salirse
+de la ventana. Sigue siendo `#masPanel`: se cierra solo a los 6 s y tocar dentro lo renueva.
+Mirado en Chromium a 412×890: no toca la tarjeta de arriba.

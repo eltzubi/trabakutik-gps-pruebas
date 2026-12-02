@@ -34,9 +34,9 @@ $('locate').onclick=()=>{
 // renueva (para dar varios toques al zoom). Tocar el mapa tambien lo cierra.
 const MAS_CIERRA_MS=6000;
 let masReloj=null;
-// El cuadrito se abre en vertical, a la izquierda de la columna de mandos de la
-// derecha y con su base a la altura de la base de «⋯»; si no cabe por arriba, se
-// baja lo justo (con poca altura, en horizontal) sin salirse de la ventana.
+// El cuadrito se abre en vertical DEBAJO de «⋯», en la misma columna de la
+// derecha (mismo borde derecho); si no cabe por abajo, sube lo justo sin
+// salirse de la ventana.
 function colocaMasPanel(){
  try{
   const p=$('masPanel'),b=$('masMandos');
@@ -44,8 +44,8 @@ function colocaMasPanel(){
   const r=b.getBoundingClientRect(),alto=window.innerHeight||0,ancho=window.innerWidth||0;
   if(!alto||!ancho)return;
   const h=p.offsetHeight||224;
-  p.style.setProperty('--mas-right',Math.round(Math.max(8,ancho-r.left+6))+'px');
-  p.style.setProperty('--mas-top',Math.round(Math.max(8,Math.min(alto-h-8,r.bottom-h)))+'px');
+  p.style.setProperty('--mas-right',Math.round(Math.max(8,ancho-r.right))+'px');
+  p.style.setProperty('--mas-top',Math.round(Math.max(8,Math.min(alto-h-8,r.bottom+8)))+'px');
  }catch(e){}
 }
 function muestraMas(abierto){

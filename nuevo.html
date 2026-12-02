@@ -636,9 +636,10 @@ body .info .ff b small{font-size:.45em;font-weight:600;color:#9fb8c6;margin-left
    «⋯» y se cierra solo. El SOS va aparte, a la izquierda. «Rutas» es el
    antiguo icono de capas, que parecia el selector de mapa. */
 .tools.mas-panel{position:fixed;inset:auto;right:var(--mas-right,70px);top:var(--mas-top,120px);bottom:auto;left:auto;width:max-content;max-width:none;max-height:none;transform:none;z-index:1200;display:flex;flex-direction:column;gap:7px;padding:0;border:0;background:none;box-shadow:none;overflow:visible;animation:masAparece .16s ease-out}
-/* En vertical a la derecha, junto a «⋯» (lo pidio el autor el 2 de diciembre de
-   2026: «lo de horizontal, que abra vertical en la derecha»). Su sitio lo pone
-   muestraMas: la base de la columna a la altura de la base de «⋯». */
+/* En vertical a la derecha, DEBAJO de «⋯», en la misma columna (lo pidio el
+   autor el 2 de diciembre de 2026: ni horizontal, ni encima de la tarjeta, ni
+   abajo del todo). Su sitio lo pone muestraMas: borde derecho de «⋯» y justo
+   debajo. */
 .mas-panel .tool-stack{grid-auto-flow:row}
 @keyframes masAparece{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.mas-panel{animation:none}}
@@ -8058,9 +8059,9 @@ $('locate').onclick=()=>{
 // renueva (para dar varios toques al zoom). Tocar el mapa tambien lo cierra.
 const MAS_CIERRA_MS=6000;
 let masReloj=null;
-// El cuadrito se abre en vertical, a la izquierda de la columna de mandos de la
-// derecha y con su base a la altura de la base de «⋯»; si no cabe por arriba, se
-// baja lo justo (con poca altura, en horizontal) sin salirse de la ventana.
+// El cuadrito se abre en vertical DEBAJO de «⋯», en la misma columna de la
+// derecha (mismo borde derecho); si no cabe por abajo, sube lo justo sin
+// salirse de la ventana.
 function colocaMasPanel(){
  try{
   const p=$('masPanel'),b=$('masMandos');
@@ -8068,8 +8069,8 @@ function colocaMasPanel(){
   const r=b.getBoundingClientRect(),alto=window.innerHeight||0,ancho=window.innerWidth||0;
   if(!alto||!ancho)return;
   const h=p.offsetHeight||224;
-  p.style.setProperty('--mas-right',Math.round(Math.max(8,ancho-r.left+6))+'px');
-  p.style.setProperty('--mas-top',Math.round(Math.max(8,Math.min(alto-h-8,r.bottom-h)))+'px');
+  p.style.setProperty('--mas-right',Math.round(Math.max(8,ancho-r.right))+'px');
+  p.style.setProperty('--mas-top',Math.round(Math.max(8,Math.min(alto-h-8,r.bottom+8)))+'px');
  }catch(e){}
 }
 function muestraMas(abierto){
