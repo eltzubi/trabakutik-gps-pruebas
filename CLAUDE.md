@@ -96,6 +96,7 @@ python3 tests/fuera_ruta_igual.py
 python3 tests/tiempo_marcha.py
 python3 tests/informe_fallo.py
 python3 tests/voz_activada.py
+python3 tests/caida_aviso.py
 python3 scripts/test-gasto-bateria.py
 python3 scripts/test-nombre-descarga.py
 node scripts/avisos-referencia.cjs      # cruces revisados y foto de avisos

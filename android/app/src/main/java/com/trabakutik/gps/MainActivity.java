@@ -1141,26 +1141,99 @@ public class MainActivity extends Activity {
  // la lleva el servicio (TrackingService.CAIDA_FIN): esto solo la enseña y
  // manda los dos botones. Si el sistema no deja abrir la app, queda la
  // notificacion con los mismos dos botones.
- AlertDialog caidaDialog;
+ // La caida de verdad va a pantalla entera, roja, con el numero enorme y un
+ // boton gigante (el autor, 2 dic 2026: «la B para la caida»); la PRUEBA es
+ // una tarjeta oscura con un anillo que se vacia («la A para la prueba»). Los
+ // dos mandan exactamente lo de antes: «Estoy bien» -> CAIDA_BIEN y el otro
+ // boton -> CAIDA_ENVIA. No se cierran con atras ni tocando fuera.
+ android.app.Dialog caidaDialog;
  final Handler caidaUi=new Handler(Looper.getMainLooper());
+ // Anillo que se vacia alrededor del numero (solo la prueba).
+ static class AnilloCaida extends View{
+  final android.graphics.Paint fondo=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG),arco=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+  float fraccion=1;
+  AnilloCaida(Context c,int trazo){
+   super(c);
+   for(android.graphics.Paint p:new android.graphics.Paint[]{fondo,arco}){p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(trazo);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);}
+   fondo.setColor(0xFF1D3345);arco.setColor(0xFFFF5A6E);
+  }
+  void pon(float f){fraccion=Math.max(0,Math.min(1,f));invalidate();}
+  @Override protected void onDraw(android.graphics.Canvas c){
+   float m=fondo.getStrokeWidth()/2+1;
+   android.graphics.RectF r=new android.graphics.RectF(m,m,getWidth()-m,getHeight()-m);
+   c.drawArc(r,0,360,false,fondo);c.drawArc(r,-90,360*fraccion,false,arco);
+  }
+ }
+ TextView textoCaida(String t,float sp,int color,boolean negrita){
+  TextView v=new TextView(this);v.setText(t);v.setTextSize(sp);v.setTextColor(color);v.setGravity(android.view.Gravity.CENTER);
+  if(negrita)v.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+  return v;
+ }
+ TextView botonCaida(String t,float sp,boolean verde,int colorBorde,int colorTexto,int alto,Runnable alPulsar){
+  TextView b=textoCaida(t,sp,verde?0xFF032010:colorTexto,true);
+  GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,verde?new int[]{0xFF8CF5A0,0xFF35C76A}:new int[]{0x00000000,0x00000000});
+  g.setCornerRadius(dp(18));if(!verde)g.setStroke(dp(1),colorBorde);
+  b.setBackground(g);b.setMinHeight(dp(alto));b.setFocusable(true);b.setClickable(true);
+  b.setOnClickListener(v->alPulsar.run());
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+  lp.topMargin=dp(10);b.setLayoutParams(lp);
+  return b;
+ }
  void muestraCaida(){
   if(TrackingService.CAIDA_FIN==0||caidaDialog!=null||isFinishing()||isDestroyed())return;
   if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(true);setTurnScreenOn(true);}
-  final TextView cuenta=new TextView(this);
-  cuenta.setTextSize(64);cuenta.setGravity(android.view.Gravity.CENTER);cuenta.setTextColor(0xFFE5484D);
   final boolean prueba=TrackingService.CAIDA_PRUEBA;
-  caidaDialog=new AlertDialog.Builder(this).setTitle(prueba?"Prueba: ¿te has caído?":"¿Te has caído?")
-   .setMessage(prueba?"Es una prueba: al terminar no se enviará nada.":"Si no respondes, al acabar se envía a tus contactos un SOS por SMS con tu posición, los datos disponibles de la ruta y la batería.")
-   .setView(cuenta).setCancelable(false)
-   .setPositiveButton("Estoy bien",(d,w)->mandaCaida("CAIDA_BIEN"))
-   .setNegativeButton(prueba?"Terminar prueba":"Enviar S.O.S. ya",(d,w)->mandaCaida("CAIDA_ENVIA")).create();
+  final long total=Math.max(1000,TrackingService.CAIDA_FIN-SystemClock.elapsedRealtime());
+  final LinearLayout col=new LinearLayout(this);col.setOrientation(LinearLayout.VERTICAL);col.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+  final TextView cuenta;final AnilloCaida anillo;
+  final Runnable bien=()->{mandaCaida("CAIDA_BIEN");if(caidaDialog!=null)caidaDialog.dismiss();};
+  final Runnable otro=()->{mandaCaida("CAIDA_ENVIA");if(caidaDialog!=null)caidaDialog.dismiss();};
+  if(prueba){
+   // A: tarjeta oscura con anillo.
+   anillo=new AnilloCaida(this,dp(8));cuenta=textoCaida("",52,0xFFEAF4FA,true);
+   GradientDrawable fondo=new GradientDrawable();fondo.setColor(0xFF0A1520);fondo.setCornerRadius(dp(26));fondo.setStroke(dp(1),0xFF2A4357);
+   col.setBackground(fondo);col.setPadding(dp(22),dp(22),dp(22),dp(18));
+   TextView tag=textoCaida("PRUEBA",10,0xFFFFB35C,true);tag.setLetterSpacing(.14f);tag.setPadding(dp(8),dp(3),dp(8),dp(3));
+   GradientDrawable ft=new GradientDrawable();ft.setColor(0xFF3A2A0E);ft.setCornerRadius(dp(8));tag.setBackground(ft);
+   col.addView(tag);
+   TextView titulo=textoCaida("¿Te has caído?",21,0xFFEAF4FA,true);titulo.setPadding(0,dp(10),0,dp(6));col.addView(titulo);
+   col.addView(textoCaida("Es una prueba: al terminar no se enviará nada.",13,0xFF9FB8C6,false));
+   FrameLayout aro=new FrameLayout(this);
+   aro.addView(anillo,new FrameLayout.LayoutParams(dp(150),dp(150)));
+   FrameLayout.LayoutParams lc=new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(150));cuenta.setGravity(android.view.Gravity.CENTER);
+   aro.addView(cuenta,lc);
+   LinearLayout.LayoutParams la=new LinearLayout.LayoutParams(dp(150),dp(150));la.topMargin=dp(14);la.bottomMargin=dp(10);col.addView(aro,la);
+   col.addView(botonCaida("Estoy bien",16,true,0,0,52,bien));
+   col.addView(botonCaida("Terminar prueba",14,false,0xFF3B556A,0xFFCFE3EE,44,otro));
+   caidaDialog=new android.app.Dialog(this);
+   caidaDialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+   caidaDialog.setContentView(col);
+   caidaDialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+  }else{
+   // B: pantalla entera roja, numero enorme y boton gigante.
+   anillo=null;cuenta=textoCaida("",150,0xFFEAF4FA,true);cuenta.setIncludeFontPadding(false);
+   GradientDrawable fondo=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xFF8A1020,0xFF3A0610});
+   col.setBackground(fondo);col.setPadding(dp(24),dp(56),dp(24),dp(28));
+   col.addView(textoCaida("¿Te has caído?",26,0xFFFFFFFF,true));
+   LinearLayout.LayoutParams ln=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT);ln.topMargin=dp(22);col.addView(cuenta,ln);
+   col.addView(textoCaida("Si no respondes, al acabar se envía a tus contactos un SOS por SMS con tu posición, los datos disponibles de la ruta y la batería.",14,0xFFFFC7CD,false));
+   View hueco=new View(this);col.addView(hueco,new LinearLayout.LayoutParams(1,0,1f));
+   col.addView(botonCaida("ESTOY BIEN",22,true,0,0,80,bien));
+   col.addView(botonCaida("Enviar S.O.S. ya",15,false,0x88FFFFFF,0xFFFFD0D4,52,otro));
+   caidaDialog=new android.app.Dialog(this,android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+   caidaDialog.setContentView(col);
+  }
+  caidaDialog.setCancelable(false);caidaDialog.setCanceledOnTouchOutside(false);
   caidaDialog.setOnDismissListener(d->{caidaDialog=null;caidaUi.removeCallbacksAndMessages(null);
    if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(false);setTurnScreenOn(false);}});
   caidaDialog.show();
+  if(prueba)caidaDialog.getWindow().setLayout(Math.min(dp(340),getResources().getDisplayMetrics().widthPixels-dp(32)),ViewGroup.LayoutParams.WRAP_CONTENT);
   caidaUi.post(new Runnable(){@Override public void run(){
    long fin=TrackingService.CAIDA_FIN;
    if(fin==0){if(caidaDialog!=null)caidaDialog.dismiss();return;}
-   cuenta.setText(String.valueOf(Math.max(0,(fin-SystemClock.elapsedRealtime()+999)/1000)));
+   long resta=Math.max(0,fin-SystemClock.elapsedRealtime());
+   cuenta.setText(String.valueOf((resta+999)/1000));
+   if(anillo!=null)anillo.pon(resta/(float)total);
    caidaUi.postDelayed(this,250);
   }});
  }

@@ -157,6 +157,9 @@ jobs:
       - name: Comprobar «Voz activada» sin servicio
         working-directory: ${{ github.workspace }}
         run: python3 tests/voz_activada.py
+      - name: Comprobar el aviso de caida (verdadera y de prueba)
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/caida_aviso.py
       - name: Comprobar el resumen de bateria
         working-directory: ${{ github.workspace }}
         run: python3 scripts/test-gasto-bateria.py
