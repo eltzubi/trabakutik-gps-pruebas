@@ -7318,6 +7318,14 @@ function pintaBotonAvisos(){
  // porque pintaVersion reescribe el texto de la version.
  const v=$('appVersion');if(v&&v.classList)v.classList.toggle('con-mano',botonAvisosActivo());
 }
+// El servicio apunta cada frase que dice o no puede decir (y por que). Va
+// al final del texto de las marcas para poder mirar, despues, si una marca
+// «faltó un aviso» fue que no se decidio o que la voz callo.
+let diarioServicio='';
+function guardaDiarioServicio(t){diarioServicio=typeof t==='string'?t:''}
+function textoDiario(){
+ return diarioServicio?'\n\n--- diario de avisos del servicio (lo ultimo) ---\n'+diarioServicio:'';
+}
 function textoAvisos(){
  const km=a=>Number.isFinite(+a.km)&&a.km!==null?' · km '+(+a.km).toFixed(2).replace('.',','):'';
  return avisosMarcados().map(a=>(a.ruta||'Ruta')+km(a)+(a.sentido<0?' (al revés)':'')+(a.sim?' (SIMULADO, no es del terreno)':'')
@@ -7325,7 +7333,7 @@ function textoAvisos(){
    ?' · faltó un aviso · '+(a.cerca?'había «'+a.cerca.texto+'» a '+a.cerca.d+' m':'no había ninguno a menos de 120 m')
     +(a.fuera?' · fuera de ruta':'')+(a.parado?' · parado':'')+(a.precision>60?' · GPS ±'+a.precision+' m':'')+(a.distancia>25?' · a '+a.distancia+' m del track':'')
    :' · «'+a.dicho+'» sobraba')
-  +' · '+a.lat+','+a.lon+' · '+String(a.fecha||'').slice(0,16).replace('T',' ')).join('\n')+textoTramos();
+  +' · '+a.lat+','+a.lon+' · '+String(a.fecha||'').slice(0,16).replace('T',' ')).join('\n')+textoTramos()+textoDiario();
 }
 // Los trozos de trazado van al FINAL y en su propio bloque: lo de arriba se
 // lee, esto solo se pega. Cada linea se identifica sola con su ruta y su km.
@@ -7852,6 +7860,7 @@ function miraPosicionNativa(){
  // Si el motor de voz no esta listo, decirlo en vez de callar: el autor se
  // encontro con que los pitidos sonaban y la voz no, sin ninguna pista de
  // por que. El motivo lo manda el servicio.
+ if(typeof d.diario==='string')guardaDiarioServicio(d.diario);
  if(audioModo==='voz'&&typeof d.vozEstado==='string'&&d.vozEstado!=='ok'
     &&d.vozEstado!=='iniciando'&&d.vozEstado!==ultimoVozEstado){
   ultimoVozEstado=d.vozEstado;notice('Voz: '+d.vozEstado);
@@ -7975,7 +7984,7 @@ if(window.TrabakutikAndroid?.shareSos){$('sos').hidden=false;$('sos').onclick=()
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
+ module.exports={guardaDiarioServicio,textoDiario,olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
  Object.defineProperty(module.exports,'avisoMarcable',{get:()=>avisoMarcable,set:v=>{avisoMarcable=v}});
  Object.defineProperty(module.exports,'estadoGuia',{get:()=>estadoGuia,set:v=>{estadoGuia=v}});
  Object.defineProperties(module.exports,{anclaRumbo:{get:()=>anclaRumbo,set:v=>{anclaRumbo=v},enumerable:true},refParado:{get:()=>refParado,set:v=>{refParado=v},enumerable:true},refParadoT:{get:()=>refParadoT,set:v=>{refParadoT=v},enumerable:true},listaCrucesActiva:{get:()=>listaCrucesActiva,set:v=>{listaCrucesActiva=v},enumerable:true}});

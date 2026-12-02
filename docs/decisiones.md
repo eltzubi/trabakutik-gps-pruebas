@@ -2551,3 +2551,19 @@ subirla nunca. Misma firma fija en cada versión, sin dejar el fichero a la vist
 rama que sale hacia atrás. Medido: esa rama iba a 126° y la llegada a 294° (más de 90°
 de diferencia). Ahora la otra salida debe estar a menos de 90° del rumbo de llegada.
 El km 13,87 (entrada a la autovía) sigue avisando; el autor confirmó que ya suena bien.
+
+## 2 de diciembre de 2026 · la voz se reinicia si falla y hay diario de avisos
+
+**Marca del autor:** la rotonda del km 12,9 de «Grabacion» no sonó en el terreno; en el
+ordenador siempre avisa (probado a 1,5, 5, 8 y 12 m/s y con 0, 8 y 15 m de desvío).
+No se pudo reproducir, así que se hace lo que cubre la causa más probable y se deja
+una prueba para la próxima vez.
+
+**Lo que se cambió** (`TrackingService`): `habla()` mira lo que devuelve `speak()`; si
+falla, o el motor no estaba listo, o salta `onError`, la voz se vuelve a crear (tope
+de una vez cada 5 s) y la frase de giro se repite al estar lista si no han pasado
+más de 10 s. Cada frase, dicha o no, queda en un diario de 40 líneas con el motivo,
+que llega a la página por el estado y sale al final del texto de «✋ Avisos
+marcados». Con eso, una marca «faltó un aviso» dirá si el aviso no se decidió o si la
+voz calló. Tests: `tests/voz_reintento.py`, el arnés de `tests/fuera_ruta_igual.py` y
+`tests/navigation.test.cjs`.

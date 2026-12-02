@@ -1744,6 +1744,14 @@ test('«✋ Faltó aquí»: siempre a mano guiando, apunta el sitio, el aviso m�
  c.marcaAvisoFalta();
  const t=c.textoAvisos().split('\n');
  assert.equal(t.length,2,c.textoAvisos());
+ // El diario del servicio (lo que dijo o no pudo decir) viaja al final del
+ // texto, aparte de las marcas; vacio, no añade nada.
+ assert(!/diario/.test(c.textoAvisos()),'sin diario no sale nada');
+ c.guardaDiarioServicio('10:00:01 dicho: Gira a la derecha\n10:00:09 NO dicho (voz no lista: iniciando): En 100 metros, rotonda');
+ const conDiario=c.textoAvisos();
+ assert(/--- diario de avisos del servicio/.test(conDiario)&&/NO dicho \(voz no lista/.test(conDiario),conDiario);
+ assert.equal(conDiario.split('\n').slice(0,2).join('\n'),t.join('\n'),'las marcas no cambian');
+ c.guardaDiarioServicio('');
  assert(/^recyde · km 0,50 · faltó un aviso · no había ninguno a menos de 120 m · fuera de ruta · a 40 m del track · 43.19,-2.49/.test(t[0]),t[0]);
  assert(/^recyde · km 0,96 · faltó un aviso · había «Gira a la izquierda» a 40 m · 43.2,-2.5/.test(t[1]),t[1]);
  // Y CON EL «Sobraba» DELANTE SIGUE SALIENDO (24 nov 2026): se apartaba

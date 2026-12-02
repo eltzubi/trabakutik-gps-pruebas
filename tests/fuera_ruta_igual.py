@@ -102,7 +102,12 @@ voz_java = '''package com.trabakutik.gps;
 import java.util.*;
 public class VozRutaTest {
  static class SystemClock{static long reloj=1000;static long elapsedRealtime(){return reloj;}}
- static class TextToSpeech{static final int QUEUE_ADD=1,QUEUE_FLUSH=0;ArrayList<Integer> colas=new ArrayList<>();void speak(String t,int q,Object b,String id){colas.add(q);}}
+ static class TextToSpeech{static final int QUEUE_ADD=1,QUEUE_FLUSH=0,SUCCESS=0,ERROR=-1;ArrayList<Integer> colas=new ArrayList<>();int resultado=0;int speak(String t,int q,Object b,String id){colas.add(q);return resultado;}}
+ String vozEstado="ok";ArrayList<String> diario=new ArrayList<>();String reintento=null,ultimaFraseId=null,ultimaFraseTexto=null;int reinicios=0;
+ void apuntaDiario(String l){diario.add(l);}
+ void guardaReintento(String t){reintento=t;}
+ boolean vozFallida(){return false;}
+ void reiniciaVoz(String m){reinicios++;}
  String avisoRutaPendiente=null;boolean navigating=true;boolean vozLista=true;TextToSpeech voz=new TextToSpeech();long avisoRutaHasta=5000;
  String modo="voz";String modoAudio(){return modo;}
  void protegeAvisoRuta(){avisoRutaHasta=SystemClock.reloj+4000;}
@@ -124,12 +129,19 @@ public class VozRutaTest {
   if(v.voz.colas.size()!=1||v.avisoRutaPendiente!=null)throw new AssertionError("parar cancela");
   v.navigating=true;v.modo="silencio";v.avisoRutaPendiente="De nuevo en la ruta";v.entregaAvisoRutaPendiente();
   if(v.voz.colas.size()!=1)throw new AssertionError("silencio cancela");
+  // Si el motor falla al hablar: se guarda la frase de giro, se reinicia la voz y se apunta.
+  v.modo="voz";v.voz.resultado=-1;v.habla("Gira a la derecha");
+  if(!"Gira a la derecha".equals(v.reintento)||v.reinicios!=1)throw new AssertionError("fallo de speak: reintento y reinicio");
+  if(v.diario.stream().noneMatch(x->x.startsWith("FALLO al hablar")))throw new AssertionError("fallo apuntado");
+  v.voz.resultado=0;v.habla("Gira a la izquierda");
+  if(!v.diario.get(v.diario.size()-1).equals("dicho: Gira a la izquierda"))throw new AssertionError("dicho apuntado");
  }
 }
 '''
 with tempfile.TemporaryDirectory() as tmp:
     f=Path(tmp)/'VozRutaTest.java';f.write_text(voz_java)
-    subprocess.run(['javac','-d',tmp,str(f)],check=True,capture_output=True)
+    c=subprocess.run(['javac','-d',tmp,str(f)],capture_output=True,text=True)
+    assert c.returncode==0,c.stderr
     subprocess.run(['java','-cp',tmp,'com.trabakutik.gps.VozRutaTest'],check=True,capture_output=True)
 print('OK: el giro se encola tras el regreso y una nueva salida tiene prioridad')
 

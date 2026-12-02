@@ -642,6 +642,8 @@ public class MainActivity extends Activity {
     o.put("guiando",pref.getBoolean("guiando",false));
     // Por que no habla, si no habla. Antes fallaba en silencio.
     o.put("vozEstado",pref.getString("vozEstado","iniciando"));
+    // Lo ultimo que el servicio dijo o no pudo decir, y por que.
+    o.put("diario",pref.getString("diario",""));
     // Cuantos giros tiene cargados. Sin esto la pagina se callaba los
     // giros aunque el servicio no tuviera ninguno que avisar.
     o.put("giros",pref.getInt("giros",-1));

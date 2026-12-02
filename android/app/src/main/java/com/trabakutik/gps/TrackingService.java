@@ -149,7 +149,7 @@ public class TrackingService extends Service implements LocationListener {
        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
      voz.setAudioAttributes(atributos);
      preparaFocoVoz(atributos);
-     vozLista=true;apuntaVoz("ok");entregaAvisoRutaPendiente();
+     vozLista=true;apuntaVoz("ok");entregaAvisoRutaPendiente();entregaReintento();
     }catch(Exception e){apuntaVoz("No se pudo preparar la voz");}
    });
   }catch(Exception e){apuntaVoz("No hay motor de voz instalado");}
@@ -169,7 +169,14 @@ public class TrackingService extends Service implements LocationListener {
   voz.setOnUtteranceProgressListener(new UtteranceProgressListener(){
    @Override public void onStart(String id){avisoHandler.post(()->iniciaFocoVoz(id));}
    @Override public void onDone(String id){termina(id);}
-   @Override public void onError(String id){termina(id);}
+   @Override public void onError(String id){
+    termina(id);
+    avisoHandler.post(()->{
+     apuntaDiario("onError de la voz");
+     if(id!=null&&id.equals(ultimaFraseId)&&ultimaFraseTexto!=null)guardaReintento(ultimaFraseTexto);
+     reiniciaVoz("error al hablar");
+    });
+   }
    @Override public void onStop(String id,boolean interrumpida){termina(id);}
    private void termina(String id){avisoHandler.post(()->terminaFocoVoz(id));}
   });
@@ -210,17 +217,68 @@ public class TrackingService extends Service implements LocationListener {
   if(vozLista)habla("Voz activada");
   else apuntaVoz(vozEstado==null||"ok".equals(vozEstado)?"La voz aún se está preparando":vozEstado);
  }
+ // DIARIO DE AVISOS (2 de diciembre de 2026). El autor perdio una rotonda en el
+ // terreno que en el ordenador siempre avisa: sin saber si el aviso no se
+ // decidio o si la voz callo. Ahora cada frase queda apuntada -dicha o no, y
+ // por que- y viaja con las marcas ✋ para poder mirarlo despues.
+ private final ArrayDeque<String> diario=new ArrayDeque<>();
+ void apuntaDiario(String linea){
+  String t=new SimpleDateFormat("HH:mm:ss",Locale.US).format(new Date())+" "+linea;
+  synchronized(diario){
+   diario.addLast(t);
+   while(diario.size()>40)diario.removeFirst();
+   try{getSharedPreferences("tracking_live",MODE_PRIVATE).edit().putString("diario",android.text.TextUtils.join("\n",diario)).apply();}
+   catch(Exception ignored){}
+  }
+ }
+ // Si el motor de voz falla (no arranca, speak() devuelve error, onError) se
+ // vuelve a crear y la frase de giro se repite al estar lista, siempre que
+ // no hayan pasado mas de 10 s: pasado ese tiempo ya seria un aviso viejo.
+ private long vozReinicioMs=0,reintentoHasta=0;
+ private String fraseReintento=null,ultimaFraseId=null,ultimaFraseTexto=null;
+ void guardaReintento(String texto){fraseReintento=texto;reintentoHasta=SystemClock.elapsedRealtime()+10000;}
+ void entregaReintento(){
+  String f=fraseReintento;fraseReintento=null;
+  if(f!=null&&navigating&&SystemClock.elapsedRealtime()<reintentoHasta){apuntaDiario("repetida tras reiniciar la voz");habla(f);}
+ }
+ boolean vozFallida(){return voz==null||(!vozLista&&!"iniciando".equals(vozEstado)&&!"ok".equals(vozEstado));}
+ void reiniciaVoz(String motivo){
+  long ahora=SystemClock.elapsedRealtime();
+  if(!ACTIVO||(vozReinicioMs!=0&&ahora-vozReinicioMs<5000))return;
+  vozReinicioMs=ahora;
+  apuntaDiario("voz reiniciada: "+motivo);
+  vozLista=false;vozEstado="iniciando";
+  try{if(voz!=null){voz.stop();voz.shutdown();}}catch(Exception ignored){}
+  voz=null;
+  arrancaVoz();
+ }
  void habla(String texto){
-  if(!"voz".equals(modoAudio())||texto==null)return;
+  if(texto==null)return;
+  if(!"voz".equals(modoAudio())){apuntaDiario("no dicho (modo "+modoAudio()+"): "+texto);return;}
   // Normalmente manda el aviso nuevo. Tras entrar, salir o volver, el giro
   // se encola: no corta el estado de ruta ni se pierde la indicacion.
   boolean estadoRuta=texto.equals("Ya estás en la ruta")||texto.equals("De nuevo en la ruta")||texto.equals("Atención, fuera del recorrido")||texto.equals("Sigues fuera del recorrido")||texto.endsWith(" está la salida de la ruta")||texto.endsWith(" está la nueva ruta");
   // El primer fix puede llegar antes de que Android prepare la voz.
   // Solo se conserva el ultimo estado: nunca se reproduce una salida vieja.
-  if(!vozLista||voz==null){if(estadoRuta)avisoRutaPendiente=texto;return;}
+  if(!vozLista||voz==null){
+   apuntaDiario("NO dicho (voz no lista: "+vozEstado+"): "+texto);
+   if(estadoRuta)avisoRutaPendiente=texto;else guardaReintento(texto);
+   if(vozFallida())reiniciaVoz("no estaba lista");
+   return;
+  }
   if(estadoRuta)avisoRutaPendiente=null;
   int cola=!estadoRuta&&SystemClock.elapsedRealtime()<avisoRutaHasta?TextToSpeech.QUEUE_ADD:TextToSpeech.QUEUE_FLUSH;
-  try{voz.speak(texto,cola,null,idFraseVoz());}catch(Exception ignored){}
+  String id=idFraseVoz();
+  int r;
+  try{r=voz.speak(texto,cola,null,id);}catch(Exception e){r=TextToSpeech.ERROR;}
+  if(r!=TextToSpeech.SUCCESS){
+   apuntaDiario("FALLO al hablar (speak="+r+"): "+texto);
+   if(estadoRuta)avisoRutaPendiente=texto;else guardaReintento(texto);
+   reiniciaVoz("speak devolvio "+r);
+   return;
+  }
+  ultimaFraseId=id;ultimaFraseTexto=texto;
+  apuntaDiario("dicho: "+texto);
  }
  void hablaGiro(String instruccion,String siguiente){
   habla(instruccion);
