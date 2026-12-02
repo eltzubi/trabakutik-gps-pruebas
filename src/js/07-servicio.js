@@ -668,7 +668,7 @@ function conmutaModoAudio(){
  pintaModoAudio();avisaModoAudioNativo();notice('Avisos sonoros: '+(audioModo==='voz'?'voz y pitidos':audioModo==='pitidos'?'solo pitidos':'silencio'));
  // Si la aplicacion tiene voz propia, el «Voz activada» lo dice ella (con o sin
  // servicio); si la pagina tambien hablara, se oiria doble.
- if(audioModo==='voz'){if(!vozPropiaApp())hablar('Voz activada')}
+ if(audioModo==='voz'){if(!vozPropiaApp())hablar('Voz activada');else try{window.TrabakutikAndroid.probarVoz?.()}catch(e){}}
  else callaYa(audioModo==='silencio');
 }
 function getAudio(){try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})}catch(e){}}

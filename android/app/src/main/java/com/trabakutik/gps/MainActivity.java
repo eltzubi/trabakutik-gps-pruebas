@@ -596,15 +596,21 @@ public class MainActivity extends Activity {
    if(!"voz".equals(modo)&&!"pitidos".equals(modo)&&!"silencio".equals(modo))return;
    getSharedPreferences("tracking_live",MODE_PRIVATE).edit().putString("audioModo",modo).apply();
    if(!TrackingService.ACTIVO){
-    // SIN SERVICIO (mirando el mapa, sin empezar) nadie decia «Voz activada»:
-    // la pagina lo intentaba con la voz del navegador integrado, que en el
-    // WebView no suele existir. Lo dice la propia actividad.
-    final boolean voz="voz".equals(modo);
-    runOnUiThread(()->hablaPrueba(voz));
+    // Sincronizar el modo al arrancar la pagina NO habla: hablar es de
+    // probarVoz(), que solo llama el boton de sonido. Pero si pasa a pitidos o
+    // silencio, se calla lo que estuviera sonando.
+    if(!"voz".equals(modo))runOnUiThread(()->hablaPrueba(false));
     return;
    }
    try{startService(new Intent(MainActivity.this,TrackingService.class).setAction("AUDIO").putExtra("modo",modo).putExtra("probar",true));}
    catch(Exception ignored){}
+  }
+  // «Voz activada» al pulsar el boton de sonido y pasar a voz, sin servicio.
+  // Con servicio lo dice el, por setAudioModo («probar»).
+  @JavascriptInterface public void probarVoz(){
+   if(TrackingService.ACTIVO)return;
+   final String modo=getSharedPreferences("tracking_live",MODE_PRIVATE).getString("audioModo","voz");
+   if("voz".equals(modo))runOnUiThread(()->hablaPrueba(true));
   }
   // La pagina pregunta esto para no hablar ella tambien (se oiria doble).
   @JavascriptInterface public boolean vozPropia(){return true;}

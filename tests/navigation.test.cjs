@@ -287,8 +287,9 @@ test('Poner silencio calla en el acto: la frase y los pitidos ya lanzados',()=>{
 test('«Voz activada»: si la aplicación tiene voz propia la dice ella y la página calla (no se oye doble); sin ella, habla la página',()=>{
  for(const [propia,esperado] of [[true,0],[false,1]]){
   let dicho=0;
+  let probado=0;
   const c={audioModo:'silencio',audio:null,
-   window:{speechSynthesis:{cancel(){}},TrabakutikAndroid:propia?{vozPropia:()=>true}:undefined},
+   window:{speechSynthesis:{cancel(){}},TrabakutikAndroid:propia?{vozPropia:()=>true,probarVoz(){probado++}}:undefined},
    localStorage:{setItem(){}},notice(){},pintaModoAudio(){},avisaModoAudioNativo(){},callaYa(){},hablar(){dicho++}};
   c.window.window=c.window;
   vm.createContext(c);
@@ -296,6 +297,7 @@ test('«Voz activada»: si la aplicación tiene voz propia la dice ella y la pá
   c.conmutaModoAudio();
   assert.equal(c.audioModo,'voz');
   assert.equal(dicho,esperado,propia?'con voz propia la página no habla':'sin voz propia habla la página');
+  assert.equal(probado,propia?1:0,'con voz propia se pide la prueba a la app, una vez');
  }
 });
 // Reflejada norte-sur: lo que giraba a la izquierda gira a la derecha.

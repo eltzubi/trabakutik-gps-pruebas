@@ -25,8 +25,10 @@ def cuerpo(firma):
 m = cuerpo('@JavascriptInterface public void setAudioModo')
 assert 'if(TrackingService.ACTIVO)' in m or 'if(!TrackingService.ACTIVO){' in m, 'distingue servicio activo'
 sin = m[m.index('if(!TrackingService.ACTIVO){'):m.index('try{startService')]
-assert 'hablaPrueba(' in sin and 'return;' in sin, 'sin servicio habla la actividad y no sigue'
-assert '"voz".equals(modo)' in sin, 'solo el modo voz habla'
+assert 'hablaPrueba(false)' in sin and 'return;' in sin, 'sin servicio, sincronizar NO habla: solo calla si deja de ser voz'
+assert 'hablaPrueba(true)' not in sin, 'al sincronizar al arrancar no se dice «Voz activada»'
+pv = cuerpo('@JavascriptInterface public void probarVoz')
+assert 'hablaPrueba(true)' in pv and '"voz".equals(modo)' in pv and 'if(TrackingService.ACTIVO)return;' in pv, 'probarVoz habla solo en modo voz y sin servicio'
 assert 'startService' in m and '"probar",true' in m, 'con servicio sigue yendo al servicio'
 h = cuerpo('private void hablaPrueba(boolean hablar)')
 assert h.count('Voz activada') == 2, 'la frase se dice al estar lista y si ya lo estaba'
