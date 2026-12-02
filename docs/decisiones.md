@@ -2544,3 +2544,10 @@ subirla nunca. Misma firma fija en cada versión, sin dejar el fichero a la vist
    repositorio ya tiene la llave antigua, así que lo único que lo arregla es haber rotado.
 
 **No se tocó la llave antigua ni se reescribió el historial.**
+
+## 2 de diciembre de 2026 · el enlace solo avisa si la otra salida mira hacia delante
+
+**Marca del autor** («Grabacion», km 11,98, «me sobra»): la regla del enlace avisaba de una
+rama que sale hacia atrás. Medido: esa rama iba a 126° y la llegada a 294° (más de 90°
+de diferencia). Ahora la otra salida debe estar a menos de 90° del rumbo de llegada.
+El km 13,87 (entrada a la autovía) sigue avisando; el autor confirmó que ya suena bien.

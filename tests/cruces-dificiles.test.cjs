@@ -370,3 +370,10 @@ test('G1. Enlace en el que el trazado SI gira 45 a la izquierda en el nodo: sigu
  const j=detector()(ruta(entra,sale),[conProhibidas(cruce([r84,r264,r120,r300,sale]),[true,false,false,true,false])]);
  assert(j.length>=1&&j.every(x=>x.direction==='izquierda'||x.hacia==='izquierda'),'sigue avisando a la izquierda: '+dice(j).join(' | '));
 });
+
+test('E5. Enlace pero la «otra salida» apunta hacia ATRAS (la misma carretera en sentido contrario): no es una opcion, nada (el km 11,98 de «Grabacion», 2 dic 2026: «me sobra»)',()=>{
+ // Llegas del sur, sales casi recto a la derecha (15), y la otra rama legal va a 150: detras de ti.
+ const mia={tramos:[[15,150]],calle:'B'},atras={tramos:[[150,150]],calle:'C'};
+ const j=detector()(ruta(sur,mia),[conProhibidas(cruce([sur,mia,atras]),[true,false,false])]);
+ assert.deepEqual(dice(enCruce(j)),[],dice(j).join(' | '));
+});

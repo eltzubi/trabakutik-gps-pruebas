@@ -436,6 +436,20 @@
    "sentido": 1,
    "fecha": "2026-12-02 05:19",
    "nota": "Marca del autor: faltó un aviso, sin ninguno a menos de 120 m. Y dicho de viva voz justo despues: «en la rotonda no me ha avisado». El punto lo dio el autor y no se sube; se guarda su indice en la grabacion de la noche."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "grabacion-2026-11-24-noche.gpx",
+   "porPunto": true,
+   "km": 11.98,
+   "que": "sobraba",
+   "aviso": "Sigue recto por la derecha",
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 945,
+   "sentido": 1,
+   "fecha": "2026-12-02",
+   "nota": "El autor: «me sobra el del 11,98». Es un aviso que creó la regla de enlaces del 2 de diciembre (no existía antes). Medido: llega con 294 y sale con 312 (18 grados, 8 de giro local); el nodo de OSM tiene ramas a 114 (un sentido), 126 y 312, y la «otra salida» que la regla tomó por alternativa es la 126, que apunta hacia ATRAS (168 grados respecto a la llegada): la misma carretera en sentido contrario, no una salida. Se apunta el indice del punto de la ruta."
   }
  ]
 }

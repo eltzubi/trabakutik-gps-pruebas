@@ -5687,7 +5687,10 @@ function decideCrucePorCalle(cruce,ramas,ruta){
   // hay una opcion de verdad: «sigue recto por» tu lado. Solo en enlaces: sin
   // esa condicion eran 643 avisos nuevos en las 76 rutas y se rompia un cruce
   // revisado; asi son 80, y los cinco revisados siguen bien.
-  if(m.g!==a.g&&recta&&otraValida(recta)&&ramas.some(x=>x.prohibida)&&Math.abs(difRumbo(rumboDe(m),rumboDe(recta)))>=GEO_HORQUILLA)
+  // Y la otra salida tiene que ir HACIA DELANTE (menos de 90 grados de como llegas): una rama
+  // que apunta atras es la misma carretera en sentido contrario, no una opcion (el km 11,98 de
+  // «Grabacion», 2 dic 2026: «me sobra»).
+  if(m.g!==a.g&&recta&&otraValida(recta)&&ramas.some(x=>x.prohibida)&&Math.abs(difRumbo(rumboDe(recta),entra))<90&&Math.abs(difRumbo(rumboDe(m),rumboDe(recta)))>=GEO_HORQUILLA)
    return {grados:Math.round(Math.abs(desvio)),lado:difRumbo(rumboDe(m),rumboDe(recta))<0?'izquierda':'derecha',mantente:true,recto:true,porCalle:true};
   return null;
  }
