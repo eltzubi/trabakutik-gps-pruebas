@@ -2581,3 +2581,13 @@ es el más cercano al cruce (aquí, a 4 m).
 el desvío tuyo es menor de `CRUCE_RECTO`, no se avisa. Misma idea que el km 6,37 de recyde
 (16 nov). **Medido sobre las 77 rutas:** 40 diferencias en 9.186 avisos, todas «sigue…» →
 callar; los cinco cruces revisados siguen bien y la marca queda resuelta.
+
+## 2 de diciembre de 2026 · sin datos de cruces, ahora se dice
+
+**Marca del autor:** «la rotonda del km 12,9 ha desaparecido de la lista de giros». Con el
+código y los datos de hoy la rotonda sale en la ida y en la vuelta, también con la ruta
+reducida a 1 de cada 2, 3, 5 u 8 puntos, así que no es una regla. Lo que sí pasaba:
+si no se podían bajar los datos de la zona y no había copia guardada, la ruta se quedaba
+solo con las curvas del trazado -ni rotondas ni cruces- **sin decir nada** (solo un aviso
+en la consola). Ahora sale el aviso «Sin datos de cruces: solo se avisará de curvas, no de
+rotondas ni de cruces». No está confirmado que fuera esta la causa en su móvil.

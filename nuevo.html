@@ -5182,7 +5182,14 @@ function cargaZonaCruces(){
  const g=zonaGuardada();
  if(g){zonaCruces=g;return cargaZonaCruces()}
  zonaPide=bajaZona().then(z=>{zonaCruces=z;zonaRefrescada=true;return z})
-  .catch(e=>{console.warn('Cruces de la zona no disponibles',e);zonaPide=null;return null});
+  .catch(e=>{
+   console.warn('Cruces de la zona no disponibles',e);zonaPide=null;
+   // ANTES SE CALLABA (2 dic 2026): sin cobertura y sin copia guardada, la
+   // ruta se quedaba solo con las curvas del trazado -ni rotondas ni cruces-
+   // y el autor veia desaparecer una rotonda sin saber por que.
+   try{notice('Sin datos de cruces: solo se avisará de curvas, no de rotondas ni de cruces')}catch(e2){}
+   return null;
+  });
  return zonaPide;
 }
 // LOS CRUCES DE TODA EUSKADI, EN CUADRADOS (22 nov 2026). El autor hizo una
