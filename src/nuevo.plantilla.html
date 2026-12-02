@@ -635,7 +635,7 @@ body .info .ff b small{font-size:.45em;font-weight:600;color:#9fb8c6;margin-left
    «⋯». Sonido, mapa sin cobertura y zoom van en un cuadrito que se abre con
    «⋯» y se cierra solo. El SOS va aparte, a la izquierda. «Rutas» es el
    antiguo icono de capas, que parecia el selector de mapa. */
-.tools.mas-panel{width:max-content;right:auto;left:50%;top:auto;bottom:calc(76px + var(--turn-alto,0px));transform:translateX(-50%);z-index:900;display:flex;gap:7px;max-width:calc(100% - 20px);overflow:visible}
+.tools.mas-panel{width:max-content;right:auto;left:50%;top:auto;bottom:calc(76px + var(--turn-alto,0px));transform:translateX(-50%);z-index:1200;display:flex;gap:7px;max-width:calc(100% - 20px);overflow:visible}
 .mas-panel .tool-stack{grid-auto-flow:column}
 .mas-panel{animation:masSube .16s ease-out}
 @keyframes masSube{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
@@ -645,6 +645,9 @@ body .info .ff b small{font-size:.45em;font-weight:600;color:#9fb8c6;margin-left
 /* El mapa no se desplaza nunca por programa (foco, scrollIntoView): su rotacion es mas ancha que la pantalla y un desplazamiento movia toda la interfaz. */
 #map{overflow:clip!important}
 .tools.sos-aparte{left:auto;right:10px;top:max(55%,232px)}
+.tools.sos-aparte:has(#sos[hidden]){display:none}
+/* Con la pantalla baja o apaisada no cabe a la derecha bajo los mandos (el mapa recorta): abajo a la izquierda, donde siempre cabe y no pisa «Faltó aquí». */
+@media(max-height:700px){.tools.sos-aparte{left:10px;right:auto;top:auto;bottom:calc(10px + var(--turn-alto,0px))}}
 .tools.sos-aparte #sos{background:linear-gradient(180deg,#f0394f,#c4182e)!important;border-color:#ff8a98!important;color:#fff!important;box-shadow:0 0 14px #f0394f80!important;text-shadow:0 1px 2px #5008}
 .tools.sos-aparte .tool-stack{border-color:#ff6b7d;background:#4a0f18}
 #eye{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}

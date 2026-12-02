@@ -850,8 +850,10 @@ function adornaCifras(el){
 // autor: «tocar el gráfico y recorrer la ruta... como en Wikiloc, y en qué
 // kilómetros está cada cuesta»). Todo sale de las mismas muestras {d,h} que
 // dibuja el perfil: nada inventado ni medido aparte.
-function alturaEnMuestras(samples,d){
- const k=[];for(const s of samples)if(s.h!==null&&Number.isFinite(s.h))k.push(s);
+// «k» son las muestras con altura, ya filtradas UNA vez: filtrar dentro de cada
+// consulta hacia cuadratico recorrer una ruta de 20.000 puntos (9 s medidos).
+const muestrasConAltura=samples=>samples.filter(s=>s.h!==null&&Number.isFinite(s.h));
+function alturaEnK(k,d){
  if(!k.length)return null;
  if(d<=k[0].d)return k[0].h;
  if(d>=k[k.length-1].d)return k[k.length-1].h;
@@ -860,24 +862,25 @@ function alturaEnMuestras(samples,d){
  const t=k[hi].d>k[lo].d?(d-k[lo].d)/(k[hi].d-k[lo].d):0;
  return k[lo].h+t*(k[hi].h-k[lo].h);
 }
-// Pendiente en %, con signo, en una ventana de ±75 m (la misma que colorea el trazo).
-function pendienteEn(samples,d,ventana=75){
- const k=samples.filter(s=>s.h!==null&&Number.isFinite(s.h));
+function pendienteEnK(k,d,ventana=75){
  if(k.length<2)return 0;
  const a=Math.max(k[0].d,d-ventana),b=Math.min(k[k.length-1].d,d+ventana);
  if(b-a<1)return 0;
- return (alturaEnMuestras(samples,b)-alturaEnMuestras(samples,a))/(b-a)*100;
+ return (alturaEnK(k,b)-alturaEnK(k,a))/(b-a)*100;
 }
+function alturaEnMuestras(samples,d){return alturaEnK(muestrasConAltura(samples),d)}
+// Pendiente en %, con signo, en una ventana de ±75 m (la misma que colorea el trazo).
+function pendienteEn(samples,d,ventana=75){return pendienteEnK(muestrasConAltura(samples),d,ventana)}
 // Las subidas largas y duras: al menos CUESTA_MIN_M metros con el CUESTA_MIN_PEND %
 // o mas, y se quedan las CUESTA_MAX mas duras (las que mas desnivel ganan), por
 // orden de ruta. Dos trozos separados por menos de 60 m de llano son una cuesta.
 const CUESTA_MIN_M=300,CUESTA_MIN_PEND=8,CUESTA_MAX=4;
 function cuestasDe(samples){
- const k=samples.filter(s=>s.h!==null&&Number.isFinite(s.h));
+ const k=muestrasConAltura(samples);
  if(k.length<2)return [];
  const runs=[];let cur=null;
  for(let i=0;i<k.length-1;i++){
-  const sube=pendienteEn(samples,(k[i].d+k[i+1].d)/2)>=CUESTA_MIN_PEND;
+  const sube=pendienteEnK(k,(k[i].d+k[i+1].d)/2)>=CUESTA_MIN_PEND;
   if(sube){if(cur)cur.hasta=k[i+1].d;else cur={desde:k[i].d,hasta:k[i+1].d}}
   else if(cur){runs.push(cur);cur=null}
  }
@@ -887,7 +890,7 @@ function cuestasDe(samples){
  const out=[];
  for(const r of unidas){
   const largo=r.hasta-r.desde;if(largo<CUESTA_MIN_M)continue;
-  const gana=alturaEnMuestras(samples,r.hasta)-alturaEnMuestras(samples,r.desde);
+  const gana=alturaEnK(k,r.hasta)-alturaEnK(k,r.desde);
   out.push({desde:r.desde,hasta:r.hasta,gana:Math.round(gana),pend:Math.round(gana/largo*1000)/10});
  }
  return out.sort((a,b)=>b.gana-a.gana).slice(0,CUESTA_MAX).sort((a,b)=>a.desde-b.desde);

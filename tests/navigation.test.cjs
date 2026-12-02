@@ -1970,3 +1970,28 @@ test('El perfil de «lo que llevas» se pinta por pendiente, en el sentido de la
   assert.equal(/stroke="(#\w+)"/.exec(html)[1],primero,'de '+(sentido>0?'ida':'vuelta')+' empieza en '+primero);
  }
 });
+
+test('colocaGiro aparta la tarjeta del giro tambien del SOS (que ahora va solo a la derecha), no solo de la columna de mandos',()=>{
+ const rect=(l,t,r,b)=>({left:l,top:t,right:r,bottom:b,width:r-l,height:b-t});
+ const clases=new Set(),vars={};
+ const mapa={classList:{add:k=>clases.add(k),remove:k=>clases.delete(k)},style:{setProperty:(k,v)=>{vars[k]=v}},getBoundingClientRect:()=>rect(0,0,390,420)};
+ const hint=(top)=>({classList:{contains:()=>false},getBoundingClientRect:()=>rect(7,top,383,top+110),offsetWidth:376});
+ const colMandos={offsetWidth:62,getBoundingClientRect:()=>rect(320,12,382,220)};
+ const colSos={offsetWidth:62,getBoundingClientRect:()=>rect(320,232,382,290)};
+ const panel={offsetWidth:213,getBoundingClientRect:()=>rect(90,300,303,360)};
+ let t=hint(250);
+ const doc={querySelector:s=>s==='#map .tools'?colMandos:null,querySelectorAll:s=>s.includes('.tools')?[colMandos,colSos]:[]};
+ const nodos={turnHint:()=>t,map:()=>mapa};
+ const mudo=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{},addEventListener(){}});
+ const c=pieza('09-navegacion.js',{window:{addEventListener(){}},document:doc,$:id=>nodos[id]?nodos[id]():mudo(),junctions:[],junctionsReves:null,routeCumulative:[0,2000],sentidoRuta:1,junctionActive:-1,notice(){}},arranque09());
+ // Solo toca el SOS (la tarjeta empieza en 250; los mandos acaban en 220).
+ c.colocaGiro();
+ assert(clases.has('giro-al-lado'),'la tarjeta se aparta del SOS');
+ assert.equal(vars['--giro-derecha'],(390-320+8)+'px');
+ // Si no toca ninguno, no se aparta.
+ clases.clear();t=hint(300);
+ const alto=hint(300);alto.getBoundingClientRect=()=>rect(7,300,383,410);t=alto;
+ colSos.getBoundingClientRect=()=>rect(320,120,382,178);
+ c.colocaGiro();
+ assert(!clases.has('giro-al-lado'),'sin choque, no se aparta');
+});

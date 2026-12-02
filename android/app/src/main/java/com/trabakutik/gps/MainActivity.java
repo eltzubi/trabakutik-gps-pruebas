@@ -1183,7 +1183,9 @@ public class MainActivity extends Activity {
   if(TrackingService.CAIDA_FIN==0||caidaDialog!=null||isFinishing()||isDestroyed())return;
   if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(true);setTurnScreenOn(true);}
   final boolean prueba=TrackingService.CAIDA_PRUEBA;
-  final long total=Math.max(1000,TrackingService.CAIDA_FIN-SystemClock.elapsedRealtime());
+  // El anillo se vacia sobre la cuenta REAL del servicio (CUENTA_MS), no sobre lo que
+  // quede al abrir la pantalla: si se abre con 24 s, no empieza lleno.
+  final long total=Math.max(1000,TrackingService.CUENTA_MS);
   final LinearLayout col=new LinearLayout(this);col.setOrientation(LinearLayout.VERTICAL);col.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
   final TextView cuenta;final AnilloCaida anillo;
   final Runnable bien=()->{mandaCaida("CAIDA_BIEN");if(caidaDialog!=null)caidaDialog.dismiss();};
@@ -1207,11 +1209,16 @@ public class MainActivity extends Activity {
    col.addView(botonCaida("Terminar prueba",14,false,0xFF3B556A,0xFFCFE3EE,44,otro));
    caidaDialog=new android.app.Dialog(this);
    caidaDialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
-   caidaDialog.setContentView(col);
+   final ScrollView desplaza=new ScrollView(this);
+   desplaza.addView(col,new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+   caidaDialog.setContentView(desplaza);
    caidaDialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
   }else{
    // B: pantalla entera roja, numero enorme y boton gigante.
-   anillo=null;cuenta=textoCaida("",150,0xFFEAF4FA,true);cuenta.setIncludeFontPadding(false);
+   // El numero enorme solo si cabe: en un movil bajito o apaisado se encoge, y el boton
+   // nunca queda fuera de pantalla (ademas, todo va en un ScrollView).
+   final float altoDp=getResources().getDisplayMetrics().heightPixels/getResources().getDisplayMetrics().density;
+   anillo=null;cuenta=textoCaida("",altoDp<640?(altoDp<420?64:100):150,0xFFEAF4FA,true);cuenta.setIncludeFontPadding(false);
    GradientDrawable fondo=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xFF8A1020,0xFF3A0610});
    col.setBackground(fondo);col.setPadding(dp(24),dp(56),dp(24),dp(28));
    col.addView(textoCaida("¿Te has caído?",26,0xFFFFFFFF,true));
@@ -1221,7 +1228,9 @@ public class MainActivity extends Activity {
    col.addView(botonCaida("ESTOY BIEN",22,true,0,0,80,bien));
    col.addView(botonCaida("Enviar S.O.S. ya",15,false,0x88FFFFFF,0xFFFFD0D4,52,otro));
    caidaDialog=new android.app.Dialog(this,android.R.style.Theme_Black_NoTitleBar_Fullscreen);
-   caidaDialog.setContentView(col);
+   final ScrollView desplaza=new ScrollView(this);desplaza.setFillViewport(true);desplaza.setBackgroundColor(0xFF3A0610);
+   desplaza.addView(col,new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
+   caidaDialog.setContentView(desplaza);
   }
   caidaDialog.setCancelable(false);caidaDialog.setCanceledOnTouchOutside(false);
   caidaDialog.setOnDismissListener(d->{caidaDialog=null;caidaUi.removeCallbacksAndMessages(null);

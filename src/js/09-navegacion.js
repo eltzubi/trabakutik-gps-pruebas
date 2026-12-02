@@ -160,16 +160,25 @@ function confirmaMarchaCurva(ruta,sentido,along,fiable,ahora){
 }
 function colocaGiro(){
  if(typeof document==='undefined'||!document.querySelector)return;
- const t=$('turnHint'),m=$('map'),col=document.querySelector('#map .tools');
+ const t=$('turnHint'),m=$('map');
+ // La columna de mandos y el SOS (que va aparte, tambien a la derecha): la
+ // tarjeta se aparta de cualquiera de los dos que toque. El cuadrito «⋯» no
+ // cuenta: sale un momento y va centrado abajo.
+ let cols=[];
+ if(typeof document.querySelectorAll==='function')cols=Array.from(document.querySelectorAll('#map .tools:not(.mas-panel)')).filter(c=>c.offsetWidth>0);
+ else{const c=document.querySelector('#map .tools');if(c)cols=[c]}
  if(!t||!m)return;
  m.classList.remove('giro-al-lado');
- if(!col||t.classList.contains('hidden'))return;
+ if(!cols.length||t.classList.contains('hidden'))return;
  // Que se toquen de verdad: las cuatro condiciones, no dos (revision con GPT).
  const toca=(a,b)=>a.top<b.bottom&&b.top<a.bottom&&a.left<b.right&&b.left<a.right;
- if(toca(t.getBoundingClientRect(),col.getBoundingClientRect())){
+ const choca=cols.filter(c=>toca(t.getBoundingClientRect(),c.getBoundingClientRect()));
+ if(choca.length){
   m.classList.add('giro-al-lado');
-  // Lo que se corre es lo que de verdad ocupa la columna, no un numero fijo.
-  m.style.setProperty('--giro-derecha',Math.ceil(m.getBoundingClientRect().right-col.getBoundingClientRect().left+8)+'px');
+  // Lo que se corre es lo que de verdad ocupa la columna (la mas ancha de las que
+  // chocan), no un numero fijo.
+  const izq=Math.min(...choca.map(c=>c.getBoundingClientRect().left));
+  m.style.setProperty('--giro-derecha',Math.ceil(m.getBoundingClientRect().right-izq+8)+'px');
  }
  m.style.setProperty('--turn-alto',Math.round(t.getBoundingClientRect().height+16)+'px');
 }

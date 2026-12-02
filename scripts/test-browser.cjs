@@ -227,13 +227,21 @@ async function setup(context) {
       // desplazar #map (overflow oculto) descolocaba el resto de la prueba.
       const last=await page.locator('#minus').boundingBox();
       assert(last.y>=0&&last.y+last.height<=size.height,'zoom accesible con poca altura');
+      // Con «Sobraba» y «Faltó aquí» en pantalla, el cuadrito sigue por encima: ningun boton del zoom queda tapado.
+      await page.evaluate(() => { document.getElementById('avisoMal').classList.remove('hidden'); document.getElementById('avisoMal').textContent = '✋ Sobraba: «Gira a la derecha»'; document.getElementById('avisoFalta').classList.remove('hidden'); });
+      for (const id of ['audioMode', 'guardaMapa', 'plus', 'minus']) {
+        const tapado = await page.evaluate((i) => { const r = document.getElementById(i).getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(e && (e.id === i || document.getElementById(i).contains(e))); }, id);
+        assert(!tapado, id + ' no queda tapado por los botones ✋ a ' + size.width + 'x' + size.height);
+      }
+      await page.evaluate(() => { document.getElementById('avisoMal').classList.add('hidden'); document.getElementById('avisoFalta').classList.add('hidden'); });
       await page.click('#masMandos');
       assert(!(await page.locator('#masPanel').isVisible()),'«⋯» cierra el cuadrito');
       assert((await page.locator('#sos').count())===1,'el SOS sigue en la página');
       await page.evaluate(()=>{document.getElementById('sos').hidden=false});
       const colu=await page.locator('.tools:not(.mas-panel):not(.sos-aparte)').boundingBox(),sosb=await page.locator('#sos').boundingBox();
-      assert(sosb.y>=colu.y+colu.height+8,'el SOS va a la derecha, separado en altura de la columna: '+JSON.stringify([size,colu,sosb]));
-      assert(sosb.x+sosb.width<=size.width,'el SOS cabe en pantalla');
+      assert(sosb.x>=0&&sosb.x+sosb.width<=size.width&&sosb.y>=0&&sosb.y+sosb.height<=size.height,'el SOS cabe en pantalla a '+size.width+'x'+size.height+': '+JSON.stringify(sosb));
+      const choca=!(sosb.x+sosb.width<=colu.x||colu.x+colu.width<=sosb.x||sosb.y+sosb.height<=colu.y||colu.y+colu.height<=sosb.y);
+      assert(!choca,'y no pisa la columna de mandos a '+size.width+'x'+size.height);
     }
     assert.deepEqual(await page.locator('#navActions > button').allTextContents(),['Mis rutas','Importar GPX o KML','Crear ruta']);
     await page.click('#savedRoutes');
@@ -1104,6 +1112,32 @@ async function setup(context) {
       console.log('PASS Chromium: la lista de giros de la ruta, ida y vuelta, cada fila lleva a su sitio en el mapa y cada giro se simula con su ▶');
     }
     {
+      // EL SOS SIEMPRE ALCANZABLE, tambien con la pantalla baja o apaisada: dentro de la pantalla,
+      // dentro del mapa (que recorta) y sin pisar la columna de mandos.
+      const ctxSos = await browser.newContext();
+      await setup(ctxSos);
+      const ps = await ctxSos.newPage();
+      await ps.goto(base + 'nuevo.html');
+      await ps.evaluate(() => { document.getElementById('sos').hidden = false; });
+      for (const tam of [{ width: 568, height: 320 }, { width: 640, height: 360 }, { width: 360, height: 480 }, { width: 320, height: 568 }, { width: 390, height: 844 }]) {
+        await ps.setViewportSize(tam);
+        const m = await ps.evaluate(() => {
+          const g = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+          return { sos: g('#sos'), mapa: g('#map'), col: g('.tools:not(.mas-panel):not(.sos-aparte)') };
+        });
+        const dentro = (a, b) => a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.w <= b.x + b.w + 1 && a.y + a.h <= b.y + b.h + 1;
+        assert(dentro(m.sos, { x: 0, y: 0, w: tam.width, h: tam.height }), 'el SOS cabe en la pantalla a ' + tam.width + 'x' + tam.height + ': ' + JSON.stringify(m.sos));
+        assert(dentro(m.sos, m.mapa), 'y dentro del mapa (si no, se recorta) a ' + tam.width + 'x' + tam.height + ': ' + JSON.stringify([m.sos, m.mapa]));
+        const pisa = !(m.sos.x + m.sos.w <= m.col.x || m.col.x + m.col.w <= m.sos.x || m.sos.y + m.sos.h <= m.col.y || m.col.y + m.col.h <= m.sos.y);
+        assert(!pisa, 'y no pisa los mandos a ' + tam.width + 'x' + tam.height);
+      }
+      // Con la tarjeta del giro delante (el mapa publica su altura), el SOS sube por encima de ella.
+      await ps.setViewportSize({ width: 360, height: 480 });
+      const sube = await ps.evaluate(() => { const mapa = document.getElementById('map'); mapa.style.setProperty('--turn-alto', '126px'); const s = document.getElementById('sos').getBoundingClientRect(), r = mapa.getBoundingClientRect(); return { libre: r.bottom - s.bottom }; });
+      assert(sube.libre >= 126, 'con la tarjeta del giro delante el SOS queda por encima de ella: ' + JSON.stringify(sube));
+      await ctxSos.close();
+    }
+    {
       // El perfil se recorre con el dedo (el mapa va al punto) y las cuestas salen con su kilometro.
       const ctxDedo = await browser.newContext({ viewport: { width: 390, height: 844 } });
       const pd = await ctxDedo.newPage(), erroresDedo = [];
@@ -1114,6 +1148,7 @@ async function setup(context) {
       if (!(await pd.locator('#elevationSvg').isVisible())) await pd.click('#toggleProfile');
       await pd.waitForFunction(() => /^M/.test(document.getElementById('elevationPath').getAttribute('d') || ''));
       assert(!(await pd.locator('#elevEtiqueta').isVisible()), 'sin tocar, no hay lectura');
+      assert(!(await pd.locator('.sos-aparte').isVisible()), 'en la web (sin SOS) no queda una cajita vacia donde iria');
       const caja = await pd.locator('#elevationSvg').boundingBox();
       await pd.mouse.move(caja.x + caja.width * .2, caja.y + caja.height / 2);
       await pd.mouse.down();

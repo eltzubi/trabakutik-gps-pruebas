@@ -38,4 +38,7 @@ assert 'Theme_Black_NoTitleBar_Fullscreen' in real and 'Theme_Black_NoTitleBar_F
 assert 'Es una prueba' not in real and 'se envía a tus contactos' not in prueba, 'cada texto en su variante'
 assert 'bien))' in real and 'otro))' in real, 'la de verdad conecta sus dos botones'
 assert 'setShowWhenLocked(false)' in m and 'caidaUi.removeCallbacksAndMessages(null)' in m, 'al cerrar se limpia todo'
+assert 'ScrollView' in prueba and 'ScrollView' in real, 'las dos variantes se pueden desplazar: el boton nunca queda fuera'
+assert 'TrackingService.CUENTA_MS' in m, 'el anillo se vacia sobre la cuenta real del servicio'
+assert 'altoDp<640' in real, 'el numero enorme se encoge en pantallas bajas'
 print('OK caida_aviso')

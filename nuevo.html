@@ -635,7 +635,7 @@ body .info .ff b small{font-size:.45em;font-weight:600;color:#9fb8c6;margin-left
    «⋯». Sonido, mapa sin cobertura y zoom van en un cuadrito que se abre con
    «⋯» y se cierra solo. El SOS va aparte, a la izquierda. «Rutas» es el
    antiguo icono de capas, que parecia el selector de mapa. */
-.tools.mas-panel{width:max-content;right:auto;left:50%;top:auto;bottom:calc(76px + var(--turn-alto,0px));transform:translateX(-50%);z-index:900;display:flex;gap:7px;max-width:calc(100% - 20px);overflow:visible}
+.tools.mas-panel{width:max-content;right:auto;left:50%;top:auto;bottom:calc(76px + var(--turn-alto,0px));transform:translateX(-50%);z-index:1200;display:flex;gap:7px;max-width:calc(100% - 20px);overflow:visible}
 .mas-panel .tool-stack{grid-auto-flow:column}
 .mas-panel{animation:masSube .16s ease-out}
 @keyframes masSube{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
@@ -645,6 +645,9 @@ body .info .ff b small{font-size:.45em;font-weight:600;color:#9fb8c6;margin-left
 /* El mapa no se desplaza nunca por programa (foco, scrollIntoView): su rotacion es mas ancha que la pantalla y un desplazamiento movia toda la interfaz. */
 #map{overflow:clip!important}
 .tools.sos-aparte{left:auto;right:10px;top:max(55%,232px)}
+.tools.sos-aparte:has(#sos[hidden]){display:none}
+/* Con la pantalla baja o apaisada no cabe a la derecha bajo los mandos (el mapa recorta): abajo a la izquierda, donde siempre cabe y no pisa «Faltó aquí». */
+@media(max-height:700px){.tools.sos-aparte{left:10px;right:auto;top:auto;bottom:calc(10px + var(--turn-alto,0px))}}
 .tools.sos-aparte #sos{background:linear-gradient(180deg,#f0394f,#c4182e)!important;border-color:#ff8a98!important;color:#fff!important;box-shadow:0 0 14px #f0394f80!important;text-shadow:0 1px 2px #5008}
 .tools.sos-aparte .tool-stack{border-color:#ff6b7d;background:#4a0f18}
 #eye{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
@@ -2950,8 +2953,10 @@ function adornaCifras(el){
 // autor: «tocar el gráfico y recorrer la ruta... como en Wikiloc, y en qué
 // kilómetros está cada cuesta»). Todo sale de las mismas muestras {d,h} que
 // dibuja el perfil: nada inventado ni medido aparte.
-function alturaEnMuestras(samples,d){
- const k=[];for(const s of samples)if(s.h!==null&&Number.isFinite(s.h))k.push(s);
+// «k» son las muestras con altura, ya filtradas UNA vez: filtrar dentro de cada
+// consulta hacia cuadratico recorrer una ruta de 20.000 puntos (9 s medidos).
+const muestrasConAltura=samples=>samples.filter(s=>s.h!==null&&Number.isFinite(s.h));
+function alturaEnK(k,d){
  if(!k.length)return null;
  if(d<=k[0].d)return k[0].h;
  if(d>=k[k.length-1].d)return k[k.length-1].h;
@@ -2960,24 +2965,25 @@ function alturaEnMuestras(samples,d){
  const t=k[hi].d>k[lo].d?(d-k[lo].d)/(k[hi].d-k[lo].d):0;
  return k[lo].h+t*(k[hi].h-k[lo].h);
 }
-// Pendiente en %, con signo, en una ventana de ±75 m (la misma que colorea el trazo).
-function pendienteEn(samples,d,ventana=75){
- const k=samples.filter(s=>s.h!==null&&Number.isFinite(s.h));
+function pendienteEnK(k,d,ventana=75){
  if(k.length<2)return 0;
  const a=Math.max(k[0].d,d-ventana),b=Math.min(k[k.length-1].d,d+ventana);
  if(b-a<1)return 0;
- return (alturaEnMuestras(samples,b)-alturaEnMuestras(samples,a))/(b-a)*100;
+ return (alturaEnK(k,b)-alturaEnK(k,a))/(b-a)*100;
 }
+function alturaEnMuestras(samples,d){return alturaEnK(muestrasConAltura(samples),d)}
+// Pendiente en %, con signo, en una ventana de ±75 m (la misma que colorea el trazo).
+function pendienteEn(samples,d,ventana=75){return pendienteEnK(muestrasConAltura(samples),d,ventana)}
 // Las subidas largas y duras: al menos CUESTA_MIN_M metros con el CUESTA_MIN_PEND %
 // o mas, y se quedan las CUESTA_MAX mas duras (las que mas desnivel ganan), por
 // orden de ruta. Dos trozos separados por menos de 60 m de llano son una cuesta.
 const CUESTA_MIN_M=300,CUESTA_MIN_PEND=8,CUESTA_MAX=4;
 function cuestasDe(samples){
- const k=samples.filter(s=>s.h!==null&&Number.isFinite(s.h));
+ const k=muestrasConAltura(samples);
  if(k.length<2)return [];
  const runs=[];let cur=null;
  for(let i=0;i<k.length-1;i++){
-  const sube=pendienteEn(samples,(k[i].d+k[i+1].d)/2)>=CUESTA_MIN_PEND;
+  const sube=pendienteEnK(k,(k[i].d+k[i+1].d)/2)>=CUESTA_MIN_PEND;
   if(sube){if(cur)cur.hasta=k[i+1].d;else cur={desde:k[i].d,hasta:k[i+1].d}}
   else if(cur){runs.push(cur);cur=null}
  }
@@ -2987,7 +2993,7 @@ function cuestasDe(samples){
  const out=[];
  for(const r of unidas){
   const largo=r.hasta-r.desde;if(largo<CUESTA_MIN_M)continue;
-  const gana=alturaEnMuestras(samples,r.hasta)-alturaEnMuestras(samples,r.desde);
+  const gana=alturaEnK(k,r.hasta)-alturaEnK(k,r.desde);
   out.push({desde:r.desde,hasta:r.hasta,gana:Math.round(gana),pend:Math.round(gana/largo*1000)/10});
  }
  return out.sort((a,b)=>b.gana-a.gana).slice(0,CUESTA_MAX).sort((a,b)=>a.desde-b.desde);
@@ -6883,16 +6889,25 @@ function confirmaMarchaCurva(ruta,sentido,along,fiable,ahora){
 }
 function colocaGiro(){
  if(typeof document==='undefined'||!document.querySelector)return;
- const t=$('turnHint'),m=$('map'),col=document.querySelector('#map .tools');
+ const t=$('turnHint'),m=$('map');
+ // La columna de mandos y el SOS (que va aparte, tambien a la derecha): la
+ // tarjeta se aparta de cualquiera de los dos que toque. El cuadrito «⋯» no
+ // cuenta: sale un momento y va centrado abajo.
+ let cols=[];
+ if(typeof document.querySelectorAll==='function')cols=Array.from(document.querySelectorAll('#map .tools:not(.mas-panel)')).filter(c=>c.offsetWidth>0);
+ else{const c=document.querySelector('#map .tools');if(c)cols=[c]}
  if(!t||!m)return;
  m.classList.remove('giro-al-lado');
- if(!col||t.classList.contains('hidden'))return;
+ if(!cols.length||t.classList.contains('hidden'))return;
  // Que se toquen de verdad: las cuatro condiciones, no dos (revision con GPT).
  const toca=(a,b)=>a.top<b.bottom&&b.top<a.bottom&&a.left<b.right&&b.left<a.right;
- if(toca(t.getBoundingClientRect(),col.getBoundingClientRect())){
+ const choca=cols.filter(c=>toca(t.getBoundingClientRect(),c.getBoundingClientRect()));
+ if(choca.length){
   m.classList.add('giro-al-lado');
-  // Lo que se corre es lo que de verdad ocupa la columna, no un numero fijo.
-  m.style.setProperty('--giro-derecha',Math.ceil(m.getBoundingClientRect().right-col.getBoundingClientRect().left+8)+'px');
+  // Lo que se corre es lo que de verdad ocupa la columna (la mas ancha de las que
+  // chocan), no un numero fijo.
+  const izq=Math.min(...choca.map(c=>c.getBoundingClientRect().left));
+  m.style.setProperty('--giro-derecha',Math.ceil(m.getBoundingClientRect().right-izq+8)+'px');
  }
  m.style.setProperty('--turn-alto',Math.round(t.getBoundingClientRect().height+16)+'px');
 }

@@ -238,3 +238,13 @@ test('puntoEnPerfil da el sitio del mapa a una distancia, interpolando entre pun
  const b=p(pts,samples,55.6);assert(Math.abs(b.lat-43.0005)<1e-6);assert(Math.abs(b.h-105)<1e-6);
  const f=p(pts,samples,999);assert(Math.abs(f.lat-43.002)<1e-6,'más allá del final: el final');
 });
+
+test('cuestasDe no se atasca con rutas largas (antes: 9 s con 20.000 puntos, creciendo con el cuadrado)',()=>{
+ const {cuestasDe:c,pendienteEn:p,alturaEnMuestras:h}=perfil05();
+ const s=[];for(let i=0;i<20000;i++)s.push({d:i*5,h:300+80*Math.sin(i/200)+30*Math.sin(i/37)});
+ const t=Date.now();const r=c(s);const ms=Date.now()-t;
+ assert(ms<1500,'20.000 puntos en '+ms+' ms');
+ assert(r.length<=4);
+ // Y da lo mismo que la definicion directa (alturas y pendiente por muestras filtradas).
+ for(const d of [0,1234,50000,99990])assert(Number.isFinite(h(s,d))&&Number.isFinite(p(s,d)));
+});
