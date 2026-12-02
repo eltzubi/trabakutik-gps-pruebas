@@ -635,17 +635,13 @@ body .info .ff b small{font-size:.45em;font-weight:600;color:#9fb8c6;margin-left
    «⋯». Sonido, mapa sin cobertura y zoom van en un cuadrito que se abre con
    «⋯» y se cierra solo. El SOS va aparte, a la izquierda. «Rutas» es el
    antiguo icono de capas, que parecia el selector de mapa. */
-.tools.mas-panel{position:absolute;inset:0;width:auto;max-width:none;max-height:none;transform:none;z-index:1200;display:block;padding:0;border:0;background:none;box-shadow:none;overflow:visible;pointer-events:none}
-.mas-panel .tool-stack{pointer-events:auto}
-/* Sonido y mapa, abajo en el centro como siempre; el zoom, en vertical en un
-   lateral (lo pidio el autor el 2 de diciembre de 2026). El zoom va fijo a la
-   ventana y su altura la pone muestraMas (centrado en el mapa y sin salirse). */
-.mas-panel .tool-stack:first-child{position:absolute;left:50%;top:auto;bottom:calc(76px + var(--turn-alto,0px));transform:translateX(-50%);grid-auto-flow:column;max-width:calc(100% - 20px);animation:masSube .16s ease-out}
-.mas-panel .tool-stack:last-child{position:fixed;left:10px;top:var(--zoom-top,50%);grid-auto-flow:row;animation:masAparece .16s ease-out}
-@keyframes masSube{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.tools.mas-panel{position:fixed;inset:auto;right:var(--mas-right,70px);top:var(--mas-top,120px);bottom:auto;left:auto;width:max-content;max-width:none;max-height:none;transform:none;z-index:1200;display:flex;flex-direction:column;gap:7px;padding:0;border:0;background:none;box-shadow:none;overflow:visible;animation:masAparece .16s ease-out}
+/* En vertical a la derecha, junto a «⋯» (lo pidio el autor el 2 de diciembre de
+   2026: «lo de horizontal, que abra vertical en la derecha»). Su sitio lo pone
+   muestraMas: la base de la columna a la altura de la base de «⋯». */
+.mas-panel .tool-stack{grid-auto-flow:row}
 @keyframes masAparece{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.mas-panel .tool-stack{animation:none!important}}
-@media(max-height:480px){.mas-panel .tool-stack:first-child{bottom:calc(8px + var(--turn-alto,0px))}}
+@media(prefers-reduced-motion:reduce){.mas-panel{animation:none}}
 .tools.mas-panel[hidden]{display:none}
 /* El mapa no se desplaza nunca por programa (foco, scrollIntoView): su rotacion es mas ancha que la pantalla y un desplazamiento movia toda la interfaz. */
 #map{overflow:clip!important}

@@ -34,22 +34,24 @@ $('locate').onclick=()=>{
 // renueva (para dar varios toques al zoom). Tocar el mapa tambien lo cierra.
 const MAS_CIERRA_MS=6000;
 let masReloj=null;
-// El zoom va en vertical en el lateral: centrado en la altura del mapa, pero
-// sin salirse de la ventana (con el mapa muy bajito, en horizontal, el centro
-// del mapa queda casi fuera).
-function colocaZoomMas(){
+// El cuadrito se abre en vertical, a la izquierda de la columna de mandos de la
+// derecha y con su base a la altura de la base de «⋯»; si no cabe por arriba, se
+// baja lo justo (con poca altura, en horizontal) sin salirse de la ventana.
+function colocaMasPanel(){
  try{
-  const m=$('map'),z=$('plus')&&$('plus').closest('.tool-stack');
-  if(!m||!z||!z.style||!m.getBoundingClientRect)return;
-  const r=m.getBoundingClientRect(),h=z.offsetHeight||103,alto=window.innerHeight||0;
-  if(!alto)return;
-  z.style.top=Math.round(Math.max(8,Math.min(alto-h-8,r.top+r.height/2-h/2)))+'px';
+  const p=$('masPanel'),b=$('masMandos');
+  if(!p||!b||!p.style||!b.getBoundingClientRect)return;
+  const r=b.getBoundingClientRect(),alto=window.innerHeight||0,ancho=window.innerWidth||0;
+  if(!alto||!ancho)return;
+  const h=p.offsetHeight||224;
+  p.style.setProperty('--mas-right',Math.round(Math.max(8,ancho-r.left+6))+'px');
+  p.style.setProperty('--mas-top',Math.round(Math.max(8,Math.min(alto-h-8,r.bottom-h)))+'px');
  }catch(e){}
 }
 function muestraMas(abierto){
  const p=$('masPanel'),b=$('masMandos');if(!p||!b)return;
  p.hidden=!abierto;b.setAttribute('aria-expanded',String(abierto));b.classList.toggle('abierto',abierto);
- if(abierto)colocaZoomMas();
+ if(abierto)colocaMasPanel();
  if(masReloj){clearTimeout(masReloj);masReloj=null}
  if(abierto)masReloj=setTimeout(()=>muestraMas(false),MAS_CIERRA_MS);
 }
