@@ -216,12 +216,12 @@ async function setup(context) {
       await page.setViewportSize(size);
       for (const id of ['eye','locate','orient','masMandos']) {
         const box=await page.locator('#'+id).boundingBox();
-        assert(box.width>=48&&box.height>=48,'zona táctil de '+id);
+        assert(box.width>=48&&box.height>=48,'zona táctil de '+id+' '+JSON.stringify(box)+' a '+size.width+'x'+size.height);
       }
       await abreMas(page);
       for (const id of ['audioMode','guardaMapa','plus','minus']) {
         const box=await page.locator('#'+id).boundingBox();
-        assert(box.width>=48&&box.height>=48,'zona táctil de '+id);
+        assert(box.width>=48&&box.height>=48,'zona táctil de '+id+' '+JSON.stringify(box)+' a '+size.width+'x'+size.height);
       }
       // Sin scrollIntoView: el cuadrito ya no va en una columna que desplace, y
       // desplazar #map (overflow oculto) descolocaba el resto de la prueba.
