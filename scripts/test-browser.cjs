@@ -1121,6 +1121,55 @@ async function setup(context) {
       console.log('PASS Chromium: la lista de giros de la ruta, ida y vuelta, cada fila lleva a su sitio en el mapa y cada giro se simula con su ▶');
     }
     {
+      // RECORRIDOS SEGUIDOS (2 dic 2026, tras varios fallos de estados que se quedaban colgados).
+      // Se encadenan acciones del autor y tras CADA paso se comprueban las mismas reglas:
+      // la banda de simulacro solo con el simulacro de verdad, sin ruta no hay ✋ ni lectura
+      // del perfil ni fichas de cuestas, y ningun error de la pagina.
+      const ctxR = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      await setup(ctxR);
+      const pr = await ctxR.newPage(), errR = [];
+      pr.on('pageerror', e => errR.push(e.message));
+      pr.on('dialog', d => d.accept());
+      const conAlt = Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'data/alturas.json'))))[0];
+      const carga = async () => {
+        await pr.goto(base + 'nuevo.html?ruta=' + conAlt);
+        await pr.waitForFunction(() => /^M/.test(document.getElementById('elevationPath').getAttribute('d') || ''));
+      };
+      const reglas = async (paso) => {
+        await pr.waitForTimeout(1300); // un ciclo de sincronizacion con el servicio
+        const e = await pr.evaluate(() => {
+          const ve = id => { const n = document.getElementById(id); if (!n) return false; const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== 'hidden' && !n.classList.contains('hidden'); };
+          return { banda: ve('simBanda'), simula: window.__native.simulando && window.__native.active, mal: ve('avisoMal'), falta: ve('avisoFalta'),
+            lectura: ve('elevEtiqueta'), fichas: document.querySelectorAll('.cuesta').length, ruta: !document.getElementById('clearActiveRoute').classList.contains('hidden'),
+            svg: ve('elevationSvg') };
+        });
+        assert.equal(e.banda, !!e.simula, paso + ': la banda de simulacro va con el simulacro de verdad ' + JSON.stringify(e));
+        if (!e.ruta) assert(!e.mal && !e.falta && !e.lectura && e.fichas === 0, paso + ': sin ruta no queda nada colgado ' + JSON.stringify(e));
+        if (!e.svg) assert(!e.lectura, paso + ': con el perfil plegado no hay lectura');
+        assert.deepEqual(errR, [], paso + ': errores de la pagina');
+      };
+      const sim = async (on) => pr.evaluate((v) => { if (v) { window.__native.active = true; window.__native.navigating = true; } window.__native.simulando = v; }, on);
+      const dedo = async () => {
+        if (!(await pr.locator('#elevationSvg').isVisible())) await pr.click('#toggleProfile');
+        const c = await pr.locator('#elevationSvg').boundingBox();
+        await pr.mouse.move(c.x + c.width * .3, c.y + c.height / 2); await pr.mouse.down();
+        await pr.mouse.move(c.x + c.width * .7, c.y + c.height / 2, { steps: 5 }); await pr.mouse.up();
+      };
+      await carga(); await reglas('cargar la ruta');
+      await sim(true); await reglas('simular');
+      await pr.click('#clearActiveRoute'); await pr.evaluate(() => { window.__native.active = false; window.__native.navigating = false; window.__native.simulando = false; }); await reglas('quitar la ruta simulando');
+      await carga(); await reglas('volver a cargarla');
+      await dedo(); await reglas('el dedo en el perfil');
+      await pr.click('#toggleProfile'); await reglas('plegar el perfil');
+      await pr.click('#toggleProfile'); await dedo(); await reglas('desplegar y otra vez el dedo');
+      await pr.click('#clearActiveRoute'); await reglas('quitar la ruta con el cursor puesto');
+      await carga(); await sim(true); await reglas('cargar y simular otra vez');
+      await pr.click('#recordStart'); await reglas('empezar con el simulacro');
+      assert.equal(await pr.evaluate(() => window.__native.simulando), false, 'empezar paro el simulacro');
+      await ctxR.close();
+      console.log('PASS Chromium: recorridos seguidos (simular, quitar, recargar, dedo, plegar, empezar) sin estados colgados');
+    }
+    {
       // EL SOS SIEMPRE ALCANZABLE, tambien con la pantalla baja o apaisada: dentro de la pantalla,
       // dentro del mapa (que recorta) y sin pisar la columna de mandos.
       const ctxSos = await browser.newContext();
