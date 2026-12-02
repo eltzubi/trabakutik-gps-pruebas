@@ -160,6 +160,9 @@ jobs:
       - name: Comprobar el aviso de caida (verdadera y de prueba)
         working-directory: ${{ github.workspace }}
         run: python3 tests/caida_aviso.py
+      - name: Comprobar que grabar para el simulacro
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/simulacion_grabar.py
       - name: Comprobar el resumen de bateria
         working-directory: ${{ github.workspace }}
         run: python3 scripts/test-gasto-bateria.py

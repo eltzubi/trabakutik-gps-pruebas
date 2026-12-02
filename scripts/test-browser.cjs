@@ -1099,6 +1099,15 @@ async function setup(context) {
       await p.waitForSelector('#simBanda:not(.hidden)');
       await p.evaluate(() => { window.__native.active = false; window.__native.navigating = false; window.__native.simulando = false; });
       await p.waitForFunction(() => document.getElementById('simBanda').classList.contains('hidden'), null, { timeout: 8000 });
+      // Empezar a grabar con el simulacro en marcha lo para solo: no hay que pararlo a mano (2 dic 2026).
+      await p.evaluate(() => { window.__native.active = true; window.__native.navigating = true; window.__native.simulando = true; });
+      await p.waitForSelector('#simBanda:not(.hidden)');
+      if (await p.locator('#recordStart').isVisible()) {
+        await p.click('#recordStart');
+        await p.waitForFunction(() => window.__native.simulando === false, null, { timeout: 5000 });
+        await p.waitForFunction(() => document.getElementById('simBanda').classList.contains('hidden'), null, { timeout: 5000 });
+        await p.evaluate(() => { window.__native.recording = false; window.__native.active = false; window.__native.navigating = false; });
+      } else assert.fail('«Empezar» no esta a mano con el simulacro');
       // A la vuelta, al otro lado del giro y marcada como vuelta.
       await p.click('#girosRuta');
       await p.click('#girosVuelta');

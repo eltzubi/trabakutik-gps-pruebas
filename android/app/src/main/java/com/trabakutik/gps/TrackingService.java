@@ -783,6 +783,9 @@ public class TrackingService extends Service implements LocationListener {
    else{loadRoute();updateNotice();}
    publicaEstado();
   }else if("START".equals(action)){
+   // Grabar con el simulacro puesto grabaria un recorrido inventado: simulando,
+   // las posiciones reales no entran. Se para antes de nada (2 dic 2026).
+   paraSimulacion();
    if(!active)start(true);
    else if(!recording){try{beginRecording();}catch(IOException ex){android.util.Log.e("TrabakutikGPS","No se pudo empezar grabacion",ex);}}
   }

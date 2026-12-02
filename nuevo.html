@@ -8200,6 +8200,9 @@ function compruebaBateria(ahora=Date.now()){
  return false;
 }
 $('recordStart').onclick=()=>{
+ // Empezar de verdad para el simulacro: no hay que pararlo a mano, y grabarlo
+ // seria grabar un recorrido inventado (2 dic 2026).
+ if(typeof simulandoNativo!=='undefined'&&simulandoNativo){if(typeof paraLaSimulacion==='function')paraLaSimulacion();simulandoNativo=false;if(typeof pintaSimulacion==='function')pintaSimulacion()}
  // Una ruta recién guardada sigue dibujada como borrador. Si se pulsa
  // Grabar desde Ruta, activar esa copia guardada antes del servicio.
  if(routePoints.length<2&&createdSavedItem&&sameTrack(drawPoints,createdSavedItem.points))loadSaved(createdSavedItem);
