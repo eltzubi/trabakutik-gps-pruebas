@@ -2606,3 +2606,22 @@ la rotonda si el giro es menor de 25°; `ROT_RECTO` sigue mandando en el texto (
 N»). Medido sobre las 77 rutas: la foto de avisos no cambia (ninguna rotonda más ni menos).
 Con ruta simplificada a 1, 2, 3 y 5 m la rotonda del km 12,9 sale en todas. Test:
 `tests/navigation.test.cjs` («una rotonda a la que se sale con 30° de giro…»), que falla con 35.
+
+## 2 de diciembre de 2026 · revisión de «hasta hace dos días avisaba bien» (rotonda del km 12,9)
+
+El autor pidió buscar el error que hubiera metido yo. Se comprobó sin fiarse de la memoria:
+- **Página:** el código de `08-cruces.js` de cada commit desde el 30 de nov (9f144ab…29db06f)
+  da lo mismo para esa rotonda con la ruta entera: se avisa, sin número de salida. Con la ruta
+  simplificada a 1 m (la que guarda la app) desaparecía en TODOS, también en los de antes
+  de hoy: el cambio de hoy (25°) es lo que la devuelve.
+- **Servicio Java:** la repetición de la ruta por `checkTurns` del 29 de nov (a541d62) y la de
+  hoy dicen las mismas frases en la rotonda («En 100 metros, en la rotonda, sal a la
+  izquierda»). Entre las dos solo cambia el «en el cruce» de los giros (0a00cbe, pedido por
+  el autor el 30 de nov).
+- **Datos:** `cruces-zona.json` no cambia desde el 22 de nov.
+- **El número de salida:** nunca lo tuvo. Las salidas 2° y 25° del OSM están a 23° y la ruta
+  sale a 8°; `SAL_DUDA` (15°) manda no decir número si dos salidas se confunden.
+
+Lo que no se pudo comprobar: cómo tenía guardada la ruta el móvil antes. El borde de 35° es
+tan estrecho (35,0° con la ruta entera, 34,9° con la de 1 m) que cualquier otra
+simplificación o regrabación pudo dejarla por encima o por debajo.
