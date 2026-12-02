@@ -1097,6 +1097,42 @@ async function setup(context) {
       await ctxGiros.close();
       console.log('PASS Chromium: la lista de giros de la ruta, ida y vuelta, cada fila lleva a su sitio en el mapa y cada giro se simula con su ▶');
     }
+    {
+      // El perfil se recorre con el dedo (el mapa va al punto) y las cuestas salen con su kilometro.
+      const ctxDedo = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const pd = await ctxDedo.newPage(), erroresDedo = [];
+      pd.on('pageerror', e => erroresDedo.push(e.message));
+      const conAlturas = Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'data/alturas.json'))))[0];
+      await pd.goto(base + 'nuevo.html?ruta=' + conAlturas);
+      await pd.waitForFunction(() => document.querySelectorAll('#elevationPath').length && document.getElementById('elevationPanel') && !document.getElementById('elevationPanel').classList.contains('hidden'));
+      if (!(await pd.locator('#elevationSvg').isVisible())) await pd.click('#toggleProfile');
+      await pd.waitForFunction(() => /^M/.test(document.getElementById('elevationPath').getAttribute('d') || ''));
+      assert(!(await pd.locator('#elevEtiqueta').isVisible()), 'sin tocar, no hay lectura');
+      const caja = await pd.locator('#elevationSvg').boundingBox();
+      await pd.mouse.move(caja.x + caja.width * .2, caja.y + caja.height / 2);
+      await pd.mouse.down();
+      await pd.mouse.move(caja.x + caja.width * .6, caja.y + caja.height / 2, { steps: 8 });
+      await pd.mouse.up();
+      const lectura = await pd.locator('#elevEtiqueta').innerText();
+      assert.match(lectura, /km \d+,\d · \d+ m/, 'la lectura da kilometro y altitud: ' + lectura);
+      assert.match(lectura, /subida \d+ %|bajada \d+ %|llano/, 'y la pendiente');
+      const x1 = await pd.locator('#elevPunto').evaluate(e => parseFloat(e.style.left));
+      await pd.mouse.move(caja.x + caja.width * .9, caja.y + caja.height / 2);
+      await pd.mouse.down();
+      await pd.mouse.up();
+      const x2 = await pd.locator('#elevPunto').evaluate(e => parseFloat(e.style.left));
+      assert(x2 > x1, 'el punto se mueve con el dedo de izquierda a derecha');
+      assert(await pd.locator('#elevEtiqueta').isVisible(), 'al soltar, la lectura se queda');
+      const fichas = await pd.locator('.cuesta').count();
+      if (fichas) {
+        const antes = await pd.locator('#elevPunto').evaluate(e => e.style.left);
+        await pd.locator('.cuesta').first().click();
+        assert.notEqual(await pd.locator('#elevPunto').evaluate(e => e.style.left), antes, 'una ficha lleva el cursor a su cuesta');
+      }
+      assert.deepEqual(erroresDedo, [], 'errores de la pagina');
+      await ctxDedo.close();
+      console.log('PASS Chromium: el perfil se recorre con el dedo y las cuestas salen con su kilómetro');
+    }
     const offline = await browser.newContext();
     await setup(offline);
     const p = await offline.newPage();

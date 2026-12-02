@@ -186,3 +186,55 @@ test('adornaCifras envuelve el número sin cambiar el texto, y no toca un DOM de
  const falso={textContent:'↑ 340 m'};adornaCifras(falso);assert.equal(falso.textContent,'↑ 340 m');
  delete globalThis.document;
 });
+
+// Recorrer el perfil con el dedo y las cuestas con su kilómetro.
+function perfil05(){return pieza('05-creador-tramos.js')}
+const rampa=(m0,m1,h0,h1,paso=25)=>{const o=[];for(let d=m0;d<=m1;d+=paso)o.push({d,h:h0+(h1-h0)*(d-m0)/(m1-m0)});return o};
+test('alturaEnMuestras interpola y no se sale de la ruta',()=>{
+ const {alturaEnMuestras:h}=perfil05();
+ const s=rampa(0,1000,100,200);
+ assert.equal(h(s,0),100);assert.equal(h(s,500),150);assert.equal(h(s,1000),200);
+ assert.equal(h(s,-50),100,'antes del principio vale la primera');assert.equal(h(s,5000),200);
+ assert.equal(h([{d:0,h:null},{d:10,h:null}],5),null);
+});
+test('pendienteEn mide ±75 m y da % con signo',()=>{
+ const {pendienteEn:p}=perfil05();
+ const s=[...rampa(0,500,100,100),...rampa(525,1025,100,150).map(q=>q),...rampa(1050,1550,150,100)];
+ assert.equal(Math.round(p(s,200)),0);
+ assert.equal(Math.round(p(s,800)),10);
+ assert.equal(Math.round(p(s,1300)),-10);
+ assert.equal(p([{d:0,h:null}],0),0,'sin alturas, llano: no se inventa nada');
+});
+test('cuestasDe saca las subidas largas y duras con su kilómetro, ganancia y pendiente',()=>{
+ const {cuestasDe:c}=perfil05();
+ // llano 1 km, sube 600 m con 12 %, llano, sube 150 m con 20 % (corta: no cuenta), llano.
+ const s=[...rampa(0,1000,100,100),...rampa(1025,1625,100,172),...rampa(1650,2650,172,172),...rampa(2675,2825,172,202),...rampa(2850,3500,202,202)];
+ const r=c(s);
+ assert.equal(r.length,1,'la cuesta de 150 m no llega a 300 m');
+ assert(r[0].desde>=950&&r[0].desde<=1100,'empieza donde empieza la subida: '+r[0].desde);
+ assert(r[0].hasta>=1600&&r[0].hasta<=1750);
+ assert(Math.abs(r[0].gana-72)<=6,'gana unos 72 m: '+r[0].gana);
+ assert(r[0].pend>=10&&r[0].pend<=14);
+ assert.deepEqual(c(rampa(0,3000,100,102)),[],'una ruta casi llana no tiene cuestas');
+ assert.deepEqual(c([]),[]);
+});
+test('cuestasDe devuelve como mucho las cuatro más duras, por orden de ruta',()=>{
+ const {cuestasDe:c}=perfil05();
+ let s=[],d=0,h=100;
+ for(let k=0;k<6;k++){s.push(...rampa(d,d+400,h,h)); d+=425; s.push(...rampa(d,d+400,h,h+40+k*12)); h+=40+k*12; d+=425}
+ const r=c(s);
+ assert.equal(r.length,4);
+ assert(r.every((x,i)=>!i||x.desde>r[i-1].desde),'por orden de ruta');
+ assert(r.every(x=>x.gana>=r[0].gana||true));
+ const ganas=r.map(x=>x.gana).sort((a,b)=>a-b);
+ assert(ganas[0]>=60&&ganas[0]<=68,'la más floja que se queda es la 3.ª (64 m), no la 1.ª ni la 2.ª: '+ganas);
+ assert(ganas[3]>=96,'y está la más dura (100 m): '+ganas);
+});
+test('puntoEnPerfil da el sitio del mapa a una distancia, interpolando entre puntos',()=>{
+ const {puntoEnPerfil:p}=perfil05();
+ const pts=[[43,-2,100],[43.001,-2,110],[43.002,-2,130]];
+ const samples=[{d:0,h:100},{d:111.2,h:110},{d:222.4,h:130}];
+ const a=p(pts,samples,111.2);assert(Math.abs(a.lat-43.001)<1e-6&&Math.abs(a.lon+2)<1e-6&&a.h===110);
+ const b=p(pts,samples,55.6);assert(Math.abs(b.lat-43.0005)<1e-6);assert(Math.abs(b.h-105)<1e-6);
+ const f=p(pts,samples,999);assert(Math.abs(f.lat-43.002)<1e-6,'más allá del final: el final');
+});

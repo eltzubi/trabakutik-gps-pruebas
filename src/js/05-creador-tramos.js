@@ -795,6 +795,23 @@ $('toggleProfile').onclick=()=>{
 $('elevationPanel').querySelector('.elevation-head').addEventListener('click',e=>{
  if(!e.target.closest('button'))$('toggleProfile').click();
 });
+// El dedo recorre el perfil (solo al navegar, no al crear) y las fichas de
+// cuestas llevan a su principio.
+{
+ const svg=$('elevationSvg'),cuestas=$('elevationCuestas');
+ let arrastra=false;
+ const fraccion=e=>{const r=svg.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width)))};
+ const mueve=e=>{if(liveProfilePlot&&mode!=='create')ponCursorPerfil(fraccion(e)*liveProfilePlot.total)};
+ if(svg&&svg.addEventListener){
+  svg.addEventListener('pointerdown',e=>{if(mode==='create'||!liveProfilePlot)return;arrastra=true;try{svg.setPointerCapture(e.pointerId)}catch(x){}mueve(e);e.preventDefault()});
+  svg.addEventListener('pointermove',e=>{if(arrastra)mueve(e)});
+  for(const t of ['pointerup','pointercancel'])svg.addEventListener(t,()=>{arrastra=false});
+ }
+ if(cuestas&&cuestas.addEventListener)cuestas.addEventListener('click',e=>{
+  const b=e.target.closest?e.target.closest('.cuesta'):null;
+  if(b)ponCursorPerfil(Number(b.dataset.d)||0);
+ });
+}
 }
 // PERFIL LIMPIO: el trazo cambia de color con la pendiente de cada tramo
 // (llano, subida en tres grados, bajada). La pendiente se mide en una ventana
@@ -829,11 +846,113 @@ function adornaCifras(el){
  const b=document.createElement('b');b.textContent=m[2];
  el.replaceChildren(...(m[1]?[peque(m[1],'sig')]:[]),b,peque(m[3]));
 }
+// RECORRER EL PERFIL CON EL DEDO Y SABER DONDE ESTA CADA CUESTA (2 dic 2026, el
+// autor: «tocar el gráfico y recorrer la ruta... como en Wikiloc, y en qué
+// kilómetros está cada cuesta»). Todo sale de las mismas muestras {d,h} que
+// dibuja el perfil: nada inventado ni medido aparte.
+function alturaEnMuestras(samples,d){
+ const k=[];for(const s of samples)if(s.h!==null&&Number.isFinite(s.h))k.push(s);
+ if(!k.length)return null;
+ if(d<=k[0].d)return k[0].h;
+ if(d>=k[k.length-1].d)return k[k.length-1].h;
+ let lo=0,hi=k.length-1;
+ while(hi-lo>1){const m=(lo+hi)>>1;if(k[m].d<=d)lo=m;else hi=m}
+ const t=k[hi].d>k[lo].d?(d-k[lo].d)/(k[hi].d-k[lo].d):0;
+ return k[lo].h+t*(k[hi].h-k[lo].h);
+}
+// Pendiente en %, con signo, en una ventana de ±75 m (la misma que colorea el trazo).
+function pendienteEn(samples,d,ventana=75){
+ const k=samples.filter(s=>s.h!==null&&Number.isFinite(s.h));
+ if(k.length<2)return 0;
+ const a=Math.max(k[0].d,d-ventana),b=Math.min(k[k.length-1].d,d+ventana);
+ if(b-a<1)return 0;
+ return (alturaEnMuestras(samples,b)-alturaEnMuestras(samples,a))/(b-a)*100;
+}
+// Las subidas largas y duras: al menos CUESTA_MIN_M metros con el CUESTA_MIN_PEND %
+// o mas, y se quedan las CUESTA_MAX mas duras (las que mas desnivel ganan), por
+// orden de ruta. Dos trozos separados por menos de 60 m de llano son una cuesta.
+const CUESTA_MIN_M=300,CUESTA_MIN_PEND=8,CUESTA_MAX=4;
+function cuestasDe(samples){
+ const k=samples.filter(s=>s.h!==null&&Number.isFinite(s.h));
+ if(k.length<2)return [];
+ const runs=[];let cur=null;
+ for(let i=0;i<k.length-1;i++){
+  const sube=pendienteEn(samples,(k[i].d+k[i+1].d)/2)>=CUESTA_MIN_PEND;
+  if(sube){if(cur)cur.hasta=k[i+1].d;else cur={desde:k[i].d,hasta:k[i+1].d}}
+  else if(cur){runs.push(cur);cur=null}
+ }
+ if(cur)runs.push(cur);
+ const unidas=[];
+ for(const r of runs){const u=unidas[unidas.length-1];if(u&&r.desde-u.hasta<60)u.hasta=r.hasta;else unidas.push({...r})}
+ const out=[];
+ for(const r of unidas){
+  const largo=r.hasta-r.desde;if(largo<CUESTA_MIN_M)continue;
+  const gana=alturaEnMuestras(samples,r.hasta)-alturaEnMuestras(samples,r.desde);
+  out.push({desde:r.desde,hasta:r.hasta,gana:Math.round(gana),pend:Math.round(gana/largo*1000)/10});
+ }
+ return out.sort((a,b)=>b.gana-a.gana).slice(0,CUESTA_MAX).sort((a,b)=>a.desde-b.desde);
+}
+// El sitio del mapa a una distancia de la ruta, interpolando entre los puntos.
+function puntoEnPerfil(pts,samples,d){
+ let lo=0,hi=samples.length-1;
+ if(d<=samples[0].d)hi=lo=0;else if(d>=samples[hi].d)lo=hi;
+ else while(hi-lo>1){const m=(lo+hi)>>1;if(samples[m].d<=d)lo=m;else hi=m}
+ const a=pts[lo],b=pts[hi],t=hi>lo&&samples[hi].d>samples[lo].d?Math.max(0,Math.min(1,(d-samples[lo].d)/(samples[hi].d-samples[lo].d))):0;
+ return {lat:a[0]+t*(b[0]-a[0]),lon:a[1]+t*(b[1]-a[1]),h:alturaEnMuestras(samples,d),d};
+}
+// La lectura del dedo y el punto del mapa. Se queda donde sueltas.
+let cursorPerfilMarca=null,cursorPerfilD=null;
+function limpiaCursorPerfil(){
+ cursorPerfilD=null;
+ const l=$('elevLectura');if(l)l.style.display='none';
+ if(cursorPerfilMarca&&typeof map!=='undefined'&&map&&typeof map.removeLayer==='function'){try{map.removeLayer(cursorPerfilMarca)}catch(e){}}
+ cursorPerfilMarca=null;
+}
+function ponCursorPerfil(d,mueveMapa=true){
+ const plot=liveProfilePlot;
+ if(!plot||!plot.samples||plot.samples.length<2||mode==='create')return;
+ d=Math.max(0,Math.min(plot.total,d));
+ const p=puntoEnPerfil(plot.points,plot.samples,d),pend=pendienteEn(plot.samples,d);
+ cursorPerfilD=d;
+ const svg=$('elevationSvg'),l=$('elevLectura');
+ if(l&&svg){
+  l.style.display='block';
+  // Un SVG no tiene offsetLeft/offsetWidth: se mide contra el panel.
+  const rp=$('elevationPanel').getBoundingClientRect(),rs=svg.getBoundingClientRect();
+  const izq=rs.left-rp.left,arriba=rs.top-rp.top,ancho=rs.width||1,alto=rs.height||1;
+  const x=izq+plot.x(d)/800*ancho,y=arriba+plot.y(p.h)/120*alto;
+  const linea=$('elevLinea'),punto=$('elevPunto'),et=$('elevEtiqueta');
+  if(linea){linea.style.left=x+'px';linea.style.top=arriba+'px';linea.style.height=alto+'px'}
+  if(punto){punto.style.left=x+'px';punto.style.top=y+'px'}
+  if(et){
+   et.style.left=Math.max(52,Math.min(izq+ancho-52,x))+'px';et.style.top=Math.max(0,arriba-42)+'px';
+   const tipo=Math.abs(pend)<3?'llano':pend>0?'subida':'bajada';
+   et.innerHTML='<b>km '+(d/1000).toFixed(1).replace('.',',')+' · '+Math.round(p.h)+' m</b><span class="'+tipo+'">'+(tipo==='llano'?'llano':tipo+' '+Math.round(Math.abs(pend))+' %')+'</span>';
+  }
+ }
+ if(mueveMapa&&typeof map!=='undefined'&&map&&typeof L!=='undefined'&&L&&typeof L.circleMarker==='function'){
+  try{
+   if(!cursorPerfilMarca)cursorPerfilMarca=L.circleMarker([p.lat,p.lon],{radius:9,color:'#fff',weight:3,fillColor:'#1e7bf2',fillOpacity:1,interactive:false}).addTo(map);
+   else cursorPerfilMarca.setLatLng([p.lat,p.lon]);
+   // Estas mirando el mapa: que el GPS no lo recentre mientras tanto.
+   if(typeof followGps!=='undefined')followGps=false;
+   if(typeof manualMapUntil!=='undefined')manualMapUntil=Date.now()+20000;
+   map.panTo([p.lat,p.lon],{animate:false});
+  }catch(e){}
+ }
+}
+function pintaCuestas(samples){
+ const caja=$('elevationCuestas');if(!caja)return;
+ const lista=cuestasDe(samples);
+ const km=v=>(v/1000).toFixed(1).replace('.',',');
+ caja.innerHTML=lista.map(c=>'<button type="button" class="cuesta" data-d="'+c.desde+'"><i style="background:'+colorPendiente(c.pend)+'"></i><b>km '+km(c.desde)+' a '+km(c.hasta)+'</b><span>+'+c.gana+' m · '+String(c.pend).replace('.',',')+' %</span></button>').join('');
+}
 function updateElevation(){
  const panel=$('elevationPanel');
  if(!panel)return;
  const creating=mode==='create',visible=creating||routePoints.length>1;
  liveProfilePlot=null;
+ if(mode==='create')limpiaCursorPerfil();
  panel.classList.toggle('hidden',!visible);
  panel.classList.toggle('navigation-profile',!creating);
  const collapsed=creating?profileCollapsed:navProfileCollapsed;
@@ -852,6 +971,7 @@ function updateElevation(){
   $('elevationPath').setAttribute('d','');$('elevationFill').setAttribute('d','');
   $('elevationPend').innerHTML='';
   $('elevationEnd').style.display='none';
+  limpiaCursorPerfil();if($('elevationCuestas'))$('elevationCuestas').innerHTML='';
   const total=pts.reduce((sum,p,i)=>sum+(i?dist(pts[i-1],p):0),0);
   $('profileDistance').textContent=profileDistanceText(total,creating);$('profileGain').textContent='↑ —';$('profileLoss').textContent='↓ —';
   if(creating)pintaCreaResumen(total,0,0,false);
@@ -929,6 +1049,8 @@ function updateElevation(){
  $('profileHigh').textContent='Máx. '+Math.round(hMax)+' m';
  if(!creating){
   liveProfilePlot={points:pts,samples,x,y,total:travelled,end:coords.at(-1)};
+  pintaCuestas(samples);
+  if(cursorPerfilD!==null)ponCursorPerfil(cursorPerfilD,false);
   paintNavigationMetrics();$('elevationSlope').className='';
   return;
  }
@@ -1142,4 +1264,4 @@ if(typeof map!=='undefined')map.on('click',e=>{
  else notice((segment.manual?'Tramo manual en recta · ':'Punto añadido · ')+(drawPoints.reduce((v,p,i)=>i?v+metros(drawPoints[i-1],p):0,0)/1000).toFixed(2)+' km · Guardar GPX cuando quieras');
 });
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports)module.exports={adornaCifras,colorPendiente,tramosPendiente,mismaCalzada,rumboDeCalzada,cargaRotondas,esperaRotondas,ofreceRectaTrasFallo,rotondasPorLaDerecha,rotondasDelCreador,letraPunto,tiempoMIDE,esfuerzoAndando,pendienteBloque,rampaUltimoTramo,textoEsfuerzo,textoMetros,textoHoras,pintaCreaResumen,porQueNoHayCamino,planLocalMapa,respuestaMapaGps,solicitaMapaGps,pideMapaGps,interpolaMapaGps,muestrasAlturaGps,aplicaMapaGps,anadeTramoMapa,cierraEnElInicio,uneEnRectaMapa,planificaTramoMapa,planificaMapaGps,metros,expireNavigationMetrics,paintNavigationMetrics,navigationProfilePoints,profileDistanceText,loadProfileHeights,updateElevation,updateDraw};
+if(typeof module==='object'&&module&&module.exports)module.exports={alturaEnMuestras,pendienteEn,cuestasDe,puntoEnPerfil,adornaCifras,colorPendiente,tramosPendiente,mismaCalzada,rumboDeCalzada,cargaRotondas,esperaRotondas,ofreceRectaTrasFallo,rotondasPorLaDerecha,rotondasDelCreador,letraPunto,tiempoMIDE,esfuerzoAndando,pendienteBloque,rampaUltimoTramo,textoEsfuerzo,textoMetros,textoHoras,pintaCreaResumen,porQueNoHayCamino,planLocalMapa,respuestaMapaGps,solicitaMapaGps,pideMapaGps,interpolaMapaGps,muestrasAlturaGps,aplicaMapaGps,anadeTramoMapa,cierraEnElInicio,uneEnRectaMapa,planificaTramoMapa,planificaMapaGps,metros,expireNavigationMetrics,paintNavigationMetrics,navigationProfilePoints,profileDistanceText,loadProfileHeights,updateElevation,updateDraw};

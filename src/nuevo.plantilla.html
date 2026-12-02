@@ -650,6 +650,23 @@ body .info .ff b small{font-size:.45em;font-weight:600;color:#9fb8c6;margin-left
 #eye{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
 #eye small{font-size:8.5px;font-weight:700;line-height:1;letter-spacing:.02em}
 #masMandos.abierto{background:#16303f!important;border-color:var(--neon,#8bcbd9)!important}
+/* Perfil recorrible con el dedo y cuestas con su kilometro (2 dic 2026). */
+#elevationPanel{position:relative}
+#elevationPanel.navigation-profile #elevationSvg{touch-action:none;cursor:ew-resize}
+.elev-lectura{display:none;position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:5}
+.elev-lectura #elevLinea{position:absolute;width:2px;margin-left:-1px;background:#fff;opacity:.9}
+.elev-lectura #elevPunto{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#1e7bf2;border:2.5px solid #fff;box-shadow:0 0 8px #000a}
+.elev-lectura #elevEtiqueta{position:absolute;transform:translateX(-50%);background:#0a1520f2;border:1px solid #2a4357;border-radius:10px;padding:3px 9px;text-align:center;white-space:nowrap;line-height:1.2}
+.elev-lectura #elevEtiqueta b{display:block;font-size:12px;color:#fff}
+.elev-lectura #elevEtiqueta span{font-size:10.5px;font-weight:700}
+.elev-lectura #elevEtiqueta .subida{color:#ffb35c}.elev-lectura #elevEtiqueta .bajada{color:#74c8ff}.elev-lectura #elevEtiqueta .llano{color:#9fb8c6}
+.elevation-cuestas{display:none}
+#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-cuestas:not(:empty){display:flex;gap:6px;overflow-x:auto;margin-top:6px;scrollbar-width:none;touch-action:pan-x}
+.elevation-cuestas .cuesta{flex:none;display:grid;grid-template-columns:5px auto;gap:0 8px;align-items:center;text-align:left;background:#0f2231!important;border:1px solid #1d3345!important;border-radius:10px!important;padding:5px 9px;min-height:36px;color:#cfe3ee;font-size:11px}
+.elevation-cuestas .cuesta i{grid-row:span 2;width:4px;height:26px;border-radius:2px}
+.elevation-cuestas .cuesta b{font-size:11.5px;color:#fff}.elevation-cuestas .cuesta span{color:#9fb8c6;font-weight:600}
+#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty):has(.cuesta){height:204px}
+@media(max-height:650px){#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty):has(.cuesta){height:184px}}
 .actions .red{background:linear-gradient(180deg,#e2475d,#b52a3f);border-color:#ff6a7f;box-shadow:none}
 .actions .amber{border-color:#ffd089;box-shadow:none}
 .actions .blue{border-color:#5aa9ff}
@@ -871,6 +888,8 @@ body.creating-route:has(#creaFuente:not([hidden])){--crea-extra:98px}
  <div class="elevation-stats"><span id="profileDistance">0,00 km</span><span id="profileGain">↑ 0 m</span><span id="profileLoss">↓ 0 m</span></div>
  <svg id="elevationSvg" role="img" aria-label="Perfil de subidas y bajadas" viewBox="0 0 800 120" preserveAspectRatio="none"><path id="elevationFill" fill="#38bdf81c"/><path id="elevationPath" fill="none" stroke="#4de1ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><g id="elevationPend"></g><circle id="elevationEnd" r="5" fill="#a6f3ff" stroke="#0b1c29" stroke-width="2" cx="0" cy="99"/></svg>
  <div class="elevation-foot"><span id="profileLow">Altura pendiente</span><span id="profileHigh">—</span></div>
+ <div id="elevationCuestas" class="elevation-cuestas" aria-label="Cuestas de la ruta"></div>
+ <div id="elevLectura" class="elev-lectura" aria-live="polite"><div id="elevLinea"></div><div id="elevPunto"></div><div id="elevEtiqueta"></div></div>
  <div class="crea-resumen"><span id="creaTiempo">—</span><span id="creaEsfuerzo"></span></div>
  <a id="creaFuente" target="_blank" rel="noopener" hidden></a>
  <div class="crea-botones"><button type="button" id="creaGuardar" class="crea-guardar" disabled>&#10003; Guardar</button><button type="button" id="creaAbrir" class="crea-abrir hidden" disabled>&#10148; Abrir ruta</button></div>
