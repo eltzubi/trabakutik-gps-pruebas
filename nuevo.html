@@ -5661,6 +5661,11 @@ function decideCrucePorCalle(cruce,ramas,ruta){
   // recta que no era la nuestra». Si la mas recta es la otra, «sigue por la
   // izquierda», sin «recto».
   const recto=mia<=Math.abs(difRumbo(rumboDe(f),llega));
+  // UN CAMINO NO COMPITE CON LA CARRETERA (2 dic 2026, el autor, km 6,95 de
+  // «Grabacion»: «sigue recto por la izquierda» sobraba). Sigues por una
+  // carretera casi recta y la otra salida es solo un camino: no hay donde
+  // equivocarse.
+  if(mia<CRUCE_RECTO&&m.clase===1&&f.clase===0)return null;
   if(mia<CRUCE_RECTO||juntas)return {grados:Math.round(mia),lado,mantente:true,recto,porCalle:true};
   return {grados:Math.round(mia),lado,mantente:false,sigue:true,via:m.clase|0,porCalle:true};
  }

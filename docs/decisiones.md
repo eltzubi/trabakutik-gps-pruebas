@@ -2567,3 +2567,17 @@ que llega a la página por el estado y sale al final del texto de «✋ Avisos
 marcados». Con eso, una marca «faltó un aviso» dirá si el aviso no se decidió o si la
 voz calló. Tests: `tests/voz_reintento.py`, el arnés de `tests/fuera_ruta_igual.py` y
 `tests/navigation.test.cjs`.
+
+## 2 de diciembre de 2026 · una carretera no avisa de un camino que sale a su lado
+
+**Marca del autor** («Grabacion», km 6,95, «Sigue recto por la izquierda» sobraba; él: «es
+carretera principal»). Medido: la ruta sigue una carretera (clase 1) casi recta, a 13° de
+como llegas, y a la derecha sale un camino (clase 0). Las dos salidas quedaban a menos de
+`GEO_HORQUILLA` y se tomaba por horquilla. El nodo ya estaba marcado como «carretera con
+ramal menor», pero la comprobación de ese marcado se salta cuando el punto de la ruta ya
+es el más cercano al cruce (aquí, a 4 m).
+
+**Lo que se cambió** (`decideCrucePorCalle`): si tu rama es carretera, la otra es camino y
+el desvío tuyo es menor de `CRUCE_RECTO`, no se avisa. Misma idea que el km 6,37 de recyde
+(16 nov). **Medido sobre las 77 rutas:** 40 diferencias en 9.186 avisos, todas «sigue…» →
+callar; los cinco cruces revisados siguen bien y la marca queda resuelta.
