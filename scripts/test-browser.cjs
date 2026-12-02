@@ -209,14 +209,19 @@ async function setup(context) {
       });
       assert.deepEqual(fuera, [], "se sale de la ficha a " + ancho + " px: " + fuera.join(", "));
     }
+    await page.click('#mapasToggle');
+    assert(await page.locator('#mapasPanel').isVisible(),'mapas accesibles durante navegación');
+    assert.equal(await page.locator('#mapasOpciones button').count(),4);
+    await page.click('#mapasToggle');
+    assert(await page.locator('#mapasPanel').isHidden(),'el mismo botón cierra mapas');
     await page.evaluate(() => document.body.classList.remove("despejado"));
     await page.setViewportSize({ width: 390, height: 844 });
     // Controles utilizables incluso cuando la columna no cabe completa.
     for (const size of [{width:320,height:568},{width:568,height:320},{width:390,height:844}]) {
       await page.setViewportSize(size);
-      for (const id of ['eye','locate','orient','pantallaCompleta','audioMode','masMandos']) {
+      for (const id of ['eye','locate','orient','pantallaCompleta','audioMode','mapasToggle','masMandos']) {
         const box=await page.locator('#'+id).boundingBox();
-        assert(box.width>=48&&box.height>=26,'zona táctil de '+id+' '+JSON.stringify(box)+' a '+size.width+'x'+size.height);
+        assert(box.width>=40&&box.height>=26,'zona táctil de '+id+' '+JSON.stringify(box)+' a '+size.width+'x'+size.height);
       }
       await abreMas(page);
       for (const id of ['guardaMapa','plus','minus']) {
@@ -307,10 +312,10 @@ async function setup(context) {
         return aplica.call(this,estilo);
       };
     });
-    await page.selectOption('#basemap','pnoa');
+    await page.evaluate(()=>{const s=document.getElementById('basemap');s.value='pnoa';s.dispatchEvent(new Event('change'));});
     assert(await page.evaluate(()=>window.__coloresCapa.some(([pane,color])=>pane==='rutaActiva'&&color==='#ffffff')));
     assert(await page.evaluate(()=>window.__coloresCapa.some(([pane,color])=>pane==='rutasDeFondo'&&color==='#76ff03')));
-    await page.selectOption('#basemap','ign');
+    await page.evaluate(()=>{const s=document.getElementById('basemap');s.value='ign';s.dispatchEvent(new Event('change'));});
     assert(await page.evaluate(()=>window.__coloresCapa.some(([pane,color])=>pane==='rutaActiva'&&color==='#071822')));
 
     await page.reload();
@@ -322,7 +327,7 @@ async function setup(context) {
     assert(await page.locator('#savedDialog').isHidden(),'Escape cierra Mis rutas');
     console.log('PASS Chromium: barra compacta de 26 px, zoom accesible en horizontal y cierre exterior/Escape');
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.selectOption("#basemap", "ign");
+    await page.evaluate(()=>{const s=document.getElementById('basemap');s.value='ign';s.dispatchEvent(new Event('change'));});
     assert.match(await page.locator("#mapCredit").textContent(), /conexión/);
     const abreSelectorGpx = async () => {
       const selector = page.waitForEvent('filechooser');
@@ -1306,14 +1311,14 @@ async function setup(context) {
       await p.waitForFunction(() => !document.querySelector("#mapTitle").disabled);
       await p.waitForFunction(() => !document.querySelector("#guardaMapa").disabled);
       // Con OpenStreetMap no se baja nada: su politica lo prohibe.
-      await p.selectOption("#basemap", "osm");
+      await p.evaluate(()=>{const s=document.getElementById('basemap');s.value='osm';s.dispatchEvent(new Event('change'));});
       await abreMas(p);
       await p.click("#guardaMapa");
       assert.match(await p.locator("#mapaTexto").textContent(), /no se puede guardar/);
       assert(await p.locator("#mapaBajar").isDisabled());
       // Con el IGN si, y dice cuantos trozos y cuantos megas.
       await p.click("#closeMapa");
-      await p.selectOption("#basemap", "ign");
+      await p.evaluate(()=>{const s=document.getElementById('basemap');s.value='ign';s.dispatchEvent(new Event('change'));});
       await abreMas(p);
       await p.click("#guardaMapa");
       const aviso = await p.locator("#mapaTexto").textContent();

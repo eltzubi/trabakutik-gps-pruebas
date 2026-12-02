@@ -119,13 +119,13 @@ function pintaFondoRelieve(){
   $('relieveEstado').textContent=relieveFondo==='sat'?'PNOA / IGN · conexión necesaria':'Relieve IGN · conexión necesaria';
  }
 }
-$('relieveIgn').onclick=()=>{relieveFondo='ign';pintaFondoRelieve();pliegaRelieve(false)};
+$('relieveIgn').onclick=()=>{relieveFondo='ign';pintaFondoRelieve();pliegaRelieve(true)};
 $('relieveSat').onclick=()=>{relieveFondo='sat';pintaFondoRelieve();pliegaRelieve(false)};
 async function abreRelieve(){
  if(mode==='create'){ $('basemap').value=relieveBase;notice('Para editar el trazado utiliza un mapa 2D');return}
  if(relieveActivo)return;
  const token=++relieveGeneracion;relieveActivo=true;relieveBase=Object.keys(baseMaps).find(k=>baseMaps[k]===currentBase)||'ign';
- pliegaRelieve(false);$('relieveMandos').classList.remove('error-relieve');$('relieveToggle').title='Ajustes de relieve';$('relieveMandos').hidden=false;$('relieveEstado').textContent='Cargando relieve…';
+ pliegaRelieve(true);$('relieveMandos').classList.remove('error-relieve');$('relieveToggle').title='Ajustes de relieve';$('relieveMandos').hidden=false;$('relieveEstado').textContent='Cargando relieve…';
  try{
  await cargaRelieve();if(token!==relieveGeneracion)return;
  if(!window.maplibregl)throw new Error('MapLibre no disponible');
@@ -141,10 +141,27 @@ async function abreRelieve(){
  }catch(e){if(token!==relieveGeneracion)return;cierraRelieve();changeBase(relieveBase);notice('No se pudo abrir el relieve 3D · mapa normal disponible')}
 }
 $('basemap').onchange=e=>{if(e.target.value==='3d'){void abreRelieve()}else{cierraRelieve();changeBase(e.target.value)}};
+function pintaMapas(){
+ const clave=$('basemap').value;
+ for(const boton of $('mapasOpciones').querySelectorAll('button[data-mapa]'))boton.setAttribute('aria-pressed',String(boton.dataset.mapa===clave));
+}
+function abreMapas(abierto){
+ $('mapasPanel').hidden=!abierto;$('mapasToggle').setAttribute('aria-expanded',String(abierto));
+ if(abierto){if(!$('masPanel').hidden)muestraMas(false);pintaMapas()}
+}
+$('mapasToggle').onclick=()=>abreMapas($('mapasPanel').hidden);
+for(const boton of $('mapasOpciones').querySelectorAll('button[data-mapa]'))boton.onclick=()=>{
+ $('basemap').value=boton.dataset.mapa;$('basemap').dispatchEvent(new Event('change'));pintaMapas();
+};
+map.on('fondoCambiado',pintaMapas);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mapasPanel').hidden){abreMapas(false);$('mapasToggle').focus()}});
+pintaMapas();
+
 $('relievePitch').oninput=e=>{const p=Number(e.target.value);$('relieveGrados').value=p+'°';if(relieve)relieve.setPitch(p)};
 map.on('fondoCambiado',()=>{if(relieveActivo)cierraRelieve()});
 if(window.ResizeObserver)new ResizeObserver(()=>{if(relieve)relieve.resize()}).observe($('relieveMapa'));
 function muestraMas(abierto){
+ if(abierto)abreMapas(false);
  const p=$('masPanel'),b=$('masMandos');if(!p||!b)return;
  p.hidden=!abierto;b.setAttribute('aria-expanded',String(abierto));b.classList.toggle('abierto',abierto);
  if(abierto)colocaMasPanel();
