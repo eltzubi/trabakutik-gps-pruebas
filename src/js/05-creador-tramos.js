@@ -956,6 +956,8 @@ function updateElevation(){
  panel.classList.toggle('hidden',!visible);
  panel.classList.toggle('navigation-profile',!creating);
  const collapsed=creating?profileCollapsed:navProfileCollapsed;
+ // Plegado el perfil, ni cursor ni punto en el mapa: quedarian sueltos.
+ if(collapsed)limpiaCursorPerfil();
  panel.classList.toggle('collapsed',collapsed);
  $('elevationTitle').textContent=creating&&collapsed?'RESUMEN DE RUTA':'PERFIL DE ALTURA';
  const toggle=$('toggleProfile');

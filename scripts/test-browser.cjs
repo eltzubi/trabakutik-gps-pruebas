@@ -1129,6 +1129,10 @@ async function setup(context) {
         await pd.locator('.cuesta').first().click();
         assert.notEqual(await pd.locator('#elevPunto').evaluate(e => e.style.left), antes, 'una ficha lleva el cursor a su cuesta');
       }
+      await pd.click('#toggleProfile');
+      assert(!(await pd.locator('#elevEtiqueta').isVisible()), 'plegado el perfil, la lectura desaparece');
+      await pd.click('#toggleProfile');
+      assert(!(await pd.locator('#elevEtiqueta').isVisible()), 'y al desplegar no reaparece sola en un sitio viejo');
       assert.deepEqual(erroresDedo, [], 'errores de la pagina');
       await ctxDedo.close();
       console.log('PASS Chromium: el perfil se recorre con el dedo y las cuestas salen con su kilómetro');
