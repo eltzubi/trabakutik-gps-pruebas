@@ -2591,3 +2591,18 @@ si no se podían bajar los datos de la zona y no había copia guardada, la ruta 
 solo con las curvas del trazado -ni rotondas ni cruces- **sin decir nada** (solo un aviso
 en la consola). Ahora sale el aviso «Sin datos de cruces: solo se avisará de curvas, no de
 rotondas ni de cruces». No está confirmado que fuera esta la causa en su móvil.
+
+## 2 de diciembre de 2026 · una rotonda sin salidas conocidas se avisa desde 25° (km 12,9 de «Grabacion»)
+
+**Marca del autor:** la rotonda del km 12,9 no salía en «Giros» ni sonaba. Causa medida, no
+supuesta: la app guarda la ruta simplificada a 1 m (538 puntos de 1.341) y con esa copia el
+giro neto de la rotonda pasa de 35,0° a 34,9°. Justo por debajo de `ROT_RECTO` (35°), una
+rotonda sin salida conocida (`salida` 0) se daba por «recta» y se descartaba. Con esa copia
+salían 19 avisos y 2 rotondas, exactamente lo que enseñó su móvil (con la ruta entera salen 3).
+Por eso «hasta ayer sonaba»: depende de cómo estuviera guardada la ruta.
+
+**Lo que se cambió:** nueva constante `ROT_SIN_SALIDA=25`. Sin salida conocida, solo se calla
+la rotonda si el giro es menor de 25°; `ROT_RECTO` sigue mandando en el texto («recto, salida
+N»). Medido sobre las 77 rutas: la foto de avisos no cambia (ninguna rotonda más ni menos).
+Con ruta simplificada a 1, 2, 3 y 5 m la rotonda del km 12,9 sale en todas. Test:
+`tests/navigation.test.cjs` («una rotonda a la que se sale con 30° de giro…»), que falla con 35.

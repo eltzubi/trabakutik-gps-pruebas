@@ -1262,6 +1262,25 @@ test('Un bailoteo del GPS de 2 m en una recta no es una herradura',()=>{
  const h=detector().detectCrudo(tortuga([[150,0],[34,-180],[120,0]]));
  assert(h.some(t=>t.direction==='vuelta'),'la herradura de verdad sigue');
 });
+// UNA ROTONDA CON UN GIRO DE 30° SE AVISA (2 dic 2026). El autor perdió la del
+// km 12,9 de «Grabacion»: el giro neto era 35,0° con la ruta entera y 34,9° con
+// la copia simplificada a 1 m que guarda la app, y justo por debajo de 35° una
+// rotonda sin salidas conocidas se daba por «recta» y no se decía nada. La
+// rotonda se había recorrido 218° alrededor del centro: no es pasar de largo.
+test('una rotonda a la que se sale con 30° de giro se avisa, y recto sigue sin avisar',()=>{
+ const anillo=(desde,hasta)=>{const o=[];for(let t=desde;t<=hasta;t+=15)o.push(point(15*Math.cos(t*Math.PI/180),15*Math.sin(t*Math.PI/180)));return o};
+ const recta=(x0,y0,x1,y1)=>{const o=[];for(let k=0;k<=9;k++)o.push(point(x0+(x1-x0)*k/9,y0+(y1-y0)*k/9));return o};
+ const rotonda=[[...point(0,0),15]];
+ const cruces=[[...point(0,-15),[[180],[90,270]]],[...point(0,15),[[0],[270,90]]],[...point(15,0),[[90],[0,180]]]];
+ const c=detector();c.rotondasOsm=rotonda;
+ const sale=(grados)=>{const a=(90-grados)*Math.PI/180;return [...recta(0,-80,0,-16),...anillo(-90,90-grados),...recta(16*Math.cos(a),16*Math.sin(a),80*Math.cos(a),80*Math.sin(a))]};
+ for(const g of [30,34.9,35,45]){
+  const d=c.detectCrudo(sale(g),cruces);
+  assert.equal(d.length,1,'salida con '+g+'°: un aviso, hay '+d.length);
+  assert.equal(d[0].rotonda,true);
+ }
+ assert.equal(c.detectCrudo(sale(10),cruces).length,0,'con 10° es casi recto: no se dice nada');
+});
 // UNA ROTONDA ES UN CRUCE, NO DOS. El autor la cruzo recto y oyo «gira a la
 // derecha». Rotonda de 15 m de radio en el origen, recorrida en sentido
 // contrario a las agujas del reloj; la entrada al sur, salidas al norte y al

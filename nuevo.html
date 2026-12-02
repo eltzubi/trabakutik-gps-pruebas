@@ -6643,7 +6643,7 @@ function resuelveRotondas(pts){
  // «la cruzo» de «paso a su lado» es el ANGULO QUE DAS ALREDEDOR DEL CENTRO:
  // las 9 buenas barren de 53 a 151 grados, y las que pasan de largo, de 0 a
  // 27. Asi que las dos cosas: meterse a radio+8 y barrer 45 grados.
- const ROT_MARGEN=10,ROT_DENTRO=8,ROT_BARRIDO=45,ROT_VENTANA=14,ROT_BRAZO=30,ROT_RECTO=35,ROT_VUELTA=150;
+ const ROT_MARGEN=10,ROT_DENTRO=8,ROT_BARRIDO=45,ROT_VENTANA=14,ROT_BRAZO=30,ROT_RECTO=35,ROT_SIN_SALIDA=25,ROT_VUELTA=150;
  const cum=routeCumulative,n=pts.length,total=cum[n-1];
  const enMetro=m=>{
   let k=1;while(k<n-1&&cum[k]<m)k++;
@@ -6712,7 +6712,12 @@ function resuelveRotondas(pts){
    const rIn=bearingBetween(c,aLejos(mIn,-1)),rOut=bearingBetween(c,aLejos(mOut,1));
    const salida=salidaDeRotonda(rot,rIn,rOut);
    const recto=Math.abs(neto)<ROT_RECTO;
-   if(recto&&!salida)continue;
+   // SIN SALIDA CONOCIDA SOLO SE CALLA SI VAS CASI RECTO (2 dic 2026). Con
+   // ROT_RECTO a secas, el km 12,9 de «Grabacion» (35,0° con la ruta entera,
+   // 34,9° con la simplificada a 1 m que guarda la app) desaparecia de la
+   // lista por una decima de grado. ROT_RECTO sigue mandando en el texto
+   // («recto, salida N»); lo que se calla es lo que no llega a ROT_SIN_SALIDA.
+   if(!salida&&Math.abs(neto)<ROT_SIN_SALIDA)continue;
    let i=1;while(i+1<n&&cum[i+1]<=mIn)i++;
    const lado=neto<0?'izquierda':'derecha',vuelta=!salida&&Math.abs(neto)>=ROT_VUELTA;
    const aviso={i,point:pts[i],along:cum[i],direction:vuelta?'vuelta':lado,hacia:lado,
