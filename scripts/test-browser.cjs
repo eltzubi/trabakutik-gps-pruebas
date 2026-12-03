@@ -1525,6 +1525,127 @@ async function setup(context) {
       console.log('PASS Chromium: a un iPhone se le dice lo que puede hacer, no que se baje un APK');
     }
 
+    // EL RELIEVE 3D: se prueba la logica de apertura, sincronia y cierre, no
+    // si unpkg.com o el IGN estan arriba hoy. MapLibre se sustituye por una
+    // replica minima de su API -igual que el resto de la bateria evita que
+    // la disponibilidad de los servicios de mapas decida una prueba de
+    // interfaz-, asi que aqui no viaja ni una tesela real.
+    {
+      const ctx3d = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      await setup(ctx3d);
+      const maplibreStub = `
+        function MapaFalso(opts){
+          this._opts=opts;this._layers={};this._sources=opts.style.sources||{};
+          this._handlers={};this._pitch=opts.pitch||0;
+          this._center={lng:opts.center[0],lat:opts.center[1]};
+          this._zoom=opts.zoom;this._bearing=opts.bearing||0;
+          for(const l of (opts.style.layers||[]))this._layers[l.id]=l;
+          const self=this;
+          setTimeout(()=>{(self._handlers.load||[]).forEach(h=>h.cb())},0);
+        }
+        MapaFalso.prototype.on=function(ev,a,b){
+          const h=b?{layer:a,cb:b}:{cb:a};
+          (this._handlers[ev]=this._handlers[ev]||[]).push(h);
+        };
+        MapaFalso.prototype.isStyleLoaded=()=>true;
+        MapaFalso.prototype.getSource=function(id){
+          const fuente=this._sources[id];
+          return {setData(d){fuente.data=d}};
+        };
+        MapaFalso.prototype.getLayer=function(id){return this._layers[id]};
+        MapaFalso.prototype.setLayoutProperty=function(id,k,v){
+          const l=this._layers[id]=this._layers[id]||{};
+          (l.layout=l.layout||{})[k]=v;
+        };
+        MapaFalso.prototype.setPaintProperty=function(){};
+        MapaFalso.prototype.getCenter=function(){return this._center};
+        MapaFalso.prototype.getZoom=function(){return this._zoom};
+        MapaFalso.prototype.getBearing=function(){return this._bearing};
+        MapaFalso.prototype.getPitch=function(){return this._pitch};
+        MapaFalso.prototype.setPitch=function(p){
+          this._pitch=p;(this._handlers.pitch||[]).forEach(h=>h.cb());
+        };
+        MapaFalso.prototype.isMoving=()=>false;
+        MapaFalso.prototype.jumpTo=function(o){
+          if(o.center)this._center={lng:o.center[0],lat:o.center[1]};
+          if(o.zoom!=null)this._zoom=o.zoom;
+          if(o.bearing!=null)this._bearing=o.bearing;
+        };
+        MapaFalso.prototype.remove=function(){this._removed=true};
+        MapaFalso.prototype.resize=function(){};
+        window.maplibregl={Map:MapaFalso};
+      `;
+      await ctx3d.route('https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js', route =>
+        route.fulfill({ contentType: 'text/javascript', body: maplibreStub }));
+      await ctx3d.route('https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css', route =>
+        route.fulfill({ contentType: 'text/css', body: '' }));
+      const p3d = await ctx3d.newPage(), fallos3d = [];
+      p3d.on('pageerror', e => fallos3d.push(e.message));
+      const conAlturas3d = Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'data/alturas.json')))).at(-1);
+      await p3d.goto(base + 'nuevo.html?ruta=' + conAlturas3d);
+      await p3d.waitForSelector('.leaflet-container');
+
+      // Mientras se crea una ruta, el 3D no puede sustituir el mapa 2D: se
+      // queda cerrado y lo dice por el aviso, no en silencio.
+      await p3d.click('#crearDesdeRuta');
+      await p3d.click('#mapasToggle');
+      await p3d.waitForSelector('#mapasPanel:not([hidden])');
+      await p3d.click('button[data-mapa="3d"]');
+      await p3d.waitForTimeout(300);
+      assert(await p3d.evaluate(() => document.getElementById('relieveMapa').hidden),
+        'el 3D no se abre mientras se esta creando una ruta');
+      assert.match(await p3d.locator('#status').textContent(), /mapa 2D/,
+        'y lo dice en vez de quedarse callado');
+
+      // Fuera del creador: abre sobre la ruta activa, en IGN y a 60°.
+      await p3d.goto(base + 'nuevo.html?ruta=' + conAlturas3d);
+      await p3d.waitForSelector('.leaflet-container');
+      await p3d.click('#mapasToggle');
+      await p3d.waitForSelector('#mapasPanel:not([hidden])');
+      await p3d.click('button[data-mapa="3d"]');
+      await p3d.waitForFunction(() => !document.getElementById('relieveMapa').hidden);
+      assert.equal(await p3d.getAttribute('#relieveIgn', 'aria-pressed'), 'true', 'el relieve abre en IGN');
+      assert.equal(await p3d.locator('#relieveGrados').textContent(), '60°', 'inclinación inicial de 60°');
+
+      // La inclinación se lee en el mando.
+      await p3d.evaluate(() => {
+        const i = document.getElementById('relievePitch');
+        i.value = '30'; i.dispatchEvent(new Event('input'));
+      });
+      assert.equal(await p3d.locator('#relieveGrados').textContent(), '30°', 'la inclinación se actualiza');
+
+      // Cambiar de fondo dentro del relieve, a satélite.
+      await p3d.click('#relieveSat');
+      assert.equal(await p3d.getAttribute('#relieveSat', 'aria-pressed'), 'true');
+      assert.match(await p3d.locator('#relieveEstado').textContent(), /PNOA/);
+
+      // Volver a un mapa 2D lo cierra del todo, sin dejarlo a medias.
+      await p3d.click('button[data-mapa="ign"]');
+      await p3d.waitForFunction(() => document.getElementById('relieveMapa').hidden);
+      assert.equal(await p3d.getAttribute('button[data-mapa="3d"]', 'aria-pressed'), 'false');
+      assert.equal(await p3d.getAttribute('button[data-mapa="ign"]', 'aria-pressed'), 'true');
+
+      // Reabrirlo recuerda el satélite y los 30° de antes, igual que el resto
+      // de la aplicación recuerda el mapa base elegido: no es un reinicio.
+      await p3d.click('button[data-mapa="3d"]');
+      await p3d.waitForFunction(() => !document.getElementById('relieveMapa').hidden);
+      assert.equal(await p3d.getAttribute('#relieveSat', 'aria-pressed'), 'true',
+        'al reabrir, recuerda que estaba en satélite');
+      assert.equal(await p3d.locator('#relieveGrados').textContent(), '30°',
+        'y la inclinación elegida antes');
+
+      // Sin desbordamiento con el relieve abierto, en los anchos de siempre.
+      for (const width of [320, 390, 768, 1280]) {
+        await p3d.setViewportSize({ width, height: 844 });
+        assert(await p3d.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+          'el relieve 3D desborda a ' + width + ' px');
+      }
+
+      assert.deepEqual(fallos3d, [], 'errores JS con el relieve 3D');
+      await ctx3d.close();
+      console.log('PASS Chromium: el relieve 3D no sustituye el mapa al crear una ruta, abre en IGN a 60°, cambia de inclinación y de fondo, y al reabrir recuerda la elección anterior');
+    }
+
   } finally {
     if (browser) await browser.close();
     await new Promise((r) => server.close(r));
