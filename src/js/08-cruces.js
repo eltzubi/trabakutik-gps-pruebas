@@ -720,7 +720,27 @@ function decideCrucePorCalle(cruce,ramas,ruta){
   }
  }
  const a=eligePorForma(ramas,ruta.antes,ruta.a25);if(!a)return undefined;
- const m=eligePorForma(ramas.filter(x=>x!==a),ruta.despues,ruta.d25);if(!m)return undefined;
+ const salidas=ramas.filter(x=>x!==a);
+ let m=eligePorForma(salidas,ruta.despues,ruta.d25);
+ // Si el GPX se desplaza unos metros, dos carreteras casi paralelas pueden
+ // perder el margen de 6 m aunque la llegada identifique su rama sin dudas.
+ // Solo recuperamos esa salida si compensar el desplazamiento de la entrada
+ // confirma la misma rama que ya era la mas cercana, y compite con otra
+ // carretera legal hacia delante. No se rebaja el margen general.
+ if(!m&&ruta.a25&&ruta.d25&&a.clase===1&&!a.prohibida&&dist(a.lejos,ruta.a25)<=6){
+  const corregido=[ruta.d25[0]+a.lejos[0]-ruta.a25[0],ruta.d25[1]+a.lejos[1]-ruta.a25[1]];
+  const candidata=eligePorForma(salidas,ruta.despues,corregido);
+  const llegada=bearingBetween(a.lejos,nodo);
+  const ordenadas=salidas.slice().sort((x,y)=>dist(x.lejos,ruta.d25)-dist(y.lejos,ruta.d25));
+  if(candidata&&candidata===ordenadas[0]&&candidata.clase===1&&!candidata.prohibida&&
+     dist(candidata.lejos,ruta.d25)<=GEO_PEGADA&&dist(candidata.lejos,corregido)<=6&&
+     Math.abs(difRumbo(rumboDe(candidata),llegada))<CRUCE_RECTO&&
+     salidas.some(x=>x!==candidata&&x.clase===1&&otraValida(x)&&
+      Math.abs(difRumbo(rumboDe(x),llegada))<60&&
+      Math.abs(difRumbo(rumboDe(x),rumboDe(candidata)))>=12&&
+      Math.abs(difRumbo(rumboDe(x),rumboDe(candidata)))<GEO_HORQUILLA))m=candidata;
+ }
+ if(!m)return undefined;
  // El rumbo con el que LLEGAS, de la ruta 60 m antes del cruce, no de la rama
  // a 25 m: si la carretera ya viene torciendo, a 25 m parece que sigue recta.
  const desde=ruta.desde||ruta.antes[0],hasta=ruta.hasta||ruta.despues[ruta.despues.length-1];
@@ -1110,6 +1130,8 @@ function computeJunctions(){
  const limpia=l=>juntaAvisosDelMismoSitio(juntaAvisosPegados(l.filter(j=>!j.entradaLateral)));
  junctions=limpia(ida);routeCumulative=cum;
  junctionsReves=vuelta?limpia(vuelta):null;
+ // Con la ruta general y esperando al fino no se avisa de nada (ver rutaFinaPendiente en 03-rutas.js).
+ if(typeof esperandoRutaFina==='function'&&esperandoRutaFina()){junctions=[];junctionsReves=null}
  junctionWarned.clear();junctionZoomOnce.clear();
  if(typeof updateDirectionArrows==='function')updateDirectionArrows();
  if(typeof pintaGirosRuta==='function')pintaGirosRuta();
@@ -1477,6 +1499,19 @@ function calculaCrucesDe(){
    ruta.a25=enRuta(-25);ruta.d25=enRuta(25);
    ruta.desde=enRuta(-GIRO_CALLE_M);ruta.hasta=enRuta(GIRO_CALLE_M);ruta.llegada=enRuta(-FRENTE_M);
    let d=nodoEnRuta?decideCruce(elCruce,b,giro.antes,giro.despues,ruta):null;
+   // UN LADO QUE CONTRADICE EL GIRO REAL DE LA RUTA EN EL NODO NO SE DICE (3 dic
+   // 2026, marca del autor km 2,24 de Axmakur-Andikoa). El cruce se encuentra a
+   // 25 m y el primer punto que lo ve puede estar 9 m antes del nodo: con 12 m
+   // de ventana solo se ven 3 m de salida, la ruta parece seguir recta hacia
+   // otra calle y se decia «izquierda 27°» al principio de una herradura a la
+   // DERECHA de 135°. Si en el punto de la ruta mas cercano al nodo la ruta gira
+   // claro (60° en 30 m) hacia el lado contrario, esas ramas no explican este
+   // giro: se decide por la forma del trazado, como sin ramas.
+   if(d&&!d.sinRamas&&!d.mantente&&iN!==i){
+    const mN=Math.min(routeCumulative[iN],routeCumulative[pts.length-1]-routeCumulative[iN]);
+    const gw=mN>=6?geometriaEn(iN,Math.min(30,mN)):null;
+    if(gw&&gw.angle>=60&&d.grados<130&&(gw.cross>0?'izquierda':'derecha')!==d.lado)d={sinRamas:true};
+   }
    if(d&&!d.sinRamas&&!d.curva)ramales=ramalesParaConfirmar(elCruce,ruta);
    // EL LADO DE UN CRUCE, MEDIDO EN EL CRUCE (17 nov 2026). Si hay que avisar
    // lo decide lo de siempre; el LADO se comprueba mirando la ruta en su punto

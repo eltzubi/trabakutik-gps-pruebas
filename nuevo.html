@@ -259,7 +259,7 @@ body.con-panel #elevationPanel{display:none!important}
 #tripPerfilMarcas .tm-meta{position:absolute;right:0;top:0;bottom:12px;border-left:2px solid #8be35a}
 #tripPerfilMarcas .tm-km{position:absolute;bottom:0;transform:translateX(-50%);white-space:nowrap;text-shadow:0 0 3px #071016,0 0 3px #071016}
 #tripPerfilMarcas .tm-km.meta{transform:none;right:0;left:auto!important;color:#8be35a;font-weight:800}
-#tripPerfilMarcas .tm-faltan{position:absolute;top:-2px;transform:translateX(-50%);padding:2px 7px;border-radius:9px;background:#0f1a20e6;border:1px solid #1e7bf2;color:#fff;font-weight:800;white-space:nowrap}
+#tripPerfilMarcas .tm-faltan{position:absolute;top:-2px;left:clamp(78px,var(--avance-perfil),calc(100% - 78px));transform:translateX(-50%);padding:3px 8px;border-radius:9px;background:#0f1a20;border:1px solid #65aaff;color:#fff;font-size:16px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 #tripBox .trip-botones{display:flex;gap:6px}
 #tripBox .trip-botones > button{flex:1 1 0}
 #tripBox .trip-botones > .trip-bloquea{flex:0 0 48px;font-size:17px;padding:6px 0}
@@ -278,7 +278,7 @@ body.con-panel #elevationPanel{display:none!important}
 body:not(.despejado) #tripBox .trip-proxy{display:none!important}
 body:not(.despejado) #tripBox .trip-botones{grid-template-columns:1fr}
 @media (max-width:359px){#tripBox .trip-g{font-size:18px}#tripBox .trip-g .sube,#tripBox .trip-g .baja{font-size:12px}#tripBox h3{font-size:9px;letter-spacing:.06em}#tripBox .trip-p{font-size:11px}}
-@media (max-height:650px){#tripPerfil{height:34px}#tripBox .trip-nombre{display:none}}
+@media (max-height:650px){#tripPerfil{height:34px}#tripPerfilMarcas .tm-faltan{padding-block:2px}#tripBox .trip-nombre{display:none}}
 #routeProgress b{display:inline;font-size:11px;color:#8ef0ff;font-weight:800;white-space:nowrap;overflow:visible;margin:0}
 .reverse-warn{display:block;margin-top:5px;padding:3px 7px;border-radius:7px;background:#4a2f07e6;border:1px solid #c98a2b;color:#ffd99a;font-size:10px;font-weight:700;letter-spacing:.03em;line-height:1.25}
 .reverse-warn.breve{display:inline-block;padding:1px 6px;background:transparent;border-color:#c98a2b80;font-size:9px}
@@ -734,7 +734,6 @@ body.creating-route #elevationPanel{background:var(--caja);border:1px solid var(
 #tripBox .trip-nombre.con-ficha::after{content:' ↗';color:var(--neon)}
 #audioMode[data-modo="voz"]{border-color:var(--verde)!important;color:var(--verde)!important}
 #tripPerfilLinea{stroke:var(--neon)}
-#tripPerfilArea,#tripPerfilHecho{fill:var(--neon)}
 /* LA BRUJULA, GRANDE (16 nov 2026). El autor: «arriba prefiero una brujula
    mas grande indicando la flecha, y menos grados». La rosa pasa de 22 a 40 px
    con la aguja naranja y mas larga, y los grados al lado.
@@ -1648,9 +1647,23 @@ async function fetchRouteJson(url,options={}){
  }finally{clearTimeout(timer)}
 }
 let selectedRouteRequest=0;
+// HASTA QUE LLEGA EL TRAZADO FINO, NO SE AVISA DE GIROS (3 dic 2026, el autor: «cuando cambio de ruta
+// falla todo, empieza a avisar mal, y luego, segun me voy haciendo con la ruta, mejora»). Al elegir
+// una ruta se usa primero la GENERAL (simplificada a 10 m, 37 m entre puntos, sin los cruces de OSM) y
+// el fino se baja despues; mientras tanto -y si no hay cobertura, hasta 15 s- los giros salian de una
+// linea que no es la buena y se mandaban tambien al servicio de Android. «rutaFinaPendiente» guarda el
+// numero de peticion; vale solo si sigue siendo la ultima y hay ruta elegida (abrir una guardada o
+// crear una la invalida sola). Si el fino no llega, se vuelve a avisar con la general, como antes.
+let rutaFinaPendiente=0;
+function esperandoRutaFina(){return rutaFinaPendiente>0&&rutaFinaPendiente===selectedRouteRequest&&chosen>=0}
+function liberaRutaFina(i,request){
+ if(rutaFinaPendiente!==request||chosen!==i||selectedRouteRequest!==request)return;
+ rutaFinaPendiente=0;
+ try{computeJunctions()}catch(e){console.warn('Giros de la ruta general no calculados',e)}
+}
 async function loadDetailedSelected(i,request){
  const slug=tracks[i]?.href?.replace(/\.html$/,'');
- if(!slug||!/^[a-z0-9_-]+$/i.test(slug))return;
+ if(!slug||!/^[a-z0-9_-]+$/i.test(slug)){liberaRutaFina(i,request);return}
  try{
   // El mapa general tiene una simplificación de 10 m; cada ficha conserva 1 m.
   const url='https://raw.githubusercontent.com/eltzubi/Rutas-Mallabia/main/data/'+slug+'.json';
@@ -1684,21 +1697,25 @@ async function loadDetailedSelected(i,request){
    // Se vacia la lista antes de mandar los puntos para que el servicio no
    // se quede ni un instante con los giros viejos sobre la linea nueva;
    // computeJunctions le manda enseguida los buenos.
+   if(rutaFinaPendiente===request)rutaFinaPendiente=0;   // llego el fino: ya se puede avisar
    junctions=[];junctionsReves=null;
    try{syncNativeRoute()}catch(e){console.warn('Ruta fina no enviada',e)}
    computeJunctions();
    updateElevation();
    aplicaCruces();   // y los cruces de OSM sobre la linea fina, que es la buena
   }
+  liberaRutaFina(i,request);   // con mas de 12.000 puntos el fino no se usa: se avisa con la general
   notice(guiaIniciada()?'Ruta Garmin con detalle · grabando y avisando de los giros':'Ruta Garmin cargada · pulsa Empezar');
  }catch(e){
   if(chosen===i&&selectedRouteRequest===request)notice('Ruta cargada · detalle original no disponible, usando trazado general');
+  liberaRutaFina(i,request);
   console.warn('No se pudo cargar el trazado detallado',e);
  }
 }
 function selectRoute(i){
  hitosDeAviso=[];
  const request=++selectedRouteRequest;
+ rutaFinaPendiente=request;
  activeSavedId=null;$('clearActiveRoute').classList.remove('hidden');
  resetOffRoute(guiaIniciada()&&routePoints.length>1);resetJunctionView();junctionWarned.clear();junctionZoom=null;
  if(savedLine){map.removeLayer(savedLine);savedLine=null}
@@ -4802,8 +4819,8 @@ function pintaMarcasFalta(P,pos){
  let html='<i class="tm-meta"></i><span class="tm-km meta">meta</span>';
  for(let f=paso;f<queda-paso*0.25;f+=paso)html+='<i class="tm-raya" style="left:'+pct(f)+'"></i><span class="tm-km" style="left:'+pct(f)+'">'+textoFalta(f)+'</span>';
  // «faltan …» sobre tu punto, sin salirse por los lados.
- const x=Math.min(86,Math.max(14,100*(1-queda/P.T)));
- html+='<span class="tm-faltan" style="left:'+x.toFixed(2)+'%">faltan '+textoFalta(queda)+'</span>';
+ const x=Math.min(100,Math.max(0,100*(1-queda/P.T)));
+ html+='<span class="tm-faltan" style="--avance-perfil:'+x.toFixed(2)+'%">faltan '+textoFalta(queda)+'</span>';
  if(caja.innerHTML!==html)caja.innerHTML=html;
 }
 // «1:42» (horas:minutos) o «42 min» si no llega a la hora; «—» sin dato.
@@ -5776,7 +5793,27 @@ function decideCrucePorCalle(cruce,ramas,ruta){
   }
  }
  const a=eligePorForma(ramas,ruta.antes,ruta.a25);if(!a)return undefined;
- const m=eligePorForma(ramas.filter(x=>x!==a),ruta.despues,ruta.d25);if(!m)return undefined;
+ const salidas=ramas.filter(x=>x!==a);
+ let m=eligePorForma(salidas,ruta.despues,ruta.d25);
+ // Si el GPX se desplaza unos metros, dos carreteras casi paralelas pueden
+ // perder el margen de 6 m aunque la llegada identifique su rama sin dudas.
+ // Solo recuperamos esa salida si compensar el desplazamiento de la entrada
+ // confirma la misma rama que ya era la mas cercana, y compite con otra
+ // carretera legal hacia delante. No se rebaja el margen general.
+ if(!m&&ruta.a25&&ruta.d25&&a.clase===1&&!a.prohibida&&dist(a.lejos,ruta.a25)<=6){
+  const corregido=[ruta.d25[0]+a.lejos[0]-ruta.a25[0],ruta.d25[1]+a.lejos[1]-ruta.a25[1]];
+  const candidata=eligePorForma(salidas,ruta.despues,corregido);
+  const llegada=bearingBetween(a.lejos,nodo);
+  const ordenadas=salidas.slice().sort((x,y)=>dist(x.lejos,ruta.d25)-dist(y.lejos,ruta.d25));
+  if(candidata&&candidata===ordenadas[0]&&candidata.clase===1&&!candidata.prohibida&&
+     dist(candidata.lejos,ruta.d25)<=GEO_PEGADA&&dist(candidata.lejos,corregido)<=6&&
+     Math.abs(difRumbo(rumboDe(candidata),llegada))<CRUCE_RECTO&&
+     salidas.some(x=>x!==candidata&&x.clase===1&&otraValida(x)&&
+      Math.abs(difRumbo(rumboDe(x),llegada))<60&&
+      Math.abs(difRumbo(rumboDe(x),rumboDe(candidata)))>=12&&
+      Math.abs(difRumbo(rumboDe(x),rumboDe(candidata)))<GEO_HORQUILLA))m=candidata;
+ }
+ if(!m)return undefined;
  // El rumbo con el que LLEGAS, de la ruta 60 m antes del cruce, no de la rama
  // a 25 m: si la carretera ya viene torciendo, a 25 m parece que sigue recta.
  const desde=ruta.desde||ruta.antes[0],hasta=ruta.hasta||ruta.despues[ruta.despues.length-1];
@@ -6166,6 +6203,8 @@ function computeJunctions(){
  const limpia=l=>juntaAvisosDelMismoSitio(juntaAvisosPegados(l.filter(j=>!j.entradaLateral)));
  junctions=limpia(ida);routeCumulative=cum;
  junctionsReves=vuelta?limpia(vuelta):null;
+ // Con la ruta general y esperando al fino no se avisa de nada (ver rutaFinaPendiente en 03-rutas.js).
+ if(typeof esperandoRutaFina==='function'&&esperandoRutaFina()){junctions=[];junctionsReves=null}
  junctionWarned.clear();junctionZoomOnce.clear();
  if(typeof updateDirectionArrows==='function')updateDirectionArrows();
  if(typeof pintaGirosRuta==='function')pintaGirosRuta();
@@ -6533,6 +6572,19 @@ function calculaCrucesDe(){
    ruta.a25=enRuta(-25);ruta.d25=enRuta(25);
    ruta.desde=enRuta(-GIRO_CALLE_M);ruta.hasta=enRuta(GIRO_CALLE_M);ruta.llegada=enRuta(-FRENTE_M);
    let d=nodoEnRuta?decideCruce(elCruce,b,giro.antes,giro.despues,ruta):null;
+   // UN LADO QUE CONTRADICE EL GIRO REAL DE LA RUTA EN EL NODO NO SE DICE (3 dic
+   // 2026, marca del autor km 2,24 de Axmakur-Andikoa). El cruce se encuentra a
+   // 25 m y el primer punto que lo ve puede estar 9 m antes del nodo: con 12 m
+   // de ventana solo se ven 3 m de salida, la ruta parece seguir recta hacia
+   // otra calle y se decia «izquierda 27°» al principio de una herradura a la
+   // DERECHA de 135°. Si en el punto de la ruta mas cercano al nodo la ruta gira
+   // claro (60° en 30 m) hacia el lado contrario, esas ramas no explican este
+   // giro: se decide por la forma del trazado, como sin ramas.
+   if(d&&!d.sinRamas&&!d.mantente&&iN!==i){
+    const mN=Math.min(routeCumulative[iN],routeCumulative[pts.length-1]-routeCumulative[iN]);
+    const gw=mN>=6?geometriaEn(iN,Math.min(30,mN)):null;
+    if(gw&&gw.angle>=60&&d.grados<130&&(gw.cross>0?'izquierda':'derecha')!==d.lado)d={sinRamas:true};
+   }
    if(d&&!d.sinRamas&&!d.curva)ramales=ramalesParaConfirmar(elCruce,ruta);
    // EL LADO DE UN CRUCE, MEDIDO EN EL CRUCE (17 nov 2026). Si hay que avisar
    // lo decide lo de siempre; el LADO se comprueba mirando la ruta en su punto

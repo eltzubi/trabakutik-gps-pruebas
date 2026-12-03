@@ -2652,3 +2652,61 @@ entero (voz, mapa, + y −) es una columna vertical justo debajo de «⋯», con
 derecho (`colocaMasPanel` en `10-aplicacion.js`); si no cupiera por abajo, sube lo justo sin salirse
 de la ventana. Sigue siendo `#masPanel`: se cierra solo a los 6 s y tocar dentro lo renueva.
 Mirado en Chromium a 412×890: no toca la tarjeta de arriba.
+
+## 3 de diciembre de 2026 · un cruce no dice un lado que contradice el giro real de la ruta
+
+**Marca del autor** (km 2,24 de «Zengotitagane, Axmakur y Andikoa»): en una herradura a la
+derecha de unos 135° avisó «gira a la izquierda»; debía decir derecha. Medido: el cruce se
+encuentra a 25 m y el primer punto que lo ve estaba 9 m antes del nodo; con 12 m de ventana solo
+había 3 m de salida, la ruta parecía seguir recta hacia otra calle («izquierda 27°») y el aviso
+del nodo tapaba a la herradura. No era de la noche anterior: sale igual desde el 23 de noviembre.
+Regla (`calculaCrucesDe`, `08-cruces.js`): si en el punto de la ruta más cercano al nodo la ruta
+gira claro (≥ 60° en 30 m, y por debajo de 130° para no tocar las vueltas) hacia el lado contrario
+del que dicen las ramas, esas ramas no explican este giro y se decide por la forma del trazado,
+como sin ramas. Cruces revisados: los 5 de antes siguen bien y el km 2,24 pasa a decir derecha;
+la foto cambia en 43 avisos (25 corrigen el lado, el resto cambian «gira» por «curva» o se
+mueven unos metros).
+**Sigue abierto**: km 1,77 de la misma ruta («faltó aquí», debía decir «gira a la derecha»). La
+ruta deja la carretera girando ~130° a la derecha en 260 m, sin nodo de OSM a 80 m y con un giro de
+~50° en 12 m, así que ninguna regla actual lo avisa. Un prototipo «giro ≥ 45° en 30 m tras 100 m
+rectos» no lo coge y mete un aviso cada 1,4 km en las 77 rutas sin quitar los ya existentes: hace
+falta otra medida antes de tocar nada.
+
+## 3 de diciembre de 2026 · la subida se avisa donde empieza la cuesta, no donde la ve el kilómetro
+
+**Lo dijo el autor** (Zengotitagane, Axmakur y Andikoa): «el desnivel y el ascenso me lo indicó 400
+metros antes, en plena recta». Medido en esa ruta: el aviso saltaba en el metro 1.018 y la cuesta
+del 10 % no empieza hasta el ~1.690. Causa: la regla del kilómetro (5 % en el próximo km, del 17 de
+noviembre) ve ya la parte empinada dentro de su ventana aunque delante haya un tramo casi llano (13 m
+en 700 m). La regla de los 200 m al 10 % (la de la carretera general) no tenía el problema.
+Cambio (`NavigationMetrics.configure`): si la subida solo la ha visto la regla del kilómetro, el
+inicio avanza hasta donde los siguientes 150 m llegan al 3 % (`CLIMB_ARRANQUE_M`,
+`CLIMB_ARRANQUE_GRADE`), con un tope de 1.000 m. En una subida tendida y constante empieza en el primer
+punto y no se mueve. Medido sobre las 77 rutas, antes y ahora con el mismo código compilado: los 536
+avisos siguen existiendo; 343 se mueven (mediana 145 m más adelante, máximo 619 m); en «lekeitio»,
+sentido inverso, uno estaba 578 m antes sobre terreno llano. Prueba: `scripts/test-native-turns.py`
+(llano de 800 m + 2 km al 12 %, y una subida del 5 %); falla sin el cambio (salía en el metro 100).
+**Auditoría** (`scripts/auditoria-avisos.cjs`, indicadores y no veredictos): 62 lados que parecen
+contradecir el giro, 45 avisos en casi recta, 894 pares a menos de 40 m y 802 giros grandes sin aviso a
+80 m, sobre 9.149 avisos. En zigzags y revueltas con ruido de GPS la geometría no decide: se miran de
+uno en uno con el autor, no se tocan reglas por estos números.
+`avisos-referencia.cjs` admite `"pendiente": true` en un cruce revisado: sale como PENDIENTE y no rompe
+la batería (el km 1,77 de esa ruta: «gira a la derecha», sin regla todavía).
+
+## 3 de diciembre de 2026 · al cambiar de ruta no se avisa de giros hasta que llega el trazado fino
+
+**Lo dijo el autor**: «cuando cambio de ruta falla todo, según donde esté, ya empieza a avisar mal; luego,
+según me voy haciendo con la ruta, mejora». Causa, leída en `selectRoute`/`loadDetailedSelected`
+(`03-rutas.js`): al elegir una ruta se usa primero la GENERAL (simplificada a 10 m, 37 m entre puntos, sin
+cruces de OSM) y se manda al servicio de Android con sus giros; el trazado fino se baja después de
+GitHub (hasta 15 s, o falla sin cobertura). Mientras tanto los giros salían de una línea que no es la
+buena. En posiciones exactas el anclaje nativo falla poco (7 de 1.463 primeros GPS sobre las 77 rutas,
+todos en rutas que se cruzan consigo mismas), así que no era eso.
+Cambio: `rutaFinaPendiente` (número de petición; solo vale si es la última y hay ruta elegida, abrir una
+guardada o crear una la invalida) hace que `computeJunctions` deje `junctions` vacío y el servicio reciba
+una lista vacía hasta que llega el fino; si el fino no llega (error, sin ruta, más de 12.000 puntos) se
+vuelve a avisar con la general, como antes. **Coste**: hasta que llega el fino no hay avisos de giro
+(normalmente menos de un segundo con cobertura). Prueba: `tests/navigation.test.cjs`, falla sin el cambio.
+**Candados** (CLAUDE.md, «Por qué se rompía lo que se arreglaba»): `scripts/bateria.sh` (una orden, código
+de salida), `marcas-campo.cjs --candado` (16 marcas resueltas que no pueden volver atrás; probado: con el
+código del 30 de noviembre salta con 3 rotas) y cruces revisados con `"pendiente"`.

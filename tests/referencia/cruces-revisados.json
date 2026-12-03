@@ -79,6 +79,38 @@
     "accion": "de-frente"
    },
    "fuente": "commit b891b0f del autor, 20 nov 2026, «Indica el ramal correcto en la bifurcacion de Asuntza»: indicaciones comprobadas en el trazado detallado publicado"
+  },
+  {
+   "ruta": "axmakurandikoa",
+   "sentido": "ida",
+   "km": 1.77,
+   "llega": 205,
+   "sale": 235,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-03"
+   },
+   "debia": {
+    "accion": "gira",
+    "lado": "derecha"
+   },
+   "fuente": "marca ✋ del autor, 3 dic 2026 (Zengotitagane, Axmakur y Andikoa), y lo dijo él: «gira a la derecha»",
+   "pendiente": true
+  },
+  {
+   "ruta": "axmakurandikoa",
+   "sentido": "ida",
+   "km": 2.24,
+   "llega": 301,
+   "sale": 52,
+   "dijo": {
+    "texto": "gira a la izquierda",
+    "fecha": "2026-12-03"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "marca ✋ del autor, 3 dic 2026, y lo dijo él: en la herradura a la derecha avisó «izquierda»; debía decir derecha"
   }
  ]
 }

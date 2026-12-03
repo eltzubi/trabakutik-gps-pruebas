@@ -138,7 +138,9 @@ if(!hayDatos()){
 const {marcas}=JSON.parse(fs.readFileSync(MARCAS,'utf8'));
 const cache=new Map();
 let vivas=0,resueltas=0,sinTrazado=0;
+const estado={};
 for(const m of marcas){
+ const id=marcas.indexOf(m)+':'+m.ruta+'|'+m.fecha;estado[id]='sin';
  const clave=m.grabacion||m.trazado||m.ruta;
  if(!cache.has(clave)){
   const pts=trazado(m);
@@ -242,6 +244,7 @@ for(const m of marcas){
   :m.que==='amontonado'?(suyo.length>0&&suyo.length<=(m.deja||1))
   :!!suyo.length;
  if(bien)resueltas++;else vivas++;
+ estado[id]=bien?'resuelta':'viva';
  console.log('\n'+cabeza+fuera);
  console.log('   hoy: '+(bien?'RESUELTA':'SIGUE')+(suyo.length?' · '+suyo.length+' aviso'+(suyo.length>1?'s':'')+': '+suyo.map(a=>'«'+a.t+' '+Math.round(a.g)+'°»').join(', '):' · sin aviso a '+CERCA_M+' m'));
  for(const a of cerca)if(!suyo.includes(a))
@@ -249,3 +252,22 @@ for(const m of marcas){
 }
 console.log('\nMarcas: '+resueltas+' resueltas, '+vivas+' siguen vivas, '+sinTrazado+' sin trazado (de '+marcas.length+')');
 if(vivas&&process.argv.includes('--estricto'))process.exit(1);
+// EL CANDADO: LO RESUELTO NO SE PUEDE ESTROPEAR (3 dic 2026, el autor: «arreglamos y rompemos por
+// otro lado durante semanas»). Una marca que hoy esta RESUELTA queda apuntada en
+// tests/referencia/marcas-estado.json; si un cambio la deja viva otra vez, esto sale con 1 y no se
+// sube. Las vivas pueden seguir vivas (eso es trabajo pendiente), lo resuelto no puede volver atras.
+//   --candado        comprueba contra el fichero
+//   --escribe-estado apunta el estado de hoy (solo cuando se ha MEJORADO a proposito)
+const ESTADO=path.join(RAIZ,'tests/referencia/marcas-estado.json');
+if(process.argv.includes('--escribe-estado')){
+ fs.writeFileSync(ESTADO,JSON.stringify({nota:'Lo escribe scripts/marcas-campo.cjs --escribe-estado. No se edita a mano.',estado},null,1)+'\n');
+ console.log('Estado escrito: '+Object.values(estado).filter(x=>x==='resuelta').length+' resueltas.');
+}
+if(process.argv.includes('--candado')){
+ if(!fs.existsSync(ESTADO)){console.log('CANDADO: falta '+ESTADO+' (escribelo con --escribe-estado).');process.exit(1)}
+ const antes=JSON.parse(fs.readFileSync(ESTADO,'utf8')).estado;
+ let rotas=0;
+ for(const [id,e] of Object.entries(antes))if(e==='resuelta'&&estado[id]!=='resuelta'){rotas++;console.log('CANDADO ROTO: la marca «'+id+'» estaba resuelta y hoy '+(estado[id]||'no existe'))}
+ console.log('Candado de marcas: '+(rotas?rotas+' resueltas que han vuelto atras':'ninguna resuelta ha vuelto atras'));
+ if(rotas)process.exit(1);
+}

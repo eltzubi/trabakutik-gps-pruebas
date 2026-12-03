@@ -34,6 +34,7 @@ final class NavigationMetrics {
     private static final double CLIMB_LONG_LENGTH = 1000, CLIMB_LONG_GRADE = .05;
     private static final double WATER_NOTICE = 150, WATER_OFFSET = 30;
     private static final double CLIMB_LATE = 60;
+    private static final double CLIMB_ARRANQUE_M = 150, CLIMB_ARRANQUE_GRADE = .03;
     // UNA SUBIDA YA EMPEZADA TAMBIEN SE AVISA (1 de diciembre de 2026). El aviso
     // de una subida solo se daba pasando por su principio -entre el arranque y
     // CLIMB_LATE metros despues-, y una vez descartado no volvia. Pero casi
@@ -134,6 +135,25 @@ final class NavigationMetrics {
                 double gradeLong = toLong < 0 || toLong > total() || !hasHeights(from, toLong)
                         ? Double.NaN : (height(toLong) - height(from)) / CLIMB_LONG_LENGTH;
                 if (!(grade + 1e-9 >= CLIMB_GRADE) && !(gradeLong + 1e-9 >= CLIMB_LONG_GRADE)) { i += dir; continue; }
+                // LA SUBIDA EMPIEZA DONDE EMPIEZA LA CUESTA, NO DONDE LA VE EL KILOMETRO (3 dic
+                // 2026). Si solo la regla del kilometro la ha visto, esa ventana ya incluye la
+                // parte empinada que viene despues de un tramo casi llano: en «Zengotitagane,
+                // Axmakur y Andikoa» el aviso saltaba en el metro 1.000, en plena recta, y la
+                // cuesta del 10 % no empieza hasta el 1.690. Se avanza por el tramo llano hasta
+                // donde los siguientes CLIMB_ARRANQUE_M llegan al CLIMB_ARRANQUE_GRADE. En una
+                // subida tendida y constante (Eibar-Elgeta) eso ya se cumple en el primer punto y
+                // no se mueve nada; en la empinada, tampoco se toca.
+                if (!(grade + 1e-9 >= CLIMB_GRADE)) {
+                    int k = i;
+                    while (k >= 0 && k < n && Math.abs(distance[k] - from) <= CLIMB_LONG_LENGTH) {
+                        double f = distance[k], t = f + dir * CLIMB_ARRANQUE_M;
+                        if (t < 0 || t > total() || !hasHeights(f, t)) { k = i; break; }
+                        if ((height(t) - height(f)) / CLIMB_ARRANQUE_M + 1e-9 >= CLIMB_ARRANQUE_GRADE) break;
+                        k += dir;
+                    }
+                    if (k >= 0 && k < n && Math.abs(distance[k] - from) <= CLIMB_LONG_LENGTH) i = k;
+                    from = distance[i];
+                }
                 // Hasta la cima: se acaba al perder CLIMB_DROP desde lo mas alto.
                 int top = i;
                 double highest = heightAt(i);

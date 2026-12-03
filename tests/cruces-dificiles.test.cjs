@@ -377,3 +377,38 @@ test('E5. Enlace pero la «otra salida» apunta hacia ATRAS (la misma carretera 
  const j=detector()(ruta(sur,mia),[conProhibidas(cruce([sur,mia,atras]),[true,false,false])]);
  assert.deepEqual(dice(enCruce(j)),[],dice(j).join(' | '));
 });
+
+// Cruce sintetico inspirado en una bifurcacion notificada el 3 dic 2026.
+// Sin coordenadas de la salida ni GPX privado: geometria en metros.
+test('F1. Dos carreteras cercanas: un GPX desplazado 3 m no pierde el aviso izquierdo',()=>{
+ const nodo=[...O,[[36,228],[66],[90]]];
+ nodo.lejos=[P(13.8,21.1),P(-18.7,-16.7),P(20.3,14.5),P(25.1,1.1)];
+ nodo.clases=[1,1,1,2];nodo.prohibidas=[false,false,false,false];nodo.carretera=true;
+ const base=[[-82.6,-74.5],[-18.7,-16.7],[0,0],[14.6,23.4],[24.3,40],[33.2,63.4],[63.2,131.2]];
+ function muestrea(desplazamiento){
+  const pts=base.map(q=>P(...q)),out=[pts[0]];let total=0,siguiente=5;
+  for(let i=1;i<pts.length;i++){
+   const a=pts[i-1],b=pts[i],d=meters(a,b);
+   while(siguiente<=total+d){const k=(siguiente-total)/d;out.push([a[0]+k*(b[0]-a[0]),a[1]+k*(b[1]-a[1])]);siguiente+=5}
+   total+=d;
+  }
+  out.push(pts[pts.length-1]);
+  return out.map(p=>[p[0],p[1]+desplazamiento/KX]);
+ }
+ const d=detector();
+ for(const dx of [0,3]){
+  const j=enCruce(d(muestrea(dx),[nodo]));
+  assert.equal(j.length,1,dice(j).join(' | '));assert.equal(j[0].direction,'izquierda');assert.equal(j[0].mantente,true);assert.equal(j[0].noRecto,true);
+ }
+ assert.deepEqual(dice(enCruce(d(muestrea(3).reverse(),[nodo]))),[]);
+ const refleja=p=>[p[0],2*O[1]-p[1]];
+ const espejo=[...O,nodo[2].map(g=>g.map(r=>(360-r)%360))];
+ espejo.lejos=nodo.lejos.map(refleja);espejo.clases=nodo.clases.slice();espejo.prohibidas=nodo.prohibidas.slice();espejo.carretera=true;
+ const derecha=enCruce(d(muestrea(3).map(refleja),[espejo]));
+ assert.equal(derecha.length,1);assert.equal(derecha[0].direction,'derecha');assert.equal(derecha[0].mantente,true);
+ // Una alternativa sin salida, de sentido prohibido o un camino menor
+ // no debe recuperar una indicacion que antes se callaba.
+ nodo.clases[2]=0;assert.deepEqual(dice(enCruce(d(muestrea(3),[nodo]))),[]);
+ nodo.clases[2]=3;assert.deepEqual(dice(enCruce(d(muestrea(3),[nodo]))),[]);
+ nodo.clases[2]=1;nodo.prohibidas[2]=true;assert.deepEqual(dice(enCruce(d(muestrea(3),[nodo]))),[]);
+});
