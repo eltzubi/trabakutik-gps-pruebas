@@ -1,0 +1,215 @@
+// AUDITORIA DE LOS AVISOS EN TODAS LAS RUTAS (3 dic 2026, pedida por el autor: «revisa todo el
+// codigo de navegacion, con datos, no de memoria»). Mide, con el codigo de produccion y los datos
+// reales, cuatro indicadores: lado que contradice el giro, giro grande sin aviso, aviso en plena
+// recta y avisos pegados. SON INDICADORES, NO VEREDICTOS: en zigzags y revueltas con ruido de GPS la
+// geometria sola no decide, cada caso lo juzga el autor.   node scripts/auditoria-avisos.cjs [--lista]
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const crypto=require('node:crypto');
+const {pieza}=require('../tests/pieza.cjs');
+
+const RAIZ=path.join(__dirname,'..');
+const DATOS=process.env.RUTAS_MALLABIA||path.join(RAIZ,'..','Rutas-Mallabia');
+const FOTO=path.join(RAIZ,'tests/referencia/avisos.json');
+const REVISADOS=path.join(RAIZ,'tests/referencia/cruces-revisados.json');
+const CERCA_M=30;          // un aviso a esto del cruce revisado es «suyo»
+const RUMBO_TOLERA=45;     // llegada y salida: mas que esto, la ruta cambio ahi
+const RUMBO_M=25;          // donde se mide la llegada y la salida
+const SIN_PUNTO_M=1500;    // tan cerca de Trabakua no se apunta el punto
+
+// --- el codigo de produccion -------------------------------------------------
+const mapa=fs.readFileSync(path.join(RAIZ,'src/js/02-mapa.js'),'utf8');
+const geo={R:Math.PI/180};
+vm.runInNewContext([
+ mapa.match(/^const dist=.*$/m)[0],
+ mapa.match(/^function bearingBetween\(a,b\).*$/m)[0],
+ 'Object.assign(this,{dist,bearingBetween})'
+].join('\n'),geo);
+const servicio=fs.readFileSync(path.join(RAIZ,'src/js/07-servicio.js'),'utf8');
+vm.runInNewContext(servicio.match(/^function versionMayor\(a,b\)\{[\s\S]*?^\}/m)[0],geo);
+const {dist,bearingBetween}=geo;
+const nodo={classList:{add(){},remove(){},toggle(){}},style:{setProperty(){},removeProperty(){}}};
+
+function cruces(){
+ return pieza('08-cruces.js',{
+  versionMayor:geo.versionMayor,R:geo.R,dist,bearingBetween,routePoints:[],
+  junctions:[],junctionsReves:null,junctionWarned:new Set(),junctionZoomOnce:new Set(),
+  routeCumulative:[],crucesOsm:[],turnMarker:null,junctionActive:-1,junctionBlocked:-1,
+  junctionZoom:null,autoZooming:false,$:()=>nodo,notice(){},syncNativeRoute(){},
+  tracks:[],chosen:-1,
+  window:{TrabakutikAndroid:{getAppVersion:()=>'9.9.99',setJunctions(){},setJunctionsReves(){}}}
+ });
+}
+
+// --- los datos ---------------------------------------------------------------
+const huella=b=>crypto.createHash('sha256').update(b).digest('hex').slice(0,12);
+function leeJson(f){const b=fs.readFileSync(f);return {j:JSON.parse(b),h:huella(b)}}
+function hayDatos(){return fs.existsSync(path.join(DATOS,'data/cruces-zona.json'))}
+
+let c=null,zona=null,indice=null;const teselas=new Map(),huellas={};
+function prepara(){
+ if(c)return;
+ c=cruces();
+ const z=leeJson(path.join(DATOS,'data/cruces-zona.json'));
+ zona=c.descifraZona(z.j);huellas['cruces-zona.json']=z.h;
+ const f=path.join(DATOS,'data/cruces/indice.json');
+ if(fs.existsSync(f)){const i=leeJson(f);indice=i.j;huellas['cruces/indice.json']=i.h}
+}
+function zonaDe(pts){
+ if(!c.fueraDeZona(pts,zona.bbox)||!indice)return zona;
+ const existe=new Set(indice.teselas.map(t=>t[0]+'_'+t[1])),lista=[zona];
+ for(const k of c.teselasDeRuta(pts)){
+  if(!existe.has(k))continue;
+  if(!teselas.has(k)){
+   const f=path.join(DATOS,'data/cruces/t_'+k+'.json');
+   if(!fs.existsSync(f)){teselas.set(k,null);continue}
+   const t=leeJson(f);huellas['cruces/t_'+k+'.json']=t.h;teselas.set(k,c.descifraZona(t.j));
+  }
+  if(teselas.get(k))lista.push(teselas.get(k));
+ }
+ return c.juntaZonas(lista);
+}
+// Las rutas, en el orden del navegador, y su trazado como lo carga el movil:
+// el fino (1 m) si tiene 12.000 puntos o menos; si no, el del mapa general.
+function rutas(){
+ const t=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/trailhead.json'),'utf8'));
+ return (t.tracks||t).map(x=>x.href.replace(/\.html$/,''));
+}
+// BICI O ANDANDO, SEPARADO (23 nov 2026). Lo pidio el autor: «las normas
+// tendrian que ser diferentes en algunas; para no ir rompiendo una cosa
+// arreglando otra, porque la misma situacion no va para todos». Antes de
+// separar ninguna regla hay que poder VER cual de las dos mitades mueve un
+// cambio: hasta hoy la foto daba un numero solo y no se sabia. La actividad
+// sale del color de la ficha, que es de donde la saca la pagina: teal es
+// bici, violet es senderismo. Las que figuran en las dos cuentan en las dos.
+function actividadDe(){
+ const t=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/trailhead.json'),'utf8'));
+ const m={};
+ for(const x of (t.tracks||t)){
+  const slug=x.href.replace(/\.html$/,'');
+  m[slug]=x.color==='teal'?'bici':x.color==='violet'?'andando':'(sin actividad)';
+ }
+ return m;
+}
+function trazado(slug){
+ const t=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/trailhead.json'),'utf8'));
+ const gruesa=(t.tracks||t).find(x=>x.href===slug+'.html')?.points||[];
+ const f=path.join(DATOS,'data/'+slug+'.json');
+ if(!fs.existsSync(f))return {pts:gruesa.map(p=>[p[0],p[1]]),h:'sin-fino'};
+ const {j,h}=leeJson(f),fina=j.tracks?.[0]?.points;
+ const pts=Array.isArray(fina)&&fina.length>=2&&fina.length<=12000?fina:gruesa;
+ return {pts:pts.map(p=>[p[0],p[1],Number.isFinite(p[2])?p[2]:null]),h};
+}
+
+// --- la decision de un aviso, sin la frase -----------------------------------
+// Lo que el visitante tiene que HACER. La vuelta usa su propia lista, que ya
+// trae el lado de quien va al reves.
+function decision(j){
+ if(j.rotonda)return {accion:'rotonda',lado:j.recto?'recto':j.direction==='vuelta'?'vuelta':j.hacia,...(j.salida?{salida:j.salida}:{})};
+ if(j.deFrente)return {accion:'de-frente'};
+ if(j.direction==='vuelta')return j.retorno?{accion:'da-la-vuelta'}:{accion:'herradura',lado:j.hacia};
+ if(j.mantente)return {accion:j.noRecto?'sigue':'sigue-recto',lado:j.direction};
+ if(j.sigue)return {accion:'sigue-curva',lado:j.direction};
+ if(j.curvaNueva)return {accion:'curva',lado:j.direction};
+ if(j.cruce===false)return {accion:'curva-cerrada',lado:j.direction};
+ return {accion:'gira',lado:j.direction};
+}
+const texto=d=>d==='callar'?'callar':d.accion+(d.lado?' '+d.lado:'')+(d.salida?' salida '+d.salida:'');
+const km=m=>(m/1000).toFixed(2).replace('.',',');
+
+// Los avisos de una ruta, ida y vuelta, con el metro de la ruta tal como esta
+// grabada (tambien los de la vuelta).
+const calculadas=new Map();
+function avisosDe(slug){
+ if(calculadas.has(slug))return calculadas.get(slug);
+ prepara();
+ const {pts,h}=trazado(slug);
+ c.tracks=[{href:slug+'.html'}];c.chosen=0;   // la correccion de Asuntza mira esto
+ c.routePoints=pts;c.junctions=[];c.junctionsReves=null;c.crucesOsm=[];c.rotondasOsm=[];
+ c.aplicaZona(zonaDe(pts),0,false);
+ const cum=[0];for(let k=1;k<pts.length;k++)cum[k]=cum[k-1]+dist(pts[k-1],pts[k]);
+ const r={pts,cum,h,ida:c.junctions.map(j=>({m:j.along,d:decision(j)})),
+  vuelta:(c.junctionsReves||[]).map(j=>({m:j.along,d:decision(j)}))};
+ calculadas.set(slug,r);
+ return r;
+}
+
+// --- la auditoria ---------------------------------------------------------------
+const LISTA=process.argv.includes('--lista');
+const dif=(a,b)=>{let d=(a-b)%360;if(d>=180)d-=360;if(d<-180)d+=360;return d};
+function enM(r,m){
+ const cum=r.cum;m=Math.max(0,Math.min(cum[cum.length-1],m));
+ let k=1;while(k<cum.length-1&&cum[k]<m)k++;
+ const l=cum[k]-cum[k-1],t=l>0?(m-cum[k-1])/l:0;
+ return [r.pts[k-1][0]+t*(r.pts[k][0]-r.pts[k-1][0]),r.pts[k-1][1]+t*(r.pts[k][1]-r.pts[k-1][1])];
+}
+// giro con signo en el metro m, con ventana w: + derecha, - izquierda.
+function giroEn(r,m,w){
+ const L=r.cum[r.cum.length-1];if(m-w<0||m+w>L)return 0;
+ const e=bearingBetween(enM(r,m-w),enM(r,m)),s=bearingBetween(enM(r,m),enM(r,m+w));
+ return dif(s,e);
+}
+const VENT=[12,30,60,100];
+// el giro dominante cerca de m: el de mayor valor absoluto en cualquier ventana y a +-15 m.
+function dominante(r,m){
+ let mejor=0;
+ for(const w of VENT)for(let dm=-15;dm<=15;dm+=5){const g=giroEn(r,m+dm,w);if(Math.abs(g)>Math.abs(mejor))mejor=g}
+ return mejor;
+}
+const ACC_LADO=new Set(['gira','curva','curva-cerrada','herradura','sigue-curva','curva-nueva']);
+function invierte(r){
+ const L=r.cum[r.cum.length-1],pts=r.pts.slice().reverse(),cum=[0];
+ for(let k=1;k<pts.length;k++)cum[k]=cum[k-1]+dist(pts[k-1],pts[k]);
+ return {pts,cum};
+}
+const tot={rutas:0,km:0,avisos:0,lado:0,recta:0,pegados:0,sinAviso:0};
+const lineas=[];
+if(!hayDatos()){console.log('AVISO: faltan los datos de Rutas-Mallabia (RUTAS_MALLABIA=<ruta>).');process.exit(2)}
+for(const slug of rutas()){
+ let r;try{r=avisosDe(slug)}catch(e){console.log('ERROR en',slug,e.message);continue}
+ if(!r.pts||r.pts.length<5)continue;
+ const L=r.cum[r.cum.length-1];tot.rutas++;tot.km+=L/1000;
+ for(const sentido of ['ida','vuelta']){
+  const rr=sentido==='ida'?r:invierte(r);
+  const lista=(sentido==='ida'?r.ida:r.vuelta).map(a=>({m:sentido==='ida'?a.m:L-a.m,d:a.d})).sort((a,b)=>a.m-b.m);
+  tot.avisos+=lista.length;
+  for(let i=0;i<lista.length;i++){
+   const a=lista[i],d=a.d;if(d==='callar'||!d)continue;
+   const km=(a.m/1000).toFixed(2).replace('.',',');
+   if(ACC_LADO.has(d.accion)&&(d.lado==='izquierda'||d.lado==='derecha')){
+    const g=dominante(rr,a.m);
+    // contradiccion en serio: en el propio punto (y a +-8 m) las ventanas de 12 y de 30 m dicen LO
+    // MISMO y es el lado contrario; un zigzag (signos que se alternan) no cuenta.
+    const sg=x=>x>=0?1:-1,quiere=d.lado==='derecha'?1:-1;
+    let contra=false;
+    for(const dm of [-8,0,8]){const g12=giroEn(rr,a.m+dm,12),g30=giroEn(rr,a.m+dm,30);
+     if(Math.abs(g12)>=30&&Math.abs(g30)>=45&&sg(g12)===sg(g30)&&sg(g30)!==quiere)contra=contra;
+     if(Math.abs(g12)>=30&&Math.abs(g30)>=45&&sg(g12)===sg(g30)&&sg(g30)!==quiere)contra=true}
+    // y ningun giro hacia el lado dicho de al menos 45 grados en esas mismas ventanas
+    for(const dm of [-8,0,8])for(const w of [12,30,60]){const x=giroEn(rr,a.m+dm,w);if(Math.abs(x)>=45&&sg(x)===quiere)contra=false}
+    if(contra){tot.lado++;lineas.push(`LADO     ${slug} ${sentido} km ${km}: dice «${d.accion} ${d.lado}» y la ruta gira al otro lado (${Math.round(giroEn(rr,a.m,30))}° a 30 m)`)}
+    if(Math.abs(g)<20&&d.accion!=='sigue-curva'){tot.recta++;lineas.push(`RECTA    ${slug} ${sentido} km ${km}: «${d.accion} ${d.lado}» y la ruta casi no gira (${Math.round(Math.abs(g))}°)`)}
+   }
+   if(i>0&&a.m-lista[i-1].m<40&&lista[i-1].d!=='callar'){tot.pegados++;lineas.push(`PEGADOS  ${slug} ${sentido} km ${km}: a ${Math.round(a.m-lista[i-1].m)} m del anterior`)}
+  }
+  // giros grandes sin ningun aviso a menos de 80 m
+  let ult=-1e9;
+  for(let m=110;m<L-110;m+=5){
+   let pico=0;for(const w of [30,60,100]){const g=giroEn(rr,m,w);const lim=w===30?60:w===60?75:90;if(Math.abs(g)>=lim&&Math.abs(g)>Math.abs(pico))pico=g}
+   if(!pico||m-ult<120)continue;
+   // maximo local en 40 m
+   let m2=m,g2=pico;for(let dm=0;dm<=40;dm+=5){for(const w of [30,60,100]){const g=giroEn(rr,m+dm,w);if(Math.abs(g)>Math.abs(g2)){g2=g;m2=m+dm}}}
+   ult=m+40;
+   if(!lista.some(a=>a.d!=='callar'&&Math.abs(a.m-m2)<=80)){tot.sinAviso++;lineas.push(`SINAVISO ${slug} ${sentido} km ${(m2/1000).toFixed(2).replace('.',',')}: la ruta gira ${g2>0?'derecha':'izquierda'} ${Math.round(Math.abs(g2))}° y no hay aviso a 80 m`)}
+  }
+ }
+}
+console.log(`Rutas ${tot.rutas} · ${tot.km.toFixed(0)} km · ${tot.avisos} avisos (ida y vuelta)`);
+console.log(`LADO que contradice el giro (>=45°): ${tot.lado}`);
+console.log(`RECTA, aviso con giro menor de 20°: ${tot.recta}`);
+console.log(`PEGADOS, dos avisos a menos de 40 m: ${tot.pegados}`);
+console.log(`SINAVISO, giro grande sin aviso a 80 m: ${tot.sinAviso}`);
+if(LISTA)for(const l of lineas)console.log(l);
+else for(const k of ['LADO','RECTA','PEGADOS','SINAVISO'])for(const l of lineas.filter(l=>l.startsWith(k)).slice(0,6))console.log(l);

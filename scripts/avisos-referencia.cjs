@@ -208,16 +208,17 @@ function cumple(debia,avisos){
 // --- 1. los revisados --------------------------------------------------------
 function compruebaRevisados(){
  const lista=JSON.parse(fs.readFileSync(REVISADOS,'utf8')).cruces;
- let mal=0;
+ let mal=0,pendientes=0;
  for(const e of lista){
   const r=avisosDe(e.ruta),donde=`${e.ruta} ${e.sentido} km ${km(e.km*1000)}`;
   const m=encuentra(r,e);
   if(m==null){mal++;console.log(`NO ENCONTRADO  ${donde}: la ruta ya no llega ni sale por ahi (llegada ${e.llega}°, salida ${e.sale}°). Vuelve a mirarlo.`);continue}
   const ahi=dicenAhi(r,e.sentido,m),hoy=ahi.length?ahi.map(a=>texto(a.d)).join(' + '):'callar';
-  if(cumple(e.debia,ahi))console.log(`bien           ${donde}: ${hoy}`);
+  if(cumple(e.debia,ahi))console.log(`bien           ${donde}: ${hoy}`+(e.pendiente?' · YA NO ESTA PENDIENTE: quita «pendiente» de cruces-revisados.json':''));
+  else if(e.pendiente){pendientes++;console.log(`PENDIENTE      ${donde}: debia «${texto(e.debia)}» y hoy «${hoy}» · ${e.fuente}`)}
   else{mal++;console.log(`MAL            ${donde}: debia «${texto(e.debia)}» y hoy «${hoy}» · ${e.fuente}`)}
  }
- console.log(`Cruces revisados: ${lista.length-mal} bien, ${mal} mal`);
+ console.log(`Cruces revisados: ${lista.length-mal-pendientes} bien, ${mal} mal`+(pendientes?`, ${pendientes} pendiente${pendientes>1?'s':''} (confirmado${pendientes>1?'s':''} por el autor, sin regla todavia)`:''));
  return mal;
 }
 

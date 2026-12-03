@@ -94,7 +94,8 @@
     "accion": "gira",
     "lado": "derecha"
    },
-   "fuente": "marca ✋ del autor, 3 dic 2026 (Zengotitagane, Axmakur y Andikoa), y lo dijo él: «gira a la derecha»"
+   "fuente": "marca ✋ del autor, 3 dic 2026 (Zengotitagane, Axmakur y Andikoa), y lo dijo él: «gira a la derecha»",
+   "pendiente": true
   },
   {
    "ruta": "axmakurandikoa",

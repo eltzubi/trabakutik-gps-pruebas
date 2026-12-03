@@ -2671,3 +2671,24 @@ ruta deja la carretera girando ~130° a la derecha en 260 m, sin nodo de OSM a 8
 ~50° en 12 m, así que ninguna regla actual lo avisa. Un prototipo «giro ≥ 45° en 30 m tras 100 m
 rectos» no lo coge y mete un aviso cada 1,4 km en las 77 rutas sin quitar los ya existentes: hace
 falta otra medida antes de tocar nada.
+
+## 3 de diciembre de 2026 · la subida se avisa donde empieza la cuesta, no donde la ve el kilómetro
+
+**Lo dijo el autor** (Zengotitagane, Axmakur y Andikoa): «el desnivel y el ascenso me lo indicó 400
+metros antes, en plena recta». Medido en esa ruta: el aviso saltaba en el metro 1.018 y la cuesta
+del 10 % no empieza hasta el ~1.690. Causa: la regla del kilómetro (5 % en el próximo km, del 17 de
+noviembre) ve ya la parte empinada dentro de su ventana aunque delante haya un tramo casi llano (13 m
+en 700 m). La regla de los 200 m al 10 % (la de la carretera general) no tenía el problema.
+Cambio (`NavigationMetrics.configure`): si la subida solo la ha visto la regla del kilómetro, el
+inicio avanza hasta donde los siguientes 150 m llegan al 3 % (`CLIMB_ARRANQUE_M`,
+`CLIMB_ARRANQUE_GRADE`), con un tope de 1.000 m. En una subida tendida y constante empieza en el primer
+punto y no se mueve. Medido sobre las 77 rutas, antes y ahora con el mismo código compilado: los 536
+avisos siguen existiendo; 343 se mueven (mediana 145 m más adelante, máximo 619 m); en «lekeitio»,
+sentido inverso, uno estaba 578 m antes sobre terreno llano. Prueba: `scripts/test-native-turns.py`
+(llano de 800 m + 2 km al 12 %, y una subida del 5 %); falla sin el cambio (salía en el metro 100).
+**Auditoría** (`scripts/auditoria-avisos.cjs`, indicadores y no veredictos): 62 lados que parecen
+contradecir el giro, 45 avisos en casi recta, 894 pares a menos de 40 m y 802 giros grandes sin aviso a
+80 m, sobre 9.149 avisos. En zigzags y revueltas con ruido de GPS la geometría no decide: se miran de
+uno en uno con el autor, no se tocan reglas por estos números.
+`avisos-referencia.cjs` admite `"pendiente": true` en un cruce revisado: sale como PENDIENTE y no rompe
+la batería (el km 1,77 de esa ruta: «gira a la derecha», sin regla todavía).

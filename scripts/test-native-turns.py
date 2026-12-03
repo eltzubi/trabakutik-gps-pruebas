@@ -362,6 +362,26 @@ public class NativeTurnsTest {
   int cuantos=0;
   for(int m=0;m<=2000;m+=50)if(md.nextNotice(m,1)!=null)cuantos++;
   require(cuantos==2,"un bajon de 40 m parte la subida (salieron "+cuantos+")");
+  // LA SUBIDA SE AVISA DONDE EMPIEZA LA CUESTA, NO 600 M ANTES (3 dic 2026, marca del autor en
+  // «Zengotitagane, Axmakur y Andikoa»: el aviso saltaba en plena recta). Esta de prueba tiene 800 m
+  // casi llanos (2 %) y despues 2 km al 12 %. La regla del kilometro la veia desde el metro ~220,
+  // porque su ventana ya incluye la parte empinada; ahora tiene que esperar a donde la cuesta llega
+  // al 3 % en 150 m, y no puede ir tampoco despues de la cuesta.
+  ArrayList<double[]> rampa=new ArrayList<>();
+  for(int m=0;m<=2800;m+=10)rampa.add(new double[]{m/111195.,0,m<=800?100+m*.02:100+800*.02+(m-800)*.12});
+  NavigationMetrics mrp=new NavigationMetrics();
+  mrp.configure(rampa,Collections.emptyList());
+  int primero=-1;
+  for(int m=0;m<=2800;m+=10)if(mrp.nextNotice(m,1)!=null){primero=m;break;}
+  require(primero>=600&&primero<=800,"el aviso no sale en el llano ni despues de empezar la cuesta (salio en el metro "+primero+")");
+  // Una subida tendida y constante (5 %), como Eibar-Elgeta, se sigue avisando en su principio.
+  ArrayList<double[]> tendida5=new ArrayList<>();
+  for(int m=0;m<=3000;m+=10)tendida5.add(new double[]{m/111195.,0,100+m*.05});
+  NavigationMetrics mt5=new NavigationMetrics();
+  mt5.configure(tendida5,Collections.emptyList());
+  int primeroT=-1;
+  for(int m=0;m<=3000;m+=10)if(mt5.nextNotice(m,1)!=null){primeroT=m;break;}
+  require(primeroT>=0&&primeroT<=60,"una subida tendida se avisa en su principio (salio en el metro "+primeroT+")");
   // Un repecho pequeno no se canta: 300 m y 36 m de desnivel.
   ArrayList<double[]> repecho=new ArrayList<>();
   for(int m=0;m<=300;m+=10)repecho.add(new double[]{m/111195.,0,100+m*.12});
