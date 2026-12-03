@@ -2652,3 +2652,22 @@ entero (voz, mapa, + y −) es una columna vertical justo debajo de «⋯», con
 derecho (`colocaMasPanel` en `10-aplicacion.js`); si no cupiera por abajo, sube lo justo sin salirse
 de la ventana. Sigue siendo `#masPanel`: se cierra solo a los 6 s y tocar dentro lo renueva.
 Mirado en Chromium a 412×890: no toca la tarjeta de arriba.
+
+## 3 de diciembre de 2026 · un cruce no dice un lado que contradice el giro real de la ruta
+
+**Marca del autor** (km 2,24 de «Zengotitagane, Axmakur y Andikoa»): en una herradura a la
+derecha de unos 135° avisó «gira a la izquierda»; debía decir derecha. Medido: el cruce se
+encuentra a 25 m y el primer punto que lo ve estaba 9 m antes del nodo; con 12 m de ventana solo
+había 3 m de salida, la ruta parecía seguir recta hacia otra calle («izquierda 27°») y el aviso
+del nodo tapaba a la herradura. No era de la noche anterior: sale igual desde el 23 de noviembre.
+Regla (`calculaCrucesDe`, `08-cruces.js`): si en el punto de la ruta más cercano al nodo la ruta
+gira claro (≥ 60° en 30 m, y por debajo de 130° para no tocar las vueltas) hacia el lado contrario
+del que dicen las ramas, esas ramas no explican este giro y se decide por la forma del trazado,
+como sin ramas. Cruces revisados: los 5 de antes siguen bien y el km 2,24 pasa a decir derecha;
+la foto cambia en 43 avisos (25 corrigen el lado, el resto cambian «gira» por «curva» o se
+mueven unos metros).
+**Sigue abierto**: km 1,77 de la misma ruta («faltó aquí», debía decir «gira a la derecha»). La
+ruta deja la carretera girando ~130° a la derecha en 260 m, sin nodo de OSM a 80 m y con un giro de
+~50° en 12 m, así que ninguna regla actual lo avisa. Un prototipo «giro ≥ 45° en 30 m tras 100 m
+rectos» no lo coge y mete un aviso cada 1,4 km en las 77 rutas sin quitar los ya existentes: hace
+falta otra medida antes de tocar nada.

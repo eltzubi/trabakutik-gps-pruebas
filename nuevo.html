@@ -6541,6 +6541,19 @@ function calculaCrucesDe(){
    ruta.a25=enRuta(-25);ruta.d25=enRuta(25);
    ruta.desde=enRuta(-GIRO_CALLE_M);ruta.hasta=enRuta(GIRO_CALLE_M);ruta.llegada=enRuta(-FRENTE_M);
    let d=nodoEnRuta?decideCruce(elCruce,b,giro.antes,giro.despues,ruta):null;
+   // UN LADO QUE CONTRADICE EL GIRO REAL DE LA RUTA EN EL NODO NO SE DICE (3 dic
+   // 2026, marca del autor km 2,24 de Axmakur-Andikoa). El cruce se encuentra a
+   // 25 m y el primer punto que lo ve puede estar 9 m antes del nodo: con 12 m
+   // de ventana solo se ven 3 m de salida, la ruta parece seguir recta hacia
+   // otra calle y se decia «izquierda 27°» al principio de una herradura a la
+   // DERECHA de 135°. Si en el punto de la ruta mas cercano al nodo la ruta gira
+   // claro (60° en 30 m) hacia el lado contrario, esas ramas no explican este
+   // giro: se decide por la forma del trazado, como sin ramas.
+   if(d&&!d.sinRamas&&!d.mantente&&iN!==i){
+    const mN=Math.min(routeCumulative[iN],routeCumulative[pts.length-1]-routeCumulative[iN]);
+    const gw=mN>=6?geometriaEn(iN,Math.min(30,mN)):null;
+    if(gw&&gw.angle>=60&&d.grados<130&&(gw.cross>0?'izquierda':'derecha')!==d.lado)d={sinRamas:true};
+   }
    if(d&&!d.sinRamas&&!d.curva)ramales=ramalesParaConfirmar(elCruce,ruta);
    // EL LADO DE UN CRUCE, MEDIDO EN EL CRUCE (17 nov 2026). Si hay que avisar
    // lo decide lo de siempre; el LADO se comprueba mirando la ruta en su punto
