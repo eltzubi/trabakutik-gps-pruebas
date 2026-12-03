@@ -203,8 +203,7 @@ if($('masMandos')){
  $('masPanel').addEventListener('click',()=>muestraMas(true));
  if(typeof map.on==='function')map.on('click',()=>muestraMas(false));
 }
-$('plus').onclick=()=>map.zoomIn(1,{animate:false});
-$('minus').onclick=()=>map.zoomOut(1,{animate:false});
+// Zoom táctil de Leaflet y MapLibre: no hay botones +/−.
 if(window.ResizeObserver){
  const columna=$('eye').closest('.tools'),panel=$('creadorDock');
  const mideColumna=()=>{
@@ -669,7 +668,7 @@ function puntosDelMapa(){
 }
 function pintaBotonMapa(){
  const b=$('guardaMapa');if(!b)return;
- b.disabled=!puntosDelMapa();
+ b.hidden=!(routePoints.length>1);b.disabled=b.hidden;
  b.classList.toggle('tiene',hayMapaGuardado);
  b.title=b.disabled?'Carga una ruta para poder guardar su mapa'
    :'Guardar el mapa de esta ruta para andar sin cobertura';

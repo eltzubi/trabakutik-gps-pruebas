@@ -219,28 +219,13 @@ async function setup(context) {
     // Controles utilizables incluso cuando la columna no cabe completa.
     for (const size of [{width:320,height:568},{width:568,height:320},{width:390,height:844}]) {
       await page.setViewportSize(size);
-      for (const id of ['eye','locate','orient','pantallaCompleta','audioMode','mapasToggle','masMandos']) {
+      for (const id of ['eye','locate','orient','pantallaCompleta','audioMode','mapasToggle']) {
         const box=await page.locator('#'+id).boundingBox();
         assert(box.width>=40&&box.height>=26,'zona táctil de '+id+' '+JSON.stringify(box)+' a '+size.width+'x'+size.height);
       }
-      await abreMas(page);
-      for (const id of ['guardaMapa','plus','minus']) {
-        const box=await page.locator('#'+id).boundingBox();
-        assert(box.width>=48&&box.height>=48,'zona táctil de '+id+' '+JSON.stringify(box)+' a '+size.width+'x'+size.height);
-      }
-      // Sin scrollIntoView: el cuadrito ya no va en una columna que desplace, y
-      // desplazar #map (overflow oculto) descolocaba el resto de la prueba.
-      const last=await page.locator('#minus').boundingBox();
-      assert(last.y>=0&&last.y+last.height<=size.height,'zoom accesible con poca altura');
-      // Con «Sobraba» y «Faltó aquí» en pantalla, el cuadrito sigue por encima: ningun boton del zoom queda tapado.
-      await page.evaluate(() => { document.getElementById('avisoMal').classList.remove('hidden'); document.getElementById('avisoMal').textContent = '✋ Sobraba: «Gira a la derecha»'; document.getElementById('avisoFalta').classList.remove('hidden'); });
-      for (const id of ['guardaMapa', 'plus', 'minus']) {
-        const tapado = await page.evaluate((i) => { const r = document.getElementById(i).getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(e && (e.id === i || document.getElementById(i).contains(e))); }, id);
-        assert(!tapado, id + ' no queda tapado por los botones ✋ a ' + size.width + 'x' + size.height);
-      }
-      await page.evaluate(() => { document.getElementById('avisoMal').classList.add('hidden'); document.getElementById('avisoFalta').classList.add('hidden'); });
-      await page.click('#masMandos');
-      assert(!(await page.locator('#masPanel').isVisible()),'«⋯» cierra el cuadrito');
+      assert.equal(await page.locator('#plus,#minus').count(),0,'sin botones de zoom');
+      assert(await page.locator('#guardaMapa').isHidden(),'sin ruta no se ofrece descargar');
+      assert(await page.locator('#masMandos').isHidden(),'sin menú vacío');
       assert((await page.locator('#sos').count())===1,'el SOS sigue en la página');
       await page.evaluate(()=>{document.getElementById('sos').hidden=false});
       const colu=await page.locator('.tools:not(.mas-panel):not(.sos-aparte)').boundingBox(),sosb=await page.locator('#sos').boundingBox();
@@ -325,7 +310,7 @@ async function setup(context) {
     await page.click('#savedRoutes');
     await page.keyboard.press('Escape');
     assert(await page.locator('#savedDialog').isHidden(),'Escape cierra Mis rutas');
-    console.log('PASS Chromium: barra compacta de 26 px, zoom accesible en horizontal y cierre exterior/Escape');
+    console.log('PASS Chromium: barra compacta sin botones de zoom');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(()=>{const s=document.getElementById('basemap');s.value='ign';s.dispatchEvent(new Event('change'));});
     assert.match(await page.locator("#mapCredit").textContent(), /conexión/);
@@ -606,20 +591,9 @@ async function setup(context) {
     creator.on('pageerror',e=>creatorErrors.push(e.message));
     creator.on('dialog',d=>d.accept(d.type()==='prompt'?'Ruta personal de prueba':undefined));
     await creator.goto(base+'nuevo.html');
-    const compruebaZoom=async()=>{
-      const z=await creator.evaluate(()=>window.__creator.map.getZoom());
-      await abreMas(creator);
-      await creator.tap('#plus');
-      assert.equal(await creator.evaluate(()=>window.__creator.map.getZoom()),z+1,'el + acerca el mapa');
-      await abreMas(creator);
-      await creator.tap('#minus');
-      assert.equal(await creator.evaluate(()=>window.__creator.map.getZoom()),z,'el − aleja el mapa');
-    };
-    await compruebaZoom();
-    assert.deepEqual(await creator.locator('#masPanel button').evaluateAll(botones=>botones.slice(-2).map(b=>b.id)),
-      ['plus','minus'],'el zoom va después de los demás mandos del cuadrito');
+    assert.equal(await creator.locator('#plus,#minus').count(),0,'zoom solo con gestos');
     await creator.click('#crearDesdeRuta');
-    await compruebaZoom();
+    assert.equal(await creator.locator('#plus,#minus').count(),0,'también al crear');
     await creator.waitForFunction(()=>window.__creator&&window.__creator.redGps!==null);
     assert.equal(await creator.locator('#drawMethod').count(),0,'un único creador sin selector');
     assert(!(await creator.locator('#plannerStatus').isVisible()),'sin aviso fijo al entrar');
@@ -1219,6 +1193,10 @@ async function setup(context) {
       await pd.waitForFunction(() => document.querySelectorAll('#elevationPath').length && document.getElementById('elevationPanel') && !document.getElementById('elevationPanel').classList.contains('hidden'));
       if (!(await pd.locator('#elevationSvg').isVisible())) await pd.click('#toggleProfile');
       await pd.waitForFunction(() => /^M/.test(document.getElementById('elevationPath').getAttribute('d') || ''));
+      assert(await pd.locator('.info').isHidden(),'el perfil desplegado despeja el mapa');
+      await pd.click('#toggleProfile');
+      assert(await pd.locator('.info').isVisible(),'plegar devuelve el recuadro');
+      await pd.click('#toggleProfile');
       assert(!(await pd.locator('#elevEtiqueta').isVisible()), 'sin tocar, no hay lectura');
       assert(!(await pd.locator('.sos-aparte').isVisible()), 'en la web (sin SOS) no queda una cajita vacia donde iria');
       const caja = await pd.locator('#elevationSvg').boundingBox();
@@ -1303,23 +1281,21 @@ async function setup(context) {
       await p.goto(base + "nuevo.html");
       await p.waitForFunction(() => navigator.serviceWorker.controller);
       // Sin ruta el boton no deja entrar: lo que se guarda es el pasillo.
-      assert(await p.locator("#guardaMapa").isDisabled());
+      assert(await p.locator("#guardaMapa").isHidden());
       const slug = JSON.parse(
         fs.readFileSync(path.join(root, "data/trailhead.json")),
       ).tracks[0].href.replace(/\.html$/, "");
       await p.goto(base + "nuevo.html?ruta=" + slug);
       await p.waitForFunction(() => !document.querySelector("#mapTitle").disabled);
-      await p.waitForFunction(() => !document.querySelector("#guardaMapa").disabled);
+      await p.waitForFunction(() => !document.querySelector("#guardaMapa").hidden && !document.querySelector("#guardaMapa").disabled);
       // Con OpenStreetMap no se baja nada: su politica lo prohibe.
       await p.evaluate(()=>{const s=document.getElementById('basemap');s.value='osm';s.dispatchEvent(new Event('change'));});
-      await abreMas(p);
       await p.click("#guardaMapa");
       assert.match(await p.locator("#mapaTexto").textContent(), /no se puede guardar/);
       assert(await p.locator("#mapaBajar").isDisabled());
       // Con el IGN si, y dice cuantos trozos y cuantos megas.
       await p.click("#closeMapa");
       await p.evaluate(()=>{const s=document.getElementById('basemap');s.value='ign';s.dispatchEvent(new Event('change'));});
-      await abreMas(p);
       await p.click("#guardaMapa");
       const aviso = await p.locator("#mapaTexto").textContent();
       assert.match(aviso, /Se guardarán \d+ trozos de mapa IGN/);
@@ -1343,8 +1319,7 @@ async function setup(context) {
       await ctx.unroute(ign);
       await ctx.setOffline(true);
       await p.click("#closeMapa");
-      await abreMas(p);
-      await p.click("#plus");
+      await p.evaluate(()=>{const mapa=window.__creator?.map;if(mapa)mapa.zoomIn(1,{animate:false});else document.getElementById('mapRot').dispatchEvent(new WheelEvent('wheel',{deltaY:-120,bubbles:true,clientX:160,clientY:180}));});
       await p.waitForFunction(
         () => document.querySelector('img.leaflet-tile-loaded[src*="ign.es"]'),
         null,
