@@ -870,7 +870,18 @@ function decideCruce(cruce,centro,antes,despues,ruta){
  // lado se queda la buena.
  const lado=mantente?(difRumbo(mia.r,recta.r)<0?'izquierda':'derecha')
                     :(desvio<0?'izquierda':'derecha');
- return {grados:Math.round(Math.abs(desvio)),lado,mantente,recto:!mantente||Math.abs(desvio)<=Math.abs(difRumbo(recta.r,entra))};
+ const resultado={grados:Math.round(Math.abs(desvio)),lado,mantente,recto:!mantente||Math.abs(desvio)<=Math.abs(difRumbo(recta.r,entra))};
+ // AFINADO CON EL MOTOR YA PROBADO (trabakutik-navegacion, 3 dic 2026): solo
+ // para un «gira» limpio (no «sigue recto por»), nunca para decidir si se
+ // habla o se calla -eso sigue siendo cosa de esta funcion, sin tocar-.
+ // Medido: forzar su filosofia (solo avisa con alternativa real) apagaba
+ // avisos reales en el 7,9% de los nodos sin porCalle. Por eso solo puede
+ // confirmar y afinar lado/angulo de un giro que YA se iba a decir.
+ if(!mantente&&typeof refinaConNucleo==='function'){
+  const afinado=refinaConNucleo(cruce,ramas,atras,entra,sale);
+  if(afinado)return Object.assign({},resultado,afinado);
+ }
+ return resultado;
 }
 // AL REVES, LOS AVISOS SE CALCULAN AL REVES. Antes se cogian los del sentido
 // en que se grabo la ruta y se les cambiaba el lado. En una curva vale; en un

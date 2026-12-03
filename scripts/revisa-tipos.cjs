@@ -40,6 +40,7 @@ fs.writeFileSync(path.join(dir,'app.js'),html.slice(a+8,b));
 // Lo que el navegador trae puesto y el fichero no declara: Leaflet y los
 // puentes que mete la aplicacion de Android.
 fs.writeFileSync(path.join(dir,'globales.d.ts'),`declare const L: any;
+declare const clasificaCruce: any;
 interface Window {
   TrabakutikAndroid?: any; TrabakutikRoutes?: any; webkitAudioContext?: any;
   trabakutikSyncNative?: any; trabakutikNativeGpxSaved?: any;

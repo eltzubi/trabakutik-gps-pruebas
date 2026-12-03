@@ -50,6 +50,12 @@ const servicio=fs.readFileSync(path.join(RAIZ,'src/js/07-servicio.js'),'utf8');
 vm.runInNewContext(servicio.match(/^function versionMayor\(a,b\)\{[\s\S]*?^\}/m)[0],geo);
 const {dist,bearingBetween}=geo;
 const nodo={classList:{add(){},remove(){},toggle(){}},style:{setProperty(){},removeProperty(){}}};
+// El motor ya probado de trabakutik-navegacion, vendorizado (ver
+// vendor/trabakutik-navegacion-nucleo/ORIGEN.md), y el adaptador que solo lo
+// deja CONFIRMAR/AFINAR un giro que 08-cruces.js ya decidio decir -nunca
+// crear ni callar un aviso-.
+const {clasificaCruce}=require(path.join(RAIZ,'vendor/trabakutik-navegacion-nucleo/cruces.js'));
+const {refinaConNucleo}=pieza('08a-adaptador-nucleo.js',{clasificaCruce});
 
 function cruces(){
  return pieza('08-cruces.js',{
@@ -57,7 +63,7 @@ function cruces(){
   junctions:[],junctionsReves:null,junctionWarned:new Set(),junctionZoomOnce:new Set(),
   routeCumulative:[],crucesOsm:[],turnMarker:null,junctionActive:-1,junctionBlocked:-1,
   junctionZoom:null,autoZooming:false,$:()=>nodo,notice(){},syncNativeRoute(){},
-  tracks:[],chosen:-1,
+  tracks:[],chosen:-1,refinaConNucleo,
   window:{TrabakutikAndroid:{getAppVersion:()=>'9.9.99',setJunctions(){},setJunctionsReves(){}}}
  });
 }
