@@ -461,6 +461,28 @@
    "lugar": null,
    "fecha": "2026-12-03",
    "nota": "Captura de la APK 1.0.43 y comentario del autor: «Me hubiera gustado que me indicará en ese cruce ' continua por la izquierda». El km es el del cursor del perfil; sin GPX exacto no se confirma el punto del trazado ni se cierra la marca. Se reproduce la pérdida del aviso con una geometría de dos carreteras próximas y pequeños desplazamientos; prueba sintética F1 en cruces-dificiles.test.cjs. No se publican las coordenadas del autor."
+  },
+  {
+   "ruta": "Zengotitagane, Axmakur y Andikoa",
+   "trazado": null,
+   "km": 1.77,
+   "que": "falto",
+   "cerca": null,
+   "veces": 2,
+   "lugar": null,
+   "fecha": "2026-12-03 15:27",
+   "nota": "Marca del autor, pulsada dos veces: faltó un aviso, sin ninguno a menos de 120 m. El trozo pegado empieza en el metro 1544. Las coordenadas del autor no se suben."
+  },
+  {
+   "ruta": "Zengotitagane, Axmakur y Andikoa",
+   "trazado": null,
+   "km": 2.24,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-03 15:32",
+   "nota": "Marca del autor: «Gira a la izquierda» sobraba. El trozo pegado empieza en el metro 1992."
   }
  ]
 }
