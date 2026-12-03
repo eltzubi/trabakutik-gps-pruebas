@@ -720,7 +720,27 @@ function decideCrucePorCalle(cruce,ramas,ruta){
   }
  }
  const a=eligePorForma(ramas,ruta.antes,ruta.a25);if(!a)return undefined;
- const m=eligePorForma(ramas.filter(x=>x!==a),ruta.despues,ruta.d25);if(!m)return undefined;
+ const salidas=ramas.filter(x=>x!==a);
+ let m=eligePorForma(salidas,ruta.despues,ruta.d25);
+ // Si el GPX se desplaza unos metros, dos carreteras casi paralelas pueden
+ // perder el margen de 6 m aunque la llegada identifique su rama sin dudas.
+ // Solo recuperamos esa salida si compensar el desplazamiento de la entrada
+ // confirma la misma rama que ya era la mas cercana, y compite con otra
+ // carretera legal hacia delante. No se rebaja el margen general.
+ if(!m&&ruta.a25&&ruta.d25&&a.clase===1&&!a.prohibida&&dist(a.lejos,ruta.a25)<=6){
+  const corregido=[ruta.d25[0]+a.lejos[0]-ruta.a25[0],ruta.d25[1]+a.lejos[1]-ruta.a25[1]];
+  const candidata=eligePorForma(salidas,ruta.despues,corregido);
+  const llegada=bearingBetween(a.lejos,nodo);
+  const ordenadas=salidas.slice().sort((x,y)=>dist(x.lejos,ruta.d25)-dist(y.lejos,ruta.d25));
+  if(candidata&&candidata===ordenadas[0]&&candidata.clase===1&&!candidata.prohibida&&
+     dist(candidata.lejos,ruta.d25)<=GEO_PEGADA&&dist(candidata.lejos,corregido)<=6&&
+     Math.abs(difRumbo(rumboDe(candidata),llegada))<CRUCE_RECTO&&
+     salidas.some(x=>x!==candidata&&x.clase===1&&otraValida(x)&&
+      Math.abs(difRumbo(rumboDe(x),llegada))<60&&
+      Math.abs(difRumbo(rumboDe(x),rumboDe(candidata)))>=12&&
+      Math.abs(difRumbo(rumboDe(x),rumboDe(candidata)))<GEO_HORQUILLA))m=candidata;
+ }
+ if(!m)return undefined;
  // El rumbo con el que LLEGAS, de la ruta 60 m antes del cruce, no de la rama
  // a 25 m: si la carretera ya viene torciendo, a 25 m parece que sigue recta.
  const desde=ruta.desde||ruta.antes[0],hasta=ruta.hasta||ruta.despues[ruta.despues.length-1];
