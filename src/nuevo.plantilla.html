@@ -259,7 +259,7 @@ body.con-panel #elevationPanel{display:none!important}
 #tripPerfilMarcas .tm-meta{position:absolute;right:0;top:0;bottom:12px;border-left:2px solid #8be35a}
 #tripPerfilMarcas .tm-km{position:absolute;bottom:0;transform:translateX(-50%);white-space:nowrap;text-shadow:0 0 3px #071016,0 0 3px #071016}
 #tripPerfilMarcas .tm-km.meta{transform:none;right:0;left:auto!important;color:#8be35a;font-weight:800}
-#tripPerfilMarcas .tm-faltan{position:absolute;top:-2px;transform:translateX(-50%);padding:2px 7px;border-radius:9px;background:#0f1a20e6;border:1px solid #1e7bf2;color:#fff;font-weight:800;white-space:nowrap}
+#tripPerfilMarcas .tm-faltan{position:absolute;top:-2px;left:clamp(78px,var(--avance-perfil),calc(100% - 78px));transform:translateX(-50%);padding:3px 8px;border-radius:9px;background:#0f1a20;border:1px solid #65aaff;color:#fff;font-size:16px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 #tripBox .trip-botones{display:flex;gap:6px}
 #tripBox .trip-botones > button{flex:1 1 0}
 #tripBox .trip-botones > .trip-bloquea{flex:0 0 48px;font-size:17px;padding:6px 0}
@@ -278,7 +278,7 @@ body.con-panel #elevationPanel{display:none!important}
 body:not(.despejado) #tripBox .trip-proxy{display:none!important}
 body:not(.despejado) #tripBox .trip-botones{grid-template-columns:1fr}
 @media (max-width:359px){#tripBox .trip-g{font-size:18px}#tripBox .trip-g .sube,#tripBox .trip-g .baja{font-size:12px}#tripBox h3{font-size:9px;letter-spacing:.06em}#tripBox .trip-p{font-size:11px}}
-@media (max-height:650px){#tripPerfil{height:34px}#tripBox .trip-nombre{display:none}}
+@media (max-height:650px){#tripPerfil{height:34px}#tripPerfilMarcas .tm-faltan{padding-block:2px}#tripBox .trip-nombre{display:none}}
 #routeProgress b{display:inline;font-size:11px;color:#8ef0ff;font-weight:800;white-space:nowrap;overflow:visible;margin:0}
 .reverse-warn{display:block;margin-top:5px;padding:3px 7px;border-radius:7px;background:#4a2f07e6;border:1px solid #c98a2b;color:#ffd99a;font-size:10px;font-weight:700;letter-spacing:.03em;line-height:1.25}
 .reverse-warn.breve{display:inline-block;padding:1px 6px;background:transparent;border-color:#c98a2b80;font-size:9px}

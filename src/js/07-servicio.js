@@ -468,8 +468,8 @@ function pintaMarcasFalta(P,pos){
  let html='<i class="tm-meta"></i><span class="tm-km meta">meta</span>';
  for(let f=paso;f<queda-paso*0.25;f+=paso)html+='<i class="tm-raya" style="left:'+pct(f)+'"></i><span class="tm-km" style="left:'+pct(f)+'">'+textoFalta(f)+'</span>';
  // «faltan …» sobre tu punto, sin salirse por los lados.
- const x=Math.min(86,Math.max(14,100*(1-queda/P.T)));
- html+='<span class="tm-faltan" style="left:'+x.toFixed(2)+'%">faltan '+textoFalta(queda)+'</span>';
+ const x=Math.min(100,Math.max(0,100*(1-queda/P.T)));
+ html+='<span class="tm-faltan" style="--avance-perfil:'+x.toFixed(2)+'%">faltan '+textoFalta(queda)+'</span>';
  if(caja.innerHTML!==html)caja.innerHTML=html;
 }
 // «1:42» (horas:minutos) o «42 min» si no llega a la hora; «—» sin dato.
