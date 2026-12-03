@@ -290,7 +290,7 @@
    "cerca": "«Curva a la izquierda» a -5 m",
    "lugar": null,
    "iPunto": 123,
-   "desvioM": 6.0,
+   "desvioM": 6,
    "fecha": "2026-11-30 12:39",
    "nota": "Apretó el ✋ dos veces."
   },
@@ -352,7 +352,7 @@
    "sentido": -1,
    "lugar": null,
    "iPunto": 232,
-   "desvioM": 9.0,
+   "desvioM": 9,
    "fecha": "2026-11-30 12:59",
    "nota": "Ya de vuelta en la ruta, haciéndola al revés. Apretó el ✋ dos veces. Mirado el 30 de noviembre de 2026: codos de 42 y 40 grados en 12 m (49 y 53 en 25 m) y ningun aviso a 90 m. Por debajo del liston de 130. Preguntado al autor ese dia: dejarlo como esta."
   },
@@ -450,6 +450,17 @@
    "sentido": 1,
    "fecha": "2026-12-02",
    "nota": "El autor: «me sobra el del 11,98». Es un aviso que creó la regla de enlaces del 2 de diciembre (no existía antes). Medido: llega con 294 y sale con 312 (18 grados, 8 de giro local); el nodo de OSM tiene ramas a 114 (un sentido), 126 y 312, y la «otra salida» que la regla tomó por alternativa es la 126, que apunta hacia ATRAS (168 grados respecto a la llegada): la misma carretera en sentido contrario, no una salida. Se apunta el indice del punto de la ruta."
+  },
+  {
+   "ruta": "Grabacion",
+   "trazado": null,
+   "km": 13.7,
+   "que": "falto",
+   "cerca": null,
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-03",
+   "nota": "Captura de la APK 1.0.43 y comentario del autor: «Me hubiera gustado que me indicará en ese cruce ' continua por la izquierda». El km es el del cursor del perfil; sin GPX exacto no se confirma el punto del trazado ni se cierra la marca. Se reproduce la pérdida del aviso con una geometría de dos carreteras próximas y pequeños desplazamientos; prueba sintética F1 en cruces-dificiles.test.cjs. No se publican las coordenadas del autor."
   }
  ]
 }
