@@ -277,9 +277,23 @@ async function fetchRouteJson(url,options={}){
  }finally{clearTimeout(timer)}
 }
 let selectedRouteRequest=0;
+// HASTA QUE LLEGA EL TRAZADO FINO, NO SE AVISA DE GIROS (3 dic 2026, el autor: «cuando cambio de ruta
+// falla todo, empieza a avisar mal, y luego, segun me voy haciendo con la ruta, mejora»). Al elegir
+// una ruta se usa primero la GENERAL (simplificada a 10 m, 37 m entre puntos, sin los cruces de OSM) y
+// el fino se baja despues; mientras tanto -y si no hay cobertura, hasta 15 s- los giros salian de una
+// linea que no es la buena y se mandaban tambien al servicio de Android. «rutaFinaPendiente» guarda el
+// numero de peticion; vale solo si sigue siendo la ultima y hay ruta elegida (abrir una guardada o
+// crear una la invalida sola). Si el fino no llega, se vuelve a avisar con la general, como antes.
+let rutaFinaPendiente=0;
+function esperandoRutaFina(){return rutaFinaPendiente>0&&rutaFinaPendiente===selectedRouteRequest&&chosen>=0}
+function liberaRutaFina(i,request){
+ if(rutaFinaPendiente!==request||chosen!==i||selectedRouteRequest!==request)return;
+ rutaFinaPendiente=0;
+ try{computeJunctions()}catch(e){console.warn('Giros de la ruta general no calculados',e)}
+}
 async function loadDetailedSelected(i,request){
  const slug=tracks[i]?.href?.replace(/\.html$/,'');
- if(!slug||!/^[a-z0-9_-]+$/i.test(slug))return;
+ if(!slug||!/^[a-z0-9_-]+$/i.test(slug)){liberaRutaFina(i,request);return}
  try{
   // El mapa general tiene una simplificación de 10 m; cada ficha conserva 1 m.
   const url='https://raw.githubusercontent.com/eltzubi/Rutas-Mallabia/main/data/'+slug+'.json';
@@ -313,21 +327,25 @@ async function loadDetailedSelected(i,request){
    // Se vacia la lista antes de mandar los puntos para que el servicio no
    // se quede ni un instante con los giros viejos sobre la linea nueva;
    // computeJunctions le manda enseguida los buenos.
+   if(rutaFinaPendiente===request)rutaFinaPendiente=0;   // llego el fino: ya se puede avisar
    junctions=[];junctionsReves=null;
    try{syncNativeRoute()}catch(e){console.warn('Ruta fina no enviada',e)}
    computeJunctions();
    updateElevation();
    aplicaCruces();   // y los cruces de OSM sobre la linea fina, que es la buena
   }
+  liberaRutaFina(i,request);   // con mas de 12.000 puntos el fino no se usa: se avisa con la general
   notice(guiaIniciada()?'Ruta Garmin con detalle · grabando y avisando de los giros':'Ruta Garmin cargada · pulsa Empezar');
  }catch(e){
   if(chosen===i&&selectedRouteRequest===request)notice('Ruta cargada · detalle original no disponible, usando trazado general');
+  liberaRutaFina(i,request);
   console.warn('No se pudo cargar el trazado detallado',e);
  }
 }
 function selectRoute(i){
  hitosDeAviso=[];
  const request=++selectedRouteRequest;
+ rutaFinaPendiente=request;
  activeSavedId=null;$('clearActiveRoute').classList.remove('hidden');
  resetOffRoute(guiaIniciada()&&routePoints.length>1);resetJunctionView();junctionWarned.clear();junctionZoom=null;
  if(savedLine){map.removeLayer(savedLine);savedLine=null}

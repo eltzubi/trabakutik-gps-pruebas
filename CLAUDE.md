@@ -73,6 +73,26 @@ tocarlas, se cierran como las demás. Cómo es una pieza cerrada:
   sueltas, las variables compartidas no estarían en un solo sitio. Lo mismo
   que ya pasaba con la 04.
 
+## Por qué se rompía lo que se arreglaba, y las tres reglas que lo impiden
+
+El autor, el 3 de diciembre de 2026: «arreglamos y rompemos por otro lado durante semanas».
+Lo que se encontró: la navegación son decenas de reglas ajustadas cada una a una marca, y lo
+único que comprobaba que un arreglo no rompía otro sitio eran 6 cruces revisados; las marcas ✋
+(`marcas-campo.cjs`) no estaban en la batería, y un cruce confirmado y sin resolver dejaba la
+batería en rojo y se subía igual. Por eso, tres reglas, **sin excepciones**:
+
+1. **`bash scripts/bateria.sh` en verde antes de CADA push.** Una sola orden, con código de salida;
+   si sale 1, no se sube. Ya no se copia la lista de abajo a mano (queda como documentación).
+2. **Los candados solo avanzan.** `marcas-campo.cjs --candado` falla si una marca ✋ que estaba
+   resuelta vuelve a estar viva; `avisos-referencia.cjs` falla si un cruce revisado se rompe. Un
+   cambio que mejora una marca y estropea otra **no se sube**: se busca otra solución. Lo que se
+   mejora a propósito se apunta con `marcas-campo.cjs --escribe-estado`.
+3. **Un cruce confirmado y sin regla se marca `"pendiente": true`** en `cruces-revisados.json`: sale
+   como PENDIENTE, no rompe la batería y no se borra. Cuando se resuelve, se quita la marca.
+Y una más, de método: antes de cambiar una regla, se mide el efecto en las 77 rutas y se mira,
+**dos veces**, un caso a mano con datos (no de memoria); `scripts/auditoria-avisos.cjs` da
+indicadores, no veredictos.
+
 ## La batería, antes de cada push
 
 En este orden. Si algo falla, no se sube.

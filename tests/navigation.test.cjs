@@ -47,11 +47,11 @@ const ayudas={R:Math.PI/180,dist:meters};vm.createContext(ayudas);
 ayudas.compactRoutePoints=pieza('06-creador-formas.js',{R:Math.PI/180,dist:meters},arranque10()).compactRoutePoints;
 ayudas.bearingBetween=pieza('02-mapa.js',{R:Math.PI/180},arranque02()).bearingBetween;   // la 02 esta cerrada
 const nodoMudo=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){},removeProperty(){}},textContent:''});
-function detector(){
+function detector(extra={}){
  const c=pieza('08-cruces.js',{R:Math.PI/180,dist:meters,bearingBetween:ayudas.bearingBetween,compactRoutePoints:ayudas.compactRoutePoints,
   routePoints:[],crucesOsm:[],junctions:[],junctionsReves:null,junctionWarned:new Set(),junctionZoomOnce:new Set(),routeCumulative:[],
   turnMarker:null,junctionActive:-1,junctionBlocked:-1,junctionZoom:null,autoZooming:false,$:()=>nodoMudo(),
-  window:{TrabakutikAndroid:{setJunctions(){},setJunctionsReves(){}}}});
+  window:{TrabakutikAndroid:{setJunctions(){},setJunctionsReves(){}}},...extra});
  c.detect=(points,cruces=[])=>{c.routePoints=c.compactRoutePoints(points);c.crucesOsm=cruces;c.computeJunctions();return c.junctions};
  // Las rutas de la web llegan a la app sin compactar: asi las calcula.
  c.detectCrudo=(points,cruces=[])=>{c.routePoints=points;c.crucesOsm=cruces;c.computeJunctions();return c.junctions};
@@ -2030,4 +2030,20 @@ test('colocaGiro aparta la tarjeta del giro tambien del SOS (que ahora va solo a
  colSos.getBoundingClientRect=()=>rect(320,120,382,178);
  c.colocaGiro();
  assert(!clases.has('giro-al-lado'),'sin choque, no se aparta');
+});
+
+// AL CAMBIAR DE RUTA NO SE AVISA CON LA GENERAL (3 dic 2026, el autor: «cuando cambio de ruta falla
+// todo, y luego mejora»). Hasta que llega el trazado fino, los giros salian de la linea general y
+// se mandaban tambien al servicio de Android. Esta prueba falla sin el cambio.
+test('Mientras llega el trazado fino no hay giros, ni en la pagina ni para el servicio; al llegar, vuelven',()=>{
+ let espera=true;const mandados=[];
+ const c=detector({esperandoRutaFina:()=>espera,
+  window:{TrabakutikAndroid:{setJunctions(j){mandados.push(j)},setJunctionsReves(){}}}});
+ const vuelta=corner(-140);
+ c.routePoints=c.compactRoutePoints(vuelta);c.crucesOsm=[];c.computeJunctions();
+ assert.equal(c.junctions.length,0,'esperando al fino no hay avisos de giro');
+ assert.equal(c.junctionsReves,null,'ni al reves');
+ espera=false;
+ c.routePoints=c.compactRoutePoints(vuelta);c.computeJunctions();
+ assert.ok(c.junctions.length>0,'con el fino cargado, el giro vuelve a avisarse');
 });

@@ -2692,3 +2692,21 @@ contradecir el giro, 45 avisos en casi recta, 894 pares a menos de 40 m y 802 gi
 uno en uno con el autor, no se tocan reglas por estos números.
 `avisos-referencia.cjs` admite `"pendiente": true` en un cruce revisado: sale como PENDIENTE y no rompe
 la batería (el km 1,77 de esa ruta: «gira a la derecha», sin regla todavía).
+
+## 3 de diciembre de 2026 · al cambiar de ruta no se avisa de giros hasta que llega el trazado fino
+
+**Lo dijo el autor**: «cuando cambio de ruta falla todo, según donde esté, ya empieza a avisar mal; luego,
+según me voy haciendo con la ruta, mejora». Causa, leída en `selectRoute`/`loadDetailedSelected`
+(`03-rutas.js`): al elegir una ruta se usa primero la GENERAL (simplificada a 10 m, 37 m entre puntos, sin
+cruces de OSM) y se manda al servicio de Android con sus giros; el trazado fino se baja después de
+GitHub (hasta 15 s, o falla sin cobertura). Mientras tanto los giros salían de una línea que no es la
+buena. En posiciones exactas el anclaje nativo falla poco (7 de 1.463 primeros GPS sobre las 77 rutas,
+todos en rutas que se cruzan consigo mismas), así que no era eso.
+Cambio: `rutaFinaPendiente` (número de petición; solo vale si es la última y hay ruta elegida, abrir una
+guardada o crear una la invalida) hace que `computeJunctions` deje `junctions` vacío y el servicio reciba
+una lista vacía hasta que llega el fino; si el fino no llega (error, sin ruta, más de 12.000 puntos) se
+vuelve a avisar con la general, como antes. **Coste**: hasta que llega el fino no hay avisos de giro
+(normalmente menos de un segundo con cobertura). Prueba: `tests/navigation.test.cjs`, falla sin el cambio.
+**Candados** (CLAUDE.md, «Por qué se rompía lo que se arreglaba»): `scripts/bateria.sh` (una orden, código
+de salida), `marcas-campo.cjs --candado` (16 marcas resueltas que no pueden volver atrás; probado: con el
+código del 30 de noviembre salta con 3 rotas) y cruces revisados con `"pendiente"`.
