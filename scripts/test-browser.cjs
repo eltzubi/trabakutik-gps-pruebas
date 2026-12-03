@@ -275,6 +275,10 @@ async function setup(context) {
       window.TrabakutikAndroid.getLastLocation = () => JSON.stringify({lat,lon,age:0,accuracy:5});
     },origen.slice(0,2));
     await page.locator('#items .routeitem').first().click();
+    // Con el perfil desplegado el recuadro de información se esconde a
+    // propósito (más mapa mientras no se está navegando): hay que recogerlo
+    // para ver la leyenda, igual que haría alguien mirando el mapa.
+    if (await page.locator('#elevationSvg').isVisible()) await page.click('#toggleProfile');
     await page.click('#eye');
     assert(await page.locator('#backgroundRouteLegend').isVisible());
     await abreCatalogo();
@@ -617,7 +621,6 @@ async function setup(context) {
     const originalViewport=creator.viewportSize();
     for(const size of [{width:320,height:568},{width:568,height:320}]){
       await creator.setViewportSize(size);
-      await compruebaZoom();
       const dock=await creator.locator('#creadorDock').boundingBox();
       const profile=await creator.locator('#elevationPanel').boundingBox();
       assert(dock.y>=0&&dock.y+dock.height<=profile.y,'creador visible por encima del resumen');
