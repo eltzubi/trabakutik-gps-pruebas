@@ -77,8 +77,8 @@ test('un puente que falla no rompe el parar', ()=>{
  assert.doesNotThrow(()=>c.corre());
  assert.equal(c.dichos.length,0);
 });
-test('el botón de guardar el mapa lleva la palabra encima de la flecha', ()=>{
+test('el botón de guardar el mapa lleva la palabra junto al icono', ()=>{
  const boton=source('<button id="guardaMapa"','</button>');
- assert.match(boton,/<small>mapa<\/small><b>⤓<\/b>/,'la flecha sola no decía de qué era');
- assert.match(html,/#guardaMapa\{display:grid/,'sin grid la palabra y la flecha no se apilan');
+ assert.match(boton,/<svg[^>]*>[\s\S]*<\/svg><small>Mapa<\/small>/,'el icono solo no decía de qué era');
+ assert.match(html,/#guardaMapa\{display:grid/,'sin grid el icono y la palabra no se apilan');
 });
