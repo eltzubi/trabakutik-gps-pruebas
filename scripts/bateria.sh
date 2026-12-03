@@ -20,5 +20,6 @@ paso python3 scripts/test-nombre-descarga.py
 # LOS CANDADOS: lo que ya se consiguio no puede volver atras.
 paso node scripts/avisos-referencia.cjs        # cruces revisados (los pendientes no cuentan) y foto
 paso node scripts/marcas-campo.cjs --candado   # marcas del autor ya resueltas
+paso node scripts/auditoria-avisos.cjs --cruces --candado   # cruces y rotondas sin aviso: solo pueden bajar
 if [ ${#fallos[@]} -gt 0 ]; then echo; echo "BATERIA EN ROJO (${#fallos[@]}): ${fallos[*]}"; exit 1; fi
 echo; echo "BATERIA EN VERDE"

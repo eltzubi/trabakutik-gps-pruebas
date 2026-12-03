@@ -89,6 +89,9 @@ batería en rojo y se subía igual. Por eso, tres reglas, **sin excepciones**:
    mejora a propósito se apunta con `marcas-campo.cjs --escribe-estado`.
 3. **Un cruce confirmado y sin regla se marca `"pendiente": true`** en `cruces-revisados.json`: sale
    como PENDIENTE, no rompe la batería y no se borra. Cuando se resuelve, se quita la marca.
+4. **`docs/especificacion-avisos.md` manda.** Es lo que el código hace, con sus umbrales. Una regla
+   nueva empieza cambiando ese documento; `auditoria-avisos.cjs --cruces --candado` impide que
+   aumenten los cruces y rotondas sin aviso.
 Y una más, de método: antes de cambiar una regla, se mide el efecto en las 77 rutas y se mira,
 **dos veces**, un caso a mano con datos (no de memoria); `scripts/auditoria-avisos.cjs` da
 indicadores, no veredictos.

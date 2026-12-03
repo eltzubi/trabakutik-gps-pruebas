@@ -206,6 +206,88 @@ for(const slug of rutas()){
   }
  }
 }
+
+// --- LA AUDITORIA DE CRUCES Y ROTONDAS, SIN MARCAS DEL AUTOR (--cruces) --------------------------
+// Para cada nodo de OpenStreetMap con tres ramas o mas por el que pasa una ruta, mira si la ruta CAMBIA
+// DE CAMINO (la rama por la que sale es de otra via que la de llegada) con un giro de 45 grados o mas,
+// y si en ese caso hay un aviso a menos de 40 m. Y cuenta las rotondas recorridas y las que tienen
+// aviso de rotonda. Lo que sale son «faltaria aqui» candidatos, sacados de los datos del mapa y no de
+// que el autor pase por ahi.
+if(process.argv.includes('--cruces')){
+ const RAMA=45,dif2=(a,b)=>Math.abs(dif(a,b));
+ const T={pasos:0,cambia:0,sinAviso:0,rotondas:0,rotondaConAviso:0};const L2=[];
+ for(const slug of rutas()){
+  let r;try{r=avisosDe(slug)}catch(e){continue}
+  if(!r.pts||r.pts.length<5)continue;
+  // las rutas ya estan en cache: se vuelven a cargar los cruces de ESTA ruta (si no, salian los de la ultima)
+  c.routePoints=r.pts;c.junctions=[];c.junctionsReves=null;c.crucesOsm=[];c.rotondasOsm=[];
+  c.aplicaZona(zonaDe(r.pts),0,false);
+  const nodos=c.crucesOsm||[],Lr=r.cum[r.cum.length-1];
+  const avisos=r.ida.map(a=>({m:a.m,d:a.d})).filter(a=>a.d!=='callar');
+  for(const n of nodos){
+   const grupos=n[2];if(!Array.isArray(grupos))continue;
+   const ramas=[];grupos.forEach((g,gi)=>g.forEach(b=>ramas.push({b,g:gi})));
+   if(ramas.length<3)continue;
+   // pasadas de la ruta por el nodo
+   let pasada=null;const pasadas=[];
+   for(let k=0;k<r.pts.length;k++){const d=dist(r.pts[k],n);if(d>12)continue;
+    if(!pasada||r.cum[k]-pasada.fin>60)pasadas.push(pasada={m:r.cum[k],d,fin:r.cum[k]});else{pasada.fin=r.cum[k];if(d<pasada.d){pasada.d=d;pasada.m=r.cum[k]}}}
+   for(const ps of pasadas){
+    if(ps.m<30||ps.m>Lr-30)continue;
+    const rr={pts:r.pts,cum:r.cum};
+    const entra=bearingBetween(enM(rr,ps.m-25),enM(rr,ps.m)),sale=bearingBetween(enM(rr,ps.m),enM(rr,ps.m+25));
+    const detras=(entra+180)%360;
+    let atras=ramas[0];for(const x of ramas)if(dif2(x.b,detras)<dif2(atras.b,detras))atras=x;
+    const resto=ramas.filter(x=>x!==atras);
+    let mia=resto[0];for(const x of resto)if(dif2(x.b,sale)<dif2(mia.b,sale))mia=x;
+    if(dif2(mia.b,sale)>RAMA||dif2(atras.b,detras)>RAMA)continue;   // las ramas no explican este paso
+    T.pasos++;
+    const giro=dif(sale,entra);
+    if(mia.g!==atras.g&&Math.abs(giro)>=45){
+     T.cambia++;
+     if(!avisos.some(a=>Math.abs(a.m-ps.m)<=40)){T.sinAviso++;L2.push(`FALTARIA ${slug} ida km ${(ps.m/1000).toFixed(2).replace('.',',')}: cambia de camino girando ${giro>0?'derecha':'izquierda'} ${Math.round(Math.abs(giro))}° y no hay aviso a 40 m`)}
+    }
+   }
+  }
+  const rot=c.rotondasOsm||[];
+  for(const q of rot){
+   const ctr=Array.isArray(q)?[q[0],q[1]]:null;if(!ctr)continue;
+   const rad=Math.max(q[2]||0,6)+25;
+   let m0=null;for(let k=0;k<r.pts.length;k++)if(dist(r.pts[k],ctr)<=rad){m0=r.cum[k];break}
+   if(m0==null)continue;T.rotondas++;
+   if(r.ida.some(a=>a.d!=='callar'&&a.d.accion==='rotonda'&&Math.abs(a.m-m0)<=120))T.rotondaConAviso++;
+   else{
+    const mm=m0;const entra=bearingBetween(enM({pts:r.pts,cum:r.cum},mm-40),enM({pts:r.pts,cum:r.cum},mm));
+    // ¿que hay a 120 m? y cuanto gira la ruta por la rotonda en 80 m
+    const cerca=r.ida.filter(a=>a.d!=='callar'&&Math.abs(a.m-mm)<=120).map(a=>a.d.accion+' '+(a.d.lado||'')).join(' + ')||'nada';
+    const g=giroEn({pts:r.pts,cum:r.cum},mm+20,60);
+    L2.push(`ROTONDA  ${slug} ida km ${(mm/1000).toFixed(2).replace('.',',')}: sin aviso de rotonda; la ruta gira ${Math.round(g)}° en 120 m; a 120 m hay: ${cerca}`);
+   }
+  }
+ }
+ console.log(`\nCRUCES de OSM por los que pasan las rutas (ida) y que las ramas explican: ${T.pasos}`);
+ console.log(`   de ellos, la ruta cambia de camino con giro >=45°: ${T.cambia}`);
+ console.log(`   y sin aviso a 40 m (FALTARIAN): ${T.sinAviso}`);
+ console.log(`ROTONDAS recorridas (a menos de su radio + 25 m del centro): ${T.rotondas}, con aviso de rotonda a 120 m: ${T.rotondaConAviso}`);
+ for(const l of L2.slice(0,LISTA?1e9:15))console.log(l);
+ // EL CANDADO DE COBERTURA: los huecos de hoy quedan apuntados; uno NUEVO impide subir.
+ const BASE=path.join(RAIZ,'tests/referencia/auditoria-cruces.json');
+ const ids=[...new Set(L2.filter(l=>/^(FALTARIA|ROTONDA)/.test(l)).map(l=>{const m=l.match(/^(\w+)\s+(\S+) ida km ([\d,]+)/);return m[1][0]+':'+m[2]+':'+m[3]}))].sort();
+ if(process.argv.includes('--escribe-base')){
+  fs.writeFileSync(BASE,JSON.stringify({nota:'Huecos conocidos de la auditoria de cruces (F: cruce sin aviso, R: rotonda sin aviso de rotonda). Los escribe scripts/auditoria-avisos.cjs --cruces --escribe-base. Solo pueden BAJAR.',huecos:ids},null,1)+'\n');
+  console.log('Base escrita: '+ids.length+' huecos.');
+ }
+ if(process.argv.includes('--candado')){
+  if(!fs.existsSync(BASE)){console.log('CANDADO: falta '+BASE);process.exit(1)}
+  const antes=new Set(JSON.parse(fs.readFileSync(BASE,'utf8')).huecos);
+  const nuevos=ids.filter(x=>!antes.has(x));
+  for(const x of nuevos)console.log('HUECO NUEVO: '+x);
+  const resueltos=[...antes].filter(x=>!ids.includes(x));
+  console.log('Candado de cobertura: '+(nuevos.length?nuevos.length+' huecos nuevos':'ningun hueco nuevo')+(resueltos.length?' ('+resueltos.length+' resueltos: actualiza con --escribe-base)':''));
+  process.exit(nuevos.length?1:0);
+ }
+ process.exit(0);
+}
 console.log(`Rutas ${tot.rutas} · ${tot.km.toFixed(0)} km · ${tot.avisos} avisos (ida y vuelta)`);
 console.log(`LADO que contradice el giro (>=45°): ${tot.lado}`);
 console.log(`RECTA, aviso con giro menor de 20°: ${tot.recta}`);
