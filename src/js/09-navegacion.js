@@ -682,7 +682,7 @@ function girosDeLaRuta(reves){
   // el servicio, vaya uno en el sentido que vaya: son los que recibe el
   // simulador. El kilometro de arriba es el que se lee, y a la vuelta va al
   // reves; estos no.
-  m:j.along,
+  m:j.along,indice:j.i,
   texto:textoDeGiro(j,cambia),
   clase:j.rotonda?'rotonda':j.cruce?'cruce':'curva',
   // Los grados de una rotonda son el barrido del anillo, que no dice nada
@@ -701,21 +701,16 @@ function textoResumenGiros(filas){
   +(fin>0?' en '+(fin/1000).toFixed(1).replace('.',',')+' km':'')
   +(partes.length>1?': '+partes.join(', '):'')+'.';
 }
-let girosAlReves=false,simulandoNativo=false;
-// EL SIMULADOR (25 de noviembre de 2026). Se le pide al SERVICIO, que es quien
-// habla: el mete posiciones de mentira sobre la ruta, una por segundo, y suena
-// exactamente lo que sonaria en la bici. Desde la pagina solo se arranca y se
-// para. Va en tiempo real a proposito -acelerarlo dejaria las distancias bien
-// y las frases mal, que es lo que mas falla-, y por eso cada giro de la lista
-// tiene su ▶: empieza ANTES_DE_SIMULAR metros antes de ese giro, que a 50 km/h
-// son 18 segundos, de sobra para el primer aviso de todos.
+let girosAlReves=false,simulandoNativo=false,simulacionRapidaNativa=false;
+// La ruta completa se comprueba en tiempo real. La revisión de maniobras
+// salta los enlaces y puede empezar en un giro de la lista.
 const ANTES_DE_SIMULAR=280;
 function puedeSimular(){return typeof window!=='undefined'&&!!window.TrabakutikAndroid&&typeof window.TrabakutikAndroid.simulaRuta==='function'}
 function velocidadDeSimulacion(){
  const v=typeof $==='function'&&$('girosVel')?parseFloat($('girosVel').value):NaN;
  return Number.isFinite(v)&&v>0?v:18;
 }
-function simulaDesde(metros,reves,exacto,porGiros=false){
+function simulaDesde(metros,reves,exacto,porGiros=false,indiceGiro=-1){
  if(!puedeSimular())return false;
  if(porGiros){
   followGps=true;
@@ -737,7 +732,8 @@ function simulaDesde(metros,reves,exacto,porGiros=false){
    gpsApagadoPorTi=false;
    apagadoHasta=0;
    const app=window.TrabakutikAndroid,kmh=velocidadDeSimulacion();
-   if(porGiros)app.simulaGiros(kmh,!!reves);
+   if(porGiros&&indiceGiro>=0)app.simulaGirosDesde(kmh,indiceGiro,!!reves);
+   else if(porGiros)app.simulaGiros(kmh,!!reves);
    else app.simulaRuta(kmh,desde,!!reves);
   }catch(e){console.warn('No se pudo simular',e)}
  };
@@ -752,7 +748,10 @@ function paraLaSimulacion(){
 function pintaSimulacion(){
  if(typeof $!=='function')return;
  const b=$('simBanda');
- if(b&&b.classList)b.classList.toggle('hidden',!simulandoNativo);
+ if(b&&b.classList){
+  b.classList.toggle('hidden',!simulandoNativo);
+  if(simulandoNativo)b.textContent=simulacionRapidaNativa?'Giro a giro · Parar':'Tiempo real · Parar';
+ }
  if(typeof muestraMandosSimulacion==='function')muestraMandosSimulacion(false);
 }
 
@@ -800,8 +799,9 @@ function abreGirosRuta(reves){
    if(puedeSimular()){
     const play=document.createElement('button');
     play.type='button';play.className='giro-play';play.textContent='▶';
-    play.setAttribute('aria-label','Simular el aviso del km '+f.km.toFixed(2).replace('.',','));
-    play.addEventListener('click',()=>simulaDesde(f.m,girosAlReves));
+    const salta=typeof window.TrabakutikAndroid.simulaGirosDesde==='function'&&Number.isInteger(f.indice);
+    play.setAttribute('aria-label',(salta?'Simular giro a giro desde el km ':'Simular en tiempo real desde el km ')+f.km.toFixed(2).replace('.',','));
+    play.addEventListener('click',()=>simulaDesde(f.m,girosAlReves,salta,salta,f.indice));
     fila.appendChild(play);
    }
    lista.appendChild(fila);
@@ -1185,7 +1185,7 @@ function miraPosicionNativa(){
   // El servicio ya no esta: no hay simulacro ni ✋ que valgan. Antes esta rama
   // volvia SIN tocar «simulandoNativo» y la banda roja «SIMULANDO · toca para
   // parar» se quedaba para siempre (2 dic 2026, tras quitar la ruta).
-  if(simulandoNativo){simulandoNativo=false;pintaSimulacion()}
+  if(simulandoNativo){simulandoNativo=false;simulacionRapidaNativa=false;pintaSimulacion()}
   olvidaAvisosMarcables();
 
   if(fuenteNativa){fuenteNativa=false;ultimoTiempoNativo=0;if(mode!=='create')startGPS()}
@@ -1200,12 +1200,17 @@ function miraPosicionNativa(){
  // y entonces vale lo de antes.
  navegaNativo=d.guiando===undefined?!!d.navigating:!!d.guiando;
  // Un APK viejo no manda «simulando»: queda en false y no cambia nada.
- if(!!d.simulando!==simulandoNativo){simulandoNativo=!!d.simulando;pintaSimulacion()}
+ const rapida=!!d.simulando&&(d.simulacionGiros===true||Number.isFinite(d.metrics?.simDir));
+ if(!!d.simulando!==simulandoNativo||rapida!==simulacionRapidaNativa){
+  simulandoNativo=!!d.simulando;
+  simulacionRapidaNativa=rapida;
+  pintaSimulacion();
+ }
  // Callarse en los giros SOLO si el servicio tiene giros que avisar.
  // «guiando» mira la ruta, no los giros, asi que el servicio podia estar
  // guiando con cero giros cargados y la pagina callada: no avisaba nadie.
  // Un APK viejo manda -1 y entonces vale lo de siempre.
- giraNativo=navegaNativo&&(d.giros==null||d.giros<0||d.giros>0);
+ giraNativo=navegaNativo&&(simulacionRapidaNativa||d.giros==null||d.giros<0||d.giros>0);
 
  // El servicio se queda con SU copia de la ruta. Si la pagina se recarga
  // -cambiar de pestaña la recarga- o se quita la ruta y algo falla al

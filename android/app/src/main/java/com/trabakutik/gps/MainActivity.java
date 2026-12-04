@@ -649,6 +649,7 @@ public class MainActivity extends Activity {
     // Simulando, la pagina lo dice en pantalla y las marcas ✋ salen marcadas
     // como simuladas: no son del terreno.
     o.put("simulando",pref.getBoolean("simulando",false));
+    o.put("simulacionGiros",pref.getBoolean("simulacionGiros",false));
     // No basta con «navigating»: el servicio solo avisa si ademas tiene la
     // ruta cargada. Si no, callaban los dos.
     o.put("guiando",pref.getBoolean("guiando",false));
@@ -888,10 +889,13 @@ public class MainActivity extends Activity {
    }catch(Exception e){android.util.Log.w("TrabakutikGPS","No se pudo simular",e);}
   }
   @JavascriptInterface public void simulaGiros(double kmh,boolean reves){
+   simulaGirosDesde(kmh,-1,reves);
+  }
+  @JavascriptInterface public void simulaGirosDesde(double kmh,int indice,boolean reves){
    runOnUiThread(()->{
     if(!TrackingService.ACTIVO)return;
     startService(new Intent(MainActivity.this,TrackingService.class).setAction("SIMULA_GIROS")
-      .putExtra("kmh",(float)kmh).putExtra("reves",reves));
+      .putExtra("kmh",(float)kmh).putExtra("reves",reves).putExtra("indice",indice));
    });
   }
   @JavascriptInterface public void paraSimulacion(){enviaAlServicio("PARA_SIMULA");}

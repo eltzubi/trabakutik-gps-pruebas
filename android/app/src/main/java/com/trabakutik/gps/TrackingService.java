@@ -805,7 +805,7 @@ public class TrackingService extends Service implements LocationListener {
    return START_NOT_STICKY;
   }
   if("SIMULA".equals(action)){arrancaSimulacion(i.getFloatExtra("kmh",18f),i.getDoubleExtra("desde",0),i.getBooleanExtra("reves",false));return START_NOT_STICKY;}
-  if("SIMULA_GIROS".equals(action)){arrancaSimulacion(i.getFloatExtra("kmh",18f),0,i.getBooleanExtra("reves",false),true);return START_NOT_STICKY;}
+  if("SIMULA_GIROS".equals(action)){arrancaSimulacion(i.getFloatExtra("kmh",18f),0,i.getBooleanExtra("reves",false),true,i.getIntExtra("indice",-1));return START_NOT_STICKY;}
   if("PARA_SIMULA".equals(action)){paraSimulacion();return START_NOT_STICKY;}
   if("PAUSE".equals(action)){pausado=true;enMarcha.pausa();baro.pausa(SystemClock.elapsedRealtime());metrics.pausePace();if(active)updateNotice();return START_NOT_STICKY;}
   if("RESUME".equals(action)){
@@ -1629,6 +1629,7 @@ public class TrackingService extends Service implements LocationListener {
     .putBoolean("navigating",navigating)
     .putBoolean("guiando",navigating&&route.size()>1)
     .putBoolean("simulando",simulando)
+    .putBoolean("simulacionGiros",simulando&&!ventanasSim.isEmpty())
     .putInt("giros",turns.size()).apply();}
   catch(Exception ignored){}
  }
@@ -1883,9 +1884,17 @@ public class TrackingService extends Service implements LocationListener {
   return ventanas;
  }
  void arrancaSimulacion(float kmh,double desde,boolean reves){
-  arrancaSimulacion(kmh,desde,reves,false);
+  arrancaSimulacion(kmh,desde,reves,false,-1);
  }
- void arrancaSimulacion(float kmh,double desde,boolean reves,boolean porGiros){
+ static ArrayList<Double> posicionesDesdeGiro(ArrayList<double[]> giros,double[] distancias,int sentido,int indice){
+  ArrayList<Double> posiciones=new ArrayList<>();
+  for(double[] giro:giros){
+   int i=(int)giro[0];
+   if(indice<0||(i-indice)*sentido>=0)posiciones.add(distancias[i]*sentido);
+  }
+  return posiciones;
+ }
+ void arrancaSimulacion(float kmh,double desde,boolean reves,boolean porGiros,int indice){
   if(recording||!navigating||route.size()<2)return;
   paraSimulacion();
   simVel=(float)Math.max(.5,Math.min(20,kmh/3.6));
@@ -1893,7 +1902,7 @@ public class TrackingService extends Service implements LocationListener {
   simAlong=Math.max(0,desde);
   if(porGiros){
    ArrayList<double[]> giros=reves&&hayReves?turnsReves:turns;
-   for(double[] giro:giros)posicionesSim.add(metrics.distance[(int)giro[0]]*simPaso1);
+   posicionesSim.addAll(posicionesDesdeGiro(giros,metrics.distance,simPaso1,indice));
    ventanasSim.addAll(ventanasDeGiros(posicionesSim,metrics.total(),simPaso1,simVel));
    if(ventanasSim.isEmpty())return;
    simAlong=ventanasSim.get(0)[0]*simPaso1;

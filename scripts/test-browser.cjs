@@ -54,6 +54,7 @@ async function setup(context, aprendizaje = false) {
           navigating: window.__native.navigating,
           guiando: window.__native.navigating,
           simulando: window.__native.simulando,
+          simulacionGiros: !!window.__native.simulacionGiros,
           locationEnabled: window.__native.locationEnabled !== false,
           lat: 43.2,
           lon: -2.5,
@@ -98,10 +99,12 @@ async function setup(context, aprendizaje = false) {
       clearRoute() {},
       simulaRuta(kmh, desde, reves) {
         window.__native.simulaciones.push([kmh, Math.round(desde), reves]);
+        window.__native.simulacionGiros = false;
         window.__native.simulando = true;
       },
       simulaGiros(kmh, reves) {
         window.__native.girosEnCadena = [kmh, reves];
+        window.__native.simulacionGiros = true;
         window.__native.active = true;
         window.__native.navigating = true;
         window.__native.simulando = true;
@@ -1217,6 +1220,7 @@ async function setup(context, aprendizaje = false) {
       assert.equal(desde, Math.max(0, Math.round(kmIda * 1000) - 280), 'empieza 280 m antes del giro: ' + desde);
       // Y la banda roja sale sola en cuanto el servicio dice que simula.
       await p.waitForSelector('#simBanda:not(.hidden)');
+      assert.match(await p.locator('#simBanda').textContent(), /Tiempo real/);
       await p.click('#simBanda');
       await p.waitForFunction(() => document.getElementById('simBanda').classList.contains('hidden'));
       assert.equal(await p.evaluate(() => window.__native.simulando), false, 'la banda para la simulacion');
@@ -1251,6 +1255,26 @@ async function setup(context, aprendizaje = false) {
       assert.deepEqual(await p.evaluate(() => window.__native.girosEnCadena), [18, true]);
       assert.equal(await p.evaluate(() => window.__native.simulaciones.length), 2);
       await p.waitForSelector('#simBanda:not(.hidden)');
+      assert.match(await p.locator('#simBanda').textContent(), /Giro a giro/);
+      await p.click('#simBanda');
+      await p.waitForSelector('#simBanda.hidden', {state:'attached'});
+      await p.evaluate(() => {
+        window.TrabakutikAndroid.simulaGirosDesde = (kmh, indice, reves) => {
+          window.__native.giroElegido = {kmh, indice, reves};
+          window.TrabakutikAndroid.simulaGiros(kmh, reves);
+        };
+      });
+      await p.click('#girosRuta');
+      const primero = p.locator('#girosLista .giro-fila:first-child .giro-play');
+      assert.match(await primero.getAttribute('aria-label'), /Simular giro a giro desde/);
+      await primero.click();
+      await p.waitForFunction(() => !!window.__native.giroElegido);
+      const elegido = await p.evaluate(() => window.__native.giroElegido);
+      assert.equal(elegido.reves, true);
+      assert.equal(elegido.kmh, 18);
+      assert(elegido.indice > 0, 'la simulación recibe el punto del giro seleccionado');
+      assert.equal(await p.evaluate(() => window.__native.simulaciones.length), 2);
+
       assert.deepEqual(errores, [], 'errores de la pagina');
       await ctxGiros.close();
       console.log('PASS Chromium: la lista de giros de la ruta, ida y vuelta, cada fila lleva a su sitio en el mapa y cada giro se simula con su ▶');

@@ -80,7 +80,7 @@ public class NativeTurnsTest {
  ' String giroSeguido(ArrayList<double[]> turns,int actual,boolean usaReves)',' int seguidoDe(ArrayList<double[]> turns,int actual)',' double seguido()',' double desentenderse()',' double entrada(double v)',' double avisoLargo()',' double avisoCorto()',' double avisoVoz()',' double avisoYa()',' double avisoCurva()',
  ' void decideSentido(double along,double lat,double lon)',' void decideSentido(double along)',' void ponSentido(int s)',
  ' void olvidaSentido()',' void tonoBien()',' void vuelveALaRuta()',
- ' static double[] puntoEn(ArrayList<double[]> ruta,double along)', ' static ArrayList<double[]> ventanasDeGiros(',' void protegeAvisoRuta()',' String avisoSalida(Location l)',' void checkDeviation(Location l,boolean ramalEquivocado)',' double closest(double lat,double lon,double[] punto)', ' double closest(double lat,double lon)'))+'''
+ ' static double[] puntoEn(ArrayList<double[]> ruta,double along)', ' static ArrayList<double[]> ventanasDeGiros(', ' static ArrayList<Double> posicionesDesdeGiro(',' void protegeAvisoRuta()',' String avisoSalida(Location l)',' void checkDeviation(Location l,boolean ramalEquivocado)',' double closest(double lat,double lon,double[] punto)', ' double closest(double lat,double lon)'))+'''
  static NativeTurnsTest setup(){NativeTurnsTest c=new NativeTurnsTest();for(int m=0;m<=300;m+=10)c.route.add(new double[]{m/111195.,0});c.turns.add(new double[]{10,-1,1});c.turns.add(new double[]{18,1,1});return c;}
  static NativeTurnsTest setup2(){NativeTurnsTest c=new NativeTurnsTest();for(int m=0;m<=300;m+=10)c.route.add(new double[]{m/111195.,0});c.turns.add(new double[]{7,-1,1});c.turns.add(new double[]{17,1,1});return c;}
  static void require(boolean b,String s){if(!b)throw new AssertionError(s);}
@@ -270,6 +270,15 @@ public class NativeTurnsTest {
   var vuelta=ventanasDeGiros(new ArrayList<>(Arrays.asList(-10.,-35.,-210.)),220,-1,1.4f);
   require(Arrays.equals(vuelta.get(0),new double[]{-220,-190}),"en sentido inverso empieza por el último giro");
   require(Arrays.equals(vuelta.get(1),new double[]{-55,0}),"en vuelta une los cruces cercanos");
+  var giros=new ArrayList<>(Arrays.asList(new double[]{1},new double[]{2},new double[]{3}));
+  double[] distancias={0,100,300,3000,3500};
+  var desdeFila=posicionesDesdeGiro(giros,distancias,1,2);
+  var tramos=ventanasDeGiros(desdeFila,3500,1,5);
+  require(desdeFila.equals(Arrays.asList(300.,3000.)),"empieza por el giro elegido");
+  require(tramos.size()==2&&tramos.get(1)[0]-tramos.get(0)[1]==2660,"salta el enlace de 2,7 km");
+  var desdeFilaVuelta=posicionesDesdeGiro(giros,distancias,-1,2);
+  require(desdeFilaVuelta.equals(Arrays.asList(-100.,-300.)),"en vuelta sigue por los índices inferiores");
+
  }
  static void puntoSimulado(){
   ArrayList<double[]> r=new ArrayList<>();
