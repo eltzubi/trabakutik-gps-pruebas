@@ -681,7 +681,10 @@ function ramalesParaConfirmar(cruce,ruta){
  const salidas=ramas.filter(x=>x!==entrada&&!cruce.prohibidas?.[x.i]&&cruce.clases?.[x.i]!==3);
  const salida=eligePorForma(salidas,ruta.despues,ruta.d25);
  if(!salida||salidas.length<2)return null;
- return [[cruce[0],cruce[1]],salida.lejos,...salidas.filter(x=>x!==salida).map(x=>x.lejos)];
+ const resultado=[[cruce[0],cruce[1]],salida.lejos,...salidas.filter(x=>x!==salida).map(x=>x.lejos)];
+ // Metadato privado del observador; no cambia el array enviado al servicio.
+ Object.defineProperty(resultado,'entrada',{value:entrada.lejos.slice(0,2)});
+ return resultado;
 }
 function decideCrucePorCalle(cruce,ramas,ruta){
  if(!ruta||!Array.isArray(cruce.lejos)||cruce.lejos.length!==ramas.length)return undefined;

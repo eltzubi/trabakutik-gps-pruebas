@@ -3,7 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {creaMemoriaCruces}=require('../src/js/08b-aprendizaje.js');
 const storage=()=>{const m=new Map();return {getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)}};
-const evento={real:true,simulado:false,precision:5,t:1000000,sentido:1,ramales:[[43,-2],[43.0002,-2],[43.0001,-1.9998]],confirmado:1};
+const evento={real:true,simulado:false,precision:5,t:1000000,sentido:1,entrada:[42.9998,-2],ramales:[[43,-2],[43.0002,-2],[43.0001,-1.9998]],confirmado:1};
 test('Consentimiento, persistencia y deduplicación',()=>{
  const s=storage(),m=creaMemoriaCruces(s);assert.equal(m.observa(evento),false);assert.equal(m.activar(true),true);assert.equal(m.observa(evento),true);assert.equal(m.observa({...evento,t:evento.t+1000}),false);
  const n=creaMemoriaCruces(s);assert.equal(n.resumen().cruces[0].pasos,1);assert.equal(n.observa({...evento,t:evento.t+120001}),true);assert.equal(n.resumen().cruces[0].pasos,2);
@@ -11,10 +11,15 @@ test('Consentimiento, persistencia y deduplicación',()=>{
 test('Simulación, GPS impreciso y evidencia inválida se descartan',()=>{
  const m=creaMemoriaCruces(storage());m.activar(true);for(const x of [{simulado:true},{real:false},{precision:20},{confirmado:0},{confirmado:-3},{sentido:0},{t:NaN}])assert.equal(m.observa({...evento,...x}),false);assert.equal(m.resumen().cruces.length,0);
 });
-test('Los sentidos y ramales previstos no se mezclan; la alternativa no prueba un fallo',()=>{
- const m=creaMemoriaCruces(storage());m.activar(true);m.observa(evento);m.observa({...evento,sentido:-1,confirmado:-2});assert.equal(m.resumen().cruces.length,2);assert.equal(m.resumen().cruces[0].alternativos,1);assert.equal(m.resumen().cruces[0].pasos,0);
+test('Las entradas distintas no se mezclan; la alternativa no prueba un fallo',()=>{
+ const m=creaMemoriaCruces(storage());m.activar(true);m.observa(evento);m.observa({...evento,sentido:-1,entrada:[42.9998,-2.0002],confirmado:-2});assert.equal(m.resumen().cruces.length,2);assert.equal(m.resumen().cruces[0].alternativos,1);assert.equal(m.resumen().cruces[0].pasos,0);
  m.borrar();assert.equal(m.resumen().cruces.length,0);assert.equal(m.resumen().activo,true);
 });
 test('Almacenamiento inaccesible no rompe el navegador',()=>{
  const m=creaMemoriaCruces({getItem(){throw Error()},setItem(){throw Error()}});assert.equal(m.activar(true),false);assert.equal(m.observa(evento),false);
 });
+
+test('Una misma maniobra se reutiliza aunque cambie el sentido nominal de la ruta',()=>{
+ const m=creaMemoriaCruces(storage());m.activar(true);assert.equal(m.observa(evento),true);assert.equal(m.observa({...evento,sentido:-1,t:evento.t+120001}),true);assert.equal(m.resumen().cruces.length,1);assert.equal(m.resumen().cruces[0].pasos,2);
+});
+test('Sin entrada identificada no se aprende',()=>{const m=creaMemoriaCruces(storage());m.activar(true);assert.equal(m.observa({...evento,entrada:null}),false)});
