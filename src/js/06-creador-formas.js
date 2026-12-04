@@ -448,6 +448,7 @@ function compactRoutePoints(points,maxPoints=2200){
  return compact;
 }
 function loadSaved(item){
+ cierraVistaRuta();
  if(drawPoints.length>1&&!createdSavedItem&&!confirm('El trazado que estás creando aún no está guardado. ¿Quieres descartarlo y abrir esta ruta?'))return;
  selectedRouteRequest++;
  activeSavedId=item.created||null;$('clearActiveRoute').classList.remove('hidden');

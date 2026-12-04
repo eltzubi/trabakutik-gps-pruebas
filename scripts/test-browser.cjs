@@ -562,6 +562,71 @@ async function setup(context) {
     }
     // Coordenadas ficticias, lejos de las rutas: crear no necesita publicar
     // ni recuperar un trazado privado del servidor.
+    // Tocar una línea del catálogo abre el recorrido entero sin cargarlo.
+    {
+      const ctxVista=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+      await setup(ctxVista);
+      const html=fs.readFileSync(path.join(root,'nuevo.html'),'utf8');
+      await ctxVista.route('**/nuevo.html',r=>r.fulfill({contentType:'text/html',body:
+        html.replace('})();\n</script>','window.__vistaMapa={map,get elegida(){return chosen},pruebaGps(){followGps=true;manualMapUntil=0;onFix({coords:{latitude:43.2,longitude:-2.5,accuracy:5,heading:null,speed:0}})}};})();\n</script>')}));
+      const rutas=[
+        {href:'prueba-oeste.html',color:'teal',points:[[43.17,-2.556],[43.19,-2.556],[43.21,-2.556]]},
+        {href:'prueba-este.html',color:'violet',points:[[43.17,-2.548],[43.19,-2.548],[43.21,-2.548]]},
+      ];
+      await ctxVista.route('**/data/trailhead.json',r=>r.fulfill({json:{tracks:rutas}}));
+      await ctxVista.route('https://raw.githubusercontent.com/eltzubi/Rutas-Mallabia/main/data/prueba-este.json',r=>
+        r.fulfill({json:{tracks:[{points:rutas[1].points}]}}));
+      const pv=await ctxVista.newPage();
+      await pv.goto(base+'nuevo.html');
+      await pv.waitForFunction(()=>window.__vistaMapa);
+      await pv.evaluate(()=>window.__vistaMapa.map.setView([43.19,-2.552],14));
+      if(await pv.getAttribute('#eye','aria-pressed')!=='true')await pv.click('#eye');
+      await pv.waitForFunction(()=>window.__vistaMapa.map.getPane('rutasDeFondo').querySelector('canvas'));
+      const tocaRuta=async lon=>{
+        const punto=await pv.evaluate(lon=>{
+          const m=window.__vistaMapa.map;
+          const p=m.latLngToContainerPoint([43.19,lon]),r=m.getContainer().getBoundingClientRect();
+          return {x:r.left+p.x,y:r.top+p.y};
+        },lon);
+        await pv.mouse.click(punto.x,punto.y);
+      };
+      await tocaRuta(-2.556);
+      await pv.waitForSelector('#vistaRuta:not([hidden])');
+      const oeste=await pv.locator('#vistaRutaNombre').textContent();
+      assert.equal(await pv.evaluate(()=>window.__vistaMapa.elegida),-1);
+      assert.match(await pv.locator('#vistaRutaFicha').getAttribute('href'),/prueba-oeste/);
+      assert(await pv.evaluate(()=>{
+        const vista=window.__vistaMapa,centro=vista.map.getCenter();
+        vista.pruebaGps();
+        return centro.equals(vista.map.getCenter());
+      }),'el GPS no mueve el mapa mientras se previsualiza');
+
+      const completa=await pv.evaluate(()=>{
+        let n=0,vista=false;
+        const {map:m}=window.__vistaMapa;
+        m.eachLayer(l=>{if(l.options?.color==='#ff4faa'){
+          const mapa=document.querySelector('#map').getBoundingClientRect();
+          const rot=m.getContainer().getBoundingClientRect();
+          const puntos=l.getLatLngs();
+          n++;
+          vista=puntos.length===3&&puntos.every(q=>{
+            const p=m.latLngToContainerPoint(q);
+            return rot.left+p.x>=mapa.left&&rot.left+p.x<=mapa.right&&rot.top+p.y>=mapa.top&&rot.top+p.y<=mapa.bottom;
+          });
+        }});
+        return n===1&&vista;
+      });
+      assert(completa,'el trazo completo queda dentro del mapa visible');
+      await tocaRuta(-2.548);
+      await pv.waitForFunction(oeste=>document.querySelector('#vistaRutaNombre').textContent!==oeste,oeste);
+      assert.match(await pv.locator('#vistaRutaFicha').getAttribute('href'),/prueba-este/);
+      await pv.click('#vistaRutaElegir');
+      await pv.waitForFunction(()=>window.__vistaMapa.elegida===1);
+      assert(await pv.locator('#vistaRuta').isHidden());
+      await ctxVista.close();
+      console.log('PASS Chromium: tocar otra línea cambia la vista previa y Elegir ruta confirma');
+    }
+
     // SIN SERVICE WORKER EN ESTE CONTEXTO. El puente window.__creator se
     // inyecta interceptando la peticion de nuevo.html, y Playwright no
     // intercepta lo que sirve el service worker: al recargar, la pagina salia
@@ -1568,6 +1633,7 @@ async function setup(context) {
           this._zoom=opts.zoom;this._bearing=opts.bearing||0;
           for(const l of (opts.style.layers||[]))this._layers[l.id]=l;
           const self=this;
+          window.__mapa3d=self;
           const el=document.getElementById(opts.container);
           el.onclick=e=>(self._handlers.click||[]).filter(h=>!h.layer).forEach(h=>h.cb(e));
           setTimeout(()=>{(self._handlers.load||[]).forEach(h=>h.cb())},0);
@@ -1672,6 +1738,19 @@ async function setup(context) {
         assert(await p3d.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
           'el relieve 3D desborda a ' + width + ' px');
       }
+
+      await p3d.click('#mapasToggle');
+      if(await p3d.getAttribute('#eye','aria-pressed')!=='true')await p3d.click('#eye');
+      await p3d.waitForFunction(()=>window.__mapa3d._sources.catalogo.data.features.length>0);
+      await p3d.evaluate(()=>{
+        const m=window.__mapa3d,catalogo=m._sources.catalogo.data.features;
+        m._handlers.click.find(h=>h.layer==='catalogoRutas').cb({features:[catalogo[0]]});
+      });
+      assert(await p3d.locator('#vistaRuta').isVisible(),'el catálogo 3D permite previsualizar');
+      await p3d.waitForFunction(()=>window.__mapa3d._sources.datos.data.features.some(f=>f.properties.tipo==='vistaRuta'));
+      await p3d.click('#vistaRutaCerrar');
+      assert(await p3d.locator('#vistaRuta').isHidden());
+      await p3d.waitForFunction(()=>!window.__mapa3d._sources.datos.data.features.some(f=>f.properties.tipo==='vistaRuta'));
 
       assert.deepEqual(fallos3d, [], 'errores JS con el relieve 3D');
       await ctx3d.close();

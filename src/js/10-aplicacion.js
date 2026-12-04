@@ -88,6 +88,7 @@ function datosRelieve(){
  const features=[];
  function linea(points,tipo){if(!Array.isArray(points))return;const c=points.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])).map(p=>[p[1],p[0]]);if(c.length>1)features.push({type:'Feature',properties:{tipo},geometry:{type:'LineString',coordinates:c}})}
  linea(routePoints,'ruta');linea(recorded,'grabacion');
+ if(indiceVistaRuta>=0)linea(tracks[indiceVistaRuta]?.points,'vistaRuta');
  if(Array.isArray(position)&&Number.isFinite(position[0])&&Number.isFinite(position[1]))features.push({type:'Feature',properties:{tipo:'gps'},geometry:{type:'Point',coordinates:[position[1],position[0]]}});
  return {type:'FeatureCollection',features};
 }
@@ -109,6 +110,7 @@ function actualizaCatalogoRelieve(){
  relieveCatalogoFirma=firma;relieveCatalogoDirty=false;
 }
 map.on('rutasDeFondoCambiadas',()=>{relieveCatalogoDirty=true;if(relieveActivo)actualizaCatalogoRelieve()});
+map.on('vistaRutaCambiada',()=>{if(relieveActivo){relieveManual=false;actualizaRelieve()}});
 function actualizaRelieve(){
  if(!relieveActivo)return;
  if(mode==='create'){cierraRelieve();changeBase(relieveBase);return}
@@ -156,16 +158,20 @@ async function abreRelieve(){
  $('relieveMapa').hidden=false;
  const c=map.getCenter(),pitch=Number($('relievePitch').value);
  const style={version:8,sources:{fondo:{type:'raster',tiles:['https://www.ign.es/wmts/mapa-raster?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=MTN&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}'],tileSize:256,maxzoom:17,attribution:'© IGN España'},sat3d:{type:'raster',tiles:['https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=OI.OrthoimageCoverage&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}'],tileSize:256,maxzoom:19,attribution:'© IGN / PNOA'},topo3d:{type:'raster',tiles:['https://api.maptiler.com/maps/outdoor-v2/256/{z}/{x}/{y}.png?key='+MAPTILER_KEY],tileSize:256,maxzoom:20,attribution:'© MapTiler © OpenStreetMap contributors'},dem:{type:'raster-dem',tiles:['https://xyz-mdt.idee.es/1.0.0/raster-dem/{z}/{x}/{y}.png'],tileSize:256,maxzoom:15,encoding:'mapbox',attribution:'© IGN / IDEE'},catalogo:{type:'geojson',data:catalogoRelieve()},datos:{type:'geojson',data:datosRelieve()}},layers:[{id:'fondo',type:'raster',source:'fondo'},{id:'sat3d',type:'raster',source:'sat3d',layout:{visibility:'none'}},{id:'topo3d',type:'raster',source:'topo3d',layout:{visibility:'none'}},{id:'catalogoHalo',type:'line',source:'catalogo',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#17232d','line-width':4,'line-opacity':0.65}},{id:'catalogoRutas',type:'line',source:'catalogo',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':['get','color'],'line-width':2,'line-opacity':0.85}},{id:'halo',type:'line',source:'datos',filter:['==',['get','tipo'],'ruta'],paint:{'line-color':'#10232d','line-width':8}},{id:'ruta',type:'line',source:'datos',filter:['==',['get','tipo'],'ruta'],paint:{'line-color':'#00e5ff','line-width':5}},{id:'grabacion',type:'line',source:'datos',filter:['==',['get','tipo'],'grabacion'],paint:{'line-color':'#ef4444','line-width':4}},{id:'gps',type:'circle',source:'datos',filter:['==',['get','tipo'],'gps'],paint:{'circle-radius':8,'circle-color':'#187cff','circle-stroke-width':3,'circle-stroke-color':'#ffffff'}}],terrain:{source:'dem',exaggeration:1}};
+ const capaVista={type:'line',source:'datos',filter:['==',['get','tipo'],'vistaRuta']};
+ const antesDeActiva=style.layers.findIndex(capa=>capa.id==='halo');
+ style.layers.splice(antesDeActiva,0,
+  {...capaVista,id:'vistaRutaHalo',paint:{'line-color':'#071822','line-width':10}},
+  {...capaVista,id:'vistaRutaLinea',paint:{'line-color':'#ff4faa','line-width':6}}
+ );
  relieve=new window.maplibregl.Map({container:'relieveMapa',style,center:[c.lng,c.lat],zoom:map.getZoom()-1,pitch,bearing:-anguloMapa,maxPitch:75});
  relieve.on('load',()=>{if(token!==relieveGeneracion)return;relieveCatalogoDirty=true;pintaFondoRelieve();actualizaRelieve()});
  relieve.on('click',cierraMapasAlTocar);
  // Seleccionar solo por toque deliberado. No sustituir una ruta que se está guiando o grabando.
  relieve.on('click','catalogoRutas',e=>{
-  if(!relieveActivo||mode==='create'||guiaIniciada()||recording||recordingPendingSave)return;
+  if(!relieveActivo||!$('mapasPanel').hidden)return;
   const i=Number(e.features?.[0]?.properties?.indice);
-  if(!Number.isInteger(i)||i<0||i>=tracks.length||i===chosen)return;
-  if(!confirm('¿Abrir '+toName(tracks[i])+'?'))return;
-  relieveManual=false;selectRoute(i);relieveCatalogoDirty=true;
+  if(Number.isInteger(i)&&i>=0)muestraVistaRuta(i);
  });
  relieve.on('error',()=>{if(token===relieveGeneracion){$('relieveEstado').textContent='Alguna capa no carga · vuelve a IGN si falla';$('relieveMandos').classList.add('error-relieve');$('relieveToggle').title='Alguna capa no carga'}});
  relieve.on('movestart',e=>{if(!relieveSincroniza&&e.originalEvent)relieveManual=true});
@@ -396,6 +402,7 @@ function compruebaBateria(ahora=Date.now()){
  return false;
 }
 $('recordStart').onclick=()=>{
+ cierraVistaRuta();
  // Empezar de verdad para el simulacro: no hay que pararlo a mano, y grabarlo
  // seria grabar un recorrido inventado (2 dic 2026).
  if(typeof simulandoNativo!=='undefined'&&simulandoNativo){if(typeof paraLaSimulacion==='function')paraLaSimulacion();simulandoNativo=false;if(typeof pintaSimulacion==='function')pintaSimulacion()}

@@ -207,8 +207,62 @@ function getTrackLayer(i){
  }
  return layers[i];
 }
+let indiceVistaRuta=-1,capaVistaRuta=null;
+function cierraVistaRuta(){
+ if(indiceVistaRuta<0)return;
+ indiceVistaRuta=-1;
+ capaVistaRuta?.remove();
+ capaVistaRuta=null;
+ $('vistaRuta').hidden=true;
+ map.fire('vistaRutaCambiada');
+}
+function puedeVerRutaEnMapa(){
+ return mode==='nav'&&!guiaIniciada()&&!recording&&!recordingPendingSave&&otherTracksVisible;
+}
+function muestraVistaRuta(i){
+ const ruta=tracks[i];
+ if(!ruta||i===chosen||!puedeVerRutaEnMapa())return;
+ cierraVistaRuta();
+ indiceVistaRuta=i;
+ const puntos=ruta.points.map(p=>[p[0],p[1]]);
+ const trazo={pane:'rutaActiva',interactive:false,lineCap:'round',lineJoin:'round',opacity:1};
+ capaVistaRuta=L.featureGroup([
+  L.polyline(puntos,{...trazo,color:'#071822',weight:10}),
+  L.polyline(puntos,{...trazo,color:'#ff4faa',weight:6}),
+ ]).addTo(map);
+ $('vistaRutaNombre').textContent=toName(ruta);
+ const enlace=$('vistaRutaFicha');
+ enlace.hidden=!/^[a-z0-9_-]+\.html$/i.test(ruta.href||'');
+ if(!enlace.hidden)enlace.href='https://trabakutik.com/'+ruta.href;
+ $('vistaRuta').hidden=false;
+ const lienzo=$('map'),tam=map.getSize();
+ const margen=Math.min(lienzo.clientWidth,lienzo.clientHeight)/(2*Math.SQRT2);
+ const padding=[Math.max(28,tam.x/2-margen+26),Math.max(28,tam.y/2-margen+26)];
+ map.fitBounds(capaVistaRuta.getBounds(),{padding,maxZoom:16,animate:false,reset:true});
+ map.fire('vistaRutaCambiada');
+}
+function rutaDeFondoEnPunto(punto){
+ let indice=-1,menor=12;
+ for(let i=0;i<layers.length;i++){
+  if(i===chosen||!layers[i]||!map.hasLayer(layers[i]))continue;
+  const linea=layers[i].getLayers()[0];
+  const cerca=linea?.closestLayerPoint(punto);
+  if(cerca&&cerca.distance<menor){menor=cerca.distance;indice=i}
+ }
+ return indice;
+}
+map.on('click',e=>{
+ if(!puedeVerRutaEnMapa()||$('mapasPanel')?.hidden===false||!e.layerPoint)return;
+ const i=rutaDeFondoEnPunto(e.layerPoint);
+ if(i>=0)muestraVistaRuta(i);
+});
+$('vistaRutaCerrar')?.addEventListener('click',cierraVistaRuta);
+$('vistaRutaElegir')?.addEventListener('click',()=>{
+ if(indiceVistaRuta>=0&&puedeVerRutaEnMapa())selectRoute(indiceVistaRuta);
+});
 function refreshRouteLayers(){
  const muestraFondo=otherTracksVisible&&routeListScope!=='current';
+ if(!muestraFondo||(indiceVistaRuta>=0&&nearbyOnly&&!nearTrack(indiceVistaRuta)))cierraVistaRuta();
  $('backgroundRouteLegend')?.classList.toggle('hidden',!muestraFondo);
  map.fire('rutasDeFondoCambiadas');
  tracks.forEach((t,i)=>{
@@ -343,6 +397,7 @@ async function loadDetailedSelected(i,request){
  }
 }
 function selectRoute(i){
+ cierraVistaRuta();
  hitosDeAviso=[];
  const request=++selectedRouteRequest;
  rutaFinaPendiente=request;
@@ -440,6 +495,7 @@ document.querySelectorAll('#routeListActivity button').forEach(b=>b.onclick=()=>
 });
 $('search').oninput=showRoutes;
 function changeMode(m){
+ if(m!=='nav')cierraVistaRuta();
  centrarEditorAlLocalizar=false;
  if(m!=='create')cancelaAlternativas();
  if(m!=='create'){cancelaMapaGps();$('saveCreated').disabled=drawPoints.length<2}
