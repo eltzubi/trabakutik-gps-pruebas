@@ -1161,7 +1161,24 @@ async function setup(context) {
         await pr.mouse.move(c.x + c.width * .7, c.y + c.height / 2, { steps: 5 }); await pr.mouse.up();
       };
       await carga(); await reglas('cargar la ruta');
+      const mapaNormal = await pr.locator('#map').boundingBox();
       await sim(true); await reglas('simular');
+      assert(await pr.locator('#compass,#tripBox,#elevationPanel,#navActions').evaluateAll(
+        elementos => elementos.every(elemento => elemento.getBoundingClientRect().height === 0)
+      ), 'el simulacro esconde los paneles que tapan el mapa');
+      const mapaSimulado = await pr.locator('#map').boundingBox();
+      assert(mapaSimulado.height > mapaNormal.height, 'el mapa gana altura durante el simulacro');
+      const parar = await pr.locator('#simBanda').boundingBox();
+      assert(await pr.locator('#mandosMapa').isHidden(), 'mandos ocultos al simular');
+      await pr.click('#simMandosToggle');
+      const mandosSimulados = await pr.locator('#pantallaCompleta').boundingBox();
+      assert(parar.height < parar.width && parar.y + parar.height <= mandosSimulados.y,
+        'el botón de parar es bajo y queda por encima de los mandos');
+      await pr.click('#mapasToggle');
+      assert(await pr.locator('#mapasPanel').isVisible(), 'selector accesible al mostrar mandos');
+      await pr.click('#simMandosToggle');
+      assert(await pr.locator('#mandosMapa').isHidden() && await pr.locator('#mapasPanel').isHidden(),
+        'ocultar mandos también cierra el selector');
       await pr.click('#clearActiveRoute'); await pr.evaluate(() => { window.__native.active = false; window.__native.navigating = false; window.__native.simulando = false; }); await reglas('quitar la ruta simulando');
       await carga(); await reglas('volver a cargarla');
       await dedo(); await reglas('el dedo en el perfil');

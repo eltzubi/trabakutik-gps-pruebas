@@ -183,6 +183,15 @@ function abreMapas(abierto){
  $('mapasPanel').hidden=!abierto;$('mapasToggle').setAttribute('aria-expanded',String(abierto));
  if(abierto){if(!$('masPanel').hidden)muestraMas(false);pintaMapas()}
 }
+function muestraMandosSimulacion(abierto){
+ const b=$('simMandosToggle');
+ if(!b)return;
+ b.setAttribute('aria-expanded',String(abierto));
+ if(!abierto){abreMapas(false);muestraMas(false)}
+}
+if($('simMandosToggle'))$('simMandosToggle').onclick=()=>{
+ muestraMandosSimulacion($('simMandosToggle').getAttribute('aria-expanded')!=='true');
+};
 $('mapasToggle').onclick=()=>abreMapas($('mapasPanel').hidden);
 for(const boton of botonesMapa)boton.onclick=()=>{
  if(boton.id==='sateliteDirecto')abreMapas(false);

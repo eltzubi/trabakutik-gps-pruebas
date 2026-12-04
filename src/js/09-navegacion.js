@@ -696,6 +696,7 @@ function pintaSimulacion(){
  if(typeof $!=='function')return;
  const b=$('simBanda');
  if(b&&b.classList)b.classList.toggle('hidden',!simulandoNativo);
+ if(typeof muestraMandosSimulacion==='function')muestraMandosSimulacion(false);
 }
 
 function pintaGirosRuta(){
