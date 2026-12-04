@@ -11,3 +11,6 @@ android/build/
 # Cache de Python
 __pycache__/
 *.pyc
+
+# Ajustes personales de Claude Code (permisos locales de esta sesión)
+.claude/settings.local.json
