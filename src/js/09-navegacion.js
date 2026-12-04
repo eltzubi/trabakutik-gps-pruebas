@@ -763,14 +763,21 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
  $('avisosCerrar').addEventListener('click',()=>$('avisosDialogo').classList.add('hidden'));
  // Control explícito en el panel existente: solo datos locales, sin envío.
  if(typeof aprendizajeLocal==='function'&&typeof document.createElement==='function'){
-  const control=document.createElement('button'),limpiar=document.createElement('button');
-  control.type=limpiar.type='button';
+  const control=document.createElement('button'),limpiar=document.createElement('button'),exportar=document.createElement('button');
+  control.type=limpiar.type=exportar.type='button';
   const pinta=()=>{const r=aprendizajeLocal()?.resumen();control.textContent='Aprendizaje local: '+(r?.activo?'activado':'desactivado')+' ('+(r?.cruces.length||0)+' cruces)';control.setAttribute('aria-pressed',String(!!r?.activo));control.title='Discrepancias de lado: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_lado').length||0)+' · de tipo: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_tipo').length||0)};
   control.addEventListener('click',()=>{const m=aprendizajeLocal();if(m)m.activar(!m.resumen().activo);pinta()});
   limpiar.textContent='Borrar aprendizaje local';
   limpiar.addEventListener('click',()=>{if(confirm('¿Borrar la memoria local de cruces?'))aprendizajeLocal()?.borrar();pinta()});
+  exportar.textContent='Ver informe de aprendizaje';
+  exportar.addEventListener('click',()=>{
+   const informe=aprendizajeLocal()?.informe();
+   if(!informe)return;
+   $('avisosTexto').value=JSON.stringify(informe,null,2);
+   $('avisosEstado').textContent='Informe local: contiene coordenadas de cruces. Compártelo solo si quieres.';
+  });
   const cont=$('avisosCerrar').parentElement;
-  if(cont){cont.appendChild(control);cont.appendChild(limpiar);pinta();$('avisosMarcados').addEventListener('click',pinta)}
+  if(cont){cont.appendChild(control);cont.appendChild(exportar);cont.appendChild(limpiar);pinta();$('avisosMarcados').addEventListener('click',pinta)}
  }
  $('avisosCopiar').addEventListener('click',()=>{
   const t=$('avisosTexto'),ok=()=>{$('avisosEstado').textContent='Copiada: pégala en el chat'};

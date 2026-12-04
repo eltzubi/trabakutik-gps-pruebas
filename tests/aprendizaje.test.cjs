@@ -54,3 +54,14 @@ test('La memoria conserva la discrepancia como diagnóstico, no como corrección
  m.observa({...evento,maniobra:{direction:'derecha',cruce:true,mantente:true}});
  const c=m.resumen().cruces[0];assert.equal(c.pasos,1);assert.equal(c.comparacion,'diferencia_lado');
 });
+
+test('Informe explícito exporta discrepancias sin fechas ni trayectoria',()=>{
+ const m=creaMemoriaCruces(storage());m.activar(true);
+ m.observa({...evento,maniobra:{direction:'derecha',cruce:true,mantente:true}});
+ m.observa({...evento,entrada:[42.9998,-2.0002]});
+ const i=m.informe();assert.equal(i.total,2);assert.equal(i.pasos,2);assert.equal(i.discrepancias.length,1);
+ assert.equal(i.discrepancias[0].comparacion,'diferencia_lado');
+ assert.equal('ultimo' in i.discrepancias[0],false);assert.equal('ultimoRamal' in i.discrepancias[0],false);
+ i.discrepancias[0].pasos=999;assert.equal(m.informe().discrepancias[0].pasos,1);
+});
+test('Informe vacío tras borrar la memoria',()=>{const m=creaMemoriaCruces(storage());m.activar(true);m.observa(evento);m.borrar();assert.deepEqual(m.informe(),{version:2,total:0,pasos:0,discrepancias:[]})});

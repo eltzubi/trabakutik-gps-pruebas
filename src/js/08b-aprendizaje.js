@@ -68,7 +68,13 @@ function creaMemoriaCruces(storage){
   if(!guarda(x))return false;memoria=x;return true;
  }
  function resumen(){return {activo:memoria.activo,cruces:memoria.cruces.map(c=>({...c}))}}
- return {activar,borrar,observa,resumen};
+ // Informe explícito: sin fechas de paso, sin GPX, sin identidad del usuario.
+ function informe(){
+  const cruces=memoria.cruces.map(c=>({id:c.id,pasos:c.pasos,alternativos:c.alternativos,opinion:c.opinion||'indeterminado',comparacion:c.comparacion||'no_comparable'}));
+  const discrepancias=cruces.filter(c=>c.comparacion==='diferencia_lado'||c.comparacion==='diferencia_tipo');
+  return {version:2,total:cruces.length,pasos:cruces.reduce((n,c)=>n+c.pasos+c.alternativos,0),discrepancias};
+ }
+ return {activar,borrar,observa,resumen,informe};
 }
 let memoriaCrucesLocal=null;
 function aprendizajeLocal(){
