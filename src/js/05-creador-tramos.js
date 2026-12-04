@@ -908,8 +908,12 @@ let cursorPerfilMarca=null,cursorPerfilD=null;
 function limpiaCursorPerfil(){
  cursorPerfilD=null;
  const l=$('elevLectura');if(l)l.style.display='none';
- if(cursorPerfilMarca&&typeof map!=='undefined'&&map&&typeof map.removeLayer==='function'){try{map.removeLayer(cursorPerfilMarca)}catch(e){}}
+ const marca=cursorPerfilMarca;
  cursorPerfilMarca=null;
+ if(marca&&typeof map!=='undefined'&&map){
+  map.removeLayer(marca);
+  map.fire?.('cursorPerfilCambiado');
+ }
 }
 function ponCursorPerfil(d,mueveMapa=true){
  const plot=liveProfilePlot;
@@ -933,15 +937,17 @@ function ponCursorPerfil(d,mueveMapa=true){
    et.innerHTML='<b>km '+(d/1000).toFixed(1).replace('.',',')+' · '+Math.round(p.h)+' m</b><span class="'+tipo+'">'+(tipo==='llano'?'llano':tipo+' '+Math.round(Math.abs(pend))+' %')+'</span>';
   }
  }
- if(mueveMapa&&typeof map!=='undefined'&&map&&typeof L!=='undefined'&&L&&typeof L.circleMarker==='function'){
-  try{
-   if(!cursorPerfilMarca)cursorPerfilMarca=L.circleMarker([p.lat,p.lon],{radius:9,color:'#fff',weight:3,fillColor:'#1e7bf2',fillOpacity:1,interactive:false}).addTo(map);
-   else cursorPerfilMarca.setLatLng([p.lat,p.lon]);
-   // Estas mirando el mapa: que el GPS no lo recentre mientras tanto.
-   if(typeof followGps!=='undefined')followGps=false;
-   if(typeof manualMapUntil!=='undefined')manualMapUntil=Date.now()+20000;
-   map.panTo([p.lat,p.lon],{animate:false});
-  }catch(e){}
+ if(mueveMapa&&typeof map!=='undefined'&&map&&typeof L!=='undefined'&&L?.marker){
+  const punto=[p.lat,p.lon];
+  if(!cursorPerfilMarca){
+   const icon=L.divIcon({className:'perfil-marca-mapa',iconSize:[30,30],iconAnchor:[15,15]});
+   cursorPerfilMarca=L.marker(punto,{icon,zIndexOffset:850,interactive:false,keyboard:false}).addTo(map);
+  }else cursorPerfilMarca.setLatLng(punto);
+  // Estas mirando el mapa: que el GPS no lo recentre mientras tanto.
+  if(typeof followGps!=='undefined')followGps=false;
+  if(typeof manualMapUntil!=='undefined')manualMapUntil=Date.now()+20000;
+  map.panTo(punto,{animate:false});
+  map.fire?.('cursorPerfilCambiado');
  }
 }
 function pintaCuestas(samples){

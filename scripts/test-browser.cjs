@@ -306,9 +306,10 @@ async function setup(context) {
     // Con el perfil desplegado el recuadro de información se esconde a
     // propósito (más mapa mientras no se está navegando): hay que recogerlo
     // para ver la leyenda, igual que haría alguien mirando el mapa.
-    if (await page.locator('#elevationSvg').isVisible()) await page.click('#toggleProfile');
+    const perfilAbierto=page.locator('#toggleProfile[aria-expanded=true]');
+    if (await perfilAbierto.isVisible()) await perfilAbierto.click();
     await page.click('#eye');
-    assert(await page.locator('#backgroundRouteLegend').isVisible());
+    await page.locator('#backgroundRouteLegend').waitFor({state:'visible'});
     await abreCatalogo();
     await page.locator('[data-scope="near"]').click();
     assert.match(await page.locator('#items .routeitem').first().textContent(), /0 m hasta el trazado/);
@@ -1321,6 +1322,11 @@ async function setup(context) {
       await pd.mouse.down();
       await pd.mouse.move(caja.x + caja.width * .6, caja.y + caja.height / 2, { steps: 8 });
       await pd.mouse.up();
+      const marcaMapa=pd.locator('.leaflet-marker-pane .perfil-marca-mapa');
+      assert(await marcaMapa.isVisible(),'el cursor aparece por encima del trazado en el mapa');
+      const [marca,marco]=await Promise.all([marcaMapa.boundingBox(),pd.locator('#map').boundingBox()]);
+      assert(marca.x>=marco.x&&marca.y>=marco.y&&marca.x+marca.width<=marco.x+marco.width&&
+        marca.y+marca.height<=marco.y+marco.height,'el punto del perfil queda dentro del mapa visible');
       const lectura = await pd.locator('#elevEtiqueta').innerText();
       assert.match(lectura, /km \d+,\d · \d+ m/, 'la lectura da kilometro y altitud: ' + lectura);
       assert.match(lectura, /subida \d+ %|bajada \d+ %|llano/, 'y la pendiente');
@@ -1340,6 +1346,7 @@ async function setup(context) {
       // Quitar la ruta con el cursor puesto: ni lectura ni fichas se quedan colgadas.
       await pd.click('#clearActiveRoute');
       assert(!(await pd.locator('#elevEtiqueta').isVisible()), 'quitada la ruta, la lectura desaparece');
+      assert(await marcaMapa.isHidden(),'quitar la ruta elimina el marcador del mapa');
       assert.equal(await pd.locator('.cuesta').count(), 0, 'y las fichas de cuestas tambien');
       assert(!(await pd.locator('#simBanda').isVisible()), 'y no queda banda de simulacro');
       assert(!(await pd.locator('#avisoMal').isVisible()) && !(await pd.locator('#avisoFalta').isVisible()), 'ni botones ✋');
@@ -1752,6 +1759,12 @@ async function setup(context) {
       assert(await p3d.locator('#vistaRuta').isHidden());
       await p3d.waitForFunction(()=>!window.__mapa3d._sources.datos.data.features.some(f=>f.properties.tipo==='vistaRuta'));
 
+      if(!(await p3d.locator('#elevationSvg').isVisible()))await p3d.click('#toggleProfile');
+      await p3d.waitForFunction(()=>/^M/.test(document.querySelector('#elevationPath').getAttribute('d')||''));
+      await p3d.locator('#elevationSvg').click();
+      await p3d.waitForFunction(()=>window.__mapa3d._sources.datos.data.features.some(f=>f.properties.tipo==='cursorPerfil'));
+      await p3d.click('#locate');
+      await p3d.waitForFunction(()=>!window.__mapa3d._sources.datos.data.features.some(f=>f.properties.tipo==='cursorPerfil'));
       assert.deepEqual(fallos3d, [], 'errores JS con el relieve 3D');
       await ctx3d.close();
       console.log('PASS Chromium: el relieve 3D no sustituye el mapa al crear una ruta, abre en IGN a 60°, cambia de inclinación y de fondo, y al reabrir recuerda la elección anterior');
