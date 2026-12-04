@@ -201,10 +201,10 @@ function mideAlternativa(pts){
 
 // El track del catálogo es una referencia geométrica simplificada. Exigimos
 // cercanía, rumbo compatible y continuidad con una misma ficha.
-function buscaTramosDocumentados(recorridos,referencias){
+function buscaTramosDocumentados(recorridos,referencias,{radio=8,minimo=100,longitudMaxima=200}={}){
  const escalaX=111195*Math.cos(recorridos[0][0][0]*Math.PI/180);
  const plano=p=>[p[1]*escalaX,p[0]*111195];
- const tam=100,radio=8,paso=15,minimo=100;
+ const tam=100,paso=15;
  const celdas=new Map();
  let oeste=Infinity,este=-Infinity,sur=Infinity,norte=-Infinity;
  for(const ref of referencias){
@@ -212,7 +212,7 @@ function buscaTramosDocumentados(recorridos,referencias){
    const [x,y]=plano(ref.points[i-1]),[finX,finY]=plano(ref.points[i]);
    const dx=finX-x,dy=finY-y,largo=Math.hypot(dx,dy);
    // No interpretar los saltos de un track como caminos grabados.
-   if(largo<1||largo>200)continue;
+   if(largo<1||largo>longitudMaxima)continue;
    const arista={x,y,dx,dy,largo,ref};
    oeste=Math.min(oeste,x,finX);este=Math.max(este,x,finX);
    sur=Math.min(sur,y,finY);norte=Math.max(norte,y,finY);
@@ -556,6 +556,26 @@ function textoAjustesTrack(ajustes){
   .filter(Boolean).join(' · ');
 }
 
+function comparteMediaRuta(a,b){
+ const lineaA=a.parts[0],lineaB=b.parts[0];
+ const opciones={radio:18,minimo:30,longitudMaxima:Infinity};
+ return [[lineaA,lineaB],[lineaB,lineaA]].some(([recorrido,referencia])=>{
+  const [medida]=buscaTramosDocumentados([recorrido],[{points:referencia}],opciones);
+  return medida.total>0&&medida.metros/medida.total>.5;
+ });
+}
+function eligeAlternativas(catalogo,motor){
+ const aPie=[...catalogo,...motor.filter(r=>!r.carretera)];
+ const principal=aPie.shift();
+ const carretera=motor.find(r=>r.carretera&&(!principal||!comparteMediaRuta(principal,r)));
+ const elegidas=[principal,carretera].filter(Boolean);
+ for(const ruta of aPie){
+  if(elegidas.some(otra=>comparteMediaRuta(otra,ruta)))continue;
+  elegidas.push(ruta);
+  if(elegidas.length===3)break;
+ }
+ return elegidas;
+}
 async function calculaAlternativas(a,b){
  const permiteCalculo=confirm('¿Buscar también rutas de mapa? Para calcularlas se enviarán los puntos a Valhalla y OSRM.');
  const gen=++altGeneracion,ctl=new AbortController();
@@ -587,12 +607,7 @@ async function calculaAlternativas(a,b){
   });
   if(gen!==altGeneracion)return;
   const catalogadas=[publicado,oficial].filter(Boolean);
-  const raw=[];
-  for(const r of [...catalogadas,...motor]){
-   if(raw.some(x=>(x.publicado||x.oficial)&&MotorSenderismo.similarAlternatives(x,r)))continue;
-   raw.push(r);
-   if(raw.length===3)break;
-  }
+  const raw=eligeAlternativas(catalogadas,motor);
   const opciones=raw.map(r=>{
    const parts=r.parts.map(p=>p.map(q=>q.slice()));
    return {...r,parts,anchors:[parts[0][0],parts[0].at(-1)],medidas:null};
@@ -614,11 +629,11 @@ async function calculaAlternativas(a,b){
   });
   // A igual porcentaje redondeado se conserva el orden del motor.
   const prioridad=r=>r.publicado?2:r.oficial?1:0;
-  opciones.sort((a,b)=>prioridad(b)-prioridad(a)||Math.round(b.documentado.fraccion*100)-Math.round(a.documentado.fraccion*100));
+  opciones.sort((a,b)=>Number(!!a.carretera)-Number(!!b.carretera)||prioridad(b)-prioridad(a)||Math.round(b.documentado.fraccion*100)-Math.round(a.documentado.fraccion*100));
   limpiaCapasAlternativas();
   lista.replaceChildren();
   lista.classList.remove('hidden');
-  const insignias=[['Azul','#38bdf8'],['Naranja','#ffad4a'],['Verde','#a3e66c']];
+  const insignias=[['Azul','#38bdf8'],['Naranja','#ffad4a'],['Violeta','#c084fc']];
   let selected=0,rampaMapa=null;
   const botones=[],fichas=[];
   const comparacion=document.createElement('div');comparacion.className='alternativaOpciones';
@@ -638,7 +653,7 @@ async function calculaAlternativas(a,b){
     const texto=opciones.length===1?'':metros<10?'Más corta':'+'+fmt(metros)+' de recorrido';
     const sube=subidas[i];
     fichas[i].datos.textContent=(Number.isFinite(sube)?'↑ '+Math.round(sube)+' m':'Desnivel —')+
-     (r.medidas?' · ≈ '+textoHoras(r.medidas.tiempo):'');
+     (!r.carretera&&r.medidas?' · ≈ '+textoHoras(r.medidas.tiempo):'');
     fichas[i].detalle.textContent=texto;
     fichas[i].subida.textContent=menorSubida!==null&&opciones.length>1?
      (Math.round(sube-menorSubida)===0?'Menos subida':'↑ '+Math.round(sube-menorSubida)+' m más'):'';
@@ -692,12 +707,12 @@ async function calculaAlternativas(a,b){
     fichasDoc.append(enlace);
    }
    botones.forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));
-   pasoAlternativas(opciones.length===1?'Un recorrido encontrado':opciones.length+' recorridos · '+insignias[i][0]+' en vista previa');
+   pasoAlternativas(opciones.length===1?'Un recorrido encontrado':opciones.length+' recorridos · '+(opciones[i].carretera?'Carretera · bici':insignias[i][0])+' en vista previa');
    actualizaDatos();
    encuadraAlternativa(altCapas[i].getBounds());
   };
   opciones.forEach((r,i)=>{
-   const [nombre,color]=insignias[i];
+   const [nombre,color]=r.carretera?['Carretera · bici','#c084fc']:insignias[i];
    const trazado=L.polyline(r.parts[0].map(p=>p.slice(0,2)),{color,interactive:false});
    altCapas.push(trazado);
    const button=document.createElement('button');button.type='button';button.className='alternativa';
@@ -805,4 +820,4 @@ if(typeof document!=='undefined'){
  }
 }
 
-if(typeof module==='object'&&module.exports)module.exports={buscaTramosDocumentados,recortaTrackPublicado,destinosTrabakutik,recortaSenderoOficial};
+if(typeof module==='object'&&module.exports)module.exports={buscaTramosDocumentados,recortaTrackPublicado,destinosTrabakutik,recortaSenderoOficial,eligeAlternativas};

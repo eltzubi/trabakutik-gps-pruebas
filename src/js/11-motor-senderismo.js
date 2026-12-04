@@ -70,8 +70,12 @@ function chooseNetworkRoute(payload,origin,target,context={},all=false) {
   if(!candidates.length) throw new Error(payload.code && payload.code!=='Ok'?'Red de caminos: '+payload.code:'Enlace rechazado: '+(rejected.join(' | ')||'sin geometría válida'));
   return all?candidates:candidates[0];
 }
-function valhallaRequest(points,alternates=0) {
+function valhallaRequest(points,alternates=0,biciCarretera=false) {
   const options={locations:points.map(([lat,lon])=>({lat,lon,type:'break',radius:20})),costing:'pedestrian',units:'kilometers',language:'es-ES',shape_format:'polyline6',roundabout_exits:true};
+  if(biciCarretera){
+    options.costing='bicycle';
+    options.costing_options={bicycle:{bicycle_type:'Road',use_roads:1,avoid_bad_surfaces:1}};
+  }
   if(alternates && points.length===2)options.alternates=alternates;
   return 'https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(options));
 }
@@ -140,20 +144,37 @@ async function fetchAlternatives(origin,target,signal){
   }
   const candidates=[],errors=[];
   async function attempt(label,fn){try{const items=await fn();if(!items.length)throw Error('Sin recorridos');for(const item of items){try{alternativeModel(item,origin,target);candidates.push(item);}catch(e){errors.push(label+': '+e.message);}}}catch(e){errors.push(label+': '+(e.name==='AbortError'?'Tiempo agotado':e.message));}}
-  async function valhalla(n){const payload=await json(valhallaRequest([origin,target],n));const result=valhallaLegs(payload,[origin,target]);for(const alt of payload.alternates||[]){try{result.push(valhallaLegs(alt,[origin,target])[0]);}catch(e){errors.push('Valhalla alternativa: '+e.message);}}return result;}
+  async function valhalla(n,biciCarretera=false){
+    const payload=await json(valhallaRequest([origin,target],n,biciCarretera));
+    const result=valhallaLegs(payload,[origin,target]);
+    for(const alt of payload.alternates||[]){
+      try{result.push(valhallaLegs(alt,[origin,target])[0]);}
+      catch(e){errors.push('Valhalla alternativa: '+e.message);}
+    }
+    return result;
+  }
   async function osrm(){
     const payload=await json(routeRequest(origin,target));
     return chooseNetworkRoute(payload,origin,target,{},true).map(({r,path})=>({
       provider:'OSRM',networkDistance:r.distance,steps:r.legs.flatMap(l=>l.steps),parts:[path],
     }));
   }
+  const carretera=valhalla(2,true).then(rutas=>uniqueAlternatives(rutas.map(r=>({
+    ...r,carretera:true,name:'Bici por carretera',
+  })),origin,target)).catch(()=>[]);
   await Promise.all([attempt('Valhalla',()=>valhalla(0)),attempt('OSRM',osrm)]);
-  if(!candidates.length)throw Error('Ningún motor devolvió un recorrido válido. '+errors.join(' · '));
+  if(!candidates.length){
+    const rutas=await carretera;
+    if(rutas.length)return rutas;
+    throw Error('Ningún motor devolvió un recorrido válido. '+errors.join(' · '));
+  }
   if(!signal?.aborted&&uniqueAlternatives(candidates,origin,target).length<3)
     await attempt('Valhalla alternativas',()=>valhalla(2));
   const priority={Valhalla:0,OSRM:1};
   candidates.sort((a,b)=>priority[a.provider]-priority[b.provider]);
-  return uniqueAlternatives(candidates,origin,target);
+  return [...uniqueAlternatives(candidates,origin,target),...await carretera];
 }
 return {fetchAlternatives,similarAlternatives};
 })();
+
+if(typeof module==='object'&&module.exports)module.exports=MotorSenderismo;

@@ -78,3 +78,16 @@ test('Arrazola y la derivación de Atxarte se recortan por separado',()=>{
  assert.equal(recortaSenderoOficial(a,b,refs,distancia),null);
  assert.match(recortaSenderoOficial(rama.puntos[190],a,refs,distancia).oficial.nombre,/derivación Atxarte/);
 });
+
+test('reserva una opción por carretera distinta y descarta rutas que comparten más de la mitad',()=>{
+ const {eligeAlternativas}=require('../src/js/12-alternativas.js');
+ const ruta=(points,carretera=false)=>({parts:[points],carretera});
+ const principal=ruta(recta(0,500));
+ const gemela=ruta([...recta(0,350),p(400,60),p(500)]);
+ const parecidaCarretera={...gemela,carretera:true};
+ const carretera=ruta([p(0),p(80,100),p(420,100),p(500)],true);
+ const otra=ruta([p(0),p(80,-100),p(420,-100),p(500)]);
+ assert.deepEqual(eligeAlternativas([principal],[gemela,parecidaCarretera,otra,carretera]),
+  [principal,carretera,otra]);
+ assert.deepEqual(eligeAlternativas([principal],[gemela,parecidaCarretera]),[principal]);
+});

@@ -688,8 +688,9 @@ async function setup(context) {
       map.setView([43.3,-2.7],16,{animate:false});
       onFix({coords:{latitude:43.2,longitude:-2.5,accuracy:5,heading:null,speed:0}});
       MotorSenderismo.fetchAlternatives=async(a,b)=>[-1,0,1].map((lado,i)=>({
-        parts:[[[...a,100], [(a[0]+b[0])/2,(a[1]+b[1])/2+.001*lado,i===1?190:110], [...b,110]]],
+        parts:[[[...a,100], [(a[0]+b[0])/2,(a[1]+b[1])/2+.003*lado,i===1?190:110], [...b,110]]],
         comparison:{distance:550+50*i,ascent:null},
+        carretera:i===2,
       }));
     });
     assert(Math.abs(await opciones.evaluate(()=>window.__creator.map.getCenter().lat)-43.3)<.0001);
@@ -721,6 +722,7 @@ async function setup(context) {
     assert.match(await colores.nth(0).textContent(),/100 % Trabakutik/);
     assert.match(await colores.nth(0).textContent(),/↑ 90 m/);
     assert.match(await colores.nth(1).textContent(),/Más corta/);
+    assert.match(await colores.nth(2).textContent(),/Carretera · bici/);
     const cuentaTrazos=(prop,valor)=>opciones.evaluate(({prop,valor})=>{
       let n=0;
       window.__creator.map.eachLayer(l=>{if(l instanceof L.Polyline&&l.options[prop]===valor)n++});
