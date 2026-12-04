@@ -796,6 +796,7 @@ public class TrackingService extends Service implements LocationListener {
    return START_NOT_STICKY;
   }
   if("SIMULA".equals(action)){arrancaSimulacion(i.getFloatExtra("kmh",18f),i.getDoubleExtra("desde",0),i.getBooleanExtra("reves",false));return START_NOT_STICKY;}
+  if("SIMULA_GIROS".equals(action)){arrancaSimulacion(i.getFloatExtra("kmh",18f),0,i.getBooleanExtra("reves",false),true);return START_NOT_STICKY;}
   if("PARA_SIMULA".equals(action)){paraSimulacion();return START_NOT_STICKY;}
   if("PAUSE".equals(action)){pausado=true;enMarcha.pausa();baro.pausa(SystemClock.elapsedRealtime());metrics.pausePace();if(active)updateNotice();return START_NOT_STICKY;}
   if("RESUME".equals(action)){
@@ -818,12 +819,14 @@ public class TrackingService extends Service implements LocationListener {
   // cuentas son la misma y salen igual. Ponerlo por aqui no reinicia el
   // avance a proposito: si la pagina se equivoca, el servicio la corrige.
   if("SENTIDO".equals(action)){
-   ponSentido(i.getIntExtra("sentido",1)<0?-1:1);
+   if(ventanasSim.isEmpty())ponSentido(i.getIntExtra("sentido",1)<0?-1:1);
    if(active)updateNotice();
    return START_NOT_STICKY;
   }
   if("ROUTE".equals(action)){
    acercarAlTrack=i.getBooleanExtra("acercarAlTrack",false);
+   if(!ventanasSim.isEmpty()&&getSharedPreferences("ruta_activa",MODE_PRIVATE).getInt("clave",0)==metricsRouteKey)
+    return START_NOT_STICKY;
    // Ruta nueva: el sentido de la anterior no vale. Sin esto, el servicio se
    // quedaba con el «al reves» de la ruta de antes y cantaba izquierda por
    // derecha en la nueva. Solo se reiniciaba al PARAR la navegacion.
@@ -1130,6 +1133,7 @@ public class TrackingService extends Service implements LocationListener {
  }
  boolean acercarAlTrack=false;
  void loadRoute(){
+  if(!ventanasSim.isEmpty())paraSimulacion();
   entradaAvisada=false;
   climbRejoinAlong=Double.NaN;
   inicioCurva=Double.NaN;
@@ -1557,6 +1561,7 @@ public class TrackingService extends Service implements LocationListener {
    JSONObject data=new JSONObject().put("key",metricsRouteKey).put("etaMs",eta);
    double gain=metrics.gain(along,sentido);
    if(Double.isFinite(gain))data.put("gain",gain);
+   if(!ventanasSim.isEmpty())data.put("simAlong",along).put("simDir",simPaso1);
    return data.toString();
   }catch(JSONException e){return "{}";}
  }
@@ -1734,12 +1739,31 @@ public class TrackingService extends Service implements LocationListener {
  static final String SIM_PROVEEDOR="simulacion";
  static final long SIM_PASO_MS=1000;
  boolean simulando=false;double simAlong=0;float simVel=5f;int simPaso1=1;
+ final ArrayList<double[]> ventanasSim= new ArrayList<>();
+ int ventanaSim=0;
+ boolean saltoSim=false;
  final Handler simHandler=new Handler(Looper.getMainLooper());
  final Runnable simPaso=new Runnable(){@Override public void run(){
   if(!simulando)return;
+  if(!ventanasSim.isEmpty()&&simAlong*simPaso1>ventanasSim.get(ventanaSim)[1]){
+   if(++ventanaSim>=ventanasSim.size()){paraSimulacion();return;}
+   simAlong=ventanasSim.get(ventanaSim)[0]*simPaso1;
+   saltoSim=true;
+  }
   Location l=simAlong<0?null:simuladaEn(simAlong);
   if(l==null){paraSimulacion();return;}
-  simAlong+=simVel*simPaso1;
+  if(saltoSim){
+   metrics.reubicaSimulacion(simAlong,l.getLatitude(),l.getLongitude());
+   olvidaSentido();sentido=simPaso1;
+   confirmaRamal.reinicia();
+   saltoSim=false;
+  }
+  if(ventanasSim.isEmpty())simAlong+=simVel*simPaso1;
+  else{
+   double avance=simAlong*simPaso1,fin=ventanasSim.get(ventanaSim)[1];
+   double paso=Math.max(10,simVel);
+   simAlong=(avance<fin?Math.min(fin,avance+paso):avance+paso)*simPaso1;
+  }
   onLocationChanged(l);
   if(simulando)simHandler.postDelayed(this,SIM_PASO_MS);
  }};
@@ -1777,12 +1801,38 @@ public class TrackingService extends Service implements LocationListener {
   l.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
   return l;
  }
+ static ArrayList<double[]> ventanasDeGiros(ArrayList<Double> posiciones,double total,int sentido,float velocidad){
+  Collections.sort(posiciones);
+  ArrayList<double[]> ventanas=new ArrayList<>();
+  double minimo=sentido<0?-total:0,maximo=sentido<0?0:total;
+  double margen=Math.max(10,velocidad)*2;
+  for(double giro:posiciones){
+   // Dos posiciones antes del giro permiten también confirmar una curva.
+   double inicio=Math.max(minimo,giro-margen),fin=Math.min(maximo,giro+margen);
+   double[] anterior=ventanas.isEmpty()?null:ventanas.get(ventanas.size()-1);
+   if(anterior!=null&&inicio<=anterior[1])anterior[1]=fin;
+   else ventanas.add(new double[]{inicio,fin});
+  }
+  return ventanas;
+ }
  void arrancaSimulacion(float kmh,double desde,boolean reves){
+  arrancaSimulacion(kmh,desde,reves,false);
+ }
+ void arrancaSimulacion(float kmh,double desde,boolean reves,boolean porGiros){
   if(recording||!navigating||route.size()<2)return;
   paraSimulacion();
   simVel=(float)Math.max(.5,Math.min(20,kmh/3.6));
   simPaso1=reves?-1:1;
   simAlong=Math.max(0,desde);
+  if(porGiros){
+   ArrayList<double[]> giros=reves&&hayReves?turnsReves:turns;
+   ArrayList<Double> posiciones=new ArrayList<>();
+   for(double[] giro:giros)posiciones.add(metrics.distance[(int)giro[0]]*simPaso1);
+   ventanasSim.addAll(ventanasDeGiros(posiciones,metrics.total(),simPaso1,simVel));
+   if(ventanasSim.isEmpty())return;
+   simAlong=ventanasSim.get(0)[0]*simPaso1;
+   saltoSim=true;
+  }
   // Sin rampa: el primer aviso ya se mide con la velocidad elegida.
   velocidadSuave=simVel;
   // Se empieza de cero, que los avisos ya dichos de la pasada anterior
@@ -1795,6 +1845,7 @@ public class TrackingService extends Service implements LocationListener {
  }
  void paraSimulacion(){
   simHandler.removeCallbacksAndMessages(null);
+  ventanasSim.clear();ventanaSim=0;saltoSim=false;
   if(!simulando)return;
   simulando=false;callaYa();velocidadSuave=0;
   publicaEstado();

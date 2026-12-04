@@ -79,7 +79,7 @@ public class NativeTurnsTest {
  ' String giroSeguido(ArrayList<double[]> turns,int actual,boolean usaReves)',' int seguidoDe(ArrayList<double[]> turns,int actual)',' double seguido()',' double desentenderse()',' double entrada(double v)',' double avisoLargo()',' double avisoCorto()',' double avisoVoz()',' double avisoYa()',' double avisoCurva()',
  ' void decideSentido(double along,double lat,double lon)',' void decideSentido(double along)',' void ponSentido(int s)',
  ' void olvidaSentido()',' void tonoBien()',' void vuelveALaRuta()',
- ' static double[] puntoEn(ArrayList<double[]> ruta,double along)',' void protegeAvisoRuta()',' String avisoSalida(Location l)',' void checkDeviation(Location l,boolean ramalEquivocado)',' double closest(double lat,double lon,double[] punto)', ' double closest(double lat,double lon)'))+'''
+ ' static double[] puntoEn(ArrayList<double[]> ruta,double along)', ' static ArrayList<double[]> ventanasDeGiros(',' void protegeAvisoRuta()',' String avisoSalida(Location l)',' void checkDeviation(Location l,boolean ramalEquivocado)',' double closest(double lat,double lon,double[] punto)', ' double closest(double lat,double lon)'))+'''
  static NativeTurnsTest setup(){NativeTurnsTest c=new NativeTurnsTest();for(int m=0;m<=300;m+=10)c.route.add(new double[]{m/111195.,0});c.turns.add(new double[]{10,-1,1});c.turns.add(new double[]{18,1,1});return c;}
  static NativeTurnsTest setup2(){NativeTurnsTest c=new NativeTurnsTest();for(int m=0;m<=300;m+=10)c.route.add(new double[]{m/111195.,0});c.turns.add(new double[]{7,-1,1});c.turns.add(new double[]{17,1,1});return c;}
  static void require(boolean b,String s){if(!b)throw new AssertionError(s);}
@@ -251,6 +251,15 @@ public class NativeTurnsTest {
  // EL SIMULADOR PONE LA POSICION SOBRE LA RUTA, no cerca: si se desviara un
  // metro, la proyeccion y los avisos dejarian de ser los de verdad y lo que se
  // oye en casa no seria lo que se oye en la bici.
+ static void simulacionPorGiros(){
+  var ida=ventanasDeGiros(new ArrayList<>(Arrays.asList(10.,35.,210.)),220,1,1.4f);
+  require(ida.size()==2,"une cruces cercanos y se salta el enlace largo");
+  require(Arrays.equals(ida.get(0),new double[]{0,55}),"respeta el inicio y conserva ambos cruces");
+  require(Arrays.equals(ida.get(1),new double[]{190,220}),"respeta el fin de ruta");
+  var vuelta=ventanasDeGiros(new ArrayList<>(Arrays.asList(-10.,-35.,-210.)),220,-1,1.4f);
+  require(Arrays.equals(vuelta.get(0),new double[]{-220,-190}),"en sentido inverso empieza por el último giro");
+  require(Arrays.equals(vuelta.get(1),new double[]{-55,0}),"en vuelta une los cruces cercanos");
+ }
  static void puntoSimulado(){
   ArrayList<double[]> r=new ArrayList<>();
   for(int m=0;m<=300;m+=10)r.add(new double[]{m/111195.,0});
@@ -560,7 +569,7 @@ public class NativeTurnsTest {
   require(c.dicho.equals(Arrays.asList("Ya estás en la ruta")),"Al cambiar de ruta vuelve a anunciar");
  }
  public static void main(String[] args){
-  entradaDeRuta();puntoSimulado();saltoNoEsVuelta();desnivelYCircuito();idaYVuelta();girosSeguidos();avisosSonorosDeCruce();ahoraAntes();System.out.println("PASS: el «ahora» suena cuatro segundos antes de entrar en el cruce");System.out.println("PASS: dos giros a menos de 30 m se dicen juntos");
+  entradaDeRuta();puntoSimulado();simulacionPorGiros();saltoNoEsVuelta();desnivelYCircuito();idaYVuelta();girosSeguidos();avisosSonorosDeCruce();ahoraAntes();System.out.println("PASS: el «ahora» suena cuatro segundos antes de entrar en el cruce");System.out.println("PASS: dos giros a menos de 30 m se dicen juntos");
   System.out.println("PASS: el desnivel con umbral de 5 m y el final de un circuito");
   System.out.println("PASS: un salto de la proyeccion no es dar la vuelta");System.out.println("PASS: el simulador pone la posicion encima de la ruta y para al acabarla");
   metricsChecks();

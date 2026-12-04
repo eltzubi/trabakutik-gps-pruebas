@@ -875,6 +875,13 @@ public class MainActivity extends Activity {
       .putExtra("kmh",(float)kmh).putExtra("desde",desde).putExtra("reves",reves));
    }catch(Exception e){android.util.Log.w("TrabakutikGPS","No se pudo simular",e);}
   }
+  @JavascriptInterface public void simulaGiros(double kmh,boolean reves){
+   runOnUiThread(()->{
+    if(!TrackingService.ACTIVO)return;
+    startService(new Intent(MainActivity.this,TrackingService.class).setAction("SIMULA_GIROS")
+      .putExtra("kmh",(float)kmh).putExtra("reves",reves));
+   });
+  }
   @JavascriptInterface public void paraSimulacion(){enviaAlServicio("PARA_SIMULA");}
   @JavascriptInterface public void pauseRecording(){enviaAlServicio("PAUSE");}
   @JavascriptInterface public void resumeRecording(){enviaAlServicio("RESUME");}

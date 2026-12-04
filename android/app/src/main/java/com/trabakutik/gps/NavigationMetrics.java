@@ -231,6 +231,14 @@ final class NavigationMetrics {
     // reves. Un tramo que va en contra de tu marcha pesa SENTIDO_PEN metros mas.
     private static final double RUMBO_MIN_M = 8, SENTIDO_PEN = 20;
 
+    void reubicaSimulacion(double along, double lat, double lon) {
+        reference = along;
+        lastLat = lat;
+        lastLon = lon;
+        anclaLat = Double.NaN;
+        resetPace();
+    }
+
     Projection project(double lat, double lon, int dir, boolean reliable) {
         double nearest = Double.POSITIVE_INFINITY, nearestAlong = 0, nearestEf = Double.POSITIVE_INFINITY;
         double nearby = Double.POSITIVE_INFINITY, nearbyAlong = 0, bestScore = Double.POSITIVE_INFINITY, nearbyEf = Double.POSITIVE_INFINITY;

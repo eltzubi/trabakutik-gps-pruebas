@@ -676,8 +676,13 @@ function velocidadDeSimulacion(){
  const v=typeof $==='function'&&$('girosVel')?parseFloat($('girosVel').value):NaN;
  return Number.isFinite(v)&&v>0?v:18;
 }
-function simulaDesde(metros,reves,exacto){
+function simulaDesde(metros,reves,exacto,porGiros=false){
  if(!puedeSimular())return false;
+ if(porGiros){
+  followGps=true;
+  manualMapUntil=0;
+  if($('vistaRuta')?.hidden===false)cierraVistaRuta();
+ }
  // Los metros van SIEMPRE contados desde el principio de la ruta, que es como
  // los cuenta el servicio. Con «exacto» se empieza justo ahi (el principio o
  // el final de la ruta); si no, ANTES_DE_SIMULAR metros antes del giro, y al
@@ -688,9 +693,17 @@ function simulaDesde(metros,reves,exacto){
  // no es un recorrido tuyo y no puede acabar en un GPX.
  const guiando=typeof navegaNativo!=='undefined'&&navegaNativo;
  if(!guiando&&typeof enciendeNavegacionNativa==='function')enciendeNavegacionNativa();
- const lanza=()=>{try{window.TrabakutikAndroid.simulaRuta(velocidadDeSimulacion(),desde,!!reves)}catch(e){console.warn('No se pudo simular',e)}};
+ const lanza=()=>{
+  try{
+   gpsApagadoPorTi=false;
+   apagadoHasta=0;
+   const app=window.TrabakutikAndroid,kmh=velocidadDeSimulacion();
+   if(porGiros)app.simulaGiros(kmh,!!reves);
+   else app.simulaRuta(kmh,desde,!!reves);
+  }catch(e){console.warn('No se pudo simular',e)}
+ };
  if(guiando)lanza();else setTimeout(lanza,1500);
- try{notice('Simulando'+(reves?' la vuelta':'')+' a '+velocidadDeSimulacion()+' km/h · lo que oirías en la bici')}catch(e){}
+ try{notice(porGiros?'Simulando giro a giro'+(reves?' · vuelta':''):'Simulando'+(reves?' la vuelta':'')+' a '+velocidadDeSimulacion()+' km/h · lo que oirías en la bici')}catch(e){}
  return true;
 }
 function paraLaSimulacion(){
@@ -722,6 +735,8 @@ function abreGirosRuta(reves){
   t.classList.toggle('activo',on);
   if(typeof t.setAttribute==='function')t.setAttribute('aria-pressed',on?'true':'false');
  });
+ const rapida=$('girosEnCadena');
+ if(rapida)rapida.classList.toggle('hidden',!filas.length||typeof window==='undefined'||typeof window.TrabakutikAndroid?.simulaGiros!=='function');
  const lista=$('girosLista');
  if($('girosSimula')&&$('girosSimula').classList)$('girosSimula').classList.toggle('hidden',!puedeSimular());
  if(lista&&typeof document!=='undefined'&&typeof document.createElement==='function'){
@@ -787,6 +802,7 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
   if($('girosCerrar'))$('girosCerrar').addEventListener('click',()=>$('girosDialogo').classList.add('hidden'));
   if($('girosIda'))$('girosIda').addEventListener('click',()=>abreGirosRuta(false));
   if($('girosVuelta'))$('girosVuelta').addEventListener('click',()=>abreGirosRuta(true));
+  if($('girosEnCadena'))$('girosEnCadena').addEventListener('click',()=>simulaDesde(0,girosAlReves,true,true));
   if($('girosDesdeElPrincipio'))$('girosDesdeElPrincipio').addEventListener('click',()=>{
    // El principio de la VUELTA es el final de la ida. Cinco metros antes del
    // final de verdad: justo en el ultimo metro no hay tramo donde ponerse y
@@ -904,10 +920,17 @@ function onFix(pos){
  const course=rumboAndando(pos.coords,p,courseFix,lastCourse);
  lastCourse=course.rumbo;courseFix=course.ref;
  const fiable=pos.coords.accuracy<=35;
- const progreso=mode!=='create'&&routePoints.length>1?progressOnRoute(p,fiable):null;
+ const giroSimulado=simulandoNativo&&Number.isFinite(pos.simAlong);
+ if(giroSimulado&&sentidoRuta!==pos.simDir){
+  sentidoRuta=pos.simDir;
+  updateDirectionArrows();
+ }
+ const progreso=mode!=='create'&&routePoints.length>1
+  ?giroSimulado?{along:pos.simAlong,distance:0,ambiguous:false}:progressOnRoute(p,fiable)
+  :null;
  let h=lastCourse;
  if(progreso&&guiaIniciada()&&!progreso.ambiguous&&progreso.distance<=30){
-  if(fiable)decideSentido(progreso.along);
+  if(fiable&&!giroSimulado)decideSentido(progreso.along);
   h=(fiable?course.nuevo:null)??rumboDeLaRuta(progreso)??h;
  }
  if(h!==null)h=rumboSuave=suavizaRumbo(rumboSuave,h);
@@ -1148,7 +1171,7 @@ function miraPosicionNativa(){
  if(d.accuracy>100||Date.now()-d.time>30000)return;
  ultimoTiempoNativo=d.time;
  liveNativeMetrics=d.guiando&&d.metrics?.key===nativeRouteKey?{...d.metrics,time:d.time}:null;
- onFix({timestamp:d.time,coords:{latitude:d.lat,longitude:d.lon,accuracy:d.accuracy,
+ onFix({timestamp:d.time,simAlong:liveNativeMetrics?.simAlong,simDir:liveNativeMetrics?.simDir,coords:{latitude:d.lat,longitude:d.lon,accuracy:d.accuracy,
   heading:Number.isFinite(d.bearing)&&d.bearing>=0?d.bearing:null,
   speed:Number.isFinite(d.speed)&&d.speed>=0?d.speed:null}});
 }

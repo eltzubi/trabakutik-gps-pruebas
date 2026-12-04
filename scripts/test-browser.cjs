@@ -100,6 +100,12 @@ async function setup(context) {
         window.__native.simulaciones.push([kmh, Math.round(desde), reves]);
         window.__native.simulando = true;
       },
+      simulaGiros(kmh, reves) {
+        window.__native.girosEnCadena = [kmh, reves];
+        window.__native.active = true;
+        window.__native.navigating = true;
+        window.__native.simulando = true;
+      },
       paraSimulacion() {
         window.__native.simulando = false;
       },
@@ -1203,6 +1209,14 @@ async function setup(context) {
       const atras = await p.evaluate(() => window.__native.simulaciones[1]);
       assert.equal(atras[2], true, 'la vuelta se simula hacia atras');
       assert(atras[1] > 0, 'y empieza pasado el giro, no en el metro cero: ' + atras[1]);
+      await p.evaluate(() => window.TrabakutikAndroid.paraSimulacion());
+      await p.waitForSelector('#simBanda.hidden', {state:'attached'});
+      await p.click('#girosRuta');
+      await p.click('#girosEnCadena');
+      await p.waitForFunction(() => Array.isArray(window.__native.girosEnCadena));
+      assert.deepEqual(await p.evaluate(() => window.__native.girosEnCadena), [18, true]);
+      assert.equal(await p.evaluate(() => window.__native.simulaciones.length), 2);
+      await p.waitForSelector('#simBanda:not(.hidden)');
       assert.deepEqual(errores, [], 'errores de la pagina');
       await ctxGiros.close();
       console.log('PASS Chromium: la lista de giros de la ruta, ida y vuelta, cada fila lleva a su sitio en el mapa y cada giro se simula con su ▶');
