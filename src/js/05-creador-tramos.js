@@ -1215,6 +1215,7 @@ function updateDraw(){
 }
 if(typeof map!=='undefined')map.on('click',e=>{
  if(mode!=='create')return;
+ if($('mapasPanel')?.hidden===false)return;
  if(typeof capturaAlternativas==='function'&&capturaAlternativas(e))return;
  if(!redGps){notice('Preparando red de caminos…');return}
  if(seguirMapaGps){

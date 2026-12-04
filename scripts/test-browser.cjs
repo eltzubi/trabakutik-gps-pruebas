@@ -215,6 +215,20 @@ async function setup(context) {
     assert((await page.locator('#mapasPanel').boundingBox()).width <= 224, 'selector compacto');
     await page.click('#mapasToggle');
     assert(await page.locator('#mapasPanel').isHidden(),'el mismo botón cierra mapas');
+    await page.click('#mapasToggle');
+    const fondoLibre = await page.evaluate(() => {
+      const area = document.getElementById('map').getBoundingClientRect();
+      const rotado = document.getElementById('mapRot');
+      for (const altura of [.65,.8,.5]) {
+        const x = area.left + .77 * area.width, y = area.top + altura * area.height;
+        if (rotado.contains(document.elementFromPoint(x,y))) return {x,y};
+      }
+      return null;
+    });
+    assert(fondoLibre, 'el mapa deja una zona libre con el selector abierto');
+    await page.mouse.click(fondoLibre.x,fondoLibre.y);
+    assert(await page.locator('#mapasPanel').isHidden(),'tocar el mapa cierra el selector');
+    assert.equal(await page.locator('#mapasToggle').getAttribute('aria-expanded'), 'false');
     await page.evaluate(() => document.body.classList.remove("despejado"));
     await page.setViewportSize({ width: 390, height: 844 });
     // Controles utilizables incluso cuando la columna no cabe completa.
@@ -1552,6 +1566,8 @@ async function setup(context) {
           this._zoom=opts.zoom;this._bearing=opts.bearing||0;
           for(const l of (opts.style.layers||[]))this._layers[l.id]=l;
           const self=this;
+          const el=document.getElementById(opts.container);
+          el.onclick=e=>(self._handlers.click||[]).filter(h=>!h.layer).forEach(h=>h.cb(e));
           setTimeout(()=>{(self._handlers.load||[]).forEach(h=>h.cb())},0);
         }
         MapaFalso.prototype.on=function(ev,a,b){
@@ -1629,6 +1645,9 @@ async function setup(context) {
       await p3d.click('#relieveSat');
       assert.equal(await p3d.getAttribute('#relieveSat', 'aria-pressed'), 'true');
       assert.match(await p3d.locator('#relieveEstado').textContent(), /PNOA/);
+      await p3d.locator('#relieveMapa').click({position:{x:300,y:150}});
+      assert(await p3d.locator('#mapasPanel').isHidden(),'tocar el relieve cierra el selector');
+      await p3d.click('#mapasToggle');
 
       // Volver a un mapa 2D lo cierra del todo, sin dejarlo a medias.
       await p3d.click('button[data-mapa="ign"]');
