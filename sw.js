@@ -79,6 +79,11 @@ function esTesela(url) {
   if (parsed.origin === 'https://www.ign.es' &&
       /^\/wmts\/(mapa-raster|pnoa-ma)$/.test(parsed.pathname) &&
       parsed.searchParams.get('REQUEST') === 'GetTile') return true;
+  // MapTiler (4 dic 2026): a diferencia de OpenTopoMap, sus condiciones de
+  // uso con clave de API SÍ permiten guardar sus teselas para andar sin
+  // cobertura.
+  if (parsed.origin === 'https://api.maptiler.com' &&
+      /^\/maps\//.test(parsed.pathname)) return true;
   // OpenTopoMap salio del navegador en noviembre de 2026; si alguien tiene
   // teselas suyas guardadas, se le siguen sirviendo hasta que se recorten.
   return /^https?:\/\/[a-d]?\.?tile\.openstreetmap\.org\//.test(url) ||

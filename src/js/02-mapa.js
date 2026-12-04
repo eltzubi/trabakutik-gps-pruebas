@@ -108,23 +108,38 @@ map.on('dragstart zoomstart click',()=>{centrarEditorAlLocalizar=false});
 dimensionaMapa();
 if(window.ResizeObserver)new ResizeObserver(dimensionaMapa).observe(document.getElementById('map'));
 else window.addEventListener('resize',dimensionaMapa);
+// Clave de MapTiler (4 dic 2026). El nivel gratuito de la cuenta solo deja
+// una clave activa, así que es la MISMA que usa la app Android (sin
+// restricción de origen) — aquí queda visible en el código fuente de la
+// página, igual que cualquier clave de mapa usada desde el propio
+// navegador. El riesgo real es bajo: si alguien la copia y la gasta, el
+// nivel gratuito de MapTiler deja de servir teselas ese mes, no cobra nada
+// de golpe.
+const MAPTILER_KEY='gy17DgzRzqqbX4JucA5V';
 const baseMaps={
  osm:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
  ign:L.tileLayer('https://www.ign.es/wmts/mapa-raster?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=MTN&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',{maxZoom:19,maxNativeZoom:17,attribution:'© Instituto Geográfico Nacional'}),
- pnoa:L.tileLayer('https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=OI.OrthoimageCoverage&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',{maxZoom:19,attribution:'© IGN · PNOA'})
+ pnoa:L.tileLayer('https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=OI.OrthoimageCoverage&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',{maxZoom:19,attribution:'© IGN · PNOA'}),
+ // TOPO DE VERDAD, SEGUNDA VEZ (4 dic 2026). La primera (ver más abajo) era
+ // OpenTopoMap y se quitó porque sus condiciones no dejan guardar sus
+ // teselas sin cobertura. Esta es de MapTiler, con clave de API propia: sus
+ // condiciones SÍ permiten guardarla (por eso se añade a esTesela() en
+ // sw.js), así que es un fondo de monte de verdad, no solo de la web.
+ topo:L.tileLayer('https://api.maptiler.com/maps/outdoor-v2/256/{z}/{x}/{y}.png?key='+MAPTILER_KEY,{maxZoom:20,attribution:'© MapTiler © OpenStreetMap contributors'})
 };
 // Se declara aqui, con el mapa de fondo y no con el resto del mapa guardado,
 // porque changeBase la lee y se llama unas lineas mas abajo: con un «let»
 // mas tarde esa primera llamada reventaria por la zona muerta temporal.
 let hayMapaGuardado=false;
 let currentBase=null;
-function changeBase(key){if(!baseMaps[key])key='osm';$('basemap').value=key;if(currentBase)map.removeLayer(currentBase);currentBase=baseMaps[key];currentBase.addTo(map);currentBase.bringToBack();$('mapCredit').textContent=(currentBase.options.attribution||'')+(hayMapaGuardado&&(key==='ign'||key==='pnoa')?' · guardado en el teléfono':(key==='ign'||key==='pnoa'?' · necesita conexión':''));try{localStorage.setItem('trabakutik-mapa-fondo',key)}catch(e){}map.fire('fondoCambiado',{key})}
-// FUERA TOPO, EN EL NAVEGADOR. Era el unico fondo que juntaba las tres
-// cosas: lo sirve un servidor de voluntarios, tarda el triple que los demas
-// y -lo que de verdad lo descarta- NO SE PUEDE GUARDAR para andar sin
-// cobertura, porque sus condiciones no lo permiten. Habia que llevarle hasta
-// un apaño que se cambiaba solo a IGN cuando se caia. En el monte, un fondo
-// que no puedes guardar no es un fondo. En la web sigue estando.
+const FONDOS_GUARDABLES=['ign','pnoa','topo'];
+function changeBase(key){if(!baseMaps[key])key='osm';$('basemap').value=key;if(currentBase)map.removeLayer(currentBase);currentBase=baseMaps[key];currentBase.addTo(map);currentBase.bringToBack();$('mapCredit').textContent=(currentBase.options.attribution||'')+(hayMapaGuardado&&FONDOS_GUARDABLES.includes(key)?' · guardado en el teléfono':(FONDOS_GUARDABLES.includes(key)?' · necesita conexión':''));try{localStorage.setItem('trabakutik-mapa-fondo',key)}catch(e){}map.fire('fondoCambiado',{key})}
+// FUERA TOPO, EN EL NAVEGADOR (la primera vez, nov 2026). Era OpenTopoMap:
+// lo sirve un servidor de voluntarios, tarda el triple que los demas y -lo
+// que de verdad lo descarta- NO SE PUEDE GUARDAR para andar sin cobertura,
+// porque sus condiciones no lo permiten. En el monte, un fondo que no puedes
+// guardar no es un fondo. El topo de MapTiler de arriba es harina de otro
+// costal: con clave de API propia, sus condiciones sí permiten guardarlo.
 let initialBase='osm';try{initialBase=localStorage.getItem('trabakutik-mapa-fondo')||'osm'}catch(e){}
 changeBase(initialBase);
 pintaOrient();

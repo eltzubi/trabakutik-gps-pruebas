@@ -211,7 +211,7 @@ async function setup(context) {
     }
     await page.click('#mapasToggle');
     assert(await page.locator('#mapasPanel').isVisible(),'mapas accesibles durante navegación');
-    assert.equal(await page.locator('#mapasOpciones button').count(),4);
+    assert.equal(await page.locator('#mapasOpciones button').count(),5);
     await page.click('#mapasToggle');
     assert(await page.locator('#mapasPanel').isHidden(),'el mismo botón cierra mapas');
     await page.evaluate(() => document.body.classList.remove("despejado"));
