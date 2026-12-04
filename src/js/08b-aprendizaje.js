@@ -1,6 +1,30 @@
 'use strict';
 // Observación local optativa. No devuelve instrucciones ni altera el GPX.
 const APRENDIZAJE_CLAVE='trabakutik.aprendizaje.v2';
+// Segunda opinión geométrica, exclusivamente diagnóstica. No modifica avisos.
+// Los rumbos se comparan respecto a la entrada física, no al norte.
+function opinionRamalLocal(entrada,ramales){
+ const valida=p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180;
+ if(!valida(entrada)||!Array.isArray(ramales)||ramales.length<3||!ramales.every(valida))return 'indeterminado';
+ const o=ramales[0],escala=Math.cos(o[0]*Math.PI/180);
+ const vector=p=>[(p[1]-o[1])*111195*escala,(p[0]-o[0])*111195];
+ const e=vector(entrada),v=ramales.slice(1).map(vector);
+ if([e,...v].some(p=>Math.hypot(...p)<8))return 'indeterminado';
+ const rumbo=p=>Math.atan2(p[0],p[1])*180/Math.PI;
+ const norma=x=>((x+180)%360+360)%360-180;
+ const llegada=rumbo([-e[0],-e[1]]),a=norma(rumbo(v[0])-llegada);
+ const otras=v.slice(1).map(p=>norma(rumbo(p)-llegada));
+ // Si dos salidas son casi paralelas, la geometría no basta.
+ if(otras.some(b=>Math.abs(norma(b-a))<8))return 'indeterminado';
+ if(Math.abs(a)>=150)return 'indeterminado'; // retorno o herradura: requiere topología
+ if(Math.abs(a)>=45)return a<0?'gira_izquierda':'gira_derecha';
+ const compiten=otras.filter(b=>Math.abs(b)<=70&&Math.abs(norma(b-a))<=65);
+ if(!compiten.length)return 'indeterminado';
+ if(Math.abs(a)<=8&&compiten.every(b=>Math.abs(b)>=35))return 'indeterminado';
+ if(compiten.every(b=>b>a))return 'mantente_izquierda';
+ if(compiten.every(b=>b<a))return 'mantente_derecha';
+ return 'indeterminado';
+}
 function creaMemoriaCruces(storage){
  const LIMITE=500,PAUSA=120000;
  const punto=p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180;
@@ -26,7 +50,8 @@ function creaMemoriaCruces(storage){
   const previo=memoria.cruces.find(c=>c.id===id);
   if(previo&&e.t-previo.ultimo<PAUSA)return false;
   const observado=clave(r[Math.abs(n)]);
-  const c={id,ultimo:e.t,pasos:(previo?.pasos||0)+(n===1?1:0),alternativos:(previo?.alternativos||0)+(n<0?1:0),ultimoRamal:observado};
+  const opinion=opinionRamalLocal(e.entrada,r);
+  const c={id,ultimo:e.t,opinion,pasos:(previo?.pasos||0)+(n===1?1:0),alternativos:(previo?.alternativos||0)+(n<0?1:0),ultimoRamal:observado};
   const x={...memoria,cruces:[c,...memoria.cruces.filter(v=>v.id!==id)].slice(0,LIMITE)};
   if(!guarda(x))return false;memoria=x;return true;
  }
@@ -41,4 +66,4 @@ function aprendizajeLocal(){
 function observaRamalLocal(cruce,confirmado,sentido,precision,t,real,simulado){
  try{if(cruce&&confirmado)aprendizajeLocal()?.observa({ramales:cruce.ramales,entrada:cruce.ramales?.entrada,confirmado,sentido,precision,t,real,simulado})}catch(e){}
 }
-if(typeof module==='object'&&module.exports)module.exports={creaMemoriaCruces};
+if(typeof module==='object'&&module.exports)module.exports={creaMemoriaCruces,opinionRamalLocal};

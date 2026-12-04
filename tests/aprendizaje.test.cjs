@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {creaMemoriaCruces}=require('../src/js/08b-aprendizaje.js');
+const {creaMemoriaCruces,opinionRamalLocal}=require('../src/js/08b-aprendizaje.js');
 const storage=()=>{const m=new Map();return {getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)}};
 const evento={real:true,simulado:false,precision:5,t:1000000,sentido:1,entrada:[42.9998,-2],ramales:[[43,-2],[43.0002,-2],[43.0001,-1.9998]],confirmado:1};
 test('Consentimiento, persistencia y deduplicación',()=>{
@@ -23,3 +23,19 @@ test('Una misma maniobra se reutiliza aunque cambie el sentido nominal de la rut
  const m=creaMemoriaCruces(storage());m.activar(true);assert.equal(m.observa(evento),true);assert.equal(m.observa({...evento,sentido:-1,t:evento.t+120001}),true);assert.equal(m.resumen().cruces.length,1);assert.equal(m.resumen().cruces[0].pasos,2);
 });
 test('Sin entrada identificada no se aprende',()=>{const m=creaMemoriaCruces(storage());m.activar(true);assert.equal(m.observa({...evento,entrada:null}),false)});
+
+test('Bifurcación suave distingue izquierda y derecha respecto a los ramales',()=>{
+ const o=[43,-2],e=[42.9998,-2],iz=[43.0002,-2.00009],de=[43.0002,-1.99991];
+ assert.equal(opinionRamalLocal(e,[o,iz,de]),'mantente_izquierda');
+ assert.equal(opinionRamalLocal(e,[o,de,iz]),'mantente_derecha');
+});
+test('Geometría insuficiente, casi paralela o retorno no inventa instrucciones',()=>{
+ const o=[43,-2],e=[42.9998,-2];
+ assert.equal(opinionRamalLocal(e,[o,[43.0002,-2],[43.0002,-1.99999]]),'indeterminado');
+ assert.equal(opinionRamalLocal(e,[o,e,[43.0002,-2]]),'indeterminado');
+ assert.equal(opinionRamalLocal(null,[o,e,[43.0002,-2]]),'indeterminado');
+});
+test('La segunda opinión queda registrada sin alterar los contadores de paso',()=>{
+ const m=creaMemoriaCruces(storage());m.activar(true);m.observa(evento);
+ const c=m.resumen().cruces[0];assert.equal(c.pasos,1);assert.equal(c.alternativos,0);assert.equal(typeof c.opinion,'string');
+});
