@@ -212,6 +212,7 @@ async function setup(context) {
     await page.click('#mapasToggle');
     assert(await page.locator('#mapasPanel').isVisible(),'mapas accesibles durante navegación');
     assert.equal(await page.locator('#mapasOpciones button').count(),5);
+    assert((await page.locator('#mapasPanel').boundingBox()).width <= 224, 'selector compacto');
     await page.click('#mapasToggle');
     assert(await page.locator('#mapasPanel').isHidden(),'el mismo botón cierra mapas');
     await page.evaluate(() => document.body.classList.remove("despejado"));
@@ -234,6 +235,20 @@ async function setup(context) {
       assert(!choca,'y no pisa la columna de mandos a '+size.width+'x'+size.height);
     }
     await page.setViewportSize({width:390,height:844});
+    const mandos = ['pantallaCompleta','mapasToggle','eye','sateliteDirecto','orient','audioMode'];
+    const cajas = await Promise.all(mandos.map(id => page.locator('#'+id).boundingBox()));
+    for (const [i, caja] of cajas.entries()) {
+      assert(caja.x > 330 && caja.x === cajas[0].x && caja.width === cajas[0].width && caja.height === cajas[0].height,
+        'mismo tamaño, alineados a la derecha');
+      if (i) assert(caja.y >= cajas[i-1].y + cajas[i-1].height, 'orden de los mandos');
+    }
+    await page.click('#sateliteDirecto');
+    assert.equal(await page.locator('#basemap').inputValue(), 'pnoa');
+    assert.equal(await page.locator('#sateliteDirecto').getAttribute('aria-pressed'), 'true');
+    await page.click('#mapasToggle');
+    await page.click('#mapasOpciones [data-mapa="osm"]');
+    assert.equal(await page.locator('#sateliteDirecto').getAttribute('aria-pressed'), 'false');
+    await page.click('#mapasToggle');
     const mapaAntes=await page.locator('#map').boundingBox();
     await page.locator('#pantallaCompleta').click();
     assert.equal(await page.locator('#pantallaCompleta').getAttribute('aria-pressed'),'true');

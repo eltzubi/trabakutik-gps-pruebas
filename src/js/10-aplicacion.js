@@ -174,16 +174,18 @@ async function abreRelieve(){
  }catch(e){if(token!==relieveGeneracion)return;cierraRelieve();changeBase(relieveBase);notice('No se pudo abrir el relieve 3D · mapa normal disponible')}
 }
 $('basemap').onchange=e=>{if(e.target.value==='3d'){void abreRelieve()}else{cierraRelieve();changeBase(e.target.value)}};
+const botonesMapa=[...$('mapasOpciones').querySelectorAll('button[data-mapa]'),$('sateliteDirecto')].filter(Boolean);
 function pintaMapas(){
  const clave=$('basemap').value;
- for(const boton of $('mapasOpciones').querySelectorAll('button[data-mapa]'))boton.setAttribute('aria-pressed',String(boton.dataset.mapa===clave));
+ for(const boton of botonesMapa)boton.setAttribute('aria-pressed',String(boton.dataset.mapa===clave));
 }
 function abreMapas(abierto){
  $('mapasPanel').hidden=!abierto;$('mapasToggle').setAttribute('aria-expanded',String(abierto));
  if(abierto){if(!$('masPanel').hidden)muestraMas(false);pintaMapas()}
 }
 $('mapasToggle').onclick=()=>abreMapas($('mapasPanel').hidden);
-for(const boton of $('mapasOpciones').querySelectorAll('button[data-mapa]'))boton.onclick=()=>{
+for(const boton of botonesMapa)boton.onclick=()=>{
+ if(boton.id==='sateliteDirecto')abreMapas(false);
  $('basemap').value=boton.dataset.mapa;$('basemap').dispatchEvent(new Event('change'));pintaMapas();
 };
 map.on('fondoCambiado',pintaMapas);
