@@ -412,3 +412,15 @@ test('F1. Dos carreteras cercanas: un GPX desplazado 3 m no pierde el aviso izqu
  nodo.clases[2]=3;assert.deepEqual(dice(enCruce(d(muestrea(3),[nodo]))),[]);
  nodo.clases[2]=1;nodo.prohibidas[2]=true;assert.deepEqual(dice(enCruce(d(muestrea(3),[nodo]))),[]);
 });
+
+test('distingue la salida suave del ramal que conserva el camino',()=>{
+ const deFrente={tramos:[[0,150]],calle:'A'},izquierda={tramos:[[341,150]],calle:'B'};
+ const calcula=detector();
+ const ramas=[cruce([sur,deFrente,izquierda])];
+ const lateral=enCruce(calcula(ruta(sur,izquierda),ramas));
+ assert.deepEqual(lateral.map(j=>[j.direction,j.matizRamal]),[['izquierda',1]]);
+ assert.deepEqual(enCruce(calcula(ruta(sur,deFrente),ramas)),[]);
+ const derecha={tramos:[[12,150]],calle:'A'},otra={tramos:[[342,150]],calle:'B'};
+ const conserva=enCruce(calcula(ruta(sur,derecha),[cruce([sur,derecha,otra])]));
+ assert.deepEqual(conserva.map(j=>[j.direction,j.matizRamal]),[['derecha',2]]);
+});

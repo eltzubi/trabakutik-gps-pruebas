@@ -158,6 +158,36 @@ function confirmaMarchaCurva(ruta,sentido,along,fiable,ahora){
  c.maximo=Math.max(c.maximo,avance);c.t=ahora;
  return c.maximo-c.inicio>=12;
 }
+let capaTramoGiro=null,tramoGiroMapa=[];
+function limpiaTramoGiro(){
+ if(!capaTramoGiro)return;
+ map.removeLayer(capaTramoGiro);
+ capaTramoGiro=null;
+ tramoGiroMapa=[];
+ map.fire?.('tramoGiroCambiado');
+}
+function pintaTramoGiro(turn,lista,alReves){
+ if(typeof L.polyline!=='function'||routeCumulative.length!==routePoints.length)return;
+ limpiaTramoGiro();
+ const desde=turn.along;
+ let hasta=desde+sentidoRuta*(25+(alReves?0:turn.recorridoRotonda||0));
+ for(const siguiente of lista){
+  if((siguiente.along-desde)*sentidoRuta>0&&(hasta-siguiente.along)*sentidoRuta>=0)
+   hasta=siguiente.along;
+ }
+ const min=Math.max(0,Math.min(desde,hasta)),max=Math.min(finDeLaRuta(),Math.max(desde,hasta));
+ if(max-min<1)return;
+ for(let i=1;i<routeCumulative.length&&routeCumulative[i-1]<max;i++){
+  const a=routeCumulative[i-1],b=routeCumulative[i];
+  if(b<=min||b<=a)continue;
+  const interpola=m=>interpolaMapaGps(routePoints[i-1],routePoints[i],(m-a)/(b-a)).slice(0,2);
+  if(!tramoGiroMapa.length)tramoGiroMapa.push(interpola(Math.max(a,min)));
+  tramoGiroMapa.push(interpola(Math.min(b,max)));
+ }
+ if(tramoGiroMapa.length<2)return;
+ capaTramoGiro=L.polyline(tramoGiroMapa,{color:'#ffd34e',weight:8,interactive:false}).addTo(map);
+ map.fire?.('tramoGiroCambiado');
+}
 function colocaGiro(){
  if(typeof document==='undefined'||!document.querySelector)return;
  const t=$('turnHint'),m=$('map');
@@ -295,6 +325,7 @@ function junctionGuidance(p,accuracy,progress){
   // norte arriba y con el mapa girado.
   html:signoDelGiro(turn,gradosFlecha,sentido)});
   turnMarker=L.marker(turn.point,{icon:sign,zIndexOffset:1800,interactive:false,keyboard:false,turnIndex:j,lista}).addTo(map);
+  if(typeof pintaTramoGiro==='function')pintaTramoGiro(turn,lista,alReves);
  }
  // Un cruce y una curva de herradura no son lo mismo y no se dicen igual:
  // «cambio de sentido» en un sendero suena a «date la vuelta», y lo que pidio
@@ -314,7 +345,7 @@ function junctionGuidance(p,accuracy,progress){
    :lado==='vuelta'
    ?(turn.retorno?'Da la vuelta'
     :'Curva de herradura a la '+ladoHerradura)
-   :turn.mantente?(turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado
+   :turn.mantente?textoDeRamal(turn,lado,alReves)
    :(esCruce?'Gira a la '+lado:(turn.curvaNueva?'Curva a la ':'Curva cerrada a la ')+lado);
  $('turnAngle').textContent=turn.deFrente?'':turn.mantente?(turn.noRecto?'Lo de frente no es tu camino':'Dejas el camino que llevas')
    :'Giro de '+Math.round(grados)+'\u00b0';
@@ -372,12 +403,13 @@ function junctionGuidance(p,accuracy,progress){
     :lado==='vuelta'
     ?(turn.retorno?'da la vuelta'
      :'curva de herradura a la '+ladoHerradura)
-    :turn.mantente?(turn.noRecto?'sigue por la ':'sigue recto por la ')+lado
+    :turn.mantente?textoDeRamal(turn,lado,alReves).toLowerCase()
     :turn.sigue?'sigue el camino a la '+lado
     :(esCruce?'gira a la '+lado:'curva cerrada a la '+lado);
   // Si la primera lectura entra en fase 1, aún queda margen para la voz.
   if(fase==='v'||fase==='3'||(fase==='1'&&!junctionWarned.has(j+':v'))){
    if(fase==='1')junctionWarned.add(j+':v');
+   if(turn.rotonda&&!giraNativo)avisoRutaHastaPag=Date.now()+4000;
    hablarGiro(fase==='3'
      ?(giroTxt.charAt(0).toUpperCase()+giroTxt.slice(1)+(turn.sigue||turn.deFrente?'':' ahora'))
      :'En '+Math.max(5,Math.round(ahead/10)*10)+' metros, '+(turn.hito?turn.hito+'. ':'')+giroTxt,
@@ -385,7 +417,7 @@ function junctionGuidance(p,accuracy,progress){
   }
   if(fase!=='v')notice(fase==='3'
         ?(esCruce?'En el cruce · sigue la línea azul':'En el giro · sigue la línea cian')
-        :(turn.deFrente?'Sigue de frente':turn.rotonda?'Rotonda':turn.mantente?(turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado:esCruce?'Gira a la '+lado:'Curva cerrada')
+        :(turn.deFrente?'Sigue de frente':turn.rotonda?'Rotonda':turn.mantente?textoDeRamal(turn,lado,alReves):esCruce?'Gira a la '+lado:'Curva cerrada')
          +' a '+Math.round(d1/5)*5+' m · sigue la línea azul');
  }
  if(ahead< -(d2+5))resetJunctionView();
@@ -427,13 +459,18 @@ function queRotonda(turn,lado,alReves){
 // «gira a la izquierda», «sigue recto por la izquierda», «curva cerrada»; la
 // palabra «cruce» ya no se dice, que en una curva con una entrada al lado
 // confundia. Cuando hablar lo siguen decidiendo los cruces de OSM.
+function textoDeRamal(turn,lado,alReves){
+ if(!alReves&&turn.matizRamal===1)return 'Desvíate ligeramente a la '+lado;
+ if(!alReves&&turn.matizRamal===2)return 'Mantente a la '+lado;
+ return (turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado;
+}
 function textoDeGiro(turn,alReves){
  if(turn.deFrente)return 'Sigue de frente';
  const cambia=l=>alReves?(l==='izquierda'?'derecha':l==='derecha'?'izquierda':l):l;
  const lado=cambia(turn.direction),hacia=cambia(turn.hacia||turn.direction);
  if(turn.rotonda)return 'Rotonda · '+queRotonda(turn,lado,alReves);
  if(turn.direction==='vuelta')return turn.retorno?'Da la vuelta':'Curva de herradura a la '+hacia;
- if(turn.mantente)return (turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado;
+ if(turn.mantente)return textoDeRamal(turn,lado,alReves);
  return (turn.cruce!==false?'Gira a la ':turn.curvaNueva?'Curva a la ':'Curva cerrada a la ')+lado;
 }
 // SOLO PARA EL AUTOR. Lo que marque otra persona se queda en su movil y no
@@ -1315,7 +1352,7 @@ if(window.TrabakutikAndroid?.shareSos){$('sos').hidden=false;$('sos').onclick=()
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={guardaDiarioServicio,textoDiario,olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
+ module.exports={guardaDiarioServicio,textoDiario,olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,pintaTramoGiro,limpiaTramoGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
  Object.defineProperty(module.exports,'avisoMarcable',{get:()=>avisoMarcable,set:v=>{avisoMarcable=v}});
  Object.defineProperty(module.exports,'estadoGuia',{get:()=>estadoGuia,set:v=>{estadoGuia=v}});
  Object.defineProperties(module.exports,{anclaRumbo:{get:()=>anclaRumbo,set:v=>{anclaRumbo=v},enumerable:true},refParado:{get:()=>refParado,set:v=>{refParado=v},enumerable:true},refParadoT:{get:()=>refParadoT,set:v=>{refParadoT=v},enumerable:true},listaCrucesActiva:{get:()=>listaCrucesActiva,set:v=>{listaCrucesActiva=v},enumerable:true}});

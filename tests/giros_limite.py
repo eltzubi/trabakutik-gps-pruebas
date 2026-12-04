@@ -148,6 +148,9 @@ public class GirosLimiteTest {
   String sinRecto=t.fraseGiro(-1,2,"1",48,1),conRecto=t.fraseGiro(1,2,"1",48,0);
   require(sinRecto.equals("En 50 metros, sigue por la izquierda"),sinRecto);
   require(conRecto.equals("En 50 metros, sigue recto por la derecha"),conRecto);
+  require(t.fraseGiro(-1,2,"1",48,2).equals("En 50 metros, desvíate ligeramente a la izquierda"),"salida suave");
+  require(t.fraseGiro(1,2,"3",0,3).equals("Mantente a la derecha ahora"),"ramal en bifurcación");
+
   System.out.println("OK: caben 2000 giros, por encima se vacia la lista, un giro en el punto 0 no tapa a los demas y la herradura dice su lado");
  }
 }'''

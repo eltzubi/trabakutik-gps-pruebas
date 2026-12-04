@@ -22,6 +22,11 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
 - Cambias de vía con un giro de **25° o más** (`CRUCE_RECTO`) → **«gira a la derecha / izquierda»**.
 - Cambias de vía con menos de 25° y hay otra rama más recta → **«sigue por la derecha / izquierda»**.
 - Las ramas de sentido prohibido no cuentan como alternativa.
+- En un aviso que ya se daba por un giro suave, «desvíate ligeramente» si la vía de entrada
+  sigue de frente (hasta 8°) y la ruta sale por otro camino entre 12° y menos de 25°,
+  con al menos 12° entre ambas salidas. En una horquilla de dos ramales legales y próximos,
+  «mantente» si se conserva la vía de entrada y el ramal elegido es el más recto.
+  Estos matices solo cambian la frase, con la misma maniobra, lado y punto de aviso.
 - **Un lado que contradice el giro real** de la ruta en el nodo (≥ 60° en 30 m, y < 130°) no se dice: se
   decide por la forma (3 dic 2026).
 - Al reves, se usan los avisos calculados al revés, nunca el lado dado la vuelta.
@@ -40,6 +45,9 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
   («toma la 2.ª salida»); recto si el giro es < **35°** (`ROT_RECTO`); vuelta de **150°** o más.
 - **Sin salida conocida**: solo se calla por debajo de **25°** (`ROT_SIN_SALIDA`). Pasar recto por una
   rotonda sin salida conocida **no se avisa** (decisión del 2 de diciembre).
+- La salida de rotonda tiene su propia locución. Si luego viene una curva o cruce, su aviso
+  se encola mientras suena el de la rotonda. El resaltado recorre el anillo hasta la
+  salida seleccionada y, como máximo, hasta la maniobra siguiente.
 
 ## 5. Subidas (`NavigationMetrics`)
 - Empieza una subida si en los próximos **200 m** se sube el **10 %** o en el próximo **kilómetro** el **5 %**;

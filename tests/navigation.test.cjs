@@ -1464,6 +1464,11 @@ test('«✋ Sobraba»: sale tras pasar un aviso, apunta lo dicho y el sitio, y n
  // al reves con la lista de la ida, el lado se cambia
  assert.equal(c.textoDeGiro(lista[0],true),'Gira a la derecha');
  assert.equal(c.textoDeGiro(lista[1],false),'Curva cerrada a la derecha');
+ const leve={direction:'izquierda',cruce:true,mantente:true,noRecto:true,matizRamal:1};
+ assert.equal(c.textoDeGiro(leve,false),'Desvíate ligeramente a la izquierda');
+ assert.equal(c.textoDeGiro(leve,true),'Sigue por la derecha');
+ assert.equal(c.textoDeGiro({...leve,matizRamal:2},false),'Mantente a la izquierda');
+
 });
 // LA FRANJA MUERTA (como el servicio): de vuelta al camino a 15 m del track,
 // con 5 m de precision, la pagina se quedaba «fuera de ruta» para siempre.
@@ -2046,4 +2051,21 @@ test('Mientras llega el trazado fino no hay giros, ni en la pagina ni para el se
  espera=false;
  c.routePoints=c.compactRoutePoints(vuelta);c.computeJunctions();
  assert.ok(c.junctions.length>0,'con el fino cargado, el giro vuelve a avisarse');
+});
+
+test('el tramo amarillo de la rotonda llega a la salida sin pisar la siguiente curva',()=>{
+ const capas=[],eventos=[];
+ const mapa={removeLayer(capa){assert.equal(capas.pop(),capa)},fire:evento=>eventos.push(evento)};
+ const turno=pieza('09-navegacion.js',{
+  routePoints:[[0,0],[0,20],[0,40],[0,60]],routeCumulative:[0,20,40,60],sentidoRuta:1,map:mapa,window:{},
+  interpolaMapaGps:(a,b,f)=>[0,a[1]+(b[1]-a[1])*f],
+  L:{polyline(puntos,opciones){return {puntos,opciones,addTo(){capas.push(this);return this}}}},
+ },arranque09());
+ const rotonda={along:10,recorridoRotonda:20};
+ turno.pintaTramoGiro(rotonda,[rotonda,{along:38}],false);
+ assert.deepEqual(capas[0].puntos,[[0,10],[0,20],[0,38]]);
+ assert.equal(capas[0].opciones.color,'#ffd34e');
+ turno.limpiaTramoGiro();
+ assert.equal(capas.length,0);
+ assert.deepEqual(eventos,['tramoGiroCambiado','tramoGiroCambiado']);
 });

@@ -89,6 +89,7 @@ function datosRelieve(){
  const features=[];
  function linea(points,tipo){if(!Array.isArray(points))return;const c=points.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])).map(p=>[p[1],p[0]]);if(c.length>1)features.push({type:'Feature',properties:{tipo},geometry:{type:'LineString',coordinates:c}})}
  linea(routePoints,'ruta');linea(recorded,'grabacion');
+ if(typeof tramoGiroMapa!=='undefined')linea(tramoGiroMapa,'tramoGiro');
  if(indiceVistaRuta>=0)linea(tracks[indiceVistaRuta]?.points,'vistaRuta');
  const cursor=cursorPerfilMarca?.getLatLng();
  if(cursor)features.push({type:'Feature',properties:{tipo:'cursorPerfil'},geometry:{type:'Point',coordinates:[cursor.lng,cursor.lat]}});
@@ -115,6 +116,7 @@ function actualizaCatalogoRelieve(){
 map.on('rutasDeFondoCambiadas',()=>{relieveCatalogoDirty=true;if(relieveActivo)actualizaCatalogoRelieve()});
 map.on('vistaRutaCambiada',()=>{if(relieveActivo){relieveManual=false;actualizaRelieve()}});
 map.on('cursorPerfilCambiado',()=>{if(relieveActivo){if(cursorPerfilMarca)relieveManual=false;actualizaRelieve()}});
+map.on('tramoGiroCambiado',()=>{if(relieveActivo)actualizaRelieve()});
 function actualizaRelieve(){
  if(!relieveActivo)return;
  if(mode==='create'){cierraRelieve();changeBase(relieveBase);return}
@@ -169,6 +171,9 @@ async function abreRelieve(){
   {id:'cursorPerfilPunto',type:'circle',source:'datos',filter:['==',['get','tipo'],'cursorPerfil'],
    paint:{'circle-radius':7,'circle-color':'#ffb341'}}
  );
+ const antesDeGps=style.layers.findIndex(capa=>capa.id==='gps');
+ style.layers.splice(antesDeGps,0,{id:'tramoGiro',type:'line',source:'datos',filter:['==',['get','tipo'],'tramoGiro'],
+  layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffd34e','line-width':8}});
  const antesDeActiva=style.layers.findIndex(capa=>capa.id==='halo');
  style.layers.splice(antesDeActiva,0,
   {...capaVista,id:'vistaRutaHalo',paint:{'line-color':'#071822','line-width':10}},

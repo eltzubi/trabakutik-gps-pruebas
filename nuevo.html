@@ -5357,6 +5357,7 @@ function closestMeters(p,path){let best=Infinity;for(let i=1;i<path.length;i++){
 // Separar cruces identificados de giros cerrados calculados sobre el trazado.
 function resetJunctionView(){
  if(turnMarker){map.removeLayer(turnMarker);turnMarker=null}
+ if(typeof limpiaTramoGiro==='function')limpiaTramoGiro();
  $('turnHint').classList.add('hidden');
  $('map').classList.remove('con-giro');
  $('map').style.removeProperty('--turn-alto');
@@ -5763,6 +5764,7 @@ function enviaGirosNativos(){
    // izquierda», sin «recto» (18 nov 2026). Una APK anterior dice «sigue
    // recto por la izquierda», el lado bueno.
    if(j.mantente&&j.noRecto)o.nr=1;
+   if(j.mantente&&j.matizRamal)o.mr=j.matizRamal;
    // Rotonda: «sal a la derecha» en la APK que lo sepa decir; la anterior
    // ignora «ro» y dice «cruce a la derecha», que es el mismo lado.
    if(j.rotonda)o.ro=1;
@@ -6061,7 +6063,12 @@ function decideCrucePorCalle(cruce,ramas,ruta){
   // carretera casi recta y la otra salida es solo un camino: no hay donde
   // equivocarse.
   if(mia<CRUCE_RECTO&&m.clase===1&&f.clase===0)return null;
-  if(mia<CRUCE_RECTO||juntas)return {grados:Math.round(mia),lado,mantente:true,recto,porCalle:true};
+  if(mia<CRUCE_RECTO||juntas){
+   const dosRamales=otraValida(m)&&ramas.every(x=>x===a||x===m||x===f||!otraValida(x)
+    ||Math.abs(difRumbo(rumboDe(x),llega))>=90);
+   const matizRamal=recto&&juntas&&dosRamales&&mia<CRUCE_RECTO&&Math.abs(difRumbo(rumboDe(f),llega))<45?2:0;
+   return {grados:Math.round(mia),lado,mantente:true,recto,porCalle:true,matizRamal};
+  }
   return {grados:Math.round(mia),lado,mantente:false,sigue:true,via:m.clase|0,porCalle:true};
  }
  // Dos ramas casi juntas (una horquilla): «sigue recto por la izquierda o la
@@ -6075,9 +6082,13 @@ function decideCrucePorCalle(cruce,ramas,ruta){
  // Conserva la maniobra durante el cálculo para no alterar los avisos vecinos.
  const entradaLateral=recta?.clase===3&&m.clase!==3&&
   !ramas.some(x=>x!==a&&x!==m&&otraValida(x));
- if(recta&&Math.abs(difRumbo(rumboDe(m),rumboDe(recta)))<GEO_HORQUILLA&&Math.abs(desvio)<CRUCE_RECTO)
-  return {grados:Math.round(Math.abs(desvio)),lado:difRumbo(rumboDe(m),rumboDe(recta))<0?'izquierda':'derecha',mantente:true,entradaLateral,
+ if(recta&&Math.abs(difRumbo(rumboDe(m),rumboDe(recta)))<GEO_HORQUILLA&&Math.abs(desvio)<CRUCE_RECTO){
+  const matizRamal=otraValida(m)&&otraValida(recta)&&recta.g===a.g
+   &&Math.abs(difRumbo(rumboDe(recta),entra))<=8&&Math.abs(desvio)>=12
+   &&Math.abs(difRumbo(rumboDe(m),rumboDe(recta)))>=12?1:0;
+  return {grados:Math.round(Math.abs(desvio)),lado:difRumbo(rumboDe(m),rumboDe(recta))<0?'izquierda':'derecha',mantente:true,entradaLateral,matizRamal,
    recto:Math.abs(desvio)<=Math.abs(difRumbo(rumboDe(recta),entra)),porCalle:true};
+ }
  const masRecta=!!recta&&Math.abs(difRumbo(rumboDe(recta),entra))<Math.abs(desvio)-5;
  if(!masRecta&&Math.abs(desvio)<CRUCE_RECTO){
   // UN ENLACE SE AVISA (2 dic 2026, el autor, km 13,9 de «Grabacion», la entrada
@@ -6713,7 +6724,7 @@ function calculaCrucesDe(){
   // OSM y no de las propias rutas.
   const elCruce=cruceEn(b);
   const cruce=!!elCruce;
-  let grados=angle,ladoCruce=null,mantente=false,porElCruce=false,cruceAvisado=null,sigue=false,via=0,curvaCalle=false,iNodo=null,noRecto=false,nodoEnRuta=false,entradaLateral=false,ramales=null,cruceSinRamas=null,iHorquilla=null;
+  let grados=angle,ladoCruce=null,mantente=false,porElCruce=false,cruceAvisado=null,sigue=false,via=0,curvaCalle=false,iNodo=null,noRecto=false,nodoEnRuta=false,entradaLateral=false,matizRamal=0,ramales=null,cruceSinRamas=null,iHorquilla=null;
   if(cruce){
    // El trozo de ruta de 60 m antes y despues del CRUCE (cortado en el punto
    // de la ruta mas cercano a su nodo y empalmado en el nodo), para reconocer
@@ -6835,7 +6846,7 @@ function calculaCrucesDe(){
    }else if(d&&!(crucesDichos.has(elCruce)&&!haSalido(elCruce,crucesDichos.get(elCruce),i))){
     cruceAvisado=elCruce;
     porElCruce=true;
-    grados=d.grados;ladoCruce=d.lado;mantente=d.mantente;sigue=!!d.sigue;via=d.via|0;noRecto=d.mantente&&d.recto===false;entradaLateral=!!d.entradaLateral;
+    grados=d.grados;ladoCruce=d.lado;mantente=d.mantente;sigue=!!d.sigue;via=d.via|0;noRecto=d.mantente&&d.recto===false;entradaLateral=!!d.entradaLateral;matizRamal=d.matizRamal||0;
    }
   }
   // Que el cruce no pida aviso NO cierra el punto: encima de un cruce puede
@@ -6894,7 +6905,7 @@ function calculaCrucesDe(){
   const ultimo=junctions[junctions.length-1];
   const iA=nodoAqui&&iNodo!=null&&iNodo!==i&&(!ultimo||iNodo>ultimo.i)?iNodo
    :(iHorquilla!=null&&iHorquilla!==i&&pts[iHorquilla]?iHorquilla:i);
-  junctions.push(Object.assign({i:iA,point:pts[iA],along:routeCumulative[iA],direction,hacia,angle:Math.round(grados),cruce:esCruce,mantente,retorno},sigue?{sigue:true,via}:{},noRecto?{noRecto:true}:{},entradaLateral?{entradaLateral:true}:{},nodoEnRuta&&!curvaCalle?{nodo:elCruce,ramales}:{}));
+  junctions.push(Object.assign({i:iA,point:pts[iA],along:routeCumulative[iA],direction,hacia,angle:Math.round(grados),cruce:esCruce,mantente,retorno},sigue?{sigue:true,via}:{},noRecto?{noRecto:true}:{},entradaLateral?{entradaLateral:true}:{},matizRamal?{matizRamal}:{},nodoEnRuta&&!curvaCalle?{nodo:elCruce,ramales}:{}));
   if(nodoAqui)crucesDichos.set(nodoAqui,i);
  }
  // El detector de la app Android aporta curvas por pico y por lado.
@@ -7150,7 +7161,7 @@ function resuelveRotondas(pts){
    let i=1;while(i+1<n&&cum[i+1]<=mIn)i++;
    const lado=neto<0?'izquierda':'derecha',vuelta=!salida&&Math.abs(neto)>=ROT_VUELTA;
    const aviso={i,point:pts[i],along:cum[i],direction:vuelta?'vuelta':lado,hacia:lado,
-    angle:Math.round(Math.abs(neto)),cruce:true,mantente:false,retorno:vuelta,rotonda:true};
+    angle:Math.round(Math.abs(neto)),cruce:true,mantente:false,retorno:vuelta,rotonda:true,recorridoRotonda:mOut-cum[i]};
    if(salida){aviso.salida=salida;if(recto)aviso.recto=true}
    // LAS BOCAS DE LA ROTONDA, relativas a tu marcha al entrar, para que la
    // pantalla del cruce dibuje el anillo con sus salidas en su sitio. Se
@@ -7516,6 +7527,36 @@ function confirmaMarchaCurva(ruta,sentido,along,fiable,ahora){
  c.maximo=Math.max(c.maximo,avance);c.t=ahora;
  return c.maximo-c.inicio>=12;
 }
+let capaTramoGiro=null,tramoGiroMapa=[];
+function limpiaTramoGiro(){
+ if(!capaTramoGiro)return;
+ map.removeLayer(capaTramoGiro);
+ capaTramoGiro=null;
+ tramoGiroMapa=[];
+ map.fire?.('tramoGiroCambiado');
+}
+function pintaTramoGiro(turn,lista,alReves){
+ if(typeof L.polyline!=='function'||routeCumulative.length!==routePoints.length)return;
+ limpiaTramoGiro();
+ const desde=turn.along;
+ let hasta=desde+sentidoRuta*(25+(alReves?0:turn.recorridoRotonda||0));
+ for(const siguiente of lista){
+  if((siguiente.along-desde)*sentidoRuta>0&&(hasta-siguiente.along)*sentidoRuta>=0)
+   hasta=siguiente.along;
+ }
+ const min=Math.max(0,Math.min(desde,hasta)),max=Math.min(finDeLaRuta(),Math.max(desde,hasta));
+ if(max-min<1)return;
+ for(let i=1;i<routeCumulative.length&&routeCumulative[i-1]<max;i++){
+  const a=routeCumulative[i-1],b=routeCumulative[i];
+  if(b<=min||b<=a)continue;
+  const interpola=m=>interpolaMapaGps(routePoints[i-1],routePoints[i],(m-a)/(b-a)).slice(0,2);
+  if(!tramoGiroMapa.length)tramoGiroMapa.push(interpola(Math.max(a,min)));
+  tramoGiroMapa.push(interpola(Math.min(b,max)));
+ }
+ if(tramoGiroMapa.length<2)return;
+ capaTramoGiro=L.polyline(tramoGiroMapa,{color:'#ffd34e',weight:8,interactive:false}).addTo(map);
+ map.fire?.('tramoGiroCambiado');
+}
 function colocaGiro(){
  if(typeof document==='undefined'||!document.querySelector)return;
  const t=$('turnHint'),m=$('map');
@@ -7653,6 +7694,7 @@ function junctionGuidance(p,accuracy,progress){
   // norte arriba y con el mapa girado.
   html:signoDelGiro(turn,gradosFlecha,sentido)});
   turnMarker=L.marker(turn.point,{icon:sign,zIndexOffset:1800,interactive:false,keyboard:false,turnIndex:j,lista}).addTo(map);
+  if(typeof pintaTramoGiro==='function')pintaTramoGiro(turn,lista,alReves);
  }
  // Un cruce y una curva de herradura no son lo mismo y no se dicen igual:
  // «cambio de sentido» en un sendero suena a «date la vuelta», y lo que pidio
@@ -7672,7 +7714,7 @@ function junctionGuidance(p,accuracy,progress){
    :lado==='vuelta'
    ?(turn.retorno?'Da la vuelta'
     :'Curva de herradura a la '+ladoHerradura)
-   :turn.mantente?(turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado
+   :turn.mantente?textoDeRamal(turn,lado,alReves)
    :(esCruce?'Gira a la '+lado:(turn.curvaNueva?'Curva a la ':'Curva cerrada a la ')+lado);
  $('turnAngle').textContent=turn.deFrente?'':turn.mantente?(turn.noRecto?'Lo de frente no es tu camino':'Dejas el camino que llevas')
    :'Giro de '+Math.round(grados)+'\u00b0';
@@ -7730,12 +7772,13 @@ function junctionGuidance(p,accuracy,progress){
     :lado==='vuelta'
     ?(turn.retorno?'da la vuelta'
      :'curva de herradura a la '+ladoHerradura)
-    :turn.mantente?(turn.noRecto?'sigue por la ':'sigue recto por la ')+lado
+    :turn.mantente?textoDeRamal(turn,lado,alReves).toLowerCase()
     :turn.sigue?'sigue el camino a la '+lado
     :(esCruce?'gira a la '+lado:'curva cerrada a la '+lado);
   // Si la primera lectura entra en fase 1, aún queda margen para la voz.
   if(fase==='v'||fase==='3'||(fase==='1'&&!junctionWarned.has(j+':v'))){
    if(fase==='1')junctionWarned.add(j+':v');
+   if(turn.rotonda&&!giraNativo)avisoRutaHastaPag=Date.now()+4000;
    hablarGiro(fase==='3'
      ?(giroTxt.charAt(0).toUpperCase()+giroTxt.slice(1)+(turn.sigue||turn.deFrente?'':' ahora'))
      :'En '+Math.max(5,Math.round(ahead/10)*10)+' metros, '+(turn.hito?turn.hito+'. ':'')+giroTxt,
@@ -7743,7 +7786,7 @@ function junctionGuidance(p,accuracy,progress){
   }
   if(fase!=='v')notice(fase==='3'
         ?(esCruce?'En el cruce · sigue la línea azul':'En el giro · sigue la línea cian')
-        :(turn.deFrente?'Sigue de frente':turn.rotonda?'Rotonda':turn.mantente?(turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado:esCruce?'Gira a la '+lado:'Curva cerrada')
+        :(turn.deFrente?'Sigue de frente':turn.rotonda?'Rotonda':turn.mantente?textoDeRamal(turn,lado,alReves):esCruce?'Gira a la '+lado:'Curva cerrada')
          +' a '+Math.round(d1/5)*5+' m · sigue la línea azul');
  }
  if(ahead< -(d2+5))resetJunctionView();
@@ -7785,13 +7828,18 @@ function queRotonda(turn,lado,alReves){
 // «gira a la izquierda», «sigue recto por la izquierda», «curva cerrada»; la
 // palabra «cruce» ya no se dice, que en una curva con una entrada al lado
 // confundia. Cuando hablar lo siguen decidiendo los cruces de OSM.
+function textoDeRamal(turn,lado,alReves){
+ if(!alReves&&turn.matizRamal===1)return 'Desvíate ligeramente a la '+lado;
+ if(!alReves&&turn.matizRamal===2)return 'Mantente a la '+lado;
+ return (turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado;
+}
 function textoDeGiro(turn,alReves){
  if(turn.deFrente)return 'Sigue de frente';
  const cambia=l=>alReves?(l==='izquierda'?'derecha':l==='derecha'?'izquierda':l):l;
  const lado=cambia(turn.direction),hacia=cambia(turn.hacia||turn.direction);
  if(turn.rotonda)return 'Rotonda · '+queRotonda(turn,lado,alReves);
  if(turn.direction==='vuelta')return turn.retorno?'Da la vuelta':'Curva de herradura a la '+hacia;
- if(turn.mantente)return (turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado;
+ if(turn.mantente)return textoDeRamal(turn,lado,alReves);
  return (turn.cruce!==false?'Gira a la ':turn.curvaNueva?'Curva a la ':'Curva cerrada a la ')+lado;
 }
 // SOLO PARA EL AUTOR. Lo que marque otra persona se queda en su movil y no
@@ -8673,7 +8721,7 @@ if(window.TrabakutikAndroid?.shareSos){$('sos').hidden=false;$('sos').onclick=()
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={guardaDiarioServicio,textoDiario,olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
+ module.exports={guardaDiarioServicio,textoDiario,olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,pintaTramoGiro,limpiaTramoGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
  Object.defineProperty(module.exports,'avisoMarcable',{get:()=>avisoMarcable,set:v=>{avisoMarcable=v}});
  Object.defineProperty(module.exports,'estadoGuia',{get:()=>estadoGuia,set:v=>{estadoGuia=v}});
  Object.defineProperties(module.exports,{anclaRumbo:{get:()=>anclaRumbo,set:v=>{anclaRumbo=v},enumerable:true},refParado:{get:()=>refParado,set:v=>{refParado=v},enumerable:true},refParadoT:{get:()=>refParadoT,set:v=>{refParadoT=v},enumerable:true},listaCrucesActiva:{get:()=>listaCrucesActiva,set:v=>{listaCrucesActiva=v},enumerable:true}});
@@ -8769,6 +8817,7 @@ function datosRelieve(){
  const features=[];
  function linea(points,tipo){if(!Array.isArray(points))return;const c=points.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])).map(p=>[p[1],p[0]]);if(c.length>1)features.push({type:'Feature',properties:{tipo},geometry:{type:'LineString',coordinates:c}})}
  linea(routePoints,'ruta');linea(recorded,'grabacion');
+ if(typeof tramoGiroMapa!=='undefined')linea(tramoGiroMapa,'tramoGiro');
  if(indiceVistaRuta>=0)linea(tracks[indiceVistaRuta]?.points,'vistaRuta');
  const cursor=cursorPerfilMarca?.getLatLng();
  if(cursor)features.push({type:'Feature',properties:{tipo:'cursorPerfil'},geometry:{type:'Point',coordinates:[cursor.lng,cursor.lat]}});
@@ -8795,6 +8844,7 @@ function actualizaCatalogoRelieve(){
 map.on('rutasDeFondoCambiadas',()=>{relieveCatalogoDirty=true;if(relieveActivo)actualizaCatalogoRelieve()});
 map.on('vistaRutaCambiada',()=>{if(relieveActivo){relieveManual=false;actualizaRelieve()}});
 map.on('cursorPerfilCambiado',()=>{if(relieveActivo){if(cursorPerfilMarca)relieveManual=false;actualizaRelieve()}});
+map.on('tramoGiroCambiado',()=>{if(relieveActivo)actualizaRelieve()});
 function actualizaRelieve(){
  if(!relieveActivo)return;
  if(mode==='create'){cierraRelieve();changeBase(relieveBase);return}
@@ -8849,6 +8899,9 @@ async function abreRelieve(){
   {id:'cursorPerfilPunto',type:'circle',source:'datos',filter:['==',['get','tipo'],'cursorPerfil'],
    paint:{'circle-radius':7,'circle-color':'#ffb341'}}
  );
+ const antesDeGps=style.layers.findIndex(capa=>capa.id==='gps');
+ style.layers.splice(antesDeGps,0,{id:'tramoGiro',type:'line',source:'datos',filter:['==',['get','tipo'],'tramoGiro'],
+  layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffd34e','line-width':8}});
  const antesDeActiva=style.layers.findIndex(capa=>capa.id==='halo');
  style.layers.splice(antesDeActiva,0,
   {...capaVista,id:'vistaRutaHalo',paint:{'line-color':'#071822','line-width':10}},

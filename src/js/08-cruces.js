@@ -110,6 +110,7 @@ function closestMeters(p,path){let best=Infinity;for(let i=1;i<path.length;i++){
 // Separar cruces identificados de giros cerrados calculados sobre el trazado.
 function resetJunctionView(){
  if(turnMarker){map.removeLayer(turnMarker);turnMarker=null}
+ if(typeof limpiaTramoGiro==='function')limpiaTramoGiro();
  $('turnHint').classList.add('hidden');
  $('map').classList.remove('con-giro');
  $('map').style.removeProperty('--turn-alto');
@@ -516,6 +517,7 @@ function enviaGirosNativos(){
    // izquierda», sin «recto» (18 nov 2026). Una APK anterior dice «sigue
    // recto por la izquierda», el lado bueno.
    if(j.mantente&&j.noRecto)o.nr=1;
+   if(j.mantente&&j.matizRamal)o.mr=j.matizRamal;
    // Rotonda: «sal a la derecha» en la APK que lo sepa decir; la anterior
    // ignora «ro» y dice «cruce a la derecha», que es el mismo lado.
    if(j.rotonda)o.ro=1;
@@ -814,7 +816,12 @@ function decideCrucePorCalle(cruce,ramas,ruta){
   // carretera casi recta y la otra salida es solo un camino: no hay donde
   // equivocarse.
   if(mia<CRUCE_RECTO&&m.clase===1&&f.clase===0)return null;
-  if(mia<CRUCE_RECTO||juntas)return {grados:Math.round(mia),lado,mantente:true,recto,porCalle:true};
+  if(mia<CRUCE_RECTO||juntas){
+   const dosRamales=otraValida(m)&&ramas.every(x=>x===a||x===m||x===f||!otraValida(x)
+    ||Math.abs(difRumbo(rumboDe(x),llega))>=90);
+   const matizRamal=recto&&juntas&&dosRamales&&mia<CRUCE_RECTO&&Math.abs(difRumbo(rumboDe(f),llega))<45?2:0;
+   return {grados:Math.round(mia),lado,mantente:true,recto,porCalle:true,matizRamal};
+  }
   return {grados:Math.round(mia),lado,mantente:false,sigue:true,via:m.clase|0,porCalle:true};
  }
  // Dos ramas casi juntas (una horquilla): «sigue recto por la izquierda o la
@@ -828,9 +835,13 @@ function decideCrucePorCalle(cruce,ramas,ruta){
  // Conserva la maniobra durante el cálculo para no alterar los avisos vecinos.
  const entradaLateral=recta?.clase===3&&m.clase!==3&&
   !ramas.some(x=>x!==a&&x!==m&&otraValida(x));
- if(recta&&Math.abs(difRumbo(rumboDe(m),rumboDe(recta)))<GEO_HORQUILLA&&Math.abs(desvio)<CRUCE_RECTO)
-  return {grados:Math.round(Math.abs(desvio)),lado:difRumbo(rumboDe(m),rumboDe(recta))<0?'izquierda':'derecha',mantente:true,entradaLateral,
+ if(recta&&Math.abs(difRumbo(rumboDe(m),rumboDe(recta)))<GEO_HORQUILLA&&Math.abs(desvio)<CRUCE_RECTO){
+  const matizRamal=otraValida(m)&&otraValida(recta)&&recta.g===a.g
+   &&Math.abs(difRumbo(rumboDe(recta),entra))<=8&&Math.abs(desvio)>=12
+   &&Math.abs(difRumbo(rumboDe(m),rumboDe(recta)))>=12?1:0;
+  return {grados:Math.round(Math.abs(desvio)),lado:difRumbo(rumboDe(m),rumboDe(recta))<0?'izquierda':'derecha',mantente:true,entradaLateral,matizRamal,
    recto:Math.abs(desvio)<=Math.abs(difRumbo(rumboDe(recta),entra)),porCalle:true};
+ }
  const masRecta=!!recta&&Math.abs(difRumbo(rumboDe(recta),entra))<Math.abs(desvio)-5;
  if(!masRecta&&Math.abs(desvio)<CRUCE_RECTO){
   // UN ENLACE SE AVISA (2 dic 2026, el autor, km 13,9 de «Grabacion», la entrada
@@ -1466,7 +1477,7 @@ function calculaCrucesDe(){
   // OSM y no de las propias rutas.
   const elCruce=cruceEn(b);
   const cruce=!!elCruce;
-  let grados=angle,ladoCruce=null,mantente=false,porElCruce=false,cruceAvisado=null,sigue=false,via=0,curvaCalle=false,iNodo=null,noRecto=false,nodoEnRuta=false,entradaLateral=false,ramales=null,cruceSinRamas=null,iHorquilla=null;
+  let grados=angle,ladoCruce=null,mantente=false,porElCruce=false,cruceAvisado=null,sigue=false,via=0,curvaCalle=false,iNodo=null,noRecto=false,nodoEnRuta=false,entradaLateral=false,matizRamal=0,ramales=null,cruceSinRamas=null,iHorquilla=null;
   if(cruce){
    // El trozo de ruta de 60 m antes y despues del CRUCE (cortado en el punto
    // de la ruta mas cercano a su nodo y empalmado en el nodo), para reconocer
@@ -1588,7 +1599,7 @@ function calculaCrucesDe(){
    }else if(d&&!(crucesDichos.has(elCruce)&&!haSalido(elCruce,crucesDichos.get(elCruce),i))){
     cruceAvisado=elCruce;
     porElCruce=true;
-    grados=d.grados;ladoCruce=d.lado;mantente=d.mantente;sigue=!!d.sigue;via=d.via|0;noRecto=d.mantente&&d.recto===false;entradaLateral=!!d.entradaLateral;
+    grados=d.grados;ladoCruce=d.lado;mantente=d.mantente;sigue=!!d.sigue;via=d.via|0;noRecto=d.mantente&&d.recto===false;entradaLateral=!!d.entradaLateral;matizRamal=d.matizRamal||0;
    }
   }
   // Que el cruce no pida aviso NO cierra el punto: encima de un cruce puede
@@ -1647,7 +1658,7 @@ function calculaCrucesDe(){
   const ultimo=junctions[junctions.length-1];
   const iA=nodoAqui&&iNodo!=null&&iNodo!==i&&(!ultimo||iNodo>ultimo.i)?iNodo
    :(iHorquilla!=null&&iHorquilla!==i&&pts[iHorquilla]?iHorquilla:i);
-  junctions.push(Object.assign({i:iA,point:pts[iA],along:routeCumulative[iA],direction,hacia,angle:Math.round(grados),cruce:esCruce,mantente,retorno},sigue?{sigue:true,via}:{},noRecto?{noRecto:true}:{},entradaLateral?{entradaLateral:true}:{},nodoEnRuta&&!curvaCalle?{nodo:elCruce,ramales}:{}));
+  junctions.push(Object.assign({i:iA,point:pts[iA],along:routeCumulative[iA],direction,hacia,angle:Math.round(grados),cruce:esCruce,mantente,retorno},sigue?{sigue:true,via}:{},noRecto?{noRecto:true}:{},entradaLateral?{entradaLateral:true}:{},matizRamal?{matizRamal}:{},nodoEnRuta&&!curvaCalle?{nodo:elCruce,ramales}:{}));
   if(nodoAqui)crucesDichos.set(nodoAqui,i);
  }
  // El detector de la app Android aporta curvas por pico y por lado.
@@ -1903,7 +1914,7 @@ function resuelveRotondas(pts){
    let i=1;while(i+1<n&&cum[i+1]<=mIn)i++;
    const lado=neto<0?'izquierda':'derecha',vuelta=!salida&&Math.abs(neto)>=ROT_VUELTA;
    const aviso={i,point:pts[i],along:cum[i],direction:vuelta?'vuelta':lado,hacia:lado,
-    angle:Math.round(Math.abs(neto)),cruce:true,mantente:false,retorno:vuelta,rotonda:true};
+    angle:Math.round(Math.abs(neto)),cruce:true,mantente:false,retorno:vuelta,rotonda:true,recorridoRotonda:mOut-cum[i]};
    if(salida){aviso.salida=salida;if(recto)aviso.recto=true}
    // LAS BOCAS DE LA ROTONDA, relativas a tu marcha al entrar, para que la
    // pantalla del cruce dibuje el anillo con sus salidas en su sitio. Se

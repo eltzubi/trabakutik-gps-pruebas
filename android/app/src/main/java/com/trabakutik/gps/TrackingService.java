@@ -281,6 +281,12 @@ public class TrackingService extends Service implements LocationListener {
   apuntaDiario("dicho: "+texto);
  }
  void hablaGiro(String instruccion,String siguiente){
+  if(!ventanasSim.isEmpty()){
+   protegeAvisoRuta();
+   habla(instruccion);
+   if("voz".equals(modoAudio())&&vozLista)esperaVozSim=SystemClock.elapsedRealtime();
+   return;
+  }
   habla(instruccion);
   if(siguiente.isEmpty()||!"voz".equals(modoAudio())||!vozLista||voz==null)return;
   try{
@@ -606,8 +612,9 @@ public class TrackingService extends Service implements LocationListener {
   return sig<0||mejor>seguido()?-1:sig;
  }
  String giroSeguido(ArrayList<double[]> turns,int actual,boolean usaReves){
+  if(actual>=0&&actual<turns.size()&&turns.get(actual).length>2&&turns.get(actual)[2]==5)return "";
   int sig=seguidoDe(turns,actual);
-  if(sig<0)return "";
+  if(sig<0||(turns.get(sig).length>2&&turns.get(sig)[2]==5))return "";
   int d=(int)turns.get(sig)[1],lado=usaReves?d:d*sentido;
   if(lado==0)return "";
   return " y enseguida a la "+(lado<0?"izquierda":"derecha");
@@ -718,7 +725,9 @@ public class TrackingService extends Service implements LocationListener {
    // giro, solo coger el ramal de ese lado. Lo propuso el 16 nov 2026.
    // Sin «recto» si la tuya no es la mas recta (salida==1): el autor, con una
    // carretera recta a la derecha que no era la suya, «lo de recto sobra».
-   ?(salida==1?(lado<0?"sigue por la izquierda":"sigue por la derecha")
+   ?(salida==2?"desvíate ligeramente a la "+(lado<0?"izquierda":"derecha")
+    :salida==3?"mantente a la "+(lado<0?"izquierda":"derecha")
+    :salida==1?(lado<0?"sigue por la izquierda":"sigue por la derecha")
     :(lado<0?"sigue recto por la izquierda":"sigue recto por la derecha"))
    :lado==0
    ?"da la vuelta"
@@ -1306,7 +1315,11 @@ public class TrackingService extends Service implements LocationListener {
     // «nr»:1 en una horquilla (tipo 2): la tuya no es la mas recta, y se dice
     // «sigue por la izquierda», sin «recto» (18 nov 2026). Va en la casilla de
     // la salida, que en el tipo 2 no se usaba.
-    if(tipo==2&&p.optInt("nr",0)==1)salida=1;
+    if(tipo==2){
+     int matiz=p.optInt("mr",0);
+     if(matiz==1||matiz==2)salida=matiz+1;
+     else if(p.optInt("nr",0)==1)salida=1;
+    }
     if(tipo==1&&direction==0&&p.optInt("df",0)==1)tipo=7;
     // «rr»:1, esa rotonda se cruza recto (solo llega con numero).
     int recta=tipo==5&&p.optInt("rr",0)==1?1:0;
@@ -1481,7 +1494,10 @@ public class TrackingService extends Service implements LocationListener {
      String instruction=lado<0?"Izquierda":lado>0?"Derecha":esCruce?"Da la vuelta":"Herradura";
      if(tipo==7)instruction="Sigue de frente";
      if(!esCruce&&lado!=0)instruction="Curva "+(lado<0?"izqda.":"dcha.");
-     if(tipo==2&&lado!=0)instruction="Sigue "+(lado<0?"izqda.":"dcha.");
+     if(tipo==2&&lado!=0){
+      int matiz=(usaReves||sentido>0)&&giro.length>3?(int)giro[3]:0;
+      instruction=(matiz==2?"Desvíate ligeramente a la ":matiz==3?"Mantente a la ":"Sigue ")+(lado<0?"izqda.":"dcha.");
+     }
 
      if(herradura&&lado!=0)instruction="Herradura "+(lado<0?"izqda.":"dcha.");
      // El numero de la salida vale en el sentido en que se calculo: con la
@@ -1490,13 +1506,14 @@ public class TrackingService extends Service implements LocationListener {
      // En el tipo 6 esa casilla es la clase de via, y en el 2 si lleva «recto»;
      // las dos valen en los dos sentidos.
      if(tipo==6||tipo==2)salida=giro.length>3?(int)giro[3]:(tipo==6?3:0);
+     if(tipo==2&&salida>1&&sentido<0&&!usaReves)salida=salida==2?1:0;
      // La rotonda era tipo>=3 y salia «Herradura dcha.» en la notificacion.
      if(tipo==5)instruction=salida>=1&&salida<ORDINALES.length?"Rotonda, "+salida+".ª salida"
       :lado==0?"Rotonda, da la vuelta":"Rotonda "+(lado<0?"izqda.":"dcha.");
      next=instruction+" en "+Math.max(0,Math.round(ahead/5)*5)+" m";
      // La voz puede adelantarse al primer pitido. El aviso intermedio se omite.
      boolean curvaNueva=giro.length>5&&giro[5]==1;
-     String fase=curvaNueva?null:ahead<=dYa?"3":ahead<=d2?null:ahead<=d1?"1"
+     String fase=curvaNueva?null:ahead<=dYa?"3":!ventanasSim.isEmpty()||ahead<=d2?null:ahead<=d1?"1"
        :ahead<=dv?"v":null;
      // Una rotonda que se cruza RECTO solo se avisa con su numero. Yendo al
      // reves con la lista de ida el numero no vale, y sin el diria «sal a la
@@ -1511,8 +1528,12 @@ public class TrackingService extends Service implements LocationListener {
        // Solo los giros y cruces usan el máximo del tono. El volumen multimedia manda.
        if(!"v".equals(fase))pitidos(Integer.parseInt(fase),300,ToneGenerator.TONE_PROP_BEEP,100);
        if("v".equals(fase)||"3".equals(fase)||("1".equals(fase)&&warnedTurns.add((usaReves?"r":"")+mejor+":v")))
-        if("3".equals(fase))hablaGiro(fraseGiro(lado,tipo,fase,ahead,salida),siguienteManiobra(turns,mejor,usaReves,along));
+        if("3".equals(fase)){
+         if(tipo==5)protegeAvisoRuta();
+         hablaGiro(fraseGiro(lado,tipo,fase,ahead,salida),siguienteManiobra(turns,mejor,usaReves,along));
+        }
         else {
+         if(tipo==5)protegeAvisoRuta();
          String hito=hitosDeGiro.get(giro);
          String cola=giroSeguido(turns,mejor,usaReves);
          habla((hito==null?"":hito+". ")+fraseGiro(lado,tipo,fase,ahead,salida)+cola);
@@ -1774,14 +1795,21 @@ public class TrackingService extends Service implements LocationListener {
  // no puede acabar en un GPX. Y mientras se simula, las posiciones DE VERDAD
  // se tiran: si no, el GPS de casa y el simulador se pelean por la proyeccion.
  static final String SIM_PROVEEDOR="simulacion";
- static final long SIM_PASO_MS=1000;
+ static final long SIM_PASO_MS=1000,SIM_GIRO_MS=450;
  boolean simulando=false;double simAlong=0;float simVel=5f;int simPaso1=1;
- final ArrayList<double[]> ventanasSim= new ArrayList<>();
- int ventanaSim=0;
+ final ArrayList<double[]> ventanasSim=new ArrayList<>();
+ final ArrayList<Double> posicionesSim=new ArrayList<>();
+ int ventanaSim=0,posicionSim=0;
+ long esperaVozSim=0;
  boolean saltoSim=false;
  final Handler simHandler=new Handler(Looper.getMainLooper());
  final Runnable simPaso=new Runnable(){@Override public void run(){
   if(!simulando)return;
+  if(esperaVozSim>0&&SystemClock.elapsedRealtime()-esperaVozSim<5000&&voz!=null&&voz.isSpeaking()){
+   simHandler.postDelayed(this,SIM_GIRO_MS);
+   return;
+  }
+  esperaVozSim=0;
   if(!ventanasSim.isEmpty()&&simAlong*simPaso1>ventanasSim.get(ventanaSim)[1]){
    if(++ventanaSim>=ventanasSim.size()){paraSimulacion();return;}
    simAlong=ventanasSim.get(ventanaSim)[0]*simPaso1;
@@ -1799,10 +1827,12 @@ public class TrackingService extends Service implements LocationListener {
   else{
    double avance=simAlong*simPaso1,fin=ventanasSim.get(ventanaSim)[1];
    double paso=Math.max(10,simVel);
-   simAlong=(avance<fin?Math.min(fin,avance+paso):avance+paso)*simPaso1;
+   while(posicionSim<posicionesSim.size()&&posicionesSim.get(posicionSim)<=avance+0.001)posicionSim++;
+   double siguiente=posicionSim<posicionesSim.size()?posicionesSim.get(posicionSim):fin;
+   simAlong=(avance<fin?Math.min(Math.min(fin,siguiente),avance+paso):avance+paso)*simPaso1;
   }
   onLocationChanged(l);
-  if(simulando)simHandler.postDelayed(this,SIM_PASO_MS);
+  if(simulando)simHandler.postDelayed(this,ventanasSim.isEmpty()?SIM_PASO_MS:SIM_GIRO_MS);
  }};
  // Un punto de la ruta a «along» metros del principio, con el rumbo de su
  // tramo. Sin Android dentro, para poder probarlo: {lat,lon,rumbo}, o null si
@@ -1863,9 +1893,8 @@ public class TrackingService extends Service implements LocationListener {
   simAlong=Math.max(0,desde);
   if(porGiros){
    ArrayList<double[]> giros=reves&&hayReves?turnsReves:turns;
-   ArrayList<Double> posiciones=new ArrayList<>();
-   for(double[] giro:giros)posiciones.add(metrics.distance[(int)giro[0]]*simPaso1);
-   ventanasSim.addAll(ventanasDeGiros(posiciones,metrics.total(),simPaso1,simVel));
+   for(double[] giro:giros)posicionesSim.add(metrics.distance[(int)giro[0]]*simPaso1);
+   ventanasSim.addAll(ventanasDeGiros(posicionesSim,metrics.total(),simPaso1,simVel));
    if(ventanasSim.isEmpty())return;
    simAlong=ventanasSim.get(0)[0]*simPaso1;
    saltoSim=true;
@@ -1883,7 +1912,7 @@ public class TrackingService extends Service implements LocationListener {
  }
  void paraSimulacion(){
   simHandler.removeCallbacksAndMessages(null);
-  ventanasSim.clear();ventanaSim=0;saltoSim=false;
+  ventanasSim.clear();posicionesSim.clear();ventanaSim=posicionSim=0;esperaVozSim=0;saltoSim=false;
   if(!simulando)return;
   simulando=false;callaYa();velocidadSuave=0;
   publicaEstado();
