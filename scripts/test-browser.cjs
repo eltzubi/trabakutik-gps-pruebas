@@ -33,8 +33,8 @@ const server = http.createServer((req, res) => {
 });
 // El cuadrito «⋯» (sonido, mapa sin cobertura y zoom) se abre antes de tocar lo de dentro.
 const abreMas = async p => { if (!(await p.locator('#masPanel').isVisible())) await p.click('#masMandos'); };
-async function setup(context) {
-  await context.addInitScript(() => {
+async function setup(context, aprendizaje = false) {
+  await context.addInitScript((aprendizaje) => {
     window.__native = {
       active: false,
       navigating: false,
@@ -114,6 +114,25 @@ async function setup(context) {
       resumeRecording() {},
       discardRecording() {},
     };
+    if (aprendizaje) {
+      window.__native.observaciones = [];
+      Object.assign(window.TrabakutikAndroid, {
+        activaObservacionCruces(activo) {
+          window.__native.observacionActiva = activo;
+          return true;
+        },
+        borraObservacionCruces() {
+          window.__native.observaciones = [];
+          return true;
+        },
+        observacionesCrucesPendientes() {
+          return JSON.stringify(window.__native.observaciones);
+        },
+        confirmaObservacionesCruces(seq) {
+          window.__native.observaciones = window.__native.observaciones.filter(evento => evento.seq > seq);
+        },
+      });
+    }
     Object.defineProperty(navigator, "geolocation", {
       value: {
         watchPosition: () => 1,
@@ -121,7 +140,7 @@ async function setup(context) {
         getCurrentPosition() {},
       },
     });
-  });
+  }, aprendizaje);
   // Evitar que la disponibilidad de mapas externos decida una prueba de UI.
   await context.route("https://**/*", async (route) => {
     const url = route.request().url();
@@ -1128,13 +1147,28 @@ async function setup(context) {
       // en Chromium de verdad, que es donde se vio que el boton no cabia a 320
       // px y que la fila no se puede pintar sin document.createElement.
       const ctxGiros = await browser.newContext({ viewport: { width: 360, height: 740 } });
-      await setup(ctxGiros);
+      await setup(ctxGiros, true);
       const p = await ctxGiros.newPage();
       const errores = [];
       p.on("pageerror", (e) => errores.push(e.message));
       await p.goto(base + "nuevo.html");
       await p.waitForFunction(() => document.querySelector(".leaflet-container"));
       assert.equal(await p.isVisible('#girosRuta'), false, 'sin ruta no hay giros que listar');
+      await p.getByRole('button', {name:'Avisos y aprendizaje',exact:true}).click();
+      const aprendizaje=p.getByRole('button', {name:/^Aprendizaje local/});
+      assert.equal(await aprendizaje.getAttribute('aria-pressed'),'false');
+      await aprendizaje.click();
+      assert.equal(await p.evaluate(()=>window.__native.observacionActiva),true);
+      await p.evaluate(()=>{
+        const real={seq:1,real:true,simulado:false,precision:5,t:Date.now(),sentido:1,
+          entrada:[42.9998,-2],ramales:[[43,-2],[43.0002,-2],[43.0001,-1.9998]],confirmado:1};
+        window.__native.observaciones=[real,{...real,seq:2,simulado:true,entrada:[42.9998,-2.0002]}];
+      });
+      await p.getByRole('button',{name:'Ver informe de aprendizaje'}).click();
+      const informe=JSON.parse(await p.locator('#avisosTexto').inputValue());
+      assert.equal(informe.pasos,1,'la app guarda el cruce real y descarta el simulado');
+      assert.equal(await p.evaluate(()=>window.__native.observaciones.length),0,'confirma la recepción en Android');
+      await p.click('#avisosCerrar');
       // Un zigzag con cuatro esquinas de 90 grados: avisos seguro.
       const pts = [];
       let la = 43.05, lo = -2.05;

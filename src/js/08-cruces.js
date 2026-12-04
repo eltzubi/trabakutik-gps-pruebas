@@ -529,7 +529,10 @@ function enviaGirosNativos(){
    if(j.rotonda&&Number.isFinite(j.angle))o.ga=Math.round(Math.abs(j.angle));
    if(j.rotonda&&Array.isArray(j.bocas)&&j.bocas.length&&j.bocas.length<=8)o.rb=j.bocas;
    if(j.hito)o.ht=j.hito;
-   if(j.ramales)o.br=j.ramales.map(p=>p.slice(0,2).map(v=>Number(v.toFixed(6))));
+   if(j.ramales){
+    o.br=j.ramales.map(p=>p.slice(0,2).map(v=>Number(v.toFixed(6))));
+    if(Array.isArray(j.ramales.entrada))o.be=j.ramales.entrada.slice(0,2);
+   }
    // «rb»: los rumbos de los ramales que NO son el tuyo, para la pantalla del
    // cruce. Si no hay ninguno, no se manda: el cruce no tiene perdida.
    const confunden=ramalesQueConfunden(j,typeof routePoints==='undefined'?null:routePoints);
@@ -681,7 +684,10 @@ function ramalesParaConfirmar(cruce,ruta){
  const salidas=ramas.filter(x=>x!==entrada&&!cruce.prohibidas?.[x.i]&&cruce.clases?.[x.i]!==3);
  const salida=eligePorForma(salidas,ruta.despues,ruta.d25);
  if(!salida||salidas.length<2)return null;
- return [[cruce[0],cruce[1]],salida.lejos,...salidas.filter(x=>x!==salida).map(x=>x.lejos)];
+ const resultado=[[cruce[0],cruce[1]],salida.lejos,...salidas.filter(x=>x!==salida).map(x=>x.lejos)];
+ // Metadato privado del observador; no cambia el array enviado al servicio.
+ Object.defineProperty(resultado,'entrada',{value:entrada.lejos.slice(0,2)});
+ return resultado;
 }
 function decideCrucePorCalle(cruce,ramas,ruta){
  if(!ruta||!Array.isArray(cruce.lejos)||cruce.lejos.length!==ramas.length)return undefined;

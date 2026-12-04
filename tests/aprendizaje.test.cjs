@@ -1,0 +1,90 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {creaMemoriaCruces,opinionRamalLocal,comparaRamalLocal,importaObservacionesCruces}=require('../src/js/08b-aprendizaje.js');
+const storage=()=>{const m=new Map();return {getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)}};
+const evento={real:true,simulado:false,precision:5,t:1000000,sentido:1,entrada:[42.9998,-2],ramales:[[43,-2],[43.0002,-2],[43.0001,-1.9998]],confirmado:1};
+test('Consentimiento, persistencia y deduplicación',()=>{
+ const s=storage(),m=creaMemoriaCruces(s);assert.equal(m.observa(evento),false);assert.equal(m.activar(true),true);assert.equal(m.observa(evento),true);assert.equal(m.observa({...evento,t:evento.t+1000}),false);
+ const n=creaMemoriaCruces(s);assert.equal(n.resumen().cruces[0].pasos,1);assert.equal(n.observa({...evento,t:evento.t+120001}),true);assert.equal(n.resumen().cruces[0].pasos,2);
+});
+test('Simulación, GPS impreciso y evidencia inválida se descartan',()=>{
+ const m=creaMemoriaCruces(storage());m.activar(true);for(const x of [{simulado:true},{real:false},{precision:20},{confirmado:0},{confirmado:-3},{sentido:0},{t:NaN}])assert.equal(m.observa({...evento,...x}),false);assert.equal(m.resumen().cruces.length,0);
+});
+test('Las entradas distintas no se mezclan; la alternativa no prueba un fallo',()=>{
+ const m=creaMemoriaCruces(storage());m.activar(true);m.observa(evento);m.observa({...evento,sentido:-1,entrada:[42.9998,-2.0002],confirmado:-2});assert.equal(m.resumen().cruces.length,2);assert.equal(m.resumen().cruces[0].alternativos,1);assert.equal(m.resumen().cruces[0].pasos,0);
+ m.borrar();assert.equal(m.resumen().cruces.length,0);assert.equal(m.resumen().activo,true);
+});
+test('Almacenamiento inaccesible no rompe el navegador',()=>{
+ const m=creaMemoriaCruces({getItem(){throw Error()},setItem(){throw Error()}});assert.equal(m.activar(true),false);assert.equal(m.observa(evento),false);
+});
+
+test('Una misma maniobra se reutiliza aunque cambie el sentido nominal de la ruta',()=>{
+ const m=creaMemoriaCruces(storage());m.activar(true);assert.equal(m.observa(evento),true);assert.equal(m.observa({...evento,sentido:-1,t:evento.t+120001}),true);assert.equal(m.resumen().cruces.length,1);assert.equal(m.resumen().cruces[0].pasos,2);
+});
+test('Sin entrada identificada no se aprende',()=>{const m=creaMemoriaCruces(storage());m.activar(true);assert.equal(m.observa({...evento,entrada:null}),false)});
+
+test('Bifurcación suave distingue izquierda y derecha respecto a los ramales',()=>{
+ const o=[43,-2],e=[42.9998,-2],iz=[43.0002,-2.00009],de=[43.0002,-1.99991];
+ assert.equal(opinionRamalLocal(e,[o,iz,de]),'mantente_izquierda');
+ assert.equal(opinionRamalLocal(e,[o,de,iz]),'mantente_derecha');
+});
+test('Geometría insuficiente, casi paralela o retorno no inventa instrucciones',()=>{
+ const o=[43,-2],e=[42.9998,-2];
+ assert.equal(opinionRamalLocal(e,[o,[43.0002,-2],[43.0002,-1.99999]]),'indeterminado');
+ assert.equal(opinionRamalLocal(e,[o,e,[43.0002,-2]]),'indeterminado');
+ assert.equal(opinionRamalLocal(null,[o,e,[43.0002,-2]]),'indeterminado');
+});
+test('La segunda opinión queda registrada sin alterar los contadores de paso',()=>{
+ const m=creaMemoriaCruces(storage());m.activar(true);m.observa(evento);
+ const c=m.resumen().cruces[0];assert.equal(c.pasos,1);assert.equal(c.alternativos,0);assert.equal(typeof c.opinion,'string');
+});
+
+test('Comparación distingue discrepancia de lado y de tipo sin cambiar la maniobra',()=>{
+ const turno=Object.freeze({direction:'izquierda',cruce:true,mantente:true});
+ assert.equal(comparaRamalLocal(turno,'mantente_izquierda'),'coincide');
+ assert.equal(comparaRamalLocal(turno,'gira_izquierda'),'diferencia_tipo');
+ assert.equal(comparaRamalLocal(turno,'mantente_derecha'),'diferencia_lado');
+ assert.equal(comparaRamalLocal({...turno,rotonda:true},'mantente_derecha'),'no_comparable');
+ assert.equal(comparaRamalLocal(turno,'indeterminado'),'no_comparable');
+ assert.equal(turno.direction,'izquierda');
+});
+test('La memoria conserva la discrepancia como diagnóstico, no como corrección',()=>{
+ const m=creaMemoriaCruces(storage());m.activar(true);
+ m.observa({...evento,ramales:[[43,-2],[43.0002,-2.00009],[43.0002,-1.99991]],maniobra:{direction:'derecha',cruce:true,mantente:true}});
+ const c=m.resumen().cruces[0];assert.equal(c.pasos,1);assert.equal(c.comparacion,'diferencia_lado');
+});
+
+test('Informe explícito exporta discrepancias sin fechas ni trayectoria',()=>{
+ const m=creaMemoriaCruces(storage());m.activar(true);
+ m.observa({...evento,ramales:[[43,-2],[43.0002,-2.00009],[43.0002,-1.99991]],maniobra:{direction:'derecha',cruce:true,mantente:true}});
+ m.observa({...evento,entrada:[42.9998,-2.0002]});
+ const i=m.informe();assert.equal(i.total,2);assert.equal(i.pasos,2);assert.equal(i.discrepancias.length,1);
+ assert.equal(i.discrepancias[0].comparacion,'diferencia_lado');
+ assert.equal('ultimo' in i.discrepancias[0],false);assert.equal('ultimoRamal' in i.discrepancias[0],false);
+ i.discrepancias[0].pasos=999;assert.equal(m.informe().discrepancias[0].pasos,1);
+});
+test('Informe vacío tras borrar la memoria',()=>{const m=creaMemoriaCruces(storage());m.activar(true);m.observa(evento);m.borrar();assert.deepEqual(m.informe(),{version:2,total:0,pasos:0,discrepancias:[]})});
+
+test('Una salida recta con ramal lateral pronunciado no fuerza discrepancia',()=>{
+ assert.equal(opinionRamalLocal(evento.entrada,evento.ramales),'indeterminado');
+ const m=creaMemoriaCruces(storage());m.activar(true);m.observa({...evento,maniobra:{direction:'derecha',cruce:true,mantente:true}});assert.equal(m.informe().discrepancias.length,0);
+});
+
+test('recupera las observaciones de Android al volver y confirma sin duplicar',()=>{
+ const m=creaMemoriaCruces(storage());m.activar(true);
+ const confirmadas=[];
+ const puente={observacionesCrucesPendientes:()=>JSON.stringify([{...evento,seq:7}]),
+  confirmaObservacionesCruces:seq=>confirmadas.push(seq)};
+ importaObservacionesCruces(m,puente);importaObservacionesCruces(m,puente);
+ assert.equal(m.informe().pasos,1);
+ assert.deepEqual(confirmadas,[7,7]);
+});
+test('si falla la escritura, deja la observación pendiente en Android',()=>{
+ const s=storage(),m=creaMemoriaCruces(s);m.activar(true);
+ s.setItem=()=>{throw Error('sin espacio')};
+ const puente={observacionesCrucesPendientes:()=>JSON.stringify([{...evento,seq:8}]),
+  confirmaObservacionesCruces:()=>assert.fail('se perdió una observación sin guardar')};
+ assert.throws(()=>importaObservacionesCruces(m,puente),/No se pudo guardar/);
+ assert.equal(m.informe().pasos,0);
+});
