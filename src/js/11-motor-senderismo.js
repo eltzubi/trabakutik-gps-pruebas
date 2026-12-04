@@ -133,7 +133,7 @@ function uniqueAlternatives(candidates,origin,target){
   for(const c of candidates){try{const valid=alternativeModel(c,origin,target);if(!result.some(r=>similarAlternatives(r,valid)))result.push(valid);}catch{}}
   return result.slice(0,3);
 }
-async function fetchAlternatives(origin,target,signal){
+async function fetchAlternatives(origin,target,signal,soloCarretera=false){
   async function json(url){
     const controller=new AbortController(),cancel=()=>controller.abort();
     const timer=setTimeout(cancel,10000);
@@ -162,6 +162,7 @@ async function fetchAlternatives(origin,target,signal){
   const carretera=valhalla(2,true).then(rutas=>uniqueAlternatives(rutas.map(r=>({
     ...r,carretera:true,name:'Bici por carretera',
   })),origin,target)).catch(()=>[]);
+  if(soloCarretera)return carretera;
   await Promise.all([attempt('Valhalla',()=>valhalla(0)),attempt('OSRM',osrm)]);
   if(!candidates.length){
     const rutas=await carretera;

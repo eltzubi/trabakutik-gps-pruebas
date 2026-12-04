@@ -91,3 +91,17 @@ test('reserva una opción por carretera distinta y descarta rutas que comparten 
   [principal,carretera,otra]);
  assert.deepEqual(eligeAlternativas([principal],[gemela,parecidaCarretera]),[principal]);
 });
+
+test('el modo carretera no consulta motores peatonales si falla Valhalla',async t=>{
+ const motor=require('../src/js/11-motor-senderismo.js');
+ const peticiones=[];
+ t.mock.method(globalThis,'fetch',async url=>{
+  peticiones.push(new URL(url));
+  throw Error('Sin conexión');
+ });
+ assert.deepEqual(await motor.fetchAlternatives(p(0),p(500),undefined,true),[]);
+ assert.equal(peticiones.length,1);
+ const consulta=JSON.parse(peticiones[0].searchParams.get('json'));
+ assert.equal(consulta.costing,'bicycle');
+ assert.equal(consulta.costing_options.bicycle.bicycle_type,'Road');
+});
