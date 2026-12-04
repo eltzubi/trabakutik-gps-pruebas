@@ -765,7 +765,7 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
  if(typeof aprendizajeLocal==='function'&&typeof document.createElement==='function'){
   const control=document.createElement('button'),limpiar=document.createElement('button');
   control.type=limpiar.type='button';
-  const pinta=()=>{const r=aprendizajeLocal()?.resumen();control.textContent='Aprendizaje local: '+(r?.activo?'activado':'desactivado')+' ('+(r?.cruces.length||0)+' cruces)';control.setAttribute('aria-pressed',String(!!r?.activo))};
+  const pinta=()=>{const r=aprendizajeLocal()?.resumen();control.textContent='Aprendizaje local: '+(r?.activo?'activado':'desactivado')+' ('+(r?.cruces.length||0)+' cruces)';control.setAttribute('aria-pressed',String(!!r?.activo));control.title='Discrepancias de lado: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_lado').length||0)+' · de tipo: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_tipo').length||0)};
   control.addEventListener('click',()=>{const m=aprendizajeLocal();if(m)m.activar(!m.resumen().activo);pinta()});
   limpiar.textContent='Borrar aprendizaje local';
   limpiar.addEventListener('click',()=>{if(confirm('¿Borrar la memoria local de cruces?'))aprendizajeLocal()?.borrar();pinta()});

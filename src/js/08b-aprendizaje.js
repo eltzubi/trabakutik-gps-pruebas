@@ -25,6 +25,17 @@ function opinionRamalLocal(entrada,ramales){
  if(compiten.every(b=>b<a))return 'mantente_derecha';
  return 'indeterminado';
 }
+// Compara la maniobra prevista, no una locución realmente oída.
+// Las curvas y rotondas quedan fuera de esta opinión puramente geométrica.
+function comparaRamalLocal(turn,opinion){
+ if(!turn||turn.rotonda||turn.retorno||turn.deFrente||turn.cruce===false||opinion==='indeterminado')return 'no_comparable';
+ const lado=turn.direction;
+ if(lado!=='izquierda'&&lado!=='derecha')return 'no_comparable';
+ const previsto=(turn.mantente?'mantente_':'gira_')+lado;
+ if(opinion===previsto)return 'coincide';
+ if(!/^(gira|mantente)_(izquierda|derecha)$/.test(opinion))return 'no_comparable';
+ return opinion.endsWith('_'+lado)?'diferencia_tipo':'diferencia_lado';
+}
 function creaMemoriaCruces(storage){
  const LIMITE=500,PAUSA=120000;
  const punto=p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180;
@@ -51,7 +62,8 @@ function creaMemoriaCruces(storage){
   if(previo&&e.t-previo.ultimo<PAUSA)return false;
   const observado=clave(r[Math.abs(n)]);
   const opinion=opinionRamalLocal(e.entrada,r);
-  const c={id,ultimo:e.t,opinion,pasos:(previo?.pasos||0)+(n===1?1:0),alternativos:(previo?.alternativos||0)+(n<0?1:0),ultimoRamal:observado};
+  const comparacion=comparaRamalLocal(e.maniobra,opinion);
+  const c={id,ultimo:e.t,opinion,comparacion,pasos:(previo?.pasos||0)+(n===1?1:0),alternativos:(previo?.alternativos||0)+(n<0?1:0),ultimoRamal:observado};
   const x={...memoria,cruces:[c,...memoria.cruces.filter(v=>v.id!==id)].slice(0,LIMITE)};
   if(!guarda(x))return false;memoria=x;return true;
  }
@@ -64,6 +76,6 @@ function aprendizajeLocal(){
  return memoriaCrucesLocal;
 }
 function observaRamalLocal(cruce,confirmado,sentido,precision,t,real,simulado){
- try{if(cruce&&confirmado)aprendizajeLocal()?.observa({ramales:cruce.ramales,entrada:cruce.ramales?.entrada,confirmado,sentido,precision,t,real,simulado})}catch(e){}
+ try{if(cruce&&confirmado)aprendizajeLocal()?.observa({maniobra:cruce,ramales:cruce.ramales,entrada:cruce.ramales?.entrada,confirmado,sentido,precision,t,real,simulado})}catch(e){}
 }
-if(typeof module==='object'&&module.exports)module.exports={creaMemoriaCruces,opinionRamalLocal};
+if(typeof module==='object'&&module.exports)module.exports={creaMemoriaCruces,opinionRamalLocal,comparaRamalLocal};

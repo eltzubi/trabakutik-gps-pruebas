@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {creaMemoriaCruces,opinionRamalLocal}=require('../src/js/08b-aprendizaje.js');
+const {creaMemoriaCruces,opinionRamalLocal,comparaRamalLocal}=require('../src/js/08b-aprendizaje.js');
 const storage=()=>{const m=new Map();return {getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)}};
 const evento={real:true,simulado:false,precision:5,t:1000000,sentido:1,entrada:[42.9998,-2],ramales:[[43,-2],[43.0002,-2],[43.0001,-1.9998]],confirmado:1};
 test('Consentimiento, persistencia y deduplicación',()=>{
@@ -38,4 +38,19 @@ test('Geometría insuficiente, casi paralela o retorno no inventa instrucciones'
 test('La segunda opinión queda registrada sin alterar los contadores de paso',()=>{
  const m=creaMemoriaCruces(storage());m.activar(true);m.observa(evento);
  const c=m.resumen().cruces[0];assert.equal(c.pasos,1);assert.equal(c.alternativos,0);assert.equal(typeof c.opinion,'string');
+});
+
+test('Comparación distingue discrepancia de lado y de tipo sin cambiar la maniobra',()=>{
+ const turno=Object.freeze({direction:'izquierda',cruce:true,mantente:true});
+ assert.equal(comparaRamalLocal(turno,'mantente_izquierda'),'coincide');
+ assert.equal(comparaRamalLocal(turno,'gira_izquierda'),'diferencia_tipo');
+ assert.equal(comparaRamalLocal(turno,'mantente_derecha'),'diferencia_lado');
+ assert.equal(comparaRamalLocal({...turno,rotonda:true},'mantente_derecha'),'no_comparable');
+ assert.equal(comparaRamalLocal(turno,'indeterminado'),'no_comparable');
+ assert.equal(turno.direction,'izquierda');
+});
+test('La memoria conserva la discrepancia como diagnóstico, no como corrección',()=>{
+ const m=creaMemoriaCruces(storage());m.activar(true);
+ m.observa({...evento,maniobra:{direction:'derecha',cruce:true,mantente:true}});
+ const c=m.resumen().cruces[0];assert.equal(c.pasos,1);assert.equal(c.comparacion,'diferencia_lado');
 });

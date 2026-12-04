@@ -7240,6 +7240,17 @@ function opinionRamalLocal(entrada,ramales){
  if(compiten.every(b=>b<a))return 'mantente_derecha';
  return 'indeterminado';
 }
+// Compara la maniobra prevista, no una locución realmente oída.
+// Las curvas y rotondas quedan fuera de esta opinión puramente geométrica.
+function comparaRamalLocal(turn,opinion){
+ if(!turn||turn.rotonda||turn.retorno||turn.deFrente||turn.cruce===false||opinion==='indeterminado')return 'no_comparable';
+ const lado=turn.direction;
+ if(lado!=='izquierda'&&lado!=='derecha')return 'no_comparable';
+ const previsto=(turn.mantente?'mantente_':'gira_')+lado;
+ if(opinion===previsto)return 'coincide';
+ if(!/^(gira|mantente)_(izquierda|derecha)$/.test(opinion))return 'no_comparable';
+ return opinion.endsWith('_'+lado)?'diferencia_tipo':'diferencia_lado';
+}
 function creaMemoriaCruces(storage){
  const LIMITE=500,PAUSA=120000;
  const punto=p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180;
@@ -7266,7 +7277,8 @@ function creaMemoriaCruces(storage){
   if(previo&&e.t-previo.ultimo<PAUSA)return false;
   const observado=clave(r[Math.abs(n)]);
   const opinion=opinionRamalLocal(e.entrada,r);
-  const c={id,ultimo:e.t,opinion,pasos:(previo?.pasos||0)+(n===1?1:0),alternativos:(previo?.alternativos||0)+(n<0?1:0),ultimoRamal:observado};
+  const comparacion=comparaRamalLocal(e.maniobra,opinion);
+  const c={id,ultimo:e.t,opinion,comparacion,pasos:(previo?.pasos||0)+(n===1?1:0),alternativos:(previo?.alternativos||0)+(n<0?1:0),ultimoRamal:observado};
   const x={...memoria,cruces:[c,...memoria.cruces.filter(v=>v.id!==id)].slice(0,LIMITE)};
   if(!guarda(x))return false;memoria=x;return true;
  }
@@ -7279,9 +7291,9 @@ function aprendizajeLocal(){
  return memoriaCrucesLocal;
 }
 function observaRamalLocal(cruce,confirmado,sentido,precision,t,real,simulado){
- try{if(cruce&&confirmado)aprendizajeLocal()?.observa({ramales:cruce.ramales,entrada:cruce.ramales?.entrada,confirmado,sentido,precision,t,real,simulado})}catch(e){}
+ try{if(cruce&&confirmado)aprendizajeLocal()?.observa({maniobra:cruce,ramales:cruce.ramales,entrada:cruce.ramales?.entrada,confirmado,sentido,precision,t,real,simulado})}catch(e){}
 }
-if(typeof module==='object'&&module.exports)module.exports={creaMemoriaCruces,opinionRamalLocal};
+if(typeof module==='object'&&module.exports)module.exports={creaMemoriaCruces,opinionRamalLocal,comparaRamalLocal};
 // DONDE ESTAS EN LA RUTA, SIN PERDER EL HILO. Esto cogia el tramo mas cercano
 // de TODA la ruta, sin mirar por donde ibas hace un segundo. En una ruta que
 // pasa dos veces por el mismo sitio -ida y vuelta, un circuito que repite un
@@ -8049,7 +8061,7 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
  if(typeof aprendizajeLocal==='function'&&typeof document.createElement==='function'){
   const control=document.createElement('button'),limpiar=document.createElement('button');
   control.type=limpiar.type='button';
-  const pinta=()=>{const r=aprendizajeLocal()?.resumen();control.textContent='Aprendizaje local: '+(r?.activo?'activado':'desactivado')+' ('+(r?.cruces.length||0)+' cruces)';control.setAttribute('aria-pressed',String(!!r?.activo))};
+  const pinta=()=>{const r=aprendizajeLocal()?.resumen();control.textContent='Aprendizaje local: '+(r?.activo?'activado':'desactivado')+' ('+(r?.cruces.length||0)+' cruces)';control.setAttribute('aria-pressed',String(!!r?.activo));control.title='Discrepancias de lado: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_lado').length||0)+' · de tipo: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_tipo').length||0)};
   control.addEventListener('click',()=>{const m=aprendizajeLocal();if(m)m.activar(!m.resumen().activo);pinta()});
   limpiar.textContent='Borrar aprendizaje local';
   limpiar.addEventListener('click',()=>{if(confirm('¿Borrar la memoria local de cruces?'))aprendizajeLocal()?.borrar();pinta()});
