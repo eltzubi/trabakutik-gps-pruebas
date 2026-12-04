@@ -212,7 +212,12 @@ jobs:
       - name: Compilar APK de prueba
         env:
           FIRMA_CLAVE: ${{ github.event_name != 'pull_request' && secrets.FIRMA_CLAVE || '' }}
-        run: gradle :app:assembleDebug --no-daemon
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ github.head_ref == 'motor-aprendizaje-seguro' }}" = "true" ]; then
+            gradle :app:assembleDebug --no-daemon -PaprendizajePrueba=true
+          else
+            gradle :app:assembleDebug --no-daemon
+          fi
       - name: Comprobar que el APK lleva la llave fija
         if: github.event_name != 'pull_request'
         working-directory: ${{ github.workspace }}
@@ -222,6 +227,15 @@ jobs:
           echo "Archivos generados:"
           find app/build/outputs -type f -maxdepth 6 -print
           test -s app/build/outputs/apk/debug/app-debug.apk
+      - name: Verificar aislamiento y contenido de la APK de aprendizaje
+        if: github.event_name == 'pull_request' && github.head_ref == 'motor-aprendizaje-seguro'
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$TOOLS/apksigner" verify "$APK"
+          test "$("$TOOLS/aapt" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")" = com.trabakutik.gps.aprendizaje
+          unzip -p "$APK" assets/nuevo.html | cmp - ../nuevo.html
       - uses: actions/upload-artifact@v4
         with:
           name: TrabakutikGPS-APK
