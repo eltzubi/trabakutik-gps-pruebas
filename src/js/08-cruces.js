@@ -529,7 +529,10 @@ function enviaGirosNativos(){
    if(j.rotonda&&Number.isFinite(j.angle))o.ga=Math.round(Math.abs(j.angle));
    if(j.rotonda&&Array.isArray(j.bocas)&&j.bocas.length&&j.bocas.length<=8)o.rb=j.bocas;
    if(j.hito)o.ht=j.hito;
-   if(j.ramales)o.br=j.ramales.map(p=>p.slice(0,2).map(v=>Number(v.toFixed(6))));
+   if(j.ramales){
+    o.br=j.ramales.map(p=>p.slice(0,2).map(v=>Number(v.toFixed(6))));
+    if(Array.isArray(j.ramales.entrada))o.be=j.ramales.entrada.slice(0,2);
+   }
    // «rb»: los rumbos de los ramales que NO son el tuyo, para la pantalla del
    // cruce. Si no hay ninguno, no se manda: el cruce no tiene perdida.
    const confunden=ramalesQueConfunden(j,typeof routePoints==='undefined'?null:routePoints);

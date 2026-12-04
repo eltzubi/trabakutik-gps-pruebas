@@ -67,7 +67,7 @@ public class TrackingService extends Service implements LocationListener {
   int n=0;for(File f:all)if(cierraGpxSiQuedoAbierto(f))n++;
   return n;
  }
- @Override public void onCreate(){super.onCreate();manager=(LocationManager)getSystemService(LOCATION_SERVICE);audioModo=getSharedPreferences("tracking_live",MODE_PRIVATE).getString("audioModo","voz");arrancaVoz();((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(new NotificationChannel(channel,"Grabación de rutas",NotificationManager.IMPORTANCE_LOW));creaCanalCaida();avisoHandler.postDelayed(refrescaAviso,5000);}
+ @Override public void onCreate(){super.onCreate();if(BuildConfig.APRENDIZAJE_PRUEBA)observacionesCruces=new ObservacionesCruces(this);manager=(LocationManager)getSystemService(LOCATION_SERVICE);audioModo=getSharedPreferences("tracking_live",MODE_PRIVATE).getString("audioModo","voz");arrancaVoz();((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(new NotificationChannel(channel,"Grabación de rutas",NotificationManager.IMPORTANCE_LOW));creaCanalCaida();avisoHandler.postDelayed(refrescaAviso,5000);}
  final Runnable refrescaAviso=new Runnable(){
   @Override public void run(){
    if(!active)return;
@@ -1191,6 +1191,11 @@ public class TrackingService extends Service implements LocationListener {
   return cuantos<=GIROS_MAX&&json.length()<=GIROS_MAX_BYTES?json:"[]";
  }
  final ConfirmaRamal confirmaRamal=new ConfirmaRamal();
+ private ObservacionesCruces observacionesCruces;
+ private final ConfirmaRamal confirmaObservacion=new ConfirmaRamal();
+ private final Map<ConfirmaRamal.Cruce,JSONObject> crucesObservables=new IdentityHashMap<>();
+ private final Map<ConfirmaRamal.Cruce,Long> ultimasObservaciones=new IdentityHashMap<>();
+
  final Map<double[],String> hitosDeGiro=new IdentityHashMap<>();
  final Map<Integer,ConfirmaRamal.Cruce> ramalesIda=new LinkedHashMap<>(),ramalesVuelta=new LinkedHashMap<>();
  ConfirmaRamal.Cruce cruceProximo(double along){
@@ -1214,10 +1219,42 @@ public class TrackingService extends Service implements LocationListener {
    if(i>0&&NavigationMetrics.meters(puntos[0][0],puntos[0][1],lat,lon)>60)return;
    puntos[i][0]=lat;puntos[i][1]=lon;
   }
-  (lista==turns?ramalesIda:ramalesVuelta).put(indice,new ConfirmaRamal.Cruce(metrics.distance[indice],puntos));
+  ConfirmaRamal.Cruce cruce=new ConfirmaRamal.Cruce(metrics.distance[indice],puntos);
+  (lista==turns?ramalesIda:ramalesVuelta).put(indice,cruce);
+  JSONArray entrada=giro.optJSONArray("be");
+  if(observacionesCruces==null||entrada==null||entrada.length()!=2)return;
+  double lat=entrada.optDouble(0,Double.NaN),lon=entrada.optDouble(1,Double.NaN);
+  if(!Double.isFinite(lat)||Math.abs(lat)>90||!Double.isFinite(lon)||Math.abs(lon)>180
+     ||NavigationMetrics.meters(puntos[0][0],puntos[0][1],lat,lon)>60)return;
+  try{
+   int dir=giro.optInt("dir"),tipo=giro.optInt("t");
+   JSONObject maniobra=new JSONObject().put("direction",dir<0?"izquierda":dir>0?"derecha":"")
+    .put("cruce",tipo!=0).put("mantente",tipo==2).put("rotonda",giro.optInt("ro")==1)
+    .put("deFrente",giro.optInt("df")==1);
+   crucesObservables.put(cruce,new JSONObject().put("entrada",entrada).put("ramales",datos).put("maniobra",maniobra));
+  }catch(JSONException ignored){}
  }
+ private void observaCruceConfirmado(Location l,ConfirmaRamal.Cruce candidato){
+  if(observacionesCruces==null)return;
+  boolean simulada=simulando||(android.os.Build.VERSION.SDK_INT>=31?l.isMock():l.isFromMockProvider());
+  if(!observacionesCruces.activo()||simulada||!LocationManager.GPS_PROVIDER.equals(l.getProvider())
+     ||!l.hasAccuracy()||l.getAccuracy()<=0||l.getAccuracy()>12){
+   confirmaObservacion.reinicia();
+   return;
+  }
+  int ramal=confirmaObservacion.muestra(candidato,sentido,l.getLatitude(),l.getLongitude(),
+   l.getAccuracy(),l.getElapsedRealtimeNanos()/1_000_000L);
+  if(ramal==0)return;
+  ConfirmaRamal.Cruce cruce=confirmaObservacion.cruceConfirmado();
+  JSONObject datos=crucesObservables.get(cruce);
+  if(datos==null)return;
+  long ahora=l.getTime(),anterior=ultimasObservaciones.getOrDefault(cruce,0L);
+  if(ahora<=0||(anterior>0&&ahora-anterior<120_000))return;
+  if(observacionesCruces.guarda(datos,ramal,sentido,l.getAccuracy(),ahora))ultimasObservaciones.put(cruce,ahora);
+ }
+
  void loadTurns(){
-  confirmaRamal.reinicia();ramalesIda.clear();ramalesVuelta.clear();hitosDeGiro.clear();
+  confirmaRamal.reinicia();confirmaObservacion.reinicia();ramalesIda.clear();ramalesVuelta.clear();hitosDeGiro.clear();crucesObservables.clear();ultimasObservaciones.clear();
   turns.clear();turnsReves.clear();warnedTurns.clear();upcomingTurn="";
   leeGiros(new File(getFilesDir(),"giros-activos.json"),turns);
   // Los calculados al reves (la pagina nueva los manda aparte): yendo al
@@ -1789,6 +1826,7 @@ public class TrackingService extends Service implements LocationListener {
   // callarian justo el que se quiere oir.
   warnedTurns.clear();upcomingTurn="";offRoute=false;farSince=0;fueraDesde=0;cercaDesde=0;
   olvidaSentido();
+  confirmaObservacion.reinicia();
   simulando=true;
   publicaEstado();
   simHandler.post(simPaso);
@@ -1832,6 +1870,7 @@ public class TrackingService extends Service implements LocationListener {
     ConfirmaRamal.Cruce candidato=!offRoute&&!position.ambiguous()&&position.distance()<=12?cruceProximo(position.along()):null;
     int ramal=confirmaRamal.muestra(candidato,sentido,l.getLatitude(),l.getLongitude(),
      l.getAccuracy(),l.getElapsedRealtimeNanos()/1_000_000L);
+    observaCruceConfirmado(l,candidato);
     checkDeviation(l,ramal<0);
     // Antes de los giros, que el lado de este mismo aviso ya salga bien.
     if(!offRoute&&!position.ambiguous()&&l.getAccuracy()<=35&&position.distance()<=30)decideSentido(position.along(),l.getLatitude(),l.getLongitude());
@@ -1853,7 +1892,7 @@ public class TrackingService extends Service implements LocationListener {
      }
      if(entradaAnterior==entradaAvisada)liveMetrics=updateNavigationMetrics(l,position,now);
     }else{inicioCurva=Double.NaN;metrics.pausePace();}
-   }else{confirmaRamal.reinicia();checkDeviation(l,false);inicioCurva=Double.NaN;metrics.pausePace();}
+   }else{confirmaRamal.reinicia();confirmaObservacion.reinicia();checkDeviation(l,false);inicioCurva=Double.NaN;metrics.pausePace();}
   }
   // Con la hora de la MEDIDA y la velocidad del GPS (Doppler): ver TiempoEnMarcha.
   if(recording&&!pausado&&l.hasAccuracy())enMarcha.posicion(l.getLatitude(),l.getLongitude(),l.getAccuracy(),l.getElapsedRealtimeNanos()/1_000_000L,l.hasSpeed()?l.getSpeed():Double.NaN);

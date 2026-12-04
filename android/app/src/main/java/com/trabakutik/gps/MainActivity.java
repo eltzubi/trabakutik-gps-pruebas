@@ -522,6 +522,18 @@ public class MainActivity extends Activity {
   // La version de la APK, para que la pagina la pueda ensenar. Se saca del
   // paquete instalado y no de una constante escrita a mano, que se queda vieja.
   @JavascriptInterface public boolean esAprendizajePrueba(){return BuildConfig.APRENDIZAJE_PRUEBA;}
+  @JavascriptInterface public boolean activaObservacionCruces(boolean activo){
+   return BuildConfig.APRENDIZAJE_PRUEBA&&new ObservacionesCruces(MainActivity.this).activa(activo);
+  }
+  @JavascriptInterface public boolean borraObservacionCruces(){
+   return BuildConfig.APRENDIZAJE_PRUEBA&&new ObservacionesCruces(MainActivity.this).borra();
+  }
+  @JavascriptInterface public String observacionesCrucesPendientes(){
+   return BuildConfig.APRENDIZAJE_PRUEBA?new ObservacionesCruces(MainActivity.this).pendientes():"[]";
+  }
+  @JavascriptInterface public void confirmaObservacionesCruces(long hasta){
+   if(BuildConfig.APRENDIZAJE_PRUEBA)new ObservacionesCruces(MainActivity.this).confirma(hasta);
+  }
   @JavascriptInterface public String getAppVersion(){
    try{String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;return v==null?"":v;}
    catch(Exception e){return "";}

@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {creaMemoriaCruces,opinionRamalLocal,comparaRamalLocal}=require('../src/js/08b-aprendizaje.js');
+const {creaMemoriaCruces,opinionRamalLocal,comparaRamalLocal,importaObservacionesCruces}=require('../src/js/08b-aprendizaje.js');
 const storage=()=>{const m=new Map();return {getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)}};
 const evento={real:true,simulado:false,precision:5,t:1000000,sentido:1,entrada:[42.9998,-2],ramales:[[43,-2],[43.0002,-2],[43.0001,-1.9998]],confirmado:1};
 test('Consentimiento, persistencia y deduplicación',()=>{
@@ -69,4 +69,22 @@ test('Informe vacío tras borrar la memoria',()=>{const m=creaMemoriaCruces(stor
 test('Una salida recta con ramal lateral pronunciado no fuerza discrepancia',()=>{
  assert.equal(opinionRamalLocal(evento.entrada,evento.ramales),'indeterminado');
  const m=creaMemoriaCruces(storage());m.activar(true);m.observa({...evento,maniobra:{direction:'derecha',cruce:true,mantente:true}});assert.equal(m.informe().discrepancias.length,0);
+});
+
+test('recupera las observaciones de Android al volver y confirma sin duplicar',()=>{
+ const m=creaMemoriaCruces(storage());m.activar(true);
+ const confirmadas=[];
+ const puente={observacionesCrucesPendientes:()=>JSON.stringify([{...evento,seq:7}]),
+  confirmaObservacionesCruces:seq=>confirmadas.push(seq)};
+ importaObservacionesCruces(m,puente);importaObservacionesCruces(m,puente);
+ assert.equal(m.informe().pasos,1);
+ assert.deepEqual(confirmadas,[7,7]);
+});
+test('si falla la escritura, deja la observación pendiente en Android',()=>{
+ const s=storage(),m=creaMemoriaCruces(s);m.activar(true);
+ s.setItem=()=>{throw Error('sin espacio')};
+ const puente={observacionesCrucesPendientes:()=>JSON.stringify([{...evento,seq:8}]),
+  confirmaObservacionesCruces:()=>assert.fail('se perdió una observación sin guardar')};
+ assert.throws(()=>importaObservacionesCruces(m,puente),/No se pudo guardar/);
+ assert.equal(m.informe().pasos,0);
 });

@@ -585,7 +585,9 @@ function marcaAvisoMal(){
 function pintaBotonAvisos(){
  if(typeof $!=='function')return;const b=$('avisosMarcados');if(!b)return;
  const n=avisosMarcados().length;
- b.classList.toggle('hidden',!n||!botonAvisosActivo());b.textContent='✋ Avisos marcados ('+n+')';
+ const prueba=typeof puenteObservacionCruces==='function'&&!!puenteObservacionCruces();
+ b.classList.toggle('hidden',!prueba&&(!n||!botonAvisosActivo()));
+ b.textContent=prueba?'Avisos y aprendizaje':'✋ Avisos marcados ('+n+')';
  // Y una manita al final de la version mientras este activado: se ve de un
  // vistazo sin ningun aviso (lo pidio el autor). Va por clase y no por texto
  // porque pintaVersion reescribe el texto de la version.
@@ -766,9 +768,9 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
   const control=document.createElement('button'),limpiar=document.createElement('button'),exportar=document.createElement('button');
   control.type=limpiar.type=exportar.type='button';
   const pinta=()=>{const r=aprendizajeLocal()?.resumen();control.textContent='Aprendizaje local: '+(r?.activo?'activado':'desactivado')+' ('+(r?.cruces.length||0)+' cruces)';control.setAttribute('aria-pressed',String(!!r?.activo));control.title='Discrepancias de lado: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_lado').length||0)+' · de tipo: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_tipo').length||0)};
-  control.addEventListener('click',()=>{const m=aprendizajeLocal();if(m)m.activar(!m.resumen().activo);pinta()});
+  control.addEventListener('click',()=>{const m=aprendizajeLocal();if(m&&!activaAprendizajeLocal(!m.resumen().activo))notice('No se pudo cambiar el aprendizaje');pinta()});
   limpiar.textContent='Borrar aprendizaje local';
-  limpiar.addEventListener('click',()=>{if(confirm('¿Borrar la memoria local de cruces?'))aprendizajeLocal()?.borrar();pinta()});
+  limpiar.addEventListener('click',()=>{if(confirm('¿Borrar la memoria local de cruces?')&&!borraAprendizajeLocal())notice('No se pudo borrar el aprendizaje');pinta()});
   exportar.textContent='Ver informe de aprendizaje';
   exportar.addEventListener('click',()=>{
    const informe=aprendizajeLocal()?.informe();
@@ -1079,6 +1081,7 @@ window.trabakutikSyncNative=()=>{
 };
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)return;
+ if(typeof aprendizajeLocal==='function')aprendizajeLocal();
  if(mode!=='create'){followGps=true;manualMapUntil=0}
  setTimeout(()=>window.trabakutikSyncNative(),250);
 });

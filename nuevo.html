@@ -5775,7 +5775,10 @@ function enviaGirosNativos(){
    if(j.rotonda&&Number.isFinite(j.angle))o.ga=Math.round(Math.abs(j.angle));
    if(j.rotonda&&Array.isArray(j.bocas)&&j.bocas.length&&j.bocas.length<=8)o.rb=j.bocas;
    if(j.hito)o.ht=j.hito;
-   if(j.ramales)o.br=j.ramales.map(p=>p.slice(0,2).map(v=>Number(v.toFixed(6))));
+   if(j.ramales){
+    o.br=j.ramales.map(p=>p.slice(0,2).map(v=>Number(v.toFixed(6))));
+    if(Array.isArray(j.ramales.entrada))o.be=j.ramales.entrada.slice(0,2);
+   }
    // «rb»: los rumbos de los ramales que NO son el tuyo, para la pantalla del
    // cruce. Si no hay ninguno, no se manda: el cruce no tiene perdida.
    const confunden=ramalesQueConfunden(j,typeof routePoints==='undefined'?null:routePoints);
@@ -7277,7 +7280,7 @@ function creaMemoriaCruces(storage){
  let memoria=carga();
  function activar(si){const x={...memoria,activo:si===true};if(!guarda(x))return false;memoria=x;return true}
  function borrar(){const x={v:2,activo:memoria.activo,cruces:[]};if(!guarda(x))return false;memoria=x;return true}
- function observa(e){
+ function observa(e,exigeEscritura=false){
   if(!memoria.activo||!e||e.real!==true||e.simulado!==false||!Number.isFinite(e.precision)||e.precision<=0||e.precision>12||!Number.isFinite(e.t)||e.t<=0||![1,-1].includes(e.sentido))return false;
   const r=e.ramales,n=e.confirmado;
   if(!Array.isArray(r)||r.length<3||!Number.isInteger(n)||!(n===1||n<=-2)||Math.abs(n)>=r.length||!r.every(punto))return false;
@@ -7292,7 +7295,11 @@ function creaMemoriaCruces(storage){
   const comparacion=comparaRamalLocal(e.maniobra,opinion);
   const c={id,ultimo:e.t,opinion,comparacion,pasos:(previo?.pasos||0)+(n===1?1:0),alternativos:(previo?.alternativos||0)+(n<0?1:0),ultimoRamal:observado};
   const x={...memoria,cruces:[c,...memoria.cruces.filter(v=>v.id!==id)].slice(0,LIMITE)};
-  if(!guarda(x))return false;memoria=x;return true;
+  if(!guarda(x)){
+   if(exigeEscritura)throw Error('No se pudo guardar la observación');
+   return false;
+  }
+  memoria=x;return true;
  }
  function resumen(){return {activo:memoria.activo,cruces:memoria.cruces.map(c=>({...c}))}}
  // Informe explícito: sin fechas de paso, sin GPX, sin identidad del usuario.
@@ -7304,14 +7311,47 @@ function creaMemoriaCruces(storage){
  return {activar,borrar,observa,resumen,informe};
 }
 let memoriaCrucesLocal=null;
+function puenteObservacionCruces(){
+ const app=typeof window==='undefined'?null:window.TrabakutikAndroid;
+ return app?.esAprendizajePrueba?.()&&app.observacionesCrucesPendientes?app:null;
+}
+function importaObservacionesCruces(memoria,puente){
+ const pendientes=JSON.parse(puente.observacionesCrucesPendientes());
+ let hasta=0;
+ for(const evento of pendientes){
+  memoria.observa(evento,true);
+  hasta=evento.seq;
+ }
+ if(hasta>0)puente.confirmaObservacionesCruces(hasta);
+}
 function aprendizajeLocal(){
- if(!memoriaCrucesLocal){try{memoriaCrucesLocal=creaMemoriaCruces(localStorage)}catch(e){return null}}
+ try{
+  if(!memoriaCrucesLocal){
+   memoriaCrucesLocal=creaMemoriaCruces(localStorage);
+   puenteObservacionCruces()?.activaObservacionCruces(memoriaCrucesLocal.resumen().activo);
+  }
+  const puente=puenteObservacionCruces();
+  if(puente&&memoriaCrucesLocal.resumen().activo)importaObservacionesCruces(memoriaCrucesLocal,puente);
+ }catch(e){}
  return memoriaCrucesLocal;
 }
-function observaRamalLocal(cruce,confirmado,sentido,precision,t,real,simulado){
- try{if(cruce&&confirmado)aprendizajeLocal()?.observa({maniobra:cruce,ramales:cruce.ramales,entrada:cruce.ramales?.entrada,confirmado,sentido,precision,t,real,simulado})}catch(e){}
+function activaAprendizajeLocal(activo){
+ const m=aprendizajeLocal();
+ if(!m)return false;
+ const puente=puenteObservacionCruces();
+ if(!activo&&puente&&!puente.activaObservacionCruces(false))return false;
+ if(!m.activar(activo))return false;
+ if(activo&&puente&&!puente.activaObservacionCruces(true)){m.activar(false);return false}
+ return true;
 }
-if(typeof module==='object'&&module.exports)module.exports={creaMemoriaCruces,opinionRamalLocal,comparaRamalLocal};
+function borraAprendizajeLocal(){
+ const m=aprendizajeLocal(),puente=puenteObservacionCruces();
+ return !!m&&(!puente||puente.borraObservacionCruces())&&m.borrar();
+}
+function observaRamalLocal(cruce,confirmado,sentido,precision,t,real,simulado){
+ try{if(cruce&&confirmado&&!puenteObservacionCruces())aprendizajeLocal()?.observa({maniobra:cruce,ramales:cruce.ramales,entrada:cruce.ramales?.entrada,confirmado,sentido,precision,t,real,simulado})}catch(e){}
+}
+if(typeof module==='object'&&module.exports)module.exports={creaMemoriaCruces,opinionRamalLocal,comparaRamalLocal,importaObservacionesCruces};
 // DONDE ESTAS EN LA RUTA, SIN PERDER EL HILO. Esto cogia el tramo mas cercano
 // de TODA la ruta, sin mirar por donde ibas hace un segundo. En una ruta que
 // pasa dos veces por el mismo sitio -ida y vuelta, un circuito que repite un
@@ -7899,7 +7939,9 @@ function marcaAvisoMal(){
 function pintaBotonAvisos(){
  if(typeof $!=='function')return;const b=$('avisosMarcados');if(!b)return;
  const n=avisosMarcados().length;
- b.classList.toggle('hidden',!n||!botonAvisosActivo());b.textContent='✋ Avisos marcados ('+n+')';
+ const prueba=typeof puenteObservacionCruces==='function'&&!!puenteObservacionCruces();
+ b.classList.toggle('hidden',!prueba&&(!n||!botonAvisosActivo()));
+ b.textContent=prueba?'Avisos y aprendizaje':'✋ Avisos marcados ('+n+')';
  // Y una manita al final de la version mientras este activado: se ve de un
  // vistazo sin ningun aviso (lo pidio el autor). Va por clase y no por texto
  // porque pintaVersion reescribe el texto de la version.
@@ -8080,9 +8122,9 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
   const control=document.createElement('button'),limpiar=document.createElement('button'),exportar=document.createElement('button');
   control.type=limpiar.type=exportar.type='button';
   const pinta=()=>{const r=aprendizajeLocal()?.resumen();control.textContent='Aprendizaje local: '+(r?.activo?'activado':'desactivado')+' ('+(r?.cruces.length||0)+' cruces)';control.setAttribute('aria-pressed',String(!!r?.activo));control.title='Discrepancias de lado: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_lado').length||0)+' · de tipo: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_tipo').length||0)};
-  control.addEventListener('click',()=>{const m=aprendizajeLocal();if(m)m.activar(!m.resumen().activo);pinta()});
+  control.addEventListener('click',()=>{const m=aprendizajeLocal();if(m&&!activaAprendizajeLocal(!m.resumen().activo))notice('No se pudo cambiar el aprendizaje');pinta()});
   limpiar.textContent='Borrar aprendizaje local';
-  limpiar.addEventListener('click',()=>{if(confirm('¿Borrar la memoria local de cruces?'))aprendizajeLocal()?.borrar();pinta()});
+  limpiar.addEventListener('click',()=>{if(confirm('¿Borrar la memoria local de cruces?')&&!borraAprendizajeLocal())notice('No se pudo borrar el aprendizaje');pinta()});
   exportar.textContent='Ver informe de aprendizaje';
   exportar.addEventListener('click',()=>{
    const informe=aprendizajeLocal()?.informe();
@@ -8393,6 +8435,7 @@ window.trabakutikSyncNative=()=>{
 };
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)return;
+ if(typeof aprendizajeLocal==='function')aprendizajeLocal();
  if(mode!=='create'){followGps=true;manualMapUntil=0}
  setTimeout(()=>window.trabakutikSyncNative(),250);
 });

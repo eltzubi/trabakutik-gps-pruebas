@@ -54,7 +54,8 @@ public class GirosLimiteTest {
  final ArrayList<double[]> route=new ArrayList<>(),turns=new ArrayList<>(),turnsReves=new ArrayList<>();boolean hayReves=false;
  final HashSet<String> warnedTurns=new HashSet<>();String upcomingTurn="";
  static class ConfirmaRamal {void reinicia(){} static class Cruce{}}
- ConfirmaRamal confirmaRamal=new ConfirmaRamal();
+ ConfirmaRamal confirmaRamal=new ConfirmaRamal(),confirmaObservacion=new ConfirmaRamal();
+ Map<ConfirmaRamal.Cruce,Object> crucesObservables=new IdentityHashMap<>(),ultimasObservaciones=new IdentityHashMap<>();
  Map<Integer,ConfirmaRamal.Cruce> ramalesIda=new HashMap<>(),ramalesVuelta=new HashMap<>();
  void cargaRamales(JSONObject p,int at,ArrayList<double[]> lista){}
  Map<double[],String> hitosDeGiro=new HashMap<>();
