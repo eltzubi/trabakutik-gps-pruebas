@@ -15,7 +15,7 @@
  <uses-permission android:name="android.permission.VIBRATE"/>
  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
  <uses-feature android:name="android.hardware.telephony" android:required="false"/>
- <application android:label="Trabakutik GPS" android:icon="@drawable/trabakutik_icon" android:roundIcon="@drawable/trabakutik_icon" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="false" android:allowBackup="false">
+ <application android:label="${nombreApp}" android:icon="@drawable/trabakutik_icon" android:roundIcon="@drawable/trabakutik_icon" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="false" android:allowBackup="false">
   <!-- Sin configChanges, cualquier giro de pantalla destruye y recrea la
        Activity: onCreate volvia a cargar nuevo.html SIN la ruta y hacia
        showScreen(false), o sea que el visitante se iba a trabakutik.com y
@@ -67,7 +67,7 @@
        encontraba con que no habia con que abrirla. Solo se expone la carpeta
        «compartir» de la cache. -->
   <provider android:name="androidx.core.content.FileProvider"
-   android:authorities="com.trabakutik.gps.fileprovider"
+   android:authorities="${applicationId}.fileprovider"
    android:exported="false" android:grantUriPermissions="true">
    <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
   </provider>

@@ -585,7 +585,9 @@ function marcaAvisoMal(){
 function pintaBotonAvisos(){
  if(typeof $!=='function')return;const b=$('avisosMarcados');if(!b)return;
  const n=avisosMarcados().length;
- b.classList.toggle('hidden',!n||!botonAvisosActivo());b.textContent='✋ Avisos marcados ('+n+')';
+ const prueba=typeof puenteObservacionCruces==='function'&&!!puenteObservacionCruces();
+ b.classList.toggle('hidden',!prueba&&(!n||!botonAvisosActivo()));
+ b.textContent=prueba?'Avisos y aprendizaje':'✋ Avisos marcados ('+n+')';
  // Y una manita al final de la version mientras este activado: se ve de un
  // vistazo sin ningun aviso (lo pidio el autor). Va por clase y no por texto
  // porque pintaVersion reescribe el texto de la version.
@@ -761,6 +763,24 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
  if($('avisoFalta'))$('avisoFalta').addEventListener('click',marcaAvisoFalta);
  $('avisosMarcados').addEventListener('click',()=>{$('avisosTexto').value=textoAvisos();$('avisosEstado').textContent='';$('avisosDialogo').classList.remove('hidden')});
  $('avisosCerrar').addEventListener('click',()=>$('avisosDialogo').classList.add('hidden'));
+ // Control explícito en el panel existente: solo datos locales, sin envío.
+ if(typeof aprendizajeLocal==='function'&&typeof document.createElement==='function'){
+  const control=document.createElement('button'),limpiar=document.createElement('button'),exportar=document.createElement('button');
+  control.type=limpiar.type=exportar.type='button';
+  const pinta=()=>{const r=aprendizajeLocal()?.resumen();control.textContent='Aprendizaje local: '+(r?.activo?'activado':'desactivado')+' ('+(r?.cruces.length||0)+' cruces)';control.setAttribute('aria-pressed',String(!!r?.activo));control.title='Discrepancias de lado: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_lado').length||0)+' · de tipo: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_tipo').length||0)};
+  control.addEventListener('click',()=>{const m=aprendizajeLocal();if(m&&!activaAprendizajeLocal(!m.resumen().activo))notice('No se pudo cambiar el aprendizaje');pinta()});
+  limpiar.textContent='Borrar aprendizaje local';
+  limpiar.addEventListener('click',()=>{if(confirm('¿Borrar la memoria local de cruces?')&&!borraAprendizajeLocal())notice('No se pudo borrar el aprendizaje');pinta()});
+  exportar.textContent='Ver informe de aprendizaje';
+  exportar.addEventListener('click',()=>{
+   const informe=aprendizajeLocal()?.informe();
+   if(!informe)return;
+   $('avisosTexto').value=JSON.stringify(informe,null,2);
+   $('avisosEstado').textContent='Informe local: contiene coordenadas de cruces. Compártelo solo si quieres.';
+  });
+  const cont=$('avisosCerrar').parentElement;
+  if(cont){cont.appendChild(control);cont.appendChild(exportar);cont.appendChild(limpiar);pinta();$('avisosMarcados').addEventListener('click',pinta)}
+ }
  $('avisosCopiar').addEventListener('click',()=>{
   const t=$('avisosTexto'),ok=()=>{$('avisosEstado').textContent='Copiada: pégala en el chat'};
   const aMano=()=>{try{t.focus();t.select();if(document.execCommand('copy'))ok();else $('avisosEstado').textContent='Selecciónala y cópiala a mano'}catch(e){$('avisosEstado').textContent='Selecciónala y cópiala a mano'}};
@@ -962,6 +982,10 @@ function onFix(pos){
   if(!guiaIniciada())pintaEstadoTrack(d,false,false);
   if(guiaIniciada()){
    const ramal=compruebaRamalWeb(p,pos.coords.accuracy,progreso,Number.isFinite(pos.timestamp)?pos.timestamp:Date.now());
+   if(typeof observaRamalLocal==='function'&&typeof confirmaRamalWeb!=='undefined'){
+    const real=window.TrabakutikAndroid?pos.aprendizajeReal===true:Number.isFinite(pos.timestamp);
+    observaRamalLocal(confirmaRamalWeb.cruce,ramal,sentidoRuta,pos.coords.accuracy,pos.timestamp,real,simulandoNativo);
+   }
    updateOffRoute(d,pos.coords.accuracy,p,ramal<0);
    pintaEstadoTrack(d,alerted,true);
    junctionGuidance(p,pos.coords.accuracy,progreso);
@@ -1057,6 +1081,7 @@ window.trabakutikSyncNative=()=>{
 };
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)return;
+ if(typeof aprendizajeLocal==='function')aprendizajeLocal();
  if(mode!=='create'){followGps=true;manualMapUntil=0}
  setTimeout(()=>window.trabakutikSyncNative(),250);
 });
@@ -1148,7 +1173,7 @@ function miraPosicionNativa(){
  if(d.accuracy>100||Date.now()-d.time>30000)return;
  ultimoTiempoNativo=d.time;
  liveNativeMetrics=d.guiando&&d.metrics?.key===nativeRouteKey?{...d.metrics,time:d.time}:null;
- onFix({timestamp:d.time,coords:{latitude:d.lat,longitude:d.lon,accuracy:d.accuracy,
+ onFix({timestamp:d.time,aprendizajeReal:d.simulando===false,coords:{latitude:d.lat,longitude:d.lon,accuracy:d.accuracy,
   heading:Number.isFinite(d.bearing)&&d.bearing>=0?d.bearing:null,
   speed:Number.isFinite(d.speed)&&d.speed>=0?d.speed:null}});
 }

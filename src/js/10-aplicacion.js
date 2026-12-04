@@ -574,6 +574,7 @@ document.addEventListener('keydown',e=>{
 
 if('serviceWorker' in navigator){
  addEventListener('load',()=>{
+  if(window.TrabakutikAndroid?.esAprendizajePrueba?.())return;
   navigator.serviceWorker.register('sw.js')
    .catch(e=>console.warn('Sin copia guardada para usar sin cobertura',e));
  });

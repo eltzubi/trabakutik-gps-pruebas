@@ -15,6 +15,8 @@ final class ConfirmaRamal {
         anterior = lecturas = confirmado = 0;
     }
 
+    Cruce cruceConfirmado() { return confirmado != 0 ? cruce : null; }
+
     int muestra(Cruce cerca, int dir, double lat, double lon, double precision, long ahora) {
         if (dir != sentido || ahora <= tiempo || ahora - tiempo > 5_000 || ahora - inicio > 45_000) reinicia();
         sentido = dir;

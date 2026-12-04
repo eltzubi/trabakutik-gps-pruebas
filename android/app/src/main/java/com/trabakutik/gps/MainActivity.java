@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
   // trabakutik.com, con la navegacion perdida de vista.
   String urlGps = b == null ? null : b.getString("url_gps");
   String urlWeb = b == null ? null : b.getString("url_web");
-  boolean verGps = b != null && b.getBoolean("ver_gps", false);
+  boolean verGps = b == null ? BuildConfig.APRENDIZAJE_PRUEBA : b.getBoolean("ver_gps", false);
   showScreen(verGps);
   web.loadUrl(urlGps != null && urlGps.startsWith("https://eltzubi.github.io/trabakutik-gps-pruebas/nuevo.html")
     ? urlGps : "https://eltzubi.github.io/trabakutik-gps-pruebas/nuevo.html?appversion=20261110");
@@ -393,6 +393,20 @@ public class MainActivity extends Activity {
       view.evaluateJavascript("(function(){if(window.__routeLinkFixed)return;window.__routeLinkFixed=1;document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a)return;if(a.href.indexOf('https://eltzubi.github.io/trabakutik-gps-pruebas/nuevo.html')===0){e.preventDefault();e.stopPropagation();TrabakutikRoutes.openNavigator(a.href);return;}if(a.hasAttribute('download')&&a.protocol&&a.protocol.indexOf('http')===0){e.preventDefault();e.stopPropagation();TrabakutikRoutes.descarga(a.href,a.getAttribute('download'));}},true)})()",null);
     }
    }
+   @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){
+    if(!BuildConfig.APRENDIZAJE_PRUEBA||!navigator||!request.isForMainFrame())
+     return super.shouldInterceptRequest(view,request);
+    android.net.Uri url=request.getUrl();
+    if("https".equals(url.getScheme())&&"eltzubi.github.io".equals(url.getHost())
+       &&"/trabakutik-gps-pruebas/nuevo.html".equals(url.getPath())){
+     try{return new WebResourceResponse("text/html","UTF-8",getAssets().open("nuevo.html"));}
+     catch(IOException e){
+      return new WebResourceResponse("text/plain","UTF-8",500,"Asset missing",null,
+       new ByteArrayInputStream("Falta el navegador de pruebas".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+     }
+    }
+    return super.shouldInterceptRequest(view,request);
+   }
    @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){
     android.net.Uri url=request.getUrl();String host=url.getHost();
     if("eltzubi.github.io".equals(host)&&url.getPath().equals("/trabakutik-gps-pruebas/nuevo.html")){
@@ -507,6 +521,19 @@ public class MainActivity extends Activity {
  public class Bridge {
   // La version de la APK, para que la pagina la pueda ensenar. Se saca del
   // paquete instalado y no de una constante escrita a mano, que se queda vieja.
+  @JavascriptInterface public boolean esAprendizajePrueba(){return BuildConfig.APRENDIZAJE_PRUEBA;}
+  @JavascriptInterface public boolean activaObservacionCruces(boolean activo){
+   return BuildConfig.APRENDIZAJE_PRUEBA&&new ObservacionesCruces(MainActivity.this).activa(activo);
+  }
+  @JavascriptInterface public boolean borraObservacionCruces(){
+   return BuildConfig.APRENDIZAJE_PRUEBA&&new ObservacionesCruces(MainActivity.this).borra();
+  }
+  @JavascriptInterface public String observacionesCrucesPendientes(){
+   return BuildConfig.APRENDIZAJE_PRUEBA?new ObservacionesCruces(MainActivity.this).pendientes():"[]";
+  }
+  @JavascriptInterface public void confirmaObservacionesCruces(long hasta){
+   if(BuildConfig.APRENDIZAJE_PRUEBA)new ObservacionesCruces(MainActivity.this).confirma(hasta);
+  }
   @JavascriptInterface public String getAppVersion(){
    try{String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;return v==null?"":v;}
    catch(Exception e){return "";}
@@ -914,7 +941,7 @@ public class MainActivity extends Activity {
      java.io.Writer w=new java.io.OutputStreamWriter(new java.io.FileOutputStream(f),"UTF-8");
      try{w.write(xml);}finally{w.close();}
      android.net.Uri uri=androidx.core.content.FileProvider.getUriForFile(
-       MainActivity.this,"com.trabakutik.gps.fileprovider",f);
+       MainActivity.this,getPackageName()+".fileprovider",f);
      Intent envio=new Intent(Intent.ACTION_SEND)
        .setType("application/gpx+xml")
        .putExtra(Intent.EXTRA_STREAM,uri)

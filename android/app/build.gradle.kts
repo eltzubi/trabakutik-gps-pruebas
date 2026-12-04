@@ -1,10 +1,36 @@
 import java.io.File
 
 plugins { id("com.android.application") }
+val aprendizajePrueba = providers.gradleProperty("aprendizajePrueba").orNull == "true"
+val archivosAprendizaje = layout.buildDirectory.dir("aprendizaje-assets")
+if (aprendizajePrueba) {
+ val empaquetaAprendizaje by tasks.registering(Sync::class) {
+  from(rootProject.projectDir.parentFile.resolve("nuevo.html"))
+  into(archivosAprendizaje)
+ }
+ tasks.configureEach {
+  if (name == "mergeDebugAssets") dependsOn(empaquetaAprendizaje)
+ }
+}
+
 android {
  namespace = "com.trabakutik.gps"
  compileSdk = 35
- defaultConfig { applicationId = "com.trabakutik.gps"; minSdk = 26; targetSdk = 35; versionCode = 168; versionName = "1.0.44" }
+ buildFeatures { buildConfig = true }
+ defaultConfig {
+  applicationId = "com.trabakutik.gps"; minSdk = 26; targetSdk = 35; versionCode = 168; versionName = "1.0.44"
+  manifestPlaceholders["nombreApp"] = "Trabakutik GPS"
+  buildConfigField("boolean", "APRENDIZAJE_PRUEBA", "false")
+ }
+ if (aprendizajePrueba) {
+  buildTypes.getByName("debug") {
+   applicationIdSuffix = ".aprendizaje"
+   versionNameSuffix = "-aprendizaje"
+   manifestPlaceholders["nombreApp"] = "Trabakutik GPS Pruebas"
+   buildConfigField("boolean", "APRENDIZAJE_PRUEBA", "true")
+  }
+  sourceSets.getByName("debug").assets.srcDir(archivosAprendizaje)
+ }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
  // SIEMPRE LA MISMA FIRMA. Sin esto cada APK salia con la llave de depuracion
  // que se inventa cada maquina nueva de GitHub, y Android no deja instalar

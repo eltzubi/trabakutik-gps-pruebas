@@ -306,9 +306,10 @@ async function setup(context) {
     // Con el perfil desplegado el recuadro de información se esconde a
     // propósito (más mapa mientras no se está navegando): hay que recogerlo
     // para ver la leyenda, igual que haría alguien mirando el mapa.
-    if (await page.locator('#elevationSvg').isVisible()) await page.click('#toggleProfile');
+    const perfilAbierto=page.locator('#toggleProfile[aria-expanded=true]');
+    if (await perfilAbierto.isVisible()) await perfilAbierto.click();
     await page.click('#eye');
-    assert(await page.locator('#backgroundRouteLegend').isVisible());
+    await page.locator('#backgroundRouteLegend').waitFor({state:'visible'});
     await abreCatalogo();
     await page.locator('[data-scope="near"]').click();
     assert.match(await page.locator('#items .routeitem').first().textContent(), /0 m hasta el trazado/);
