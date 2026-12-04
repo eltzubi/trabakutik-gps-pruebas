@@ -175,10 +175,15 @@ function colocaGiro(){
  const choca=cols.filter(c=>toca(t.getBoundingClientRect(),c.getBoundingClientRect()));
  if(choca.length){
   m.classList.add('giro-al-lado');
-  // Lo que se corre es lo que de verdad ocupa la columna (la mas ancha de las que
-  // chocan), no un numero fijo.
-  const izq=Math.min(...choca.map(c=>c.getBoundingClientRect().left));
-  m.style.setProperty('--giro-derecha',Math.ceil(m.getBoundingClientRect().right-izq+8)+'px');
+  const caja=m.getBoundingClientRect();
+  const medio=(caja.left+caja.right)/2;
+  const recuadros=choca.map(c=>c.getBoundingClientRect());
+  const izquierda=recuadros.filter(c=>(c.left+c.right)/2<medio);
+  const derecha=recuadros.filter(c=>(c.left+c.right)/2>=medio);
+  const bordeIzq=Math.max(2,...izquierda.map(c=>c.right-caja.left));
+  const bordeDer=Math.max(2,...derecha.map(c=>caja.right-c.left));
+  m.style.setProperty('--giro-izquierda',Math.ceil(bordeIzq+8)+'px');
+  m.style.setProperty('--giro-derecha',Math.ceil(bordeDer+8)+'px');
  }
  m.style.setProperty('--turn-alto',Math.round(t.getBoundingClientRect().height+16)+'px');
 }

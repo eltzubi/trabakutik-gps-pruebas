@@ -229,25 +229,24 @@ async function setup(context) {
       assert(await page.locator('#masMandos').isHidden(),'sin menú vacío');
       assert((await page.locator('#sos').count())===1,'el SOS sigue en la página');
       await page.evaluate(()=>{document.getElementById('sos').hidden=false});
-      const colu=await page.locator('.tools:not(.mas-panel):not(.sos-aparte)').boundingBox(),sosb=await page.locator('#sos').boundingBox();
-      assert(sosb.x>=0&&sosb.x+sosb.width<=size.width&&sosb.y>=0&&sosb.y+sosb.height<=size.height,'el SOS cabe en pantalla a '+size.width+'x'+size.height+': '+JSON.stringify(sosb));
-      const choca=!(sosb.x+sosb.width<=colu.x||colu.x+colu.width<=sosb.x||sosb.y+sosb.height<=colu.y||colu.y+colu.height<=sosb.y);
-      assert(!choca,'y no pisa la columna de mandos a '+size.width+'x'+size.height);
+      const sosb=await page.locator('#sos').boundingBox();
+      assert(sosb.x>=0&&sosb.x+sosb.width<=size.width&&sosb.y>=0&&sosb.y+sosb.height<=size.height,'el SOS cabe en pantalla');
+      for(const id of ['mandosCapas','mandosMapa']){
+        const colu=await page.locator('#'+id).boundingBox();
+        const choca=!(sosb.x+sosb.width<=colu.x||colu.x+colu.width<=sosb.x||sosb.y+sosb.height<=colu.y||colu.y+colu.height<=sosb.y);
+        assert(!choca,'el SOS no pisa '+id+' a '+size.width+'x'+size.height);
+      }
     }
     await page.setViewportSize({width:390,height:844});
-    const mandos = ['pantallaCompleta','mapasToggle','eye','sateliteDirecto','orient','audioMode'];
-    const cajas = await Promise.all(mandos.map(id => page.locator('#'+id).boundingBox()));
-    for (const [i, caja] of cajas.entries()) {
-      assert(caja.x > 330 && caja.x === cajas[0].x && caja.width === cajas[0].width && caja.height === cajas[0].height,
-        'mismo tamaño, alineados a la derecha');
-      if (i) assert(caja.y >= cajas[i-1].y + cajas[i-1].height, 'orden de los mandos');
-    }
-    await page.click('#sateliteDirecto');
-    assert.equal(await page.locator('#basemap').inputValue(), 'pnoa');
-    assert.equal(await page.locator('#sateliteDirecto').getAttribute('aria-pressed'), 'true');
+    const izquierda = await page.locator('#mandosCapas').boundingBox();
+    const derecha = await page.locator('#mandosMapa').boundingBox();
+    assert(izquierda.x < 10 && derecha.x > 330 && derecha.x - izquierda.x - izquierda.width > 250,
+      'los mandos dejan libre el centro del mapa');
+    assert.equal(await page.locator('#sateliteDirecto').count(),0);
     await page.click('#mapasToggle');
+    await page.click('#mapasOpciones [data-mapa="pnoa"]');
+    assert.equal(await page.locator('#basemap').inputValue(), 'pnoa');
     await page.click('#mapasOpciones [data-mapa="osm"]');
-    assert.equal(await page.locator('#sateliteDirecto').getAttribute('aria-pressed'), 'false');
     await page.click('#mapasToggle');
     const mapaAntes=await page.locator('#map').boundingBox();
     await page.locator('#pantallaCompleta').click();
@@ -408,8 +407,10 @@ async function setup(context) {
     for(const width of [320,390,768,1280]){
       await page.setViewportSize({width,height:844});
       const gpsBox=await page.locator('#gpsState').boundingBox();
-      const toolsBox=await page.locator('.tools:not(.mas-panel):not(.sos-aparte)').boundingBox();
-      assert(gpsBox.x>=0&&(gpsBox.x+gpsBox.width<=toolsBox.x||toolsBox.x+toolsBox.width<=gpsBox.x||gpsBox.y+gpsBox.height<=toolsBox.y||toolsBox.y+toolsBox.height<=gpsBox.y),'estado GPS sin tapar mandos a '+width);
+      for(const id of ['mandosCapas','mandosMapa']){
+        const toolsBox=await page.locator('#'+id).boundingBox();
+        assert(gpsBox.x>=0&&(gpsBox.x+gpsBox.width<=toolsBox.x||toolsBox.x+toolsBox.width<=gpsBox.x||gpsBox.y+gpsBox.height<=toolsBox.y||toolsBox.y+toolsBox.height<=gpsBox.y),'estado GPS sin tapar '+id+' a '+width);
+      }
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'sin desborde durante la guía');
       await page.screenshot({path:path.join(root,'.test-artifacts/gps-activo-'+width+'.png')});
     }
@@ -1169,7 +1170,7 @@ async function setup(context) {
       const mapaSimulado = await pr.locator('#map').boundingBox();
       assert(mapaSimulado.height > mapaNormal.height, 'el mapa gana altura durante el simulacro');
       const parar = await pr.locator('#simBanda').boundingBox();
-      assert(await pr.locator('#mandosMapa').isHidden(), 'mandos ocultos al simular');
+      assert(await pr.locator('#mandosMapa').isHidden() && await pr.locator('#mandosCapas').isHidden(), 'mandos ocultos al simular');
       await pr.click('#simMandosToggle');
       const mandosSimulados = await pr.locator('#pantallaCompleta').boundingBox();
       assert(parar.height < parar.width && parar.y + parar.height <= mandosSimulados.y,
@@ -1204,12 +1205,12 @@ async function setup(context) {
         await ps.evaluate((h) => { const m = document.getElementById('map'); m.style.height = h ? h + 'px' : ''; m.style.flex = h ? 'none' : ''; }, tam.mapa || 0);
         const m = await ps.evaluate(() => {
           const g = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
-          return { sos: g('#sos'), mapa: g('#map'), col: g('.tools:not(.mas-panel):not(.sos-aparte)') };
+          return { sos: g('#sos'), mapa: g('#map'), columnas: [g('#mandosCapas'),g('#mandosMapa')] };
         });
         const dentro = (a, b) => a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.w <= b.x + b.w + 1 && a.y + a.h <= b.y + b.h + 1;
         assert(dentro(m.sos, { x: 0, y: 0, w: tam.width, h: tam.height }), 'el SOS cabe en la pantalla a ' + tam.width + 'x' + tam.height + ': ' + JSON.stringify(m.sos));
         assert(dentro(m.sos, m.mapa), 'y dentro del mapa (si no, se recorta) a ' + tam.width + 'x' + tam.height + ': ' + JSON.stringify([m.sos, m.mapa]));
-        const pisa = !(m.sos.x + m.sos.w <= m.col.x || m.col.x + m.col.w <= m.sos.x || m.sos.y + m.sos.h <= m.col.y || m.col.y + m.col.h <= m.sos.y);
+        const pisa = m.columnas.some(col => !(m.sos.x + m.sos.w <= col.x || col.x + col.w <= m.sos.x || m.sos.y + m.sos.h <= col.y || col.y + col.h <= m.sos.y));
         assert(!pisa, 'y no pisa los mandos a ' + tam.width + 'x' + tam.height);
       }
       // Con la tarjeta del giro delante (el mapa publica su altura), el SOS sube por encima de ella.

@@ -174,7 +174,7 @@ async function abreRelieve(){
  }catch(e){if(token!==relieveGeneracion)return;cierraRelieve();changeBase(relieveBase);notice('No se pudo abrir el relieve 3D · mapa normal disponible')}
 }
 $('basemap').onchange=e=>{if(e.target.value==='3d'){void abreRelieve()}else{cierraRelieve();changeBase(e.target.value)}};
-const botonesMapa=[...$('mapasOpciones').querySelectorAll('button[data-mapa]'),$('sateliteDirecto')].filter(Boolean);
+const botonesMapa=$('mapasOpciones').querySelectorAll('button[data-mapa]');
 function pintaMapas(){
  const clave=$('basemap').value;
  for(const boton of botonesMapa)boton.setAttribute('aria-pressed',String(boton.dataset.mapa===clave));
@@ -194,7 +194,6 @@ if($('simMandosToggle'))$('simMandosToggle').onclick=()=>{
 };
 $('mapasToggle').onclick=()=>abreMapas($('mapasPanel').hidden);
 for(const boton of botonesMapa)boton.onclick=()=>{
- if(boton.id==='sateliteDirecto')abreMapas(false);
  $('basemap').value=boton.dataset.mapa;$('basemap').dispatchEvent(new Event('change'));pintaMapas();
 };
 map.on('fondoCambiado',pintaMapas);
@@ -219,12 +218,12 @@ if($('masMandos')){
 }
 // Zoom táctil de Leaflet y MapLibre: no hay botones +/−.
 if(window.ResizeObserver){
- const columna=$('eye').closest('.tools'),panel=$('creadorDock');
- const mideColumna=()=>{
+ const columnas=[$('eye').closest('.tools'),$('locate').closest('.tools')],panel=$('creadorDock');
+ const mideColumna=()=>{for(const columna of columnas){
   const mandos=columna.getBoundingClientRect(),creador=panel.getBoundingClientRect();
   const seCruzan=creador.width>0&&creador.right>mandos.left&&creador.left<mandos.right;
   columna.style.maxHeight=seCruzan?Math.max(0,Math.floor(creador.top-mandos.top-6))+'px':'';
- };
+ }};
  const observa=new window.ResizeObserver(mideColumna);
  for(const id of ['map','creadorDock','elevationPanel'])observa.observe($(id));
 }
