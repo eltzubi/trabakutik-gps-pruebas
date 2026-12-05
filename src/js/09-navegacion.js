@@ -816,7 +816,7 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
  $('avisosMarcados').addEventListener('click',()=>{$('avisosTexto').value=textoAvisos();$('avisosEstado').textContent='';$('avisosDialogo').classList.remove('hidden')});
  $('avisosCerrar').addEventListener('click',()=>$('avisosDialogo').classList.add('hidden'));
  // Control explícito en el panel existente: solo datos locales, sin envío.
- if(typeof aprendizajeLocal==='function'&&typeof document.createElement==='function'){
+ if(typeof puenteObservacionCruces==='function'&&puenteObservacionCruces()&&typeof document.createElement==='function'){
   const control=document.createElement('button'),limpiar=document.createElement('button'),exportar=document.createElement('button');
   control.type=limpiar.type=exportar.type='button';
   const pinta=()=>{const r=aprendizajeLocal()?.resumen();control.textContent='Aprendizaje local: '+(r?.activo?'activado':'desactivado')+' ('+(r?.cruces.length||0)+' cruces)';control.setAttribute('aria-pressed',String(!!r?.activo));control.title='Discrepancias de lado: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_lado').length||0)+' · de tipo: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_tipo').length||0)};
