@@ -1196,6 +1196,7 @@ public class TrackingService extends Service implements LocationListener {
  private final Map<ConfirmaRamal.Cruce,JSONObject> crucesObservables=new IdentityHashMap<>();
  private final Map<ConfirmaRamal.Cruce,Long> ultimasObservaciones=new IdentityHashMap<>();
 
+ final Map<double[],double[]> anillosDeGiro=new IdentityHashMap<>();
  final Map<double[],String> hitosDeGiro=new IdentityHashMap<>();
  final Map<Integer,ConfirmaRamal.Cruce> ramalesIda=new LinkedHashMap<>(),ramalesVuelta=new LinkedHashMap<>();
  ConfirmaRamal.Cruce cruceProximo(double along){
@@ -1254,7 +1255,7 @@ public class TrackingService extends Service implements LocationListener {
  }
 
  void loadTurns(){
-  confirmaRamal.reinicia();confirmaObservacion.reinicia();ramalesIda.clear();ramalesVuelta.clear();hitosDeGiro.clear();crucesObservables.clear();ultimasObservaciones.clear();
+  confirmaRamal.reinicia();confirmaObservacion.reinicia();ramalesIda.clear();ramalesVuelta.clear();hitosDeGiro.clear();anillosDeGiro.clear();crucesObservables.clear();ultimasObservaciones.clear();
   turns.clear();turnsReves.clear();warnedTurns.clear();upcomingTurn="";
   leeGiros(new File(getFilesDir(),"giros-activos.json"),turns);
   // Los calculados al reves (la pagina nueva los manda aparte): yendo al
@@ -1316,6 +1317,12 @@ public class TrackingService extends Service implements LocationListener {
      boolean curvaNueva=tipo==0&&direction!=0&&p.optInt("cn",0)==1;
      turns.add(curvaNueva?new double[]{at,direction,tipo,salida,recta,1}
                          :new double[]{at,direction,tipo,salida,recta});
+     JSONArray anillo=p.optJSONArray("ra");
+     if(tipo==5&&anillo!=null&&anillo.length()==3){
+      double la=anillo.optDouble(0,Double.NaN),lo=anillo.optDouble(1,Double.NaN),r=anillo.optDouble(2,Double.NaN);
+      if(ToleranciaRotonda.valido(la,lo,r)&&NavigationMetrics.meters(route.get(at)[0],route.get(at)[1],la,lo)<=r+30)
+       anillosDeGiro.put(turns.get(turns.size()-1),new double[]{la,lo,r});
+     }
      String hito=p.optString("ht","").trim();
      if(!hito.isEmpty())hitosDeGiro.put(turns.get(turns.size()-1),hito.substring(0,Math.min(45,hito.length())));
     }
@@ -1685,6 +1692,18 @@ public class TrackingService extends Service implements LocationListener {
   int rumbo=(int)Math.floorMod(Math.round(Math.toDegrees(Math.atan2(este,norte))/45),8);
   return "Estás fuera de ruta. A "+metros+" metros hacia el "+rumbos[rumbo]+(acercarAlTrack?" está la nueva ruta":" está la salida de la ruta");
  }
+ boolean enAnilloDeRuta(Location l,NavigationMetrics.Projection p){
+  if(!l.hasAccuracy()||l.getAccuracy()>20)return false;
+  ArrayList<double[]> lista=sentido<0&&hayReves?turnsReves:turns;
+  for(double[] giro:lista){
+   double[] a=anillosDeGiro.get(giro);
+   if(a==null)continue;
+   int i=(int)giro[0];
+   if(i<0||i>=metrics.distance.length)continue;
+   if(ToleranciaRotonda.enAnillo(a[0],a[1],a[2],l.getLatitude(),l.getLongitude(),l.getAccuracy(),p.along()-metrics.distance[i]))return true;
+  }
+  return false;
+ }
  void checkDeviation(Location l,boolean ramalEquivocado){
   if(!navigating||route.size()<2||!l.hasAccuracy()){farSince=0;cercaDesde=0;ultimoDesvio=0;return;}
   double acc=l.getAccuracy();
@@ -1826,6 +1845,7 @@ public class TrackingService extends Service implements LocationListener {
   // callarian justo el que se quiere oir.
   warnedTurns.clear();upcomingTurn="";offRoute=false;farSince=0;fueraDesde=0;cercaDesde=0;
   olvidaSentido();
+  llegada.reinicia();
   confirmaObservacion.reinicia();
   simulando=true;
   publicaEstado();
@@ -1861,7 +1881,7 @@ public class TrackingService extends Service implements LocationListener {
   if(recording&&!pausado)bateriaFixes++;
   String liveMetrics="{}";
   float pkSos=Float.NaN;
-  if(navigating&&route.size()>1){
+  if(navigating&&route.size()>1&&!llegada.avisado()){
    boolean entradaAnterior=entradaAvisada;
    boolean wasOff=offRoute;
    int previousWarnings=warnedTurns.size();
@@ -1871,7 +1891,10 @@ public class TrackingService extends Service implements LocationListener {
     int ramal=confirmaRamal.muestra(candidato,sentido,l.getLatitude(),l.getLongitude(),
      l.getAccuracy(),l.getElapsedRealtimeNanos()/1_000_000L);
     observaCruceConfirmado(l,candidato);
-    checkDeviation(l,ramal<0);
+    // La tolerancia no confirma un regreso ni perdona una salida equivocada.
+    // Solo evita iniciar una alarma estando en el anillo de una rotonda conocida.
+    if(!offRoute&&routeReached&&ramal>=0&&enAnilloDeRuta(l,position)){farSince=0;cercaDesde=0;ultimoDesvio=0;}
+    else checkDeviation(l,ramal<0);
     // Antes de los giros, que el lado de este mismo aviso ya salga bien.
     if(!offRoute&&!position.ambiguous()&&l.getAccuracy()<=35&&position.distance()<=30)decideSentido(position.along(),l.getLatitude(),l.getLongitude());
     if(entradaAnterior==entradaAvisada)checkTurns(l,position);

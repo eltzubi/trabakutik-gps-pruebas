@@ -519,6 +519,7 @@ function enviaGirosNativos(){
    // Rotonda: «sal a la derecha» en la APK que lo sepa decir; la anterior
    // ignora «ro» y dice «cruce a la derecha», que es el mismo lado.
    if(j.rotonda)o.ro=1;
+   if(j.rotonda&&Array.isArray(j.anillo))o.ra=j.anillo;
    // El numero de la salida, en «rs» (16 nov 2026). Una APK anterior lo
    // ignora y dice «sal a la derecha/izquierda», el lado bueno.
    if(j.rotonda&&j.salida)o.rs=j.salida;
@@ -1903,7 +1904,7 @@ function resuelveRotondas(pts){
    let i=1;while(i+1<n&&cum[i+1]<=mIn)i++;
    const lado=neto<0?'izquierda':'derecha',vuelta=!salida&&Math.abs(neto)>=ROT_VUELTA;
    const aviso={i,point:pts[i],along:cum[i],direction:vuelta?'vuelta':lado,hacia:lado,
-    angle:Math.round(Math.abs(neto)),cruce:true,mantente:false,retorno:vuelta,rotonda:true};
+    angle:Math.round(Math.abs(neto)),cruce:true,mantente:false,retorno:vuelta,rotonda:true,anillo:[c[0],c[1],rot[2]]};
    if(salida){aviso.salida=salida;if(recto)aviso.recto=true}
    // LAS BOCAS DE LA ROTONDA, relativas a tu marcha al entrar, para que la
    // pantalla del cruce dibuje el anillo con sus salidas en su sitio. Se

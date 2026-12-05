@@ -986,7 +986,13 @@ function onFix(pos){
     const real=window.TrabakutikAndroid?pos.aprendizajeReal===true:Number.isFinite(pos.timestamp);
     observaRamalLocal(confirmaRamalWeb.cruce,ramal,sentidoRuta,pos.coords.accuracy,pos.timestamp,real,simulandoNativo);
    }
-   updateOffRoute(d,pos.coords.accuracy,p,ramal<0);
+   const girosAnillo=sentidoRuta<0&&Array.isArray(junctionsReves)?junctionsReves:junctions;
+   const enAnillo=!alerted&&onRouteSeen&&ramal>=0&&pos.coords.accuracy>0&&pos.coords.accuracy<=20&&
+    girosAnillo.some(j=>j.rotonda&&Array.isArray(j.anillo)&&j.anillo[2]>=6&&j.anillo[2]<=100&&
+     Math.abs(progreso.along-j.along)<=2*Math.PI*j.anillo[2]+35&&
+     Math.abs(dist(p,j.anillo)-j.anillo[2])<=Math.min(10,4+pos.coords.accuracy));
+   if(enAnillo){farSince=0;cercaDesdePag=0;ultimoDesvioPag=0}
+   else updateOffRoute(d,pos.coords.accuracy,p,ramal<0);
    pintaEstadoTrack(d,alerted,true);
    junctionGuidance(p,pos.coords.accuracy,progreso);
    if(alerted){liveProfileAlong=null;liveNativeMetrics=null;}
