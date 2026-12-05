@@ -1,0 +1,145 @@
+name: Compilar APK de aprendizaje
+on:
+  push:
+    branches: [motor-aprendizaje-seguro]
+permissions:
+  contents: read
+jobs:
+  aprendizaje:
+    if: github.ref == 'refs/heads/motor-aprendizaje-seguro'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pruebas JavaScript
+        working-directory: ${{ github.workspace }}
+        run: node --test tests/*.test.cjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Preparar SDK Android del servidor
+        run: |
+          echo "SDK: $ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Comprobar reposo y reanudación
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/background_lifecycle.py
+      - name: Comprobar los avisos de giro
+        working-directory: ${{ github.workspace }}
+        run: python3 scripts/test-native-turns.py
+      - name: Comprobar el aviso de quedarse sin señal GPS
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/sin_senal_gps.py
+      - name: Comprobar que Silencio calla en el acto
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/silencio.py
+      - name: Comprobar los giros, la ruta y el GPX guardado
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/regression_tracking.py
+      - name: Comprobar el tope de giros y el giro en el punto 0
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/giros_limite.py
+      - name: Comprobar que grabaciones se pueden borrar desde Mis rutas
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/grabaciones_borrar.py
+      - name: Comprobar el aviso de caida y los contactos del SOS
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/caida_sos.py
+      - name: Comprobar lo subido y bajado con el barometro
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/barometro.py
+      - name: Comprobar el aviso de llegada al final de la ruta
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/llegada.py
+      - name: Comprobar tolerancia localizada en rotondas
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/tolerancia_rotonda.py
+      - name: Comprobar que la pagina y el servicio deciden igual el fuera de ruta
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/fuera_ruta_igual.py
+      - name: Comprobar el tiempo en movimiento
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/tiempo_marcha.py
+      - name: Comprobar que una nota del mapa no borra el informe de fallo
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/informe_fallo.py
+      - name: Comprobar «Voz activada» sin servicio
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/voz_activada.py
+      - name: Comprobar que la voz se reinicia si falla y deja diario
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/voz_reintento.py
+      - name: Comprobar el aviso de caida (verdadera y de prueba)
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/caida_aviso.py
+      - name: Comprobar el paso de la llave de firma
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/firma_flujo.py
+      - name: Comprobar que grabar para el simulacro
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/simulacion_grabar.py
+      - name: Comprobar el resumen de bateria
+        working-directory: ${{ github.workspace }}
+        run: python3 scripts/test-gasto-bateria.py
+      - name: Comprobar el nombre de las descargas
+        working-directory: ${{ github.workspace }}
+        run: python3 scripts/test-nombre-descarga.py
+      - name: Preparar la llave de firma
+        env:
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+          FIRMA_P12_B64: ${{ secrets.FIRMA_P12_B64 }}
+        run: |
+          if [ -z "$FIRMA_CLAVE" ]; then
+            echo "::error::Falta el secreto FIRMA_CLAVE (Settings > Secrets and variables > Actions). Sin el, el APK no se podria instalar encima del anterior."
+            exit 1
+          fi
+          if [ -n "$FIRMA_P12_B64" ]; then
+            LLAVE="$RUNNER_TEMP/trabakutik.p12"
+            printf '%s' "$FIRMA_P12_B64" | base64 -d > "$LLAVE"
+            echo "FIRMA_P12=$LLAVE" >> "$GITHUB_ENV"
+          else
+            LLAVE=firma/trabakutik.p12
+            if [ ! -f "$LLAVE" ]; then
+              echo "::error::No hay llave de firma. El flujo ya no la crea ni la sube: crea una con scripts/crea-llave-firma.sh y guardala como secreto FIRMA_P12_B64 (y su contraseña como FIRMA_CLAVE)."
+              exit 1
+            fi
+            echo "::warning::Se firma con la llave del repositorio PUBLICO (la antigua). Pasa a FIRMA_P12_B64 con scripts/crea-llave-firma.sh."
+          fi
+          keytool -list -keystore "$LLAVE" -storetype PKCS12 -storepass "$FIRMA_CLAVE" -alias trabakutik >/dev/null \
+            || { echo "::error::FIRMA_CLAVE no abre la llave de firma"; exit 1; }
+          keytool -exportcert -keystore "$LLAVE" -storetype PKCS12 -storepass "$FIRMA_CLAVE" \
+            -alias trabakutik -file "$RUNNER_TEMP/llave.der"
+      - name: Compilar únicamente aprendizaje
+        env:
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+        run: gradle :app:assembleDebug --no-daemon -PaprendizajePrueba=true
+      - name: Verificar firma, paquete y diagnóstico
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$TOOLS/apksigner" verify "$APK"
+          python3 scripts/firma-apk.py "$APK" "$RUNNER_TEMP/llave.der"
+          "$TOOLS/aapt" dump badging "$APK" | grep "^package: name='com.trabakutik.gps.aprendizaje'"
+          unzip -p "$APK" assets/nuevo.html | cmp - nuevo.html
+          grep -F 'Compartir diagnóstico' nuevo.html
+          cp "$APK" TrabakutikGPS-Aprendizaje.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TrabakutikGPS-Aprendizaje
+          path: TrabakutikGPS-Aprendizaje.apk
+          retention-days: 30
+          if-no-files-found: error
