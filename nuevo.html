@@ -7325,7 +7325,8 @@ function creaMemoriaCruces(storage){
 let memoriaCrucesLocal=null;
 function puenteObservacionCruces(){
  const app=typeof window==='undefined'?null:window.TrabakutikAndroid;
- return typeof app?.activaObservacionCruces==='function'
+ return app?.esAprendizajePrueba?.()===true
+  &&typeof app.activaObservacionCruces==='function'
   &&typeof app.borraObservacionCruces==='function'
   &&typeof app.observacionesCrucesPendientes==='function'
   &&typeof app.confirmaObservacionesCruces==='function'?app:null;
@@ -7340,6 +7341,7 @@ function importaObservacionesCruces(memoria,puente){
  if(hasta>0)puente.confirmaObservacionesCruces(hasta);
 }
 function aprendizajeLocal(){
+ if(!puenteObservacionCruces())return null;
  try{
   if(!memoriaCrucesLocal){
    memoriaCrucesLocal=creaMemoriaCruces(localStorage);
@@ -8185,7 +8187,7 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
  $('avisosMarcados').addEventListener('click',()=>{$('avisosTexto').value=textoAvisos();$('avisosEstado').textContent='';$('avisosDialogo').classList.remove('hidden')});
  $('avisosCerrar').addEventListener('click',()=>$('avisosDialogo').classList.add('hidden'));
  // Control explícito en el panel existente: solo datos locales, sin envío.
- if(typeof aprendizajeLocal==='function'&&typeof document.createElement==='function'){
+ if(typeof puenteObservacionCruces==='function'&&puenteObservacionCruces()&&typeof document.createElement==='function'){
   const control=document.createElement('button'),limpiar=document.createElement('button'),exportar=document.createElement('button');
   control.type=limpiar.type=exportar.type='button';
   const pinta=()=>{const r=aprendizajeLocal()?.resumen();control.textContent='Aprendizaje local: '+(r?.activo?'activado':'desactivado')+' ('+(r?.cruces.length||0)+' cruces)';control.setAttribute('aria-pressed',String(!!r?.activo));control.title='Discrepancias de lado: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_lado').length||0)+' · de tipo: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_tipo').length||0)};
