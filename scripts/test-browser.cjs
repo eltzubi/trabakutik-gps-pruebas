@@ -1158,7 +1158,11 @@ async function setup(context, aprendizaje = false) {
       await p.goto(base + "nuevo.html");
       await p.waitForFunction(() => document.querySelector(".leaflet-container"));
       assert.equal(await p.isVisible('#girosRuta'), false, 'sin ruta no hay giros que listar');
-      await p.getByRole('button', {name:'Avisos y aprendizaje',exact:true}).click();
+      assert(await p.locator('#avisosMarcados').isHidden());
+      for(let toque=0;toque<5;toque++)await p.locator('#appVersion').click();
+      await p.waitForSelector('#avisosDialogo:not(.hidden)');
+      assert(await p.locator('#avisosSimular').isHidden());
+
       const aprendizaje=p.getByRole('button', {name:/^Aprendizaje local/});
       assert.equal(await aprendizaje.getAttribute('aria-pressed'),'false');
       await aprendizaje.click();
@@ -1182,10 +1186,12 @@ async function setup(context, aprendizaje = false) {
         pts.map(([a2, o]) => '<trkpt lat="' + a2.toFixed(6) + '" lon="' + o.toFixed(6) + '"><ele>100</ele></trkpt>').join('') +
         '</trkseg></trk></gpx>';
       assert.equal(await p.evaluate((g) => window.trabakutikImportaGpx(g, 'zigzag.gpx'), gpx), true, 'entra el zigzag');
-      await p.waitForSelector('#girosRuta:not(.hidden)');
-      await p.click('#girosRuta');
-      assert(await p.locator('#girosSimula').isHidden());
-      assert.equal(await p.locator('#girosLista .giro-play').count(),0);
+      assert.equal(await p.locator('#girosRuta').count(),0);
+      const abreSimulador=async()=>{
+        await p.click('#avisosMarcados');
+        await p.click('#avisosSimular');
+      };
+      await abreSimulador();
       const ida = await p.$$eval('#girosLista .giro-ver', (e) => e.map((f) => f.textContent));
       assert(ida.length >= 2, 'el zigzag da varios avisos: ' + JSON.stringify(ida));
       assert.match(await p.textContent('#girosResumen'), /\d+ avisos? en [\d,]+ km/, 'el resumen cuenta los avisos y los km');
@@ -1205,11 +1211,6 @@ async function setup(context, aprendizaje = false) {
       await p.click('#girosLista .giro-fila:last-child .giro-ver');
       await p.waitForFunction(() => document.getElementById('girosDialogo').classList.contains('hidden'));
       await p.waitForFunction(() => ((document.querySelector('.leaflet-tile-pane img') || {}).src || '').split('/').slice(-3)[0] === '17');
-      for(let toque=0;toque<5;toque++)await p.locator('#appVersion').click();
-      const abreSimulador=async()=>{
-        await p.click('#avisosMarcados');
-        await p.click('#avisosSimular');
-      };
       // EL SIMULADOR: cada giro tiene su ▶ y arranca la ruta 280 m ANTES de ese
       // giro, que a 50 km/h son 18 s: entra hasta el primer aviso de todos. A
       // la vuelta se anda la linea hacia atras, asi que el arranque va al otro

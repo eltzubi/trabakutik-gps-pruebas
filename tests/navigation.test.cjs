@@ -1693,7 +1693,7 @@ test('«↱ Giros»: la lista de avisos de la ruta, ida y vuelta, como los dice 
  ];
  const routeCumulative=[0,2000];
  const ORDINALES=['','primera','segunda','tercera','cuarta'];
- const c=pieza('09-navegacion.js',{window:{},$:nodo,junctions,junctionsReves:null,routeCumulative,sentidoRuta:1,junctionActive:-1,
+ const c=pieza('09-navegacion.js',{window:{},$:nodo,junctions,junctionsReves:null,localStorage:{getItem:()=>null},routeCumulative,sentidoRuta:1,junctionActive:-1,
   textoSalida:n=>ORDINALES[n]?'toma la '+ORDINALES[n]+' salida':''},arranque09());
  const ida=c.girosDeLaRuta(false);
  assert.deepStrictEqual(ida.map(f=>[f.km,f.texto,f.grados,f.clase]),[
@@ -1718,10 +1718,13 @@ test('«↱ Giros»: la lista de avisos de la ruta, ida y vuelta, como los dice 
  globalThis.junctionsReves=null;
  // El boton solo sale cuando la ruta tiene avisos.
  c.pintaGirosRuta();
- assert(!nodo('girosRuta').classList.contains('hidden'),'con avisos, sale');
+ assert(nodo('avisosSimular').hidden,'sin modo de pruebas queda oculto');
+ globalThis.localStorage={getItem:()=> '1'};
+ c.pintaGirosRuta();
+ assert(!nodo('avisosSimular').hidden,'con avisos en modo de pruebas, sale');
  globalThis.junctions=[];
  c.pintaGirosRuta();
- assert(nodo('girosRuta').classList.contains('hidden'),'sin avisos, no sale');
+ assert(nodo('avisosSimular').hidden,'sin avisos, no sale');
  assert(nodo('girosDialogo').classList.contains('hidden'),'y la lista abierta se cierra con la ruta');
  assert.equal(c.textoResumenGiros([]),'Esta ruta no da ningún aviso de giro en sus 2,0 km.');
  globalThis.junctions=junctions;
