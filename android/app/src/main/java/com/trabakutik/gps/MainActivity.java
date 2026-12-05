@@ -918,6 +918,57 @@ public class MainActivity extends Activity {
   // registra, asi que no habia con que abrirlo. Wikiloc y OsmAnd reciben
   // rutas por la hoja de compartir, y para eso hace falta una URI de
   // contenido: desde Android 7 no se puede pasar un file:// a otra app.
+  // Exportación voluntaria, solo en la APK de aprendizaje. No hay subida a servidor.
+  @JavascriptInterface public void comparteDiagnostico(String json){
+   if(!BuildConfig.APRENDIZAJE_PRUEBA||json==null||json.length()>8000000)return;
+   runOnUiThread(()->{
+    if(!showingGps||web==null||appEnSegundoPlano||isFinishing()||isDestroyed())return;
+    android.net.Uri page=android.net.Uri.parse(web.getUrl()==null?"":web.getUrl());
+    if(!"https".equals(page.getScheme())||!"eltzubi.github.io".equals(page.getHost())
+      ||!"/trabakutik-gps-pruebas/nuevo.html".equals(page.getPath()))return;
+    new AlertDialog.Builder(MainActivity.this).setTitle("Compartir diagnóstico")
+     .setMessage("Incluye coordenadas, horas, ruta activa y última grabación disponible. Pueden ser de recorridos distintos.")
+     .setNegativeButton("Cancelar",null).setPositiveButton("Preparar archivo",(dialog,which)->new Thread(()->{
+    File out=null;
+    try{
+     org.json.JSONObject datos=new org.json.JSONObject(json);
+     datos.put("apk",BuildConfig.VERSION_NAME);
+     datos.put("estadoGps",new org.json.JSONObject(getPosition()));
+     datos.put("observacionesPendientes",new org.json.JSONArray(new ObservacionesCruces(MainActivity.this).pendientes()));
+     datos.put("nota","Instantánea: la última grabación y la ruta activa pueden pertenecer a recorridos distintos. Diario limitado a los últimos avisos; no incluye coordenadas por aviso si no se registraron.");
+     File dir=new File(getCacheDir(),"compartir");
+     if(!dir.exists()&&!dir.mkdirs())throw new IOException("sin carpeta");
+     out=File.createTempFile("diagnostico-trabakutik-",".zip",dir);
+     try(java.util.zip.ZipOutputStream z=new java.util.zip.ZipOutputStream(new FileOutputStream(out))){
+      for(String n:new String[]{"ruta-activa.json","giros-activos.json","giros-reves.json","trazado-vivo.tsv"}){
+       adjuntaDiagnostico(z,new File(getFilesDir(),n),n,datos);
+      }
+      File[] grabaciones=new File(getFilesDir(),"grabaciones").listFiles((d,n)->n.endsWith(".gpx"));
+      File ultima=null;
+      if(grabaciones!=null)for(File f:grabaciones)if(f.length()>0&&(ultima==null||f.lastModified()>ultima.lastModified()))ultima=f;
+      if(ultima!=null){datos.put("ultimaGrabacion",ultima.getName());adjuntaDiagnostico(z,ultima,"ultima-grabacion.gpx",datos);}
+      z.putNextEntry(new java.util.zip.ZipEntry("diagnostico.json"));
+      z.write(datos.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));z.closeEntry();
+     }
+     android.net.Uri uri=androidx.core.content.FileProvider.getUriForFile(MainActivity.this,getPackageName()+".fileprovider",out);
+     Intent envio=new Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM,uri)
+      .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+     envio.setClipData(android.content.ClipData.newRawUri("Diagnóstico Trabakutik",uri));
+     runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())startActivity(Intent.createChooser(envio,"Compartir diagnóstico Trabakutik"));});
+    }catch(Exception e){if(out!=null)out.delete();runOnUiThread(()->Toast.makeText(MainActivity.this,"No se pudo preparar el diagnóstico",Toast.LENGTH_LONG).show());}
+    }).start()).show();
+   });
+  }
+  private void adjuntaDiagnostico(java.util.zip.ZipOutputStream z,File f,String nombre,org.json.JSONObject datos)throws Exception{
+   if(!f.isFile()||f.length()>25000000){datos.put(nombre,"ausente o supera 25 MB");return;}
+   long limite=f.length();
+   z.putNextEntry(new java.util.zip.ZipEntry(nombre));
+   try(java.io.InputStream in=new java.io.FileInputStream(f)){
+    byte[] b=new byte[8192];int n;
+    while(limite>0&&(n=in.read(b,0,(int)Math.min(b.length,limite)))>0){z.write(b,0,n);limite-=n;}
+   }
+   z.closeEntry();datos.put(nombre,limite==0?"incluido":"incompleto");
+  }
   @JavascriptInterface public void shareGpx(String filename,String xml){
    comparteGpx(filename,xml,false);
   }

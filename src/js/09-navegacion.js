@@ -778,6 +778,17 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
    $('avisosTexto').value=JSON.stringify(informe,null,2);
    $('avisosEstado').textContent='Informe local: contiene coordenadas de cruces. Compártelo solo si quieres.';
   });
+  if(window.TrabakutikAndroid?.esAprendizajePrueba?.()&&typeof window.TrabakutikAndroid.comparteDiagnostico==='function'){
+   const compartir=document.createElement('button');compartir.type='button';compartir.textContent='Compartir diagnóstico';
+   compartir.addEventListener('click',()=>{
+    try{
+     const m=aprendizajeLocal();
+     const datos={version:1,exportado:new Date().toISOString(),memoria:m?.resumen()||null,informe:m?.informe()||null,marcas:avisosMarcados(),diario:textoDiario(),simulando:simulandoNativo};
+     window.TrabakutikAndroid.comparteDiagnostico(JSON.stringify(datos));
+    }catch(e){notice('No se pudo preparar el diagnóstico')}
+   });
+   $('avisosCopiar').parentElement.appendChild(compartir);
+  }
   const cont=$('avisosCerrar').parentElement;
   if(cont){cont.appendChild(control);cont.appendChild(exportar);cont.appendChild(limpiar);pinta();$('avisosMarcados').addEventListener('click',pinta)}
  }
