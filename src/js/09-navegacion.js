@@ -623,8 +623,9 @@ function pintaBotonAvisos(){
  if(typeof $!=='function')return;const b=$('avisosMarcados');if(!b)return;
  const n=avisosMarcados().length;
  const aprendizaje=typeof puenteObservacionCruces==='function'&&!!puenteObservacionCruces();
- b.classList.toggle('hidden',!aprendizaje&&(!n||!botonAvisosActivo()));
- b.textContent=aprendizaje?'Avisos y aprendizaje':'✋ Avisos marcados ('+n+')';
+ const pruebas=botonAvisosActivo()&&puedeSimular();
+ b.classList.toggle('hidden',!aprendizaje&&!pruebas&&(!n||!botonAvisosActivo()));
+ b.textContent=aprendizaje?'Avisos y aprendizaje':pruebas?'Avisos y pruebas':'✋ Avisos marcados ('+n+')';
  // Y una manita al final de la version mientras este activado: se ve de un
  // vistazo sin ningun aviso (lo pidio el autor). Va por clase y no por texto
  // porque pintaVersion reescribe el texto de la version.
@@ -701,7 +702,7 @@ function textoResumenGiros(filas){
   +(fin>0?' en '+(fin/1000).toFixed(1).replace('.',',')+' km':'')
   +(partes.length>1?': '+partes.join(', '):'')+'.';
 }
-let girosAlReves=false,simulandoNativo=false,simulacionRapidaNativa=false;
+let girosAlReves=false,girosEnPruebas=false,simulandoNativo=false,simulacionRapidaNativa=false;
 // La ruta completa se comprueba en tiempo real. La revisión de maniobras
 // salta los enlaces y puede empezar en un giro de la lista.
 const ANTES_DE_SIMULAR=280;
@@ -763,9 +764,10 @@ function pintaGirosRuta(){
  // Si la ruta se quita con la lista abierta, la lista se va con ella.
  if(!hay&&$('girosDialogo')&&$('girosDialogo').classList)$('girosDialogo').classList.add('hidden');
 }
-function abreGirosRuta(reves){
+function abreGirosRuta(reves,pruebas=false){
  if(typeof $!=='function')return[];
  girosAlReves=!!reves;
+ girosEnPruebas=pruebas&&botonAvisosActivo()&&puedeSimular();
  const filas=girosDeLaRuta(girosAlReves);
  if($('girosResumen'))$('girosResumen').textContent=textoResumenGiros(filas);
  [['girosIda',!girosAlReves],['girosVuelta',girosAlReves]].forEach(([id,on])=>{
@@ -774,9 +776,9 @@ function abreGirosRuta(reves){
   if(typeof t.setAttribute==='function')t.setAttribute('aria-pressed',on?'true':'false');
  });
  const rapida=$('girosEnCadena');
- if(rapida)rapida.classList.toggle('hidden',!filas.length||typeof window==='undefined'||typeof window.TrabakutikAndroid?.simulaGiros!=='function');
+ if(rapida)rapida.classList.toggle('hidden',!girosEnPruebas||!filas.length||typeof window==='undefined'||typeof window.TrabakutikAndroid?.simulaGiros!=='function');
  const lista=$('girosLista');
- if($('girosSimula')&&$('girosSimula').classList)$('girosSimula').classList.toggle('hidden',!puedeSimular());
+ if($('girosSimula')&&$('girosSimula').classList)$('girosSimula').classList.toggle('hidden',!girosEnPruebas);
  if(lista&&typeof document!=='undefined'&&typeof document.createElement==='function'){
   lista.innerHTML='';
   if(!filas.length){
@@ -796,7 +798,7 @@ function abreGirosRuta(reves){
     if($('girosDialogo')&&$('girosDialogo').classList)$('girosDialogo').classList.add('hidden');
    });
    fila.appendChild(ver);
-   if(puedeSimular()){
+   if(girosEnPruebas){
     const play=document.createElement('button');
     play.type='button';play.className='giro-play';play.textContent='▶';
     const salta=typeof window.TrabakutikAndroid.simulaGirosDesde==='function'&&Number.isInteger(f.indice);
@@ -813,7 +815,17 @@ function abreGirosRuta(reves){
 if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $('avisoMal').addEventListener==='function'){
  $('avisoMal').addEventListener('click',marcaAvisoMal);
  if($('avisoFalta'))$('avisoFalta').addEventListener('click',marcaAvisoFalta);
- $('avisosMarcados').addEventListener('click',()=>{$('avisosTexto').value=textoAvisos();$('avisosEstado').textContent='';$('avisosDialogo').classList.remove('hidden')});
+ const simular=$('avisosSimular');
+ $('avisosMarcados').addEventListener('click',()=>{
+  $('avisosTexto').value=textoAvisos();$('avisosEstado').textContent='';
+  if(simular)simular.hidden=!(botonAvisosActivo()&&puedeSimular()&&(junctions.length||junctionsReves?.length));
+  $('avisosDialogo').classList.remove('hidden');
+ });
+ if(simular)simular.addEventListener('click',()=>{
+  if(!botonAvisosActivo()||!puedeSimular())return;
+  $('avisosDialogo').classList.add('hidden');
+  abreGirosRuta(girosAlReves,true);
+ });
  $('avisosCerrar').addEventListener('click',()=>$('avisosDialogo').classList.add('hidden'));
  // Control explícito en el panel existente: solo datos locales, sin envío.
  if(typeof puenteObservacionCruces==='function'&&puenteObservacionCruces()&&typeof document.createElement==='function'){
@@ -865,8 +877,8 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
  if($('girosRuta')){
   $('girosRuta').addEventListener('click',()=>abreGirosRuta(girosAlReves));
   if($('girosCerrar'))$('girosCerrar').addEventListener('click',()=>$('girosDialogo').classList.add('hidden'));
-  if($('girosIda'))$('girosIda').addEventListener('click',()=>abreGirosRuta(false));
-  if($('girosVuelta'))$('girosVuelta').addEventListener('click',()=>abreGirosRuta(true));
+  if($('girosIda'))$('girosIda').addEventListener('click',()=>abreGirosRuta(false,girosEnPruebas));
+  if($('girosVuelta'))$('girosVuelta').addEventListener('click',()=>abreGirosRuta(true,girosEnPruebas));
   if($('girosEnCadena'))$('girosEnCadena').addEventListener('click',()=>simulaDesde(0,girosAlReves,true,true));
   if($('girosDesdeElPrincipio'))$('girosDesdeElPrincipio').addEventListener('click',()=>{
    // El principio de la VUELTA es el final de la ida. Cinco metros antes del

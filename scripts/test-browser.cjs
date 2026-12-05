@@ -120,6 +120,7 @@ async function setup(context, aprendizaje = false) {
     if (aprendizaje) {
       window.__native.observaciones = [];
       Object.assign(window.TrabakutikAndroid, {
+        esAprendizajePrueba: () => true,
         activaObservacionCruces(activo) {
           window.__native.observacionActiva = activo;
           return true;
@@ -1183,6 +1184,8 @@ async function setup(context, aprendizaje = false) {
       assert.equal(await p.evaluate((g) => window.trabakutikImportaGpx(g, 'zigzag.gpx'), gpx), true, 'entra el zigzag');
       await p.waitForSelector('#girosRuta:not(.hidden)');
       await p.click('#girosRuta');
+      assert(await p.locator('#girosSimula').isHidden());
+      assert.equal(await p.locator('#girosLista .giro-play').count(),0);
       const ida = await p.$$eval('#girosLista .giro-ver', (e) => e.map((f) => f.textContent));
       assert(ida.length >= 2, 'el zigzag da varios avisos: ' + JSON.stringify(ida));
       assert.match(await p.textContent('#girosResumen'), /\d+ avisos? en [\d,]+ km/, 'el resumen cuenta los avisos y los km');
@@ -1202,11 +1205,16 @@ async function setup(context, aprendizaje = false) {
       await p.click('#girosLista .giro-fila:last-child .giro-ver');
       await p.waitForFunction(() => document.getElementById('girosDialogo').classList.contains('hidden'));
       await p.waitForFunction(() => ((document.querySelector('.leaflet-tile-pane img') || {}).src || '').split('/').slice(-3)[0] === '17');
+      for(let toque=0;toque<5;toque++)await p.locator('#appVersion').click();
+      const abreSimulador=async()=>{
+        await p.click('#avisosMarcados');
+        await p.click('#avisosSimular');
+      };
       // EL SIMULADOR: cada giro tiene su ▶ y arranca la ruta 280 m ANTES de ese
       // giro, que a 50 km/h son 18 s: entra hasta el primer aviso de todos. A
       // la vuelta se anda la linea hacia atras, asi que el arranque va al otro
       // lado del giro y los metros se cuentan igual, desde el principio.
-      await p.click('#girosRuta');
+      await abreSimulador();
       await p.click('#girosIda');
       await p.waitForSelector('#girosLista .giro-play');
       const kmDe = (t) => parseFloat(t.replace(/^km /, '').split(/[^\d,]/)[0].replace(',', '.'));
@@ -1240,7 +1248,7 @@ async function setup(context, aprendizaje = false) {
         await p.evaluate(() => { window.__native.recording = false; window.__native.active = false; window.__native.navigating = false; });
       } else assert.fail('«Empezar» no esta a mano con el simulacro');
       // A la vuelta, al otro lado del giro y marcada como vuelta.
-      await p.click('#girosRuta');
+      await abreSimulador();
       await p.click('#girosVuelta');
       await p.click('#girosLista .giro-fila:first-child .giro-play');
       await p.waitForFunction(() => window.__native.simulaciones.length === 2);
@@ -1249,7 +1257,7 @@ async function setup(context, aprendizaje = false) {
       assert(atras[1] > 0, 'y empieza pasado el giro, no en el metro cero: ' + atras[1]);
       await p.evaluate(() => window.TrabakutikAndroid.paraSimulacion());
       await p.waitForSelector('#simBanda.hidden', {state:'attached'});
-      await p.click('#girosRuta');
+      await abreSimulador();
       await p.click('#girosEnCadena');
       await p.waitForFunction(() => Array.isArray(window.__native.girosEnCadena));
       assert.deepEqual(await p.evaluate(() => window.__native.girosEnCadena), [18, true]);
@@ -1264,7 +1272,7 @@ async function setup(context, aprendizaje = false) {
           window.TrabakutikAndroid.simulaGiros(kmh, reves);
         };
       });
-      await p.click('#girosRuta');
+      await abreSimulador();
       const primero = p.locator('#girosLista .giro-fila:first-child .giro-play');
       assert.match(await primero.getAttribute('aria-label'), /Simular giro a giro desde/);
       await primero.click();
