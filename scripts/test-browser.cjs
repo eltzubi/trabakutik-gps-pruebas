@@ -629,7 +629,8 @@ async function setup(context, aprendizaje = false) {
         return centro.equals(vista.map.getCenter());
       }),'el GPS no mueve el mapa mientras se previsualiza');
 
-      const completa=await pv.evaluate(()=>{
+      // Leaflet ajusta el tamaño al abrir la ficha y al terminar el redibujado.
+      await pv.waitForFunction(()=>{
         let n=0,vista=false;
         const {map:m}=window.__vistaMapa;
         m.eachLayer(l=>{if(l.options?.color==='#ff4faa'){
@@ -643,8 +644,7 @@ async function setup(context, aprendizaje = false) {
           });
         }});
         return n===1&&vista;
-      });
-      assert(completa,'el trazo completo queda dentro del mapa visible');
+      },null,{timeout:5000});
       await tocaRuta(-2.548);
       await pv.waitForFunction(oeste=>document.querySelector('#vistaRutaNombre').textContent!==oeste,oeste);
       assert.match(await pv.locator('#vistaRutaFicha').getAttribute('href'),/prueba-este/);
