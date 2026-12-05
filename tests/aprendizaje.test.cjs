@@ -88,3 +88,25 @@ test('si falla la escritura, deja la observación pendiente en Android',()=>{
  assert.throws(()=>importaObservacionesCruces(m,puente),/No se pudo guardar/);
  assert.equal(m.informe().pasos,0);
 });
+
+const vm=require('node:vm'),fs=require('node:fs');
+function iniciaApp(s,prueba=true){
+ const estados=[];
+ const ctx=vm.createContext({localStorage:s,window:{TrabakutikAndroid:{esAprendizajePrueba:()=>prueba,observacionesCrucesPendientes:()=>JSON.stringify([{...evento,seq:1}]),confirmaObservacionesCruces:()=>{},activaObservacionCruces:si=>{estados.push(si);return true}}}});
+ vm.runInContext(fs.readFileSync(require.resolve('../src/js/08b-aprendizaje.js'),'utf8'),ctx);
+ return {ctx,estados};
+}
+test('APK de aprendizaje nueva recoge cruces desde el primer inicio',()=>{
+ const {ctx,estados}=iniciaApp(storage());
+ assert.equal(vm.runInContext('aprendizajeLocal().resumen().activo',ctx),true);
+ assert.equal(vm.runInContext('aprendizajeLocal().informe().pasos',ctx),1);
+ assert.deepEqual(estados,[true]);
+});
+test('Respeta desactivación explícita y mantiene la web sin aprendizaje por defecto',()=>{
+ const s=storage();creaMemoriaCruces(s).activar(false);
+ const {ctx,estados}=iniciaApp(s);
+ assert.equal(vm.runInContext('aprendizajeLocal().resumen().activo',ctx),false);
+ assert.deepEqual(estados,[false]);
+ const web=iniciaApp(storage(),false);
+ assert.equal(vm.runInContext('aprendizajeLocal().resumen().activo',web.ctx),false);
+});
