@@ -545,6 +545,17 @@ test('Parar finaliza la grabación y la navegación; conserva los puntos pendien
  assert.equal(c.routePoints,route);assert(c.calls.includes('stop-record'));assert(c.calls.includes('stop-navigation'));
  assert(c.calls.includes('cancel-voice'));assert(c.calls.includes('close-audio'));
 });
+test('Un sondeo inactivo elimina del mapa el trazo rojo sobrante',()=>{
+ const c=endSessionFlow();
+ c.recording=false;
+ c.window.TrabakutikAndroid.getTrackingSnapshot=()=>JSON.stringify({
+  active:false,recording:false,points:c.recorded,
+ });
+ c.window.trabakutikSyncNative();
+ assert.equal(c.recordLayer,null);
+ assert.equal(c.recorded.length,0);
+ assert(c.calls.includes('remove-layer'));
+});
 test('Después de terminar, los sondeos y las posiciones pendientes no reactivan los avisos',()=>{
  const c=endSessionFlow();c.$('recordStop').onclick();c.apagadoHasta=0;
  const calls=c.calls.length,status=c.status;

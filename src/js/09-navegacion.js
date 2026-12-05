@@ -1078,7 +1078,13 @@ window.trabakutikSyncNative=()=>{
    // esto ese texto se quedaba con el GPS apagado y la salida terminada.
    notice((puntos>1?'Salida finalizada · Guardar GPX o Descartar':'Salida finalizada')+avisoDeCortes());
   }else reconciliaBotonera();
-  if(Array.isArray(data.points)){
+  // El fichero nativo puede conservar los puntos de una salida anterior.
+  // El mapa solo muestra el trazo rojo mientras se graba o queda por guardar.
+  if(!recording&&!recordingPendingSave){
+   recorded=[];
+   cortesGrabacion=0;
+   if(recordLayer){map.removeLayer(recordLayer);recordLayer=null}
+  }else if(Array.isArray(data.points)){
    // Los cortes se guardan tambien en «recorded» (como null, igual que la
    // grabacion del navegador): lo andado y lo subido no cruzan un corte.
    const segments=[[]],valid=[],conCortes=[];
