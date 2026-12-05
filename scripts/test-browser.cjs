@@ -1139,8 +1139,15 @@ async function setup(context) {
         pts.map(([a2, o]) => '<trkpt lat="' + a2.toFixed(6) + '" lon="' + o.toFixed(6) + '"><ele>100</ele></trkpt>').join('') +
         '</trkseg></trk></gpx>';
       assert.equal(await p.evaluate((g) => window.trabakutikImportaGpx(g, 'zigzag.gpx'), gpx), true, 'entra el zigzag');
-      await p.waitForSelector('#girosRuta:not(.hidden)');
-      await p.click('#girosRuta');
+      assert.equal(await p.locator('#girosRuta').count(),0);
+      assert(await p.locator('#avisosMarcados').isHidden());
+      for(let toque=0;toque<5;toque++)await p.locator('#appVersion').click();
+      await p.waitForSelector('#avisosDialogo:not(.hidden)');
+      await p.click('#avisosSimular');
+      const abreSimulador=async()=>{
+        await p.click('#avisosMarcados');
+        await p.click('#avisosSimular');
+      };
       const ida = await p.$$eval('#girosLista .giro-ver', (e) => e.map((f) => f.textContent));
       assert(ida.length >= 2, 'el zigzag da varios avisos: ' + JSON.stringify(ida));
       assert.match(await p.textContent('#girosResumen'), /\d+ avisos? en [\d,]+ km/, 'el resumen cuenta los avisos y los km');
@@ -1164,7 +1171,7 @@ async function setup(context) {
       // giro, que a 50 km/h son 18 s: entra hasta el primer aviso de todos. A
       // la vuelta se anda la linea hacia atras, asi que el arranque va al otro
       // lado del giro y los metros se cuentan igual, desde el principio.
-      await p.click('#girosRuta');
+      await abreSimulador();
       await p.click('#girosIda');
       await p.waitForSelector('#girosLista .giro-play');
       const kmDe = (t) => parseFloat(t.replace(/^km /, '').split(/[^\d,]/)[0].replace(',', '.'));
@@ -1197,7 +1204,7 @@ async function setup(context) {
         await p.evaluate(() => { window.__native.recording = false; window.__native.active = false; window.__native.navigating = false; });
       } else assert.fail('«Empezar» no esta a mano con el simulacro');
       // A la vuelta, al otro lado del giro y marcada como vuelta.
-      await p.click('#girosRuta');
+      await abreSimulador();
       await p.click('#girosVuelta');
       await p.click('#girosLista .giro-fila:first-child .giro-play');
       await p.waitForFunction(() => window.__native.simulaciones.length === 2);

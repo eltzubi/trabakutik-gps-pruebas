@@ -585,9 +585,10 @@ function marcaAvisoMal(){
 function pintaBotonAvisos(){
  if(typeof $!=='function')return;const b=$('avisosMarcados');if(!b)return;
  const n=avisosMarcados().length;
- const prueba=typeof puenteObservacionCruces==='function'&&!!puenteObservacionCruces();
- b.classList.toggle('hidden',!prueba&&(!n||!botonAvisosActivo()));
- b.textContent=prueba?'Avisos y aprendizaje':'✋ Avisos marcados ('+n+')';
+ const aprendizaje=typeof puenteObservacionCruces==='function'&&!!puenteObservacionCruces();
+ const pruebas=botonAvisosActivo();
+ b.classList.toggle('hidden',!pruebas);
+ b.textContent=aprendizaje?'Avisos y aprendizaje':'Avisos y pruebas'+(n?' ('+n+')':'');
  // Y una manita al final de la version mientras este activado: se ve de un
  // vistazo sin ningun aviso (lo pidio el autor). Va por clase y no por texto
  // porque pintaVersion reescribe el texto de la version.
@@ -708,14 +709,14 @@ function pintaSimulacion(){
 
 function pintaGirosRuta(){
  if(typeof $!=='function')return;
- const b=$('girosRuta');if(!b||!b.classList)return;
- const hay=Array.isArray(junctions)&&junctions.length>0;
- b.classList.toggle('hidden',!hay);
+ const hay=!!(junctions?.length||junctionsReves?.length);
+ const b=$('avisosSimular');
+ if(b)b.hidden=!(hay&&botonAvisosActivo());
  // Si la ruta se quita con la lista abierta, la lista se va con ella.
  if(!hay&&$('girosDialogo')&&$('girosDialogo').classList)$('girosDialogo').classList.add('hidden');
 }
 function abreGirosRuta(reves){
- if(typeof $!=='function')return[];
+ if(typeof $!=='function'||!botonAvisosActivo())return[];
  girosAlReves=!!reves;
  const filas=girosDeLaRuta(girosAlReves);
  if($('girosResumen'))$('girosResumen').textContent=textoResumenGiros(filas);
@@ -761,7 +762,19 @@ function abreGirosRuta(reves){
 if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $('avisoMal').addEventListener==='function'){
  $('avisoMal').addEventListener('click',marcaAvisoMal);
  if($('avisoFalta'))$('avisoFalta').addEventListener('click',marcaAvisoFalta);
- $('avisosMarcados').addEventListener('click',()=>{$('avisosTexto').value=textoAvisos();$('avisosEstado').textContent='';$('avisosDialogo').classList.remove('hidden')});
+ const simular=$('avisosSimular');
+ const abrePanelAvisos=()=>{
+  if(!botonAvisosActivo())return;
+  $('avisosTexto').value=textoAvisos();$('avisosEstado').textContent='';
+  pintaGirosRuta();
+  $('avisosDialogo').classList.remove('hidden');
+ };
+ $('avisosMarcados').addEventListener('click',abrePanelAvisos);
+ if(simular)simular.addEventListener('click',()=>{
+  if(!botonAvisosActivo())return;
+  $('avisosDialogo').classList.add('hidden');
+  abreGirosRuta(girosAlReves);
+ });
  $('avisosCerrar').addEventListener('click',()=>$('avisosDialogo').classList.add('hidden'));
  // Control explícito en el panel existente: solo datos locales, sin envío.
  if(typeof aprendizajeLocal==='function'&&typeof document.createElement==='function'){
@@ -810,11 +823,12 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
   // Avisa SOLO al dar los 5 toques, para saber como ha quedado; nunca en otro
   // momento. Lo pidio asi el autor el 16 de noviembre de 2026.
   if(toques.length>=5){toques=[];const si=!botonAvisosActivo();activaBotonAvisos(si);
-   try{notice(si?'Botón ✋ Sobraba activado en este móvil':'Botón ✋ Sobraba desactivado')}catch(e){}}
+   if(si)abrePanelAvisos();
+   else try{notice('Modo de pruebas desactivado')}catch(e){}
+  }
  });
  pintaBotonAvisos();
- if($('girosRuta')){
-  $('girosRuta').addEventListener('click',()=>abreGirosRuta(girosAlReves));
+ if($('girosDialogo')){
   if($('girosCerrar'))$('girosCerrar').addEventListener('click',()=>$('girosDialogo').classList.add('hidden'));
   if($('girosIda'))$('girosIda').addEventListener('click',()=>abreGirosRuta(false));
   if($('girosVuelta'))$('girosVuelta').addEventListener('click',()=>abreGirosRuta(true));
