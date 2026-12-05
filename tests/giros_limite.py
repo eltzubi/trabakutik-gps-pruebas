@@ -34,20 +34,23 @@ def linea(texto):
     return src[a:src.index('\n', a)]
 
 
-code = r'''import java.io.*;import java.util.*;import java.util.regex.*;
+code = r'''package com.trabakutik.gps;
+import java.io.*;import java.util.*;import java.util.regex.*;
 public class GirosLimiteTest {
  // org.json de mentira: solo lo que lee loadTurns, y solo el formato de giros.
- static class JSONObject{String optString(String k,String d){return d;}final Map<String,Integer> m=new HashMap<>();
-  JSONObject(String s){Matcher k=Pattern.compile("\"(\\w+)\":(-?\\d+)").matcher(s);while(k.find())m.put(k.group(1),Integer.parseInt(k.group(2)));}
+ static class JSONObject{String optString(String k,String d){return d;}final Map<String,Integer> m=new HashMap<>();final String raw;
+  JSONObject(String s){raw=s;Matcher k=Pattern.compile("\"(\\w+)\":(-?\\d+)").matcher(s);while(k.find())m.put(k.group(1),Integer.parseInt(k.group(2)));}
   int optInt(String k,int d){return m.getOrDefault(k,d);}
-  // «rb», los ramales que pueden engañar, es una lista de numeros. Este JSON
-  // de mentira solo lee enteros sueltos, asi que aqui nunca hay lista: basta
-  // con que no reviente.
-  JSONArray optJSONArray(String k){return null;}}
- static class JSONArray{final List<JSONObject> l=new ArrayList<>();
-  JSONArray(String s){Matcher k=Pattern.compile("\\{[^}]*\\}").matcher(s);while(k.find())l.add(new JSONObject(k.group()));}
-  int length(){return l.size();} JSONObject optJSONObject(int i){return l.get(i);}
-  int optInt(int i,int d){return d;}}
+  // El doble de JSON solo admite arrays numéricos planos, como ra y rb.
+  JSONArray optJSONArray(String k){
+   Matcher a=Pattern.compile("\""+Pattern.quote(k)+"\"\\s*:\\s*\\[([^\\]]*)\\]").matcher(raw);
+   return a.find()?new JSONArray(a.group(1).split(",")):null;}}
+ static class JSONArray{final List<JSONObject> l=new ArrayList<>();final String[] values;
+  JSONArray(String[] v){values=v;}
+  JSONArray(String s){values=null;Matcher k=Pattern.compile("\\{[^}]*\\}").matcher(s);while(k.find())l.add(new JSONObject(k.group()));}
+  int length(){return values==null?l.size():values.length;} JSONObject optJSONObject(int i){return l.get(i);}
+  int optInt(int i,int d){try{return Integer.parseInt(values[i].trim());}catch(Exception e){return d;}}
+  double optDouble(int i,double d){try{return Double.parseDouble(values[i].trim());}catch(Exception e){return d;}}}
  static class Log{static void w(String a,String b,Throwable t){}}
  static class android{static class util{static class Log{static void w(String a,String b,Throwable t){}}}}
  File dir;File getFilesDir(){return dir;}
@@ -59,6 +62,7 @@ public class GirosLimiteTest {
  Map<Integer,ConfirmaRamal.Cruce> ramalesIda=new HashMap<>(),ramalesVuelta=new HashMap<>();
  void cargaRamales(JSONObject p,int at,ArrayList<double[]> lista){}
  Map<double[],String> hitosDeGiro=new HashMap<>();
+ Map<double[],double[]> anillosDeGiro=new IdentityHashMap<>();
 ''' + linea(' static final int GIROS_MAX=') + '\n' + metodo(' static String girosQueCaben(') + metodo(' void loadTurns()') + metodo(' void leeGiros(') + linea(' static final String[] ORDINALES=') + '\n' + metodo(' String fraseGiro(int lado,int tipo,String fase,double ahead,int salida)') + metodo(' String fraseGiro(int lado,int tipo,String fase,double ahead){') + r'''
  static void require(boolean b,String s){if(!b)throw new AssertionError(s);}
  static String lista(int n,int desde){StringBuilder b=new StringBuilder("[");
@@ -118,6 +122,13 @@ public class GirosLimiteTest {
   require(sal.equals("En 50 metros, en la rotonda, toma la segunda salida"),sal);
   require(salYa.equals("En la rotonda, toma la segunda salida ahora"),salYa);
   require(salMal.equals("En 50 metros, en la rotonda, sal a la derecha"),salMal);
+  // 6c. Los anillos válidos se conservan; los remotos, malformados y de otros giros no.
+  t=new GirosLimiteTest(100);
+  t.escribe("[{\"i\":10,\"dir\":1,\"ro\":1,\"ra\":[0,0,30]},{\"i\":20,\"dir\":1,\"ro\":1,\"ra\":[1,0,30]},{\"i\":30,\"dir\":1,\"ro\":1,\"ra\":[0,0,101]},{\"i\":40,\"dir\":1,\"ra\":[0,0,30]},{\"i\":50,\"dir\":1,\"ro\":1,\"ra\":[0,0]}]");
+  t.loadTurns();
+  require(t.anillosDeGiro.size()==1&&t.anillosDeGiro.get(t.turns.get(0))[2]==30,"solo el anillo local valido");
+  t.escribe("[]");t.loadTurns();
+  require(t.anillosDeGiro.isEmpty(),"los anillos anteriores se vacian");
   // 7. «Sigue RECTO por la derecha»: con «sigue por la derecha» se entendia
   //    «gira» si justo despues salia una carretera a ese lado.
   String sigue=t.fraseGiro(1,2,"1",48),sigueYa=t.fraseGiro(-1,2,"3",0);
@@ -154,5 +165,6 @@ public class GirosLimiteTest {
 
 with tempfile.TemporaryDirectory() as d:
     Path(d, 'GirosLimiteTest.java').write_text(code)
-    subprocess.run(['javac', '-d', d, str(Path(d, 'GirosLimiteTest.java'))], check=True)
-    subprocess.run(['java', '-cp', d, 'GirosLimiteTest'], check=True)
+    pkg = Path('android/app/src/main/java/com/trabakutik/gps')
+    subprocess.run(['javac', '-d', d, str(pkg / 'NavigationMetrics.java'), str(pkg / 'ToleranciaRotonda.java'), str(Path(d, 'GirosLimiteTest.java'))], check=True)
+    subprocess.run(['java', '-cp', d, 'com.trabakutik.gps.GirosLimiteTest'], check=True)
