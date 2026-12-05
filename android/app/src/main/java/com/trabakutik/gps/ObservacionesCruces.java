@@ -20,9 +20,10 @@ final class ObservacionesCruces {
   catch(JSONException e) { return new JSONArray(); }
  }
 
- boolean activo() { return prefs.getBoolean("activo", false); }
+ boolean activo() { return false; } // La APK publica no registra aprendizaje.
 
  boolean activa(boolean activo) {
+  if(activo)return false;
   synchronized(ObservacionesCruces.class) {
    SharedPreferences.Editor cambio = prefs.edit().putBoolean("activo", activo);
    if(!activo) cambio.remove("cola");
