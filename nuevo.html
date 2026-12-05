@@ -9631,7 +9631,7 @@ function alternativeModel(candidate,origin,target){
   const m=prepare(candidate.parts);
   if(!Number.isFinite(m.total)||m.total<2||Math.abs(m.total-candidate.networkDistance)>Math.max(40,m.total*.15))throw Error('Distancia incoherente');
   const hasElevation=path.every(p=>Number.isFinite(p[2]));
-  return {...candidate,comparison:{distance:m.total,ascent:hasElevation?m.ascent:null}};
+  return {...candidate,localDetours:localDetours(path,candidate.steps),comparison:{distance:m.total,ascent:hasElevation?m.ascent:null}};
 }
 function routeSamples(candidate){
   const {edges,total}=prepare(candidate.parts),samples=[];let i=0;
@@ -9642,9 +9642,62 @@ function similarAlternatives(a,b){
   const x=routeSamples(a),y=routeSamples(b);
   return x.filter((p,i)=>meters(p,y[i])<=35).length>=76;
 }
+// Detecta salidas laterales cortas que vuelven al mismo eje. Es una
+// señal de revisión, no una prueba de que la vía sea transitable.
+function localDetours(path,steps=[]){
+  if(roundaboutSteps(steps).length)return 0;
+  const scale=111195*Math.cos(path[0][0]*RAD);
+  const xy=path.map(p=>[(p[1]-path[0][1])*scale,(p[0]-path[0][0])*111195]);
+  let count=0;
+  for(let i=1;i<xy.length-3;i++){
+    let length=0;
+    for(let j=i+1;j<xy.length-1&&j<=i+200;j++){
+      length+=meters(path[j-1],path[j]);
+      if(length>110)break;
+      const dx=xy[j][0]-xy[i][0],dy=xy[j][1]-xy[i][1],direct=Math.hypot(dx,dy);
+      if(direct<20||direct>80||length-direct<12)continue;
+      const aligned=(a,b)=>{
+        const x=b[0]-a[0],y=b[1]-a[1],m=Math.hypot(x,y);
+        return m>=2&&(x*dx+y*dy)/(m*direct)>.92;
+      };
+      if(!aligned(xy[i-1],xy[i])||!aligned(xy[j],xy[j+1]))continue;
+      const offset=Math.max(...xy.slice(i+1,j).map(p=>Math.abs((p[0]-xy[i][0])*dy-(p[1]-xy[i][1])*dx)/direct));
+      if(offset<8||offset>30)continue;
+      count++;i=j;break;
+    }
+  }
+  return count;
+}
+// Cambia la elección únicamente entre geometrías ya devueltas por el
+// motor, con mismo perfil, extremos y corredor. Nunca recorta un track.
+function preferEquivalent(a,b){
+  if(!!a.carretera!==!!b.carretera||!(a.localDetours>b.localDetours))return a;
+  if(b.comparison.distance>a.comparison.distance+10)return a;
+  if(a.comparison.distance-b.comparison.distance>Math.max(120,a.comparison.distance*.08))return a;
+  const x=routeSamples(a),y=routeSamples(b);
+  if(meters(x[0],y[0])>5||meters(x.at(-1),y.at(-1))>5)return a;
+  const nearby=(u,v)=>u.every(p=>v.some((q,i)=>{
+    if(i===0)return meters(p,q)<=35;
+    const prev=v[i-1],scale=Math.cos(p[0]*RAD);
+    const ax=(prev[1]-p[1])*scale,ay=prev[0]-p[0];
+    const bx=(q[1]-p[1])*scale,by=q[0]-p[0];
+    const dx=bx-ax,dy=by-ay,d=dx*dx+dy*dy;
+    const t=d?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/d)):0;
+    return Math.hypot(ax+t*dx,ay+t*dy)*111195<=35;
+  }));
+  return nearby(x,y)&&nearby(y,x)?b:a;
+}
 function uniqueAlternatives(candidates,origin,target){
   const result=[];
-  for(const c of candidates){try{const valid=alternativeModel(c,origin,target);if(!result.some(r=>similarAlternatives(r,valid)))result.push(valid);}catch{}}
+  for(const c of candidates){
+    try{
+      const valid=alternativeModel(c,origin,target);
+      const i=result.findIndex(r=>!!r.carretera===!!valid.carretera&&
+        (similarAlternatives(r,valid)||preferEquivalent(r,valid)===valid||preferEquivalent(valid,r)===r));
+      if(i<0)result.push(valid);
+      else result[i]=preferEquivalent(result[i],valid);
+    }catch{}
+  }
   return result.slice(0,3);
 }
 async function fetchAlternatives(origin,target,signal){
@@ -9688,7 +9741,7 @@ async function fetchAlternatives(origin,target,signal){
   candidates.sort((a,b)=>priority[a.provider]-priority[b.provider]);
   return [...uniqueAlternatives(candidates,origin,target),...await carretera];
 }
-return {fetchAlternatives,similarAlternatives};
+return {fetchAlternatives,similarAlternatives,localDetours,preferEquivalent};
 })();
 
 if(typeof module==='object'&&module.exports)module.exports=MotorSenderismo;
@@ -10417,6 +10470,11 @@ async function calculaAlternativas(a,b){
    const subida=document.createElement('small');
    detalle.className='alternativaDetalle';
    button.append(title,distancia,datos,detalle,subida);
+   if(r.localDetours){
+    const revision=document.createElement('small');
+    revision.textContent='Revisar posibles desvíos cortos';
+    button.append(revision);
+   }
    if(r.documentado.metros||r.oficial){
     const coincidente=document.createElement('small');
     coincidente.className='alternativaCoincidencia';

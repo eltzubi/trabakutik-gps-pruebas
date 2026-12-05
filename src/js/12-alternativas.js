@@ -723,6 +723,11 @@ async function calculaAlternativas(a,b){
    const subida=document.createElement('small');
    detalle.className='alternativaDetalle';
    button.append(title,distancia,datos,detalle,subida);
+   if(r.localDetours){
+    const revision=document.createElement('small');
+    revision.textContent='Revisar posibles desvíos cortos';
+    button.append(revision);
+   }
    if(r.documentado.metros||r.oficial){
     const coincidente=document.createElement('small');
     coincidente.className='alternativaCoincidencia';
