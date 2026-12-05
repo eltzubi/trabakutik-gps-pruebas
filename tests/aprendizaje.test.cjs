@@ -88,3 +88,14 @@ test('si falla la escritura, deja la observación pendiente en Android',()=>{
  assert.throws(()=>importaObservacionesCruces(m,puente),/No se pudo guardar/);
  assert.equal(m.informe().pasos,0);
 });
+
+const vm=require('node:vm'),fs=require('node:fs');
+test('La web y la APK pública no pueden activar ni leer la memoria experimental',()=>{
+ const s=storage();creaMemoriaCruces(s).activar(true);
+ for(const app of [undefined,{activaObservacionCruces(){assert.fail('puente público llamado')},borraObservacionCruces(){},observacionesCrucesPendientes(){},confirmaObservacionesCruces(){}}]){
+  const ctx=vm.createContext({localStorage:s,window:{TrabakutikAndroid:app}});
+  vm.runInContext(fs.readFileSync(require.resolve('../src/js/08b-aprendizaje.js'),'utf8'),ctx);
+  assert.equal(vm.runInContext('aprendizajeLocal()',ctx),null);
+  assert.equal(vm.runInContext('activaAprendizajeLocal(true)',ctx),false);
+ }
+});
