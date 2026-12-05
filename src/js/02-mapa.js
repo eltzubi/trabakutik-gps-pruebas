@@ -133,6 +133,26 @@ const baseMaps={
 let hayMapaGuardado=false;
 let currentBase=null;
 const FONDOS_GUARDABLES=['ign','pnoa','topo'];
+// La APK de aprendizaje sirve su interfaz empaquetada y no registra el
+// service worker público. Sus teselas descargadas viven en Cache Storage.
+if(window.TrabakutikAndroid?.esAprendizajePrueba?.()&&'caches' in window){
+ for(const clave of FONDOS_GUARDABLES){
+  baseMaps[clave].createTile=function(coords,done){
+   const tile=document.createElement('img'),url=this.getTileUrl(coords);
+   let temporal;
+   const termina=error=>{if(temporal)URL.revokeObjectURL(temporal);done(error,tile)};
+   tile.alt='';
+   tile.onload=()=>termina(null);
+   tile.onerror=()=>termina(new Error('Tesela no disponible'));
+   caches.match(url).then(r=>r?.blob()).then(blob=>{
+    if(blob?.size)temporal=URL.createObjectURL(blob);
+    tile.src=temporal||url;
+   }).catch(()=>{tile.src=url});
+   return tile;
+  };
+ }
+}
+
 function changeBase(key){if(!baseMaps[key])key='osm';$('basemap').value=key;if(currentBase)map.removeLayer(currentBase);currentBase=baseMaps[key];currentBase.addTo(map);currentBase.bringToBack();$('mapCredit').textContent=(currentBase.options.attribution||'')+(hayMapaGuardado&&FONDOS_GUARDABLES.includes(key)?' · guardado en el teléfono':(FONDOS_GUARDABLES.includes(key)?' · necesita conexión':''));try{localStorage.setItem('trabakutik-mapa-fondo',key)}catch(e){}map.fire('fondoCambiado',{key})}
 // FUERA TOPO, EN EL NAVEGADOR (la primera vez, nov 2026). Era OpenTopoMap:
 // lo sirve un servidor de voluntarios, tarda el triple que los demas y -lo

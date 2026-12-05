@@ -5,7 +5,9 @@ val aprendizajePrueba = providers.gradleProperty("aprendizajePrueba").orNull == 
 val archivosAprendizaje = layout.buildDirectory.dir("aprendizaje-assets")
 if (aprendizajePrueba) {
  val empaquetaAprendizaje by tasks.registering(Sync::class) {
-  from(rootProject.projectDir.parentFile.resolve("nuevo.html"))
+  from(rootProject.projectDir.parentFile) {
+   include("nuevo.html", "vendor/leaflet/**", "vendor/trabakutik-navegacion-nucleo/*.js", "data/*.json")
+  }
   into(archivosAprendizaje)
  }
  tasks.configureEach {

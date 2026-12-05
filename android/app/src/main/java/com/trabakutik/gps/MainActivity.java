@@ -394,15 +394,26 @@ public class MainActivity extends Activity {
     }
    }
    @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){
-    if(!BuildConfig.APRENDIZAJE_PRUEBA||!navigator||!request.isForMainFrame())
+    if(!BuildConfig.APRENDIZAJE_PRUEBA||!navigator||!"GET".equals(request.getMethod()))
      return super.shouldInterceptRequest(view,request);
     android.net.Uri url=request.getUrl();
+    String ruta=url.getPath(),prefijo="/trabakutik-gps-pruebas/";
     if("https".equals(url.getScheme())&&"eltzubi.github.io".equals(url.getHost())
-       &&"/trabakutik-gps-pruebas/nuevo.html".equals(url.getPath())){
-     try{return new WebResourceResponse("text/html","UTF-8",getAssets().open("nuevo.html"));}
-     catch(IOException e){
-      return new WebResourceResponse("text/plain","UTF-8",500,"Asset missing",null,
-       new ByteArrayInputStream("Falta el navegador de pruebas".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+       &&ruta!=null&&ruta.startsWith(prefijo)){
+     String archivo=ruta.substring(prefijo.length());
+     String mime=null;
+     if(request.isForMainFrame()&&"nuevo.html".equals(archivo))mime="text/html";
+     else if(!request.isForMainFrame()){
+      if("vendor/leaflet/leaflet.css".equals(archivo))mime="text/css";
+      else if(archivo.matches("vendor/(leaflet/leaflet|trabakutik-navegacion-nucleo/(geometria|cruces))\\.js"))mime="application/javascript";
+      else if(archivo.matches("data/[a-z0-9-]+\\.json"))mime="application/json";
+     }
+     if(mime!=null){
+      try{return new WebResourceResponse(mime,"UTF-8",getAssets().open(archivo));}
+      catch(IOException e){
+       if(request.isForMainFrame())return new WebResourceResponse("text/plain","UTF-8",500,"Asset missing",null,
+        new ByteArrayInputStream("Falta el navegador de pruebas".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+      }
      }
     }
     return super.shouldInterceptRequest(view,request);

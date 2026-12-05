@@ -1390,9 +1390,18 @@ async function setup(context) {
     // EL MAPA GUARDADO PARA EL MONTE, de principio a fin y SIN RED al final:
     // se baja el pasillo de teselas del IGN con la ruta cargada, se corta la
     // red y el mapa tiene que seguir pintandose.
-    {
-      const ctx = await browser.newContext({ serviceWorkers: "allow" });
+    for(const aprendizaje of [false,true]){
+      const ctx = await browser.newContext({ serviceWorkers: aprendizaje ? "block" : "allow" });
       await setup(ctx);
+      if(aprendizaje)await ctx.route(base+'**',r=>{
+        const archivo=new URL(r.request().url()).pathname.slice(1);
+        if(!/^(nuevo\.html|data\/[a-z0-9-]+\.json|vendor\/(leaflet\/leaflet\.(js|css)|trabakutik-navegacion-nucleo\/(geometria|cruces)\.js))$/.test(archivo))
+          return r.abort();
+        let body=fs.readFileSync(path.join(root,archivo));
+        if(archivo==='nuevo.html')body=String(body).replace('<script src="vendor/leaflet/leaflet.js">',
+          '<script>window.TrabakutikAndroid.esAprendizajePrueba=()=>true;</script><script src="vendor/leaflet/leaflet.js">');
+        return r.fulfill({contentType:types[path.extname(archivo)],body});
+      });
       const p = await ctx.newPage();
       const pedidas = new Set();
       const tile = Buffer.from(
@@ -1410,7 +1419,7 @@ async function setup(context) {
         });
       });
       await p.goto(base + "nuevo.html");
-      await p.waitForFunction(() => navigator.serviceWorker.controller);
+      if(!aprendizaje)await p.waitForFunction(() => navigator.serviceWorker.controller);
       // Sin ruta el boton no deja entrar: lo que se guarda es el pasillo.
       assert(await p.locator("#guardaMapa").isHidden());
       const slug = JSON.parse(
@@ -1446,9 +1455,19 @@ async function setup(context) {
         { timeout: 15000 },
       );
       assert.match(await p.locator("#mapCredit").textContent(), /guardado en el teléfono/);
+      if(aprendizaje){
+        const gpx='<gpx><trk><name>Guardada sin datos</name><trkseg><trkpt lat="43.19" lon="-2.55"/><trkpt lat="43.20" lon="-2.55"/></trkseg></trk></gpx>';
+        assert(await p.evaluate(g=>window.trabakutikImportaGpx(g,'local.gpx'),gpx));
+      }
       // Y ahora sin red: la tesela tiene que salir de lo guardado.
       await ctx.unroute(ign);
       await ctx.setOffline(true);
+      if(aprendizaje){
+        await p.goto(base+'nuevo.html?ruta='+slug);
+        await p.waitForFunction(()=>document.querySelector('img.leaflet-tile-loaded[src^="blob:"]'),null,{timeout:30000});
+        await p.click('#savedRoutes');
+        await p.getByRole('button',{name:/Guardada sin datos/}).waitFor();
+      }else{
       await p.click("#closeMapa");
       await p.evaluate(()=>{const mapa=window.__creator?.map;if(mapa)mapa.zoomIn(1,{animate:false});else document.getElementById('mapRot').dispatchEvent(new WheelEvent('wheel',{deltaY:-120,bubbles:true,clientX:160,clientY:180}));});
       await p.waitForFunction(
@@ -1456,6 +1475,7 @@ async function setup(context) {
         null,
         { timeout: 30000 },
       );
+      }
       await ctx.close();
       console.log(
         "PASS Chromium: el mapa de la ruta se baja del IGN, se niega con OSM y se pinta sin red",
