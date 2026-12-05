@@ -83,7 +83,8 @@ function creaMemoriaCruces(storage){
 let memoriaCrucesLocal=null;
 function puenteObservacionCruces(){
  const app=typeof window==='undefined'?null:window.TrabakutikAndroid;
- return typeof app?.activaObservacionCruces==='function'
+ return app?.esAprendizajePrueba?.()===true
+  &&typeof app.activaObservacionCruces==='function'
   &&typeof app.borraObservacionCruces==='function'
   &&typeof app.observacionesCrucesPendientes==='function'
   &&typeof app.confirmaObservacionesCruces==='function'?app:null;
@@ -98,6 +99,7 @@ function importaObservacionesCruces(memoria,puente){
  if(hasta>0)puente.confirmaObservacionesCruces(hasta);
 }
 function aprendizajeLocal(){
+ if(!puenteObservacionCruces())return null;
  try{
   if(!memoriaCrucesLocal){
    memoriaCrucesLocal=creaMemoriaCruces(localStorage);
