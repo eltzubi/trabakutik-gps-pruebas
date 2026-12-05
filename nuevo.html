@@ -7267,12 +7267,18 @@ function comparaRamalLocal(turn,opinion){
  if(!/^(gira|mantente)_(izquierda|derecha)$/.test(opinion))return 'no_comparable';
  return opinion.endsWith('_'+lado)?'diferencia_tipo':'diferencia_lado';
 }
-function creaMemoriaCruces(storage){
+function creaMemoriaCruces(storage,activarInicial=false){
  const LIMITE=500,PAUSA=120000;
  const punto=p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180;
  const clave=p=>p.slice(0,2).map(x=>x.toFixed(5)).join(',');
  const carga=()=>{
-  try{const x=JSON.parse(storage.getItem(APRENDIZAJE_CLAVE)||'null');
+  try{const bruto=storage.getItem(APRENDIZAJE_CLAVE);
+   if(bruto==null&&activarInicial){
+    const inicial={v:2,activo:true,cruces:[]};
+    storage.setItem(APRENDIZAJE_CLAVE,JSON.stringify(inicial));
+    return inicial;
+   }
+   const x=JSON.parse(bruto||'null');
    if(x&&x.v===2&&Array.isArray(x.cruces))return {v:2,activo:x.activo===true,cruces:x.cruces.filter(c=>c&&typeof c.id==='string'&&Number.isFinite(c.ultimo)&&Number.isSafeInteger(c.pasos)&&Number.isSafeInteger(c.alternativos)).slice(0,LIMITE)};
   }catch(e){}
   return {v:2,activo:false,cruces:[]};
@@ -7328,8 +7334,9 @@ function importaObservacionesCruces(memoria,puente){
 function aprendizajeLocal(){
  try{
   if(!memoriaCrucesLocal){
-   memoriaCrucesLocal=creaMemoriaCruces(localStorage);
-   puenteObservacionCruces()?.activaObservacionCruces(memoriaCrucesLocal.resumen().activo);
+   const puente=puenteObservacionCruces();
+   memoriaCrucesLocal=creaMemoriaCruces(localStorage,!!puente);
+   if(puente&&!puente.activaObservacionCruces(memoriaCrucesLocal.resumen().activo))memoriaCrucesLocal.activar(false);
   }
   const puente=puenteObservacionCruces();
   if(puente&&memoriaCrucesLocal.resumen().activo)importaObservacionesCruces(memoriaCrucesLocal,puente);

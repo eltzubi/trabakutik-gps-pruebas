@@ -18,6 +18,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Comprobar que nuevo.html incorpora todo src/
+        working-directory: ${{ github.workspace }}
+        run: node scripts/construye.cjs --comprueba
       - name: Pruebas JavaScript
         working-directory: ${{ github.workspace }}
         run: node --test tests/*.test.cjs
