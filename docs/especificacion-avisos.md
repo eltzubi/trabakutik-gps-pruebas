@@ -40,6 +40,9 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
   («toma la 2.ª salida»); recto si el giro es < **35°** (`ROT_RECTO`); vuelta de **150°** o más.
 - **Sin salida conocida**: solo se calla por debajo de **25°** (`ROT_SIN_SALIDA`). Pasar recto por una
   rotonda sin salida conocida **no se avisa** (decisión del 2 de diciembre).
+- Al encadenar un giro con una rotonda próxima, la frase anticipa la salida numerada si es válida
+  en el sentido de marcha. Cuando no puede incluirla o la voz no acepta la frase, la rotonda conserva
+  su aviso independiente. El aviso final en el sitio se mantiene.
 
 ## 5. Subidas (`NavigationMetrics`)
 - Empieza una subida si en los próximos **200 m** se sube el **10 %** o en el próximo **kilómetro** el **5 %**;

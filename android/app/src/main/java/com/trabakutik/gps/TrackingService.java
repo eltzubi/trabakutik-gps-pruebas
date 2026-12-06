@@ -252,9 +252,9 @@ public class TrackingService extends Service implements LocationListener {
   voz=null;
   arrancaVoz();
  }
- void habla(String texto){
-  if(texto==null)return;
-  if(!"voz".equals(modoAudio())){apuntaDiario("no dicho (modo "+modoAudio()+"): "+texto);return;}
+ boolean habla(String texto){
+  if(texto==null)return false;
+  if(!"voz".equals(modoAudio())){apuntaDiario("no dicho (modo "+modoAudio()+"): "+texto);return false;}
   // Normalmente manda el aviso nuevo. Tras entrar, salir o volver, el giro
   // se encola: no corta el estado de ruta ni se pierde la indicacion.
   boolean estadoRuta=texto.equals("Ya estás en la ruta")||texto.equals("De nuevo en la ruta")||texto.equals("Atención, fuera del recorrido")||texto.equals("Sigues fuera del recorrido")||texto.endsWith(" está la salida de la ruta")||texto.endsWith(" está la nueva ruta");
@@ -264,7 +264,7 @@ public class TrackingService extends Service implements LocationListener {
    apuntaDiario("NO dicho (voz no lista: "+vozEstado+"): "+texto);
    if(estadoRuta)avisoRutaPendiente=texto;else guardaReintento(texto);
    if(vozFallida())reiniciaVoz("no estaba lista");
-   return;
+   return false;
   }
   if(estadoRuta)avisoRutaPendiente=null;
   int cola=!estadoRuta&&SystemClock.elapsedRealtime()<avisoRutaHasta?TextToSpeech.QUEUE_ADD:TextToSpeech.QUEUE_FLUSH;
@@ -275,13 +275,14 @@ public class TrackingService extends Service implements LocationListener {
    apuntaDiario("FALLO al hablar (speak="+r+"): "+texto);
    if(estadoRuta)avisoRutaPendiente=texto;else guardaReintento(texto);
    reiniciaVoz("speak devolvio "+r);
-   return;
+   return false;
   }
   ultimaFraseId=id;ultimaFraseTexto=texto;
   apuntaDiario("dicho: "+texto);
+  return true;
  }
  void hablaGiro(String instruccion,String siguiente){
-  habla(instruccion);
+  if(!habla(instruccion))return;
   if(siguiente.isEmpty()||!"voz".equals(modoAudio())||!vozLista||voz==null)return;
   try{
    int cola=TextToSpeech.QUEUE_ADD;
@@ -608,7 +609,14 @@ public class TrackingService extends Service implements LocationListener {
  String giroSeguido(ArrayList<double[]> turns,int actual,boolean usaReves){
   int sig=seguidoDe(turns,actual);
   if(sig<0)return "";
-  int d=(int)turns.get(sig)[1],lado=usaReves?d:d*sentido;
+  double[] giro=turns.get(sig);
+  if(giro.length>2&&giro[2]==5){
+   // La salida numerada solo es válida en el sentido de la lista.
+   int salida=giro.length>3&&(usaReves||sentido>0)?(int)giro[3]:0;
+   if(salida<1||salida>=ORDINALES.length)return "";
+   return " y enseguida, en la rotonda, toma la "+ORDINALES[salida]+" salida";
+  }
+  int d=(int)giro[1],lado=usaReves?d:d*sentido;
   if(lado==0)return "";
   return " y enseguida a la "+(lado<0?"izquierda":"derecha");
  }
@@ -1518,12 +1526,12 @@ public class TrackingService extends Service implements LocationListener {
         else {
          String hito=hitosDeGiro.get(giro);
          String cola=giroSeguido(turns,mejor,usaReves);
-         habla((hito==null?"":hito+". ")+fraseGiro(lado,tipo,fase,ahead,salida)+cola);
-         // Dicho «y enseguida a la derecha», ese giro ya esta anunciado: se
+         boolean encolado=habla((hito==null?"":hito+". ")+fraseGiro(lado,tipo,fase,ahead,salida)+cola);
+         // Si la frase incluye la maniobra siguiente, ya está anunciada: se
          // le da por hablado para que no repita «en 60 metros, gira a la
          // derecha» dos segundos antes de su propio «... ahora». Sus
          // pitidos y su «ahora» siguen, que son los que avisan en el sitio.
-         if(!cola.isEmpty()){
+         if(encolado&&!cola.isEmpty()){
           int sig=seguidoDe(turns,mejor);
           if(sig>=0)warnedTurns.add((usaReves?"r":"")+sig+":v");
          }
