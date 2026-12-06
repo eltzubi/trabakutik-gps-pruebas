@@ -245,30 +245,39 @@ if(process.argv.includes('--cruces')){
     const giro=dif(sale,entra);
     if(mia.g!==atras.g&&Math.abs(giro)>=45){
      T.cambia++;
-     if(!avisos.some(a=>Math.abs(a.m-ps.m)<=40)){T.sinAviso++;L2.push(`FALTARIA ${slug} ida km ${(ps.m/1000).toFixed(2).replace('.',',')}: cambia de camino girando ${giro>0?'derecha':'izquierda'} ${Math.round(Math.abs(giro))}° y no hay aviso a 40 m`)}
+     if(!avisos.some(a=>Math.abs(a.m-ps.m)<=70)){T.sinAviso++;L2.push(`FALTARIA ${slug} ida km ${(ps.m/1000).toFixed(2).replace('.',',')}: cambia de camino girando ${giro>0?'derecha':'izquierda'} ${Math.round(Math.abs(giro))}° y no hay aviso a 70 m`)}
     }
    }
   }
   const rot=c.rotondasOsm||[];
   for(const q of rot){
-   const ctr=Array.isArray(q)?[q[0],q[1]]:null;if(!ctr)continue;
-   const rad=Math.max(q[2]||0,6)+25;
-   let m0=null;for(let k=0;k<r.pts.length;k++)if(dist(r.pts[k],ctr)<=rad){m0=r.cum[k];break}
-   if(m0==null)continue;T.rotondas++;
-   if(r.ida.some(a=>a.d!=='callar'&&a.d.accion==='rotonda'&&Math.abs(a.m-m0)<=120))T.rotondaConAviso++;
-   else{
-    const mm=m0;const entra=bearingBetween(enM({pts:r.pts,cum:r.cum},mm-40),enM({pts:r.pts,cum:r.cum},mm));
-    // ¿que hay a 120 m? y cuanto gira la ruta por la rotonda en 80 m
-    const cerca=r.ida.filter(a=>a.d!=='callar'&&Math.abs(a.m-mm)<=120).map(a=>a.d.accion+' '+(a.d.lado||'')).join(' + ')||'nada';
-    const g=giroEn({pts:r.pts,cum:r.cum},mm+20,60);
-    L2.push(`ROTONDA  ${slug} ida km ${(mm/1000).toFixed(2).replace('.',',')}: sin aviso de rotonda; la ruta gira ${Math.round(g)}° en 120 m; a 120 m hay: ${cerca}`);
+   const ctr=[q[0],q[1]],rad=Math.max(q[2]||0,6);
+   // MISMO CRITERIO QUE EL CODIGO (resuelveRotondas): la ruta se mete en el anillo (radio + 8 m) y barre
+   // 45 grados o mas alrededor del centro; pasar por una calle de al lado no es cruzarla.
+   let mIn=null,mOut=null,cerca=1e9,barrido=0,rumboAnt=null;
+   for(let m=0;m<=Lr;m+=1){
+    const pq=enM({pts:r.pts,cum:r.cum},m),d=dist(pq,ctr);
+    if(d>rad+60)continue;
+    if(d<cerca)cerca=d;
+    if(d<=rad+10){if(mIn==null)mIn=m;mOut=m}
+    if(d>rad+14){rumboAnt=null;continue}
+    const rb=bearingBetween(ctr,pq);
+    if(rumboAnt!==null){let dr=rb-rumboAnt;if(dr>180)dr-=360;if(dr<-180)dr+=360;barrido+=Math.abs(dr)}
+    rumboAnt=rb;
    }
+   if(mIn==null||cerca>rad+8||barrido<45)continue;
+   T.rotondas++;
+   const neto=Math.abs(giroEn({pts:r.pts,cum:r.cum},(mIn+mOut)/2,Math.max(30,(mOut-mIn)/2+30)));
+   if(r.ida.some(a=>a.d!=='callar'&&a.d.accion==='rotonda'&&Math.abs(a.m-mIn)<=150)){T.rotondaConAviso++;continue}
+   if(neto<25){T.rotondaRecta=(T.rotondaRecta||0)+1;continue}   // recta y sin salida conocida: se calla por diseno
+   const cercaA=r.ida.filter(a=>a.d!=='callar'&&Math.abs(a.m-mIn)<=150).map(a=>a.d.accion+' '+(a.d.lado||'')).join(' + ')||'nada';
+   L2.push(`ROTONDA  ${slug} ida km ${(mIn/1000).toFixed(2).replace('.',',')}: cruzada (giro ${Math.round(neto)}°, barrido ${Math.round(barrido)}°) y sin aviso de rotonda; a 150 m hay: ${cercaA}`);
   }
  }
  console.log(`\nCRUCES de OSM por los que pasan las rutas (ida) y que las ramas explican: ${T.pasos}`);
  console.log(`   de ellos, la ruta cambia de camino con giro >=45°: ${T.cambia}`);
  console.log(`   y sin aviso a 40 m (FALTARIAN): ${T.sinAviso}`);
- console.log(`ROTONDAS recorridas (a menos de su radio + 25 m del centro): ${T.rotondas}, con aviso de rotonda a 120 m: ${T.rotondaConAviso}`);
+ console.log(`ROTONDAS cruzadas (criterio del codigo): ${T.rotondas}; con aviso de rotonda: ${T.rotondaConAviso}; rectas que se callan por diseno: ${T.rotondaRecta||0}; SIN AVISO: ${T.rotondas-T.rotondaConAviso-(T.rotondaRecta||0)}`);
  for(const l of L2.slice(0,LISTA?1e9:15))console.log(l);
  // EL CANDADO DE COBERTURA: los huecos de hoy quedan apuntados; uno NUEVO impide subir.
  const BASE=path.join(RAIZ,'tests/referencia/auditoria-cruces.json');

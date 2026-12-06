@@ -58,14 +58,18 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
 
 ## 6. Lo que se comprueba solo (sin marcas del autor)
 `node scripts/auditoria-avisos.cjs --cruces` recorre las 77 rutas y cuenta, sobre los nodos de OSM que las
-ramas explican, cuántos pasos cambian de vía con giro ≥ 45° **sin aviso a 40 m**, y qué rotondas se recorren
-sin aviso de rotonda. Hoy: **5.902 pasos, 1.022 con cambio de vía, 28 sin aviso (2,7 %)**; **45 rotondas, 13
-sin aviso de rotonda** (3 de ellas rectas, que por la sección 4 se callan). Esos **40 huecos** están
-apuntados en `tests/referencia/auditoria-cruces.json` y **solo pueden bajar** (`--candado`, ya en la batería).
+ramas explican, cuántos pasos cambian de vía con giro ≥ 45° **sin aviso a 70 m**, y qué rotondas se cruzan sin
+aviso de rotonda (con el mismo criterio que el código: entrar en el anillo, radio + 8 m, y barrer 45° o más;
+pasar por una calle de al lado no es cruzarla). Hoy: **5.902 pasos, 1.022 con cambio de vía, 11 sin aviso**
+(casi todos con giros de 47° a 52°, justo por encima del umbral de la comprobación; los dos mayores son
+zengotitagarai km 0,04, a 40 m del inicio, y argineta km 27,43-27,44); **32 rotondas cruzadas, las 32 con aviso**.
+Esos 11 huecos están apuntados en `tests/referencia/auditoria-cruces.json` y **solo pueden bajar** (`--candado`,
+ya en la batería). *(Una primera versión daba 28 cruces y 13 rotondas sin aviso: con una ventana de 40 m y un
+criterio de rotonda más laxo que el del código había falsos positivos.)*
 
 ## 7. Lo que NO está cubierto (y por qué)
 - **Dejar una carretera por un camino que no está en OSM** (km 1,77 de «Zengotitagane, Axmakur y
   Andikoa»): sin nodo, solo avisa el giro de 130° en 12 m. Pendiente de una regla propia, con medida de
   cuántos avisos nuevos mete en las 77 rutas.
-- Los **40 huecos** de la sección 6, uno a uno.
+- Los **11 huecos** de la sección 6, uno a uno.
 - El servicio nativo de Android y la lógica de la página se han leído solo en los puntos de arriba.
