@@ -2072,3 +2072,34 @@ test('el tramo amarillo de la rotonda llega a la salida sin pisar la siguiente c
  assert.equal(capas.length,0);
  assert.deepEqual(eventos,['tramoGiroCambiado','tramoGiroCambiado']);
 });
+
+// CORRECCIONES POR RUTA (3 dic 2026, el autor: «1.95 hay giro a la derecha o cruce», una curva suave sin nodo
+// en OSM que ninguna regla global avisa). Se añaden o quitan avisos por kilometro, solo en esa ruta, y al reves
+// el lado se invierte. Esta prueba falla sin el cambio.
+test('Las correcciones por ruta añaden y quitan avisos solo en esa ruta, y al reves invierten el lado',()=>{
+ const ruta=[];for(let x=0;x<=400;x+=5)ruta.push(point(x,0));
+ const sin=detector({chosen:0,tracks:[{href:'mia.html'}]});
+ sin.routePoints=ruta;sin.crucesOsm=[];sin.computeJunctions();
+ assert.equal(sin.junctions.length,0,'una recta no avisa de nada');
+ const con=detector({chosen:0,tracks:[{href:'mia.html'}]});
+ con.avisosManuales={rutas:{mia:{anadir:[{km:0.2,lado:'derecha',grados:30}]}}};
+ con.routePoints=ruta;con.crucesOsm=[];con.computeJunctions();
+ assert.equal(con.junctions.length,1,'el aviso añadido');
+ assert.equal(con.junctions[0].direction,'derecha');
+ assert.ok(Math.abs(con.junctions[0].along-200)<15,'en su kilometro');
+ assert.equal(con.junctionsReves[0].direction,'izquierda','al reves el lado se invierte');
+ const otra=detector({chosen:0,tracks:[{href:'otra.html'}]});
+ otra.avisosManuales={rutas:{mia:{anadir:[{km:0.2,lado:'derecha'}]}}};
+ otra.routePoints=ruta;otra.crucesOsm=[];otra.computeJunctions();
+ assert.equal(otra.junctions.length,0,'otra ruta no se toca');
+ // quitar: una esquina que avisa, y se quita por kilometro
+ const esq=corner(-140),q=detector({chosen:0,tracks:[{href:'mia.html'}]});
+ q.routePoints=esq;q.crucesOsm=[];q.computeJunctions();
+ assert.ok(q.junctions.length>0,'la esquina avisa');
+ const km=q.junctions[0].along/1000;
+ const q2=detector({chosen:0,tracks:[{href:'mia.html'}]});
+ q2.avisosManuales={rutas:{mia:{quitar:[{km,margen:40}]}}};
+ q2.routePoints=esq;q2.crucesOsm=[];q2.computeJunctions();
+ assert.equal(q2.junctions.length,0,'el aviso quitado ya no esta');
+});
+

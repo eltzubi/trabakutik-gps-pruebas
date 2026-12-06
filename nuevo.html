@@ -5385,6 +5385,8 @@ const URL_CRUCES='https://raw.githubusercontent.com/eltzubi/Rutas-Mallabia/main/
 let zonaCruces=null,zonaPide=null,crucesPeticion=0,zonaRefrescada=false;
 // Las rotondas de cruces-zona.json pegadas al track cargado: [lat,lon,radio].
 let rotondasOsm=[];
+// Correcciones por ruta (data/avisos-manuales.json): la pagina las carga al abrir. Ver aplicaAvisosManuales.
+let avisosManuales=null;
 // Se guarda TAL COMO VIENE -en diferencias-, no descifrado: en pares de
 // grados sueltos ocupa 338 KB del movil y asi 127, y ahi dentro estan tambien
 // tus rutas guardadas, que se quedan sin sitio («No hay espacio para guardar
@@ -6394,12 +6396,44 @@ function computeJunctions(){
  const limpia=l=>juntaAvisosDelMismoSitio(juntaAvisosPegados(l.filter(j=>!j.entradaLateral)));
  junctions=limpia(ida);routeCumulative=cum;
  junctionsReves=vuelta?limpia(vuelta):null;
+ if(typeof aplicaAvisosManuales==="function")aplicaAvisosManuales(cum);   // el typeof: las pruebas de integracion recortan esta funcion sin la otra
  // Con la ruta general y esperando al fino no se avisa de nada (ver rutaFinaPendiente en 03-rutas.js).
  if(typeof esperandoRutaFina==='function'&&esperandoRutaFina()){junctions=[];junctionsReves=null}
  junctionWarned.clear();junctionZoomOnce.clear();
  if(typeof updateDirectionArrows==='function')updateDirectionArrows();
  if(typeof pintaGirosRuta==='function')pintaGirosRuta();
  enviaGirosNativos();
+}
+// CORRECCIONES POR RUTA (3 dic 2026). El autor: «no puedo estar en todas las rutas» y «arreglamos y rompemos
+// por otro lado». Un aviso que falta o sobra en UN sitio de UNA ruta, y que ninguna regla global puede
+// resolver sin tocar otros cuarenta (un camino que no esta en OSM, una curva suave con cruce en el campo), se
+// corrige aqui, como el editor de rutas de Garmin: se AÑADE o se QUITA, por kilometro, solo en esa ruta y se
+// aplica DESPUES de las reglas y de la limpieza. Las reglas globales siguen para arreglar clases enteras.
+function aplicaAvisosManuales(cum){
+ if(typeof avisosManuales==='undefined'||!avisosManuales||!avisosManuales.rutas)return;
+ const href=typeof chosen==='number'&&typeof tracks!=='undefined'&&tracks[chosen]?tracks[chosen].href:null;
+ const m=href?avisosManuales.rutas[href.replace(/\.html$/,'')]:null;
+ if(!m)return;
+ const pts=routePoints,n=pts.length;
+ // el vertice mas cercano al kilometro (el servicio de Android cuenta el aviso desde el indice del punto)
+ const iDe=km=>{let k=1;while(k<n-1&&cum[k]<km*1000)k++;return k>1&&km*1000-cum[k-1]<cum[k]-km*1000?k-1:k};
+ const quita=(lista,q)=>lista.filter(j=>!(Math.abs(j.along-q.km*1000)<=(q.margen||40)));
+ for(const q of m.quitar||[]){
+  if(!Number.isFinite(q.km))continue;
+  junctions=quita(junctions,q);
+  if(Array.isArray(junctionsReves))junctionsReves=quita(junctionsReves,q);
+ }
+ for(const a of m.anadir||[]){
+  if(!Number.isFinite(a.km)||(a.lado!=='derecha'&&a.lado!=='izquierda'))continue;
+  if(a.km*1000<=0||a.km*1000>=cum[n-1])continue;
+  const k=iDe(a.km),grados=Number.isFinite(a.grados)?a.grados:30;
+  const aviso=lado=>({i:k,point:pts[k],along:cum[k],direction:lado,hacia:lado,angle:Math.round(grados),cruce:true,mantente:false,retorno:false,manual:true});
+  junctions=junctions.filter(j=>Math.abs(j.along-cum[k])>25).concat([aviso(a.lado)]).sort((p,q)=>p.along-q.along);
+  if(Array.isArray(junctionsReves)){
+   const inv=a.lado==='derecha'?'izquierda':'derecha';
+   junctionsReves=junctionsReves.filter(j=>Math.abs(j.along-cum[k])>25).concat([Object.assign(aviso(inv),{reves:true})]).sort((p,q)=>q.along-p.along);
+  }
+ }
 }
 // CUATRO AVISOS EN NOVENTA METROS NO SON CUATRO AVISOS. En un enlace de
 // carretera -el de Osma bajando a Miravalles- cada nodo de OSM soltaba el
@@ -7185,6 +7219,7 @@ function resuelveRotondas(pts){
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
 if(typeof module==='object'&&module&&module.exports){module.exports={juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,nudosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
+ Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});
  Object.defineProperty(module.exports,'velocidadSuave',{get:()=>velocidadSuave,set:v=>{velocidadSuave=v}});
 }
 'use strict';
@@ -9302,6 +9337,13 @@ fetch('data/rutas.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
  updateElevation();
  showRoutesIfOpen();
 }).catch(e=>console.warn('No se han podido cargar los nombres de las rutas',e));
+// Correcciones por ruta de los avisos (ver aplicaAvisosManuales en 08-cruces.js). Si llegan con una ruta ya elegida,
+// se recalculan los avisos; si no llegan, todo sigue como siempre.
+fetch('data/avisos-manuales.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{
+ if(!d||!d.rutas)return;
+ avisosManuales=d;
+ if(chosen>=0&&routePoints.length>2&&!esperandoRutaFina())computeJunctions();
+}).catch(()=>{});
 fetchRouteJson('data/trailhead.json',{cache:'no-cache'}).then(data=>{
  tracks=data.tracks.filter(t=>t.points?.length>1);
  const slug=new URLSearchParams(location.search).get('ruta');

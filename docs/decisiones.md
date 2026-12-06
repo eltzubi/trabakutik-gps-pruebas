@@ -2710,3 +2710,15 @@ vuelve a avisar con la general, como antes. **Coste**: hasta que llega el fino n
 **Candados** (CLAUDE.md, «Por qué se rompía lo que se arreglaba»): `scripts/bateria.sh` (una orden, código
 de salida), `marcas-campo.cjs --candado` (16 marcas resueltas que no pueden volver atrás; probado: con el
 código del 30 de noviembre salta con 3 rotas) y cruces revisados con `"pendiente"`.
+
+## 3 de diciembre de 2026 · correcciones por ruta de los avisos (`data/avisos-manuales.json`)
+
+**El autor** aclaró su marca de «Zengotitagane, Axmakur y Andikoa»: «1.77 no hay nada que avisar» y «1.95 hay
+giro a la derecha o cruce». Medido en el 1,95: la ruta solo gira ~19° (282° → 301°), sin nodo de OSM; ninguna
+regla de forma lo recoge sin ruido (probadas en las 77 rutas: giro de 40/45/50° a 40 m tras 150 m rectos = 328/231/152
+avisos nuevos, uno cada 5,3/7,6/11,5 km; curva larga de 90/100/120° en 300 m = 362/298/168). Como Garmin
+(los avisos son datos de cada curso, que se pueden añadir, quitar y mover), se añadió un fichero de correcciones por
+ruta y kilómetro, aplicado tras las reglas y solo a esa ruta (sin tocar ninguna regla global, así que no puede estropear
+otro sitio). La marca del 1,77 pasó al 1,95 y la del 2,24 de «sobraba izquierda» a «faltó derecha» (lo dijo el autor).
+Prueba: `tests/navigation.test.cjs` (falla sin el cambio). Marcas resueltas: 16 → 18. La foto cambia en 2 avisos
+(ida y vuelta del 1,95).

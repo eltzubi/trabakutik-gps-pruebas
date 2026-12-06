@@ -90,12 +90,8 @@
     "texto": "nada",
     "fecha": "2026-12-03"
    },
-   "debia": {
-    "accion": "gira",
-    "lado": "derecha"
-   },
-   "fuente": "marca ✋ del autor, 3 dic 2026 (Zengotitagane, Axmakur y Andikoa), y lo dijo él: «gira a la derecha»",
-   "pendiente": true
+   "debia": "callar",
+   "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (su marca de ese dia era del 1,95)"
   },
   {
    "ruta": "axmakurandikoa",
@@ -111,6 +107,21 @@
     "lado": "derecha"
    },
    "fuente": "marca ✋ del autor, 3 dic 2026, y lo dijo él: en la herradura a la derecha avisó «izquierda»; debía decir derecha"
+  },
+  {
+   "ruta": "axmakurandikoa",
+   "sentido": "ida",
+   "km": 1.95,
+   "llega": 282,
+   "sale": 301,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-03"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 3 dic 2026: «1.95 hay giro a la derecha o cruce»; se resuelve con data/avisos-manuales.json (la ruta solo gira ~19° y no hay nodo de OSM)"
   }
  ]
 }

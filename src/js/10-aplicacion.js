@@ -552,6 +552,13 @@ fetch('data/rutas.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
  updateElevation();
  showRoutesIfOpen();
 }).catch(e=>console.warn('No se han podido cargar los nombres de las rutas',e));
+// Correcciones por ruta de los avisos (ver aplicaAvisosManuales en 08-cruces.js). Si llegan con una ruta ya elegida,
+// se recalculan los avisos; si no llegan, todo sigue como siempre.
+fetch('data/avisos-manuales.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{
+ if(!d||!d.rutas)return;
+ avisosManuales=d;
+ if(chosen>=0&&routePoints.length>2&&!esperandoRutaFina())computeJunctions();
+}).catch(()=>{});
 fetchRouteJson('data/trailhead.json',{cache:'no-cache'}).then(data=>{
  tracks=data.tracks.filter(t=>t.points?.length>1);
  const slug=new URLSearchParams(location.search).get('ruta');

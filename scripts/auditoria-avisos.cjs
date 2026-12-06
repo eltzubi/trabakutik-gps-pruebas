@@ -207,6 +207,66 @@ for(const slug of rutas()){
  }
 }
 
+// --- PRUEBA DE UNA REGLA: GIRO SOSTENIDO TRAS UN RECTO LARGO (--regla-recta) ---------------------
+// Un giro de al menos GIRO grados medidos a 40 m, despues de RECTA m rectos (rumbo que varia menos de
+// TOL grados), SIN ningun aviso a 60 m. Cuenta cuantos avisos NUEVOS metiera en las 77 rutas (ida).
+if(process.argv.includes('--regla-recta')){
+ const argv=k=>{const i=process.argv.indexOf(k);return i>0?+process.argv[i+1]:null};
+ const GIRO=argv('--giro')||40,RECTA=argv('--recta')||150,TOL=argv('--tol')||12,W=40;
+ let n=0,km=0;const por=[];
+ for(const slug of rutas()){
+  let r;try{r=avisosDe(slug)}catch(e){continue}
+  if(!r.pts||r.pts.length<5)continue;
+  const Lr=r.cum[r.cum.length-1];km+=Lr/1000;
+  const av=r.ida.filter(a=>a.d!=='callar').map(a=>a.m);
+  let ult=-1e9,c=0;
+  for(let m=RECTA+20;m<Lr-W-5;m+=5){
+   const rumbos=[];for(let q=RECTA;q>=20;q-=15)rumbos.push(bearingBetween(enM(r,m-q),enM(r,m-q+15)));
+   const spread=Math.max(...rumbos.map(x=>Math.abs(dif(x,rumbos[0]))));
+   if(spread>TOL)continue;
+   let mejor=0,mm=m;for(let dm=0;dm<=30;dm+=5){const g=giroEn(r,m+dm,W);if(Math.abs(g)>Math.abs(mejor)){mejor=g;mm=m+dm}}
+   if(Math.abs(mejor)<GIRO||mm-ult<150)continue;
+   ult=mm+W;
+   if(av.some(x=>Math.abs(x-mm)<=60))continue;
+   c++;n++;if(slug==='axmakurandikoa'||LISTA)por.push(`${slug} km ${(mm/1000).toFixed(2).replace('.',',')}: giro ${Math.round(Math.abs(mejor))}° ${mejor>0?'derecha':'izquierda'}`);
+  }
+ }
+ console.log(`Regla: giro >= ${GIRO}° a ${W} m tras ${RECTA} m rectos (tol ${TOL}°), sin aviso a 60 m -> ${n} avisos nuevos en ${km.toFixed(0)} km (uno cada ${(km/Math.max(n,1)).toFixed(1)} km)`);
+ for(const l of por.slice(0,LISTA?1e9:12))console.log('  '+l);
+ process.exit(0);
+}
+// --- PRUEBA DE UNA REGLA: CURVA LARGA (--regla-larga) -----------------------------------------------
+// Un recto de RECTA m seguido de una curva que, en LARGO m, cambia el rumbo GIRO grados o mas hacia el
+// mismo lado, sin aviso a 80 m del principio de la curva. Cuenta los avisos nuevos en las 77 rutas (ida).
+if(process.argv.includes('--regla-larga')){
+ const argv=k=>{const i=process.argv.indexOf(k);return i>0?+process.argv[i+1]:null};
+ const GIRO=argv('--giro')||100,RECTA=argv('--recta')||150,TOL=argv('--tol')||12,LARGO=argv('--largo')||300;
+ let n=0,km=0;const por=[];
+ for(const slug of rutas()){
+  let r;try{r=avisosDe(slug)}catch(e){continue}
+  if(!r.pts||r.pts.length<5)continue;
+  const Lr=r.cum[r.cum.length-1];km+=Lr/1000;
+  const av=r.ida.filter(a=>a.d!=='callar').map(a=>a.m);
+  let ult=-1e9;
+  for(let m=RECTA+10;m<Lr-LARGO-10;m+=5){
+   const rumbos=[];for(let q=RECTA;q>=10;q-=15)rumbos.push(bearingBetween(enM(r,m-q),enM(r,m-q+15)));
+   const spread=Math.max(...rumbos.map(x=>Math.abs(dif(x,rumbos[0]))));
+   if(spread>TOL)continue;
+   const entra=bearingBetween(enM(r,m-60),enM(r,m));
+   const sale=bearingBetween(enM(r,m+LARGO-40),enM(r,m+LARGO));
+   const g=dif(sale,entra);
+   // la curva empieza donde el rumbo ya se ha ido 15 grados
+   if(Math.abs(g)<GIRO||m-ult<LARGO)continue;
+   let ini=m;for(let dm=0;dm<=LARGO;dm+=5){if(Math.abs(dif(bearingBetween(enM(r,m+dm),enM(r,m+dm+20)),entra))>=15){ini=m+dm;break}}
+   ult=m+LARGO;
+   if(av.some(x=>Math.abs(x-ini)<=80))continue;
+   n++;if(slug==='axmakurandikoa'||LISTA)por.push(`${slug} km ${(ini/1000).toFixed(2).replace('.',',')}: curva larga ${Math.round(Math.abs(g))}° ${g>0?'derecha':'izquierda'} en ${LARGO} m`);
+  }
+ }
+ console.log(`Regla: curva larga >= ${GIRO}° en ${LARGO} m tras ${RECTA} m rectos (tol ${TOL}°), sin aviso a 80 m -> ${n} avisos nuevos en ${km.toFixed(0)} km (uno cada ${(km/Math.max(n,1)).toFixed(1)} km)`);
+ for(const l of por.slice(0,LISTA?1e9:12))console.log('  '+l);
+ process.exit(0);
+}
 // --- LA AUDITORIA DE CRUCES Y ROTONDAS, SIN MARCAS DEL AUTOR (--cruces) --------------------------
 // Para cada nodo de OpenStreetMap con tres ramas o mas por el que pasa una ruta, mira si la ruta CAMBIA
 // DE CAMINO (la rama por la que sale es de otra via que la de llegada) con un giro de 45 grados o mas,

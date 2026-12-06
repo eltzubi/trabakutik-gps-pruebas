@@ -1,0 +1,16 @@
+{
+ "nota": "CORRECCIONES POR RUTA de los avisos de giro (3 dic 2026). Las reglas globales calculan los avisos; esto añade o quita avisos en UN sitio de UNA ruta, sin tocar ninguna regla y sin poder estropear otro sitio. «km» es el kilometro de la ruta tal como la mide la aplicacion (el de las marcas ✋). «anadir»: {km, lado: derecha|izquierda, grados}. «quitar»: {km, margen en metros (por defecto 40)}. Al reves, el lado de lo añadido se invierte solo. Cada correccion lleva su fuente fechada.",
+ "rutas": {
+  "axmakurandikoa": {
+   "anadir": [
+    {
+     "km": 1.95,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "marca del autor, 3 dic 2026: «1,95 hay giro a la derecha o cruce»; la ruta solo gira ~19° ahi y no hay nodo de OSM, ninguna regla lo avisa"
+    }
+   ],
+   "quitar": []
+  }
+ }
+}

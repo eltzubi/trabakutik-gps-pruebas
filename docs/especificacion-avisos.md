@@ -56,6 +56,14 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
 - Al cambiar de ruta **no hay avisos de giro hasta que llega el trazado fino** (3 dic 2026); si no llega,
   se avisa con el general como antes.
 
+## 5b. Correcciones por ruta (`data/avisos-manuales.json`, desde el 3 de diciembre de 2026)
+Un aviso que falta o sobra en **un sitio de una ruta** y que ninguna regla global resuelve sin tocar otros (un
+camino que no está en OSM, una curva suave con cruce en el campo) se corrige a mano, por kilómetro: `anadir`
+(`km`, `lado`, `grados`) y `quitar` (`km`, `margen`, 40 m por defecto). Se aplica **después** de las reglas y de la
+limpieza (`aplicaAvisosManuales`, `08-cruces.js`), solo a esa ruta; al revés, el lado de lo añadido se invierte.
+Cada corrección lleva su fuente fechada. Android recibe la lista ya corregida: no hace falta APK. Primera:
+`axmakurandikoa` km 1,95, «gira a la derecha» (marca del autor; el 1,77 no tiene nada que avisar).
+
 ## 6. Lo que se comprueba solo (sin marcas del autor)
 `node scripts/auditoria-avisos.cjs --cruces` recorre las 77 rutas y cuenta, sobre los nodos de OSM que las
 ramas explican, cuántos pasos cambian de vía con giro ≥ 45° **sin aviso a 70 m**, y qué rotondas se cruzan sin
@@ -68,8 +76,9 @@ ya en la batería). *(Una primera versión daba 28 cruces y 13 rotondas sin avis
 criterio de rotonda más laxo que el del código había falsos positivos.)*
 
 ## 7. Lo que NO está cubierto (y por qué)
-- **Dejar una carretera por un camino que no está en OSM** (km 1,77 de «Zengotitagane, Axmakur y
-  Andikoa»): sin nodo, solo avisa el giro de 130° en 12 m. Pendiente de una regla propia, con medida de
-  cuántos avisos nuevos mete en las 77 rutas.
+- **Caminos que no están en OSM y curvas suaves con cruce en el campo**: sin nodo, solo avisa el giro de 130° en
+  12 m. No hay regla global que lo recoja sin ruido (medido: «giro de 40-50° tras 150 m rectos» mete un aviso
+  cada 5-11 km; «curva larga de 100° en 300 m», uno cada 6 km, en las 77 rutas). Se resuelve **por ruta**, con
+  las correcciones de la sección 5b.
 - Los **11 huecos** de la sección 6, uno a uno.
 - El servicio nativo de Android y la lógica de la página se han leído solo en los puntos de arriba.

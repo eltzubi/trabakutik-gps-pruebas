@@ -77,6 +77,7 @@ let c=null,zona=null,indice=null;const teselas=new Map(),huellas={};
 function prepara(){
  if(c)return;
  c=cruces();
+ try{c.avisosManuales=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/avisos-manuales.json'),'utf8'))}catch(e){}   // correcciones por ruta, como la pagina
  const z=leeJson(path.join(DATOS,'data/cruces-zona.json'));
  zona=c.descifraZona(z.j);huellas['cruces-zona.json']=z.h;
  const f=path.join(DATOS,'data/cruces/indice.json');

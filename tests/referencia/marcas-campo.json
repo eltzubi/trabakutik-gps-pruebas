@@ -465,24 +465,24 @@
   {
    "ruta": "Zengotitagane, Axmakur y Andikoa",
    "trazado": null,
-   "km": 1.77,
+   "km": 1.95,
    "que": "falto",
    "cerca": null,
    "veces": 2,
    "lugar": null,
    "fecha": "2026-12-03 15:27",
-   "nota": "Marca del autor, pulsada dos veces: faltó un aviso, sin ninguno a menos de 120 m. El trozo pegado empieza en el metro 1544. Las coordenadas del autor no se suben."
+   "nota": "Marca del autor, pulsada dos veces: faltó un aviso, sin ninguno a menos de 120 m. El trozo pegado empieza en el metro 1544. Las coordenadas del autor no se suben. ACLARADO por el autor el 3 dic 2026: en el 1,77 no hay nada que avisar; el giro a la derecha (o cruce) esta en el 1,95. Se corrige el kilometro de la marca (la pulso en el sitio y la app dio 1,77)."
   },
   {
    "ruta": "Zengotitagane, Axmakur y Andikoa",
    "trazado": null,
    "km": 2.24,
-   "que": "sobraba",
-   "aviso": "Gira a la izquierda",
+   "que": "falto",
    "veces": 1,
    "lugar": null,
    "fecha": "2026-12-03 15:32",
-   "nota": "Marca del autor: «Gira a la izquierda» sobraba. El trozo pegado empieza en el metro 1992."
+   "nota": "Marca del autor: «Gira a la izquierda» sobraba. El trozo pegado empieza en el metro 1992. El autor aclaro el mismo dia: «en plena curva a la derecha, cerrada, me ha dicho izquierda; si que deberia decir giro a la derecha». Por eso la marca pasa de «sobraba izquierda» a «falto derecha»: lo que cuenta es que haya un aviso a la derecha y no uno a la izquierda.",
+   "cerca": null
   }
  ]
 }
