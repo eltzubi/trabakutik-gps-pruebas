@@ -72,3 +72,33 @@ tenemos. De lo público, lo único nuevo para nosotros:
 1. **Círculo de precisión del GPS** cuando es mala (más de ~10 m): ayuda a entender por qué un aviso llega tarde o mal.
    Hay que mirar si la página ya lo muestra antes de añadirlo.
 2. **Distancia a la ruta al estar fuera**, incluso sin cobertura (nosotros ya decimos «a 140 metros hacia el suroeste»).
+
+---
+
+# Recon de la navegación de Garmin (6 dic 2026)
+
+Mismas reglas: solo fuentes públicas, nada de su código, textos ni imágenes.
+
+## Qué se sabe
+| Función | Qué se sabe | Fuente |
+|---|---|---|
+| **Los avisos son «puntos de curso» ya puestos en la ruta** | Los avisos de giro no se calculan al andar: van como puntos con su distancia dentro del curso. Se crean al subirlo a Garmin Connect o con un creador de rutas, y si salen tarde «hay que moverlos en el creador de rutas» | [Foro Garmin](https://forums.garmin.com/sports-fitness/cycling/f/edge-830/168250/navigation-prompts-are-late) |
+| En los Edge con mapa | El aparato compara el track con su mapa y calcula el curso con los datos del mapa | mismo hilo |
+| Ajustes | Avisos de giro (activar/desactivar), aviso de fuera de curso, aviso de distancia/tiempo final. **No hay ajuste de sensibilidad** de fuera de curso en las fuentes | [Alertas de navegación](https://www8.garmin.com/manuals/webhelp/instinct/EN-US/GUID-D63C6C77-7AC0-4C5F-AA53-44A8C6B1EB9D.html), [Opciones de curso](https://www8.garmin.com/manuals/webhelp/edge530/EN-US/GUID-5FB6AF7B-6157-4AFC-B82B-C3AEED568646.html) |
+
+## De qué se queja la gente de Garmin (foros, anécdotas)
+- Avisos **siempre unos 20 m tarde** en GPX importados; avisos de waypoint **50 a 400 m tarde** ([Foro](https://forums.garmin.com/sports-fitness/running-multisport/f/forerunner-255-series/389574/turn-by-turn-navigation-always-late), [Foro](https://forums.garmin.com/outdoor-recreation/outdoor-recreation/f/fenix-7-series/332479/waypoint-alerts-shows-too-late/1624113)).
+- **Faltan giros** cuando la ruta no trae los puntos de curso; en 2025 varios modelos dejaron de dar avisos por un fallo de eso ([the5krunner](https://the5krunner.com/2025/11/23/garmin-turn-by-turn-failure-fenix-epix-fix/)).
+- La salida habitual es **corregirlos a mano** en el creador de rutas o regenerar el fichero con otra herramienta.
+
+## Lo que sí se puede aprender: los avisos como DATO de cada ruta, corregible a mano
+Garmin no resuelve el problema con una regla universal: los avisos son **datos de cada curso** y quien lo crea los puede
+**añadir, quitar o mover**. Nosotros calculamos los avisos con reglas globales, y por eso un arreglo para un sitio
+(una regla) cambia otros 40 (lo que llevamos un mes sufriendo). Ya hay un precedente de esto en el código, **a mano y
+metido en `computeJunctions`** (la corrección de Asuntza, `asuntzabira.html` con 809 puntos).
+
+**Propuesta, sin hacer todavía:** un fichero por ruta en Rutas-Mallabia (`data/avisos-manuales.json`) con tres cosas:
+`quitar` (un aviso que sobra, por kilómetro y sentido), `añadir` (un aviso que falta: punto, lado y tipo) y `mover`.
+Se aplica DESPUÉS de las reglas y solo a esa ruta y ese sitio. Tus marcas ✋ «sobra / falta aquí» se convierten en
+correcciones permanentes de ese punto, **sin tocar ninguna regla global y sin poder estropear otro sitio**; las reglas
+globales quedan para arreglar clases enteras de casos, con la especificación y los candados.
