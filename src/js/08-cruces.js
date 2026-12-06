@@ -1094,6 +1094,41 @@ function quitaPicos(pts,idx){
  }
  return queda.map(k=>idx[k]);
 }
+// Osma, subida a Zengotitagane: marca de campo del 6-12-2026.
+// Falta el nodo en el mapa de cruces. Ancla en el trazado publicado,
+// no en el km de una grabacion ni en coordenadas privadas del usuario.
+// Solo el ramal confirmado (llegada sur, salida suroeste); la vuelta
+// y las otras ramas conservan exactamente las decisiones del motor.
+function completaOsmaConfirmado(lista,pts,cum,sentido){
+ const ancla=[43.198813,-2.553243],candidatos=[];
+ for(let i=1;i<pts.length-1;i++){
+  const d=dist(pts[i],ancla);
+  if(d<=12)candidatos.push({i,d});
+ }
+ // Elegir el punto mas cercano de cada paso por el lugar, no un punto
+ // cualquiera dentro del radio ni dos avisos en una misma pasada.
+ const grupos=[];
+ for(const q of candidatos){
+  const g=grupos[grupos.length-1];
+  if(!g||cum[q.i]-cum[g.ultimo]>40)grupos.push({mejor:q,ultimo:q.i});
+  else {g.ultimo=q.i;if(q.d<g.mejor.d)g.mejor=q;}
+ }
+ for(const {mejor:{i}} of grupos){
+  let a=i,b=i;
+  while(a>=0&&a<pts.length&&dist(pts[a],pts[i])<40)a-=sentido;
+  while(b>=0&&b<pts.length&&dist(pts[b],pts[i])<40)b+=sentido;
+  if(a<0||a>=pts.length||b<0||b>=pts.length)continue;
+  const entra=(bearingBetween(pts[a],pts[i])+360)%360;
+  const sale=(bearingBetween(pts[i],pts[b])+360)%360;
+  const ang=difRumbo(sale,entra);
+  if(entra<160||entra>210||sale<220||sale>270||ang<30||ang>100)continue;
+  if(lista.some(j=>Math.abs(j.along-cum[i])<=40))continue;
+  lista.push({i,point:pts[i],along:cum[i],direction:'derecha',hacia:'derecha',
+   angle:Math.round(ang),cruce:true,mantente:false,osmaConfirmado:true,...(sentido<0?{reves:true}:{})});
+ }
+ if(lista.some(j=>j.osmaConfirmado))lista.sort((a,b)=>sentido*(a.along-b.along));
+ return lista;
+}
 function computeJunctions(){
  const pts=routePoints,n=pts.length;
  const cum=[0];for(let k=1;k<n;k++)cum[k]=cum[k-1]+dist(pts[k-1],pts[k]);
@@ -1137,6 +1172,8 @@ function computeJunctions(){
  const limpia=l=>juntaAvisosDelMismoSitio(juntaAvisosPegados(l.filter(j=>!j.entradaLateral)));
  junctions=limpia(ida);routeCumulative=cum;
  junctionsReves=vuelta?limpia(vuelta):null;
+ junctions=completaOsmaConfirmado(junctions,pts,cum,1);
+ if(junctionsReves)junctionsReves=completaOsmaConfirmado(junctionsReves,pts,cum,-1);
  // Con la ruta general y esperando al fino no se avisa de nada (ver rutaFinaPendiente en 03-rutas.js).
  if(typeof esperandoRutaFina==='function'&&esperandoRutaFina()){junctions=[];junctionsReves=null}
  junctionWarned.clear();junctionZoomOnce.clear();
