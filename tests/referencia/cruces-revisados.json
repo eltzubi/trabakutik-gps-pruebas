@@ -122,6 +122,171 @@
     "lado": "derecha"
    },
    "fuente": "el autor, 3 dic 2026: «1.95 hay giro a la derecha o cruce»; se resuelve con data/avisos-manuales.json (la ruta solo gira ~19° y no hay nodo de OSM)"
+  },
+  {
+   "ruta": "zengotitamaguna",
+   "sentido": "ida",
+   "km": 1.944,
+   "llega": 284,
+   "sale": 305,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-03"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "zengotitagarai",
+   "sentido": "ida",
+   "km": 2.091,
+   "llega": 280,
+   "sale": 298,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-03"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "gereaiturzuriebike",
+   "sentido": "ida",
+   "km": 2.094,
+   "llega": 269,
+   "sale": 304,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-03"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "zengotitagane",
+   "sentido": "ida",
+   "km": 2.153,
+   "llega": 287,
+   "sale": 310,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-03"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "sancristobal",
+   "sentido": "ida",
+   "km": 2.144,
+   "llega": 287,
+   "sale": 308,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-03"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "maguna",
+   "sentido": "ida",
+   "km": 2.113,
+   "llega": 290,
+   "sale": 310,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-03"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "zengotitaosmagain",
+   "sentido": "ida",
+   "km": 2.121,
+   "llega": 279,
+   "sale": 294,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-03"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "garaimaguna",
+   "sentido": "ida",
+   "km": 31.422,
+   "llega": 121,
+   "sale": 100,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-03"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "zenarruza",
+   "sentido": "ida",
+   "km": 29.44,
+   "llega": 119,
+   "sale": 101,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-03"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "exigente",
+   "sentido": "ida",
+   "km": 37.347,
+   "llega": 113,
+   "sale": 96,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-03"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "axmakuriturrizuri",
+   "sentido": "ida",
+   "km": 12.836,
+   "llega": 118,
+   "sale": 100,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-03"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
   }
  ]
 }

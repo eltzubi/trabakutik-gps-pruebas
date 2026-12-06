@@ -6428,10 +6428,11 @@ function aplicaAvisosManuales(cum){
   if(a.km*1000<=0||a.km*1000>=cum[n-1])continue;
   const k=iDe(a.km),grados=Number.isFinite(a.grados)?a.grados:30;
   const aviso=lado=>({i:k,point:pts[k],along:cum[k],direction:lado,hacia:lado,angle:Math.round(grados),cruce:true,mantente:false,retorno:false,manual:true});
-  junctions=junctions.filter(j=>Math.abs(j.along-cum[k])>25).concat([aviso(a.lado)]).sort((p,q)=>p.along-q.along);
+  // si ya hay un aviso a 25 m (un cruce de verdad, con sus ramas) manda ese: la correccion no lo reemplaza
+  if(!junctions.some(j=>Math.abs(j.along-cum[k])<=25))junctions=junctions.concat([aviso(a.lado)]).sort((p,q)=>p.along-q.along);
   if(Array.isArray(junctionsReves)){
    const inv=a.lado==='derecha'?'izquierda':'derecha';
-   junctionsReves=junctionsReves.filter(j=>Math.abs(j.along-cum[k])>25).concat([Object.assign(aviso(inv),{reves:true})]).sort((p,q)=>q.along-p.along);
+   if(!junctionsReves.some(j=>Math.abs(j.along-cum[k])<=25))junctionsReves=junctionsReves.concat([Object.assign(aviso(inv),{reves:true})]).sort((p,q)=>q.along-p.along);
   }
  }
 }

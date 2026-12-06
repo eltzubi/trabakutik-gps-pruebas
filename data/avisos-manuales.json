@@ -1,5 +1,5 @@
 {
- "nota": "CORRECCIONES POR RUTA de los avisos de giro (3 dic 2026). Las reglas globales calculan los avisos; esto añade o quita avisos en UN sitio de UNA ruta, sin tocar ninguna regla y sin poder estropear otro sitio. «km» es el kilometro de la ruta tal como la mide la aplicacion (el de las marcas ✋). «anadir»: {km, lado: derecha|izquierda, grados}. «quitar»: {km, margen en metros (por defecto 40)}. Al reves, el lado de lo añadido se invierte solo. Cada correccion lleva su fuente fechada.",
+ "nota": "CORRECCIONES POR RUTA de los avisos de giro (3 dic 2026). Las reglas globales calculan los avisos; esto añade o quita avisos en UN sitio de UNA ruta, sin tocar ninguna regla y sin poder estropear otro sitio. «km» es el kilometro de la ruta tal como la mide la aplicacion (el de las marcas ✋). «anadir»: {km, lado: derecha|izquierda, grados}. «quitar»: {km, margen en metros (por defecto 40)}. Al reves, el lado de lo añadido se invierte solo. Cada correccion lleva su fuente fechada. «lado» es el de la ruta TAL COMO ESTA GRABADA (ida); las que estan grabadas bajando por esa pista llevan «izquierda» y al reves (subiendo) la aplicacion dice derecha.",
  "rutas": {
   "axmakurandikoa": {
    "anadir": [
@@ -7,7 +7,128 @@
      "km": 1.95,
      "lado": "derecha",
      "grados": 30,
-     "fuente": "marca del autor, 3 dic 2026: «1,95 hay giro a la derecha o cruce»; la ruta solo gira ~19° ahi y no hay nodo de OSM, ninguna regla lo avisa"
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "zengotitamaguna": {
+   "anadir": [
+    {
+     "km": 1.944,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "zengotitagarai": {
+   "anadir": [
+    {
+     "km": 2.091,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "gereaiturzuriebike": {
+   "anadir": [
+    {
+     "km": 2.094,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "zengotitagane": {
+   "anadir": [
+    {
+     "km": 2.153,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "sancristobal": {
+   "anadir": [
+    {
+     "km": 2.144,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "maguna": {
+   "anadir": [
+    {
+     "km": 2.113,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "zengotitaosmagain": {
+   "anadir": [
+    {
+     "km": 2.121,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "garaimaguna": {
+   "anadir": [
+    {
+     "km": 31.422,
+     "lado": "izquierda",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "zenarruza": {
+   "anadir": [
+    {
+     "km": 29.44,
+     "lado": "izquierda",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "exigente": {
+   "anadir": [
+    {
+     "km": 37.347,
+     "lado": "izquierda",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "axmakuriturrizuri": {
+   "anadir": [
+    {
+     "km": 12.836,
+     "lado": "izquierda",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
     }
    ],
    "quitar": []

@@ -2722,3 +2722,11 @@ ruta y kilómetro, aplicado tras las reglas y solo a esa ruta (sin tocar ninguna
 otro sitio). La marca del 1,77 pasó al 1,95 y la del 2,24 de «sobraba izquierda» a «faltó derecha» (lo dijo el autor).
 Prueba: `tests/navigation.test.cjs` (falla sin el cambio). Marcas resueltas: 16 → 18. La foto cambia en 2 avisos
 (ida y vuelta del 1,95).
+
+**Ampliado el mismo día (3 dic 2026)**: el autor dijo que ese cruce «tiene que avisar en todas las rutas que suben por esa
+pista». Un cruce es un SITIO, no una ruta: se buscó por geometría (sin guardar coordenadas, solo ruta y kilómetro) qué
+rutas pasan por el mismo punto a menos de 14 m, y salieron **12** (8 grabadas subiendo por esa pista: giro a la derecha;
+4 grabadas bajando: izquierda, y subiendo, que es el sentido de la vuelta, la aplicación dice derecha). Ninguna avisaba.
+Se añadieron las 12 a `data/avisos-manuales.json` y las 12 a `cruces-revisados.json` como candado. Una corrección no
+reemplaza un aviso que ya haya a 25 m. La foto cambia en 22 avisos (11 rutas nuevas × ida y vuelta, todos «callar → gira»).
+También avisa al bajar por la pista (el cruce lo es en los dos sentidos).
