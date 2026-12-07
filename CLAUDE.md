@@ -9,8 +9,12 @@ usted.** El euskera solo para los textos de la web (otro repositorio).
 - **1.0.49** (y las que vengan): la **pública, para todos**. La compila el flujo de GitHub y se descarga de
   `instalar.html`. Es la que hay que mantener y la que cubre la batería.
 - **1.0.49-aprendizaje**: **solo para el autor, para hacer pruebas**. Lleva el aprendizaje local de cruces
-  (`08b-aprendizaje.js`, `ObservacionesCruces.java`), oculto en la pública. **No sale del flujo de GitHub** (no hay
-  nada en `.github/workflows/` ni en `build.gradle.kts` con ese sufijo): se compila aparte. Nunca se publica.
+  (`08b-aprendizaje.js`, `ObservacionesCruces.java`), oculto en la pública. **Se compila en la rama
+  `motor-aprendizaje-seguro`, no en `main`**: allí está `.github/workflows/aprendizaje-apk.yml` (cada push a esa rama,
+  o «Run workflow»), que ejecuta `gradle :app:assembleDebug -PaprendizajePrueba=true` y deja el artefacto
+  **«TrabakutikGPS-Aprendizaje»** en la pestaña Actions (30 días, no se publica en la web). Es otra app aparte
+  (`com.trabakutik.gps.aprendizaje`, «Trabakutik GPS Pruebas») que lleva `nuevo.html` y `data/*.json` **dentro del
+  APK**. *(Corregido el 7 dic 2026: una nota anterior decía que no salía de ningún flujo; era falso.)*
 
 **Las dos NO deben avisar igual, y no se fusionan** (el autor, 7 dic 2026: «la de aprendizaje es diferente, en
 teorías mejorada; se está mejorando»). La rama `motor-aprendizaje-seguro` (la que compila la `-aprendizaje`, con
