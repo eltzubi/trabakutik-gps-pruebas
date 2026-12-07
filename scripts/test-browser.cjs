@@ -746,7 +746,7 @@ async function setup(context) {
     await opciones.goto(base+'nuevo.html');
     await opciones.click('#crearDesdeRuta');
     await opciones.waitForFunction(()=>window.__creator?.redGps);
-    assert.deepEqual(await opciones.locator('#creadorModo button').allTextContents(),['Punto a punto','Ir de A a B']);
+    assert.deepEqual(await opciones.locator('#creadorModo button').allTextContents(),['Punto a punto','Ir de A a B','＋ Ruta mía']);
     assert.doesNotMatch(await opciones.locator('#creadorDock').textContent(),/Senderismo/);
     assert.equal(await opciones.locator('#creadorDock select').count(),0);
     await opciones.evaluate(()=>{
