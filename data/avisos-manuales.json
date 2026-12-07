@@ -239,6 +239,111 @@
      "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
     }
    ]
+  },
+  "garaimatiena": {
+   "anadir": [
+    {
+     "km": 1.708,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas."
+    }
+   ],
+   "quitar": [
+    {
+     "km": 1.74,
+     "margen": 30,
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; queda el del cruce"
+    }
+   ]
+  },
+  "vueltaoiz": {
+   "anadir": [
+    {
+     "km": 1.78,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "garaigaztelu": {
+   "anadir": [
+    {
+     "km": 1.898,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "galdaraminio": {
+   "anadir": [
+    {
+     "km": 1.908,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "santamanazarandikoa": {
+   "anadir": [
+    {
+     "km": 1.721,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "sancristobalgaraiandikoa": {
+   "anadir": [
+    {
+     "km": 1.709,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "argineta": {
+   "anadir": [
+    {
+     "km": 1.907,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "sancristobaloiz": {
+   "anadir": [
+    {
+     "km": 1.705,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas."
+    }
+   ],
+   "quitar": []
+  },
+  "karabieta": {
+   "anadir": [
+    {
+     "km": 1.875,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas."
+    }
+   ],
+   "quitar": []
   }
  }
 }
