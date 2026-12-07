@@ -10,7 +10,13 @@
      "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 1.76,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
   },
   "zengotitamaguna": {
    "anadir": [
@@ -21,7 +27,13 @@
      "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 1.75,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
   },
   "zengotitagarai": {
    "anadir": [
@@ -32,7 +44,13 @@
      "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 1.9,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
   },
   "gereaiturzuriebike": {
    "anadir": [
@@ -43,7 +61,13 @@
      "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 1.94,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
   },
   "zengotitagane": {
    "anadir": [
@@ -54,7 +78,13 @@
      "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 1.95,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
   },
   "sancristobal": {
    "anadir": [
@@ -65,7 +95,13 @@
      "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 1.95,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
   },
   "maguna": {
    "anadir": [
@@ -76,7 +112,13 @@
      "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 1.91,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
   },
   "zengotitaosmagain": {
    "anadir": [
@@ -98,7 +140,13 @@
      "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 31.6,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
   },
   "zenarruza": {
    "anadir": [
@@ -109,7 +157,13 @@
      "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 29.62,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
   },
   "exigente": {
    "anadir": [
@@ -120,7 +174,13 @@
      "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 37.52,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
   },
   "axmakuriturrizuri": {
    "anadir": [
@@ -131,7 +191,13 @@
      "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 13.01,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
   }
  }
 }
