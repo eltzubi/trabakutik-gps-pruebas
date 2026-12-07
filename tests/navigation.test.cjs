@@ -2088,6 +2088,13 @@ test('Las correcciones por ruta añaden y quitan avisos solo en esa ruta, y al r
  assert.equal(con.junctions[0].direction,'derecha');
  assert.ok(Math.abs(con.junctions[0].along-200)<15,'en su kilometro');
  assert.equal(con.junctionsReves[0].direction,'izquierda','al reves el lado se invierte');
+ assert.equal(con.junctions[0].hito,undefined,'sin frase en la correccion, sin frase en el aviso');
+ // la frase de cada sentido: «Dejamos el asfalto» yendo, «Entramos de pista a asfalto» al reves (el autor, 7 dic 2026)
+ const fr=detector({chosen:0,tracks:[{href:'mia.html'}]});
+ fr.avisosManuales={rutas:{mia:{anadir:[{km:0.2,lado:'derecha',grados:30,hito:'Dejamos el asfalto',hitoReves:'Entramos de pista a asfalto'}]}}};
+ fr.routePoints=ruta;fr.crucesOsm=[];fr.computeJunctions();
+ assert.equal(fr.junctions[0].hito,'Dejamos el asfalto');
+ assert.equal(fr.junctionsReves[0].hito,'Entramos de pista a asfalto','al reves se dice la suya');
  const otra=detector({chosen:0,tracks:[{href:'otra.html'}]});
  otra.avisosManuales={rutas:{mia:{anadir:[{km:0.2,lado:'derecha'}]}}};
  otra.routePoints=ruta;otra.crucesOsm=[];otra.computeJunctions();
