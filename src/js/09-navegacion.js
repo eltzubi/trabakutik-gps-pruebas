@@ -188,7 +188,7 @@ function pintaTramoGiro(turn,lista,alReves,sentido){
   tramoGiroMapa.push(interpola(Math.min(b,max)));
  }
  if(tramoGiroMapa.length<2)return;
- capaTramoGiro=L.polyline(tramoGiroMapa,{color:'#ffd34e',weight:8,interactive:false}).addTo(map);
+ capaTramoGiro=L.polyline(tramoGiroMapa,{pane:'tramoGiro',color:'#ffd34e',weight:11,opacity:.95,lineCap:'round',lineJoin:'round',interactive:false}).addTo(map);
  map.fire?.('tramoGiroCambiado');
 }
 function colocaGiro(){
@@ -810,6 +810,8 @@ function abreGirosRuta(reves){
     // Estas mirando este giro: que el GPS (o la simulacion) no vuelva a centrar el mapa en el movil al segundo (el autor, 7 dic 2026:
     // «cuando pulso un aviso, despues de un segundo vuelve a donde esta el movil»). Se vuelve a seguir con la mira 🎯 o con un ▶.
     followGps=false;manualMapUntil=Date.now()+60000;
+    // y lo que dice esa indicacion, a la vista (el autor: «no veo ni el amarillo ni el siguiente ni nada»)
+    try{if(typeof notice==='function')notice('km '+f.km.toFixed(2).replace('.',',')+' · '+(f.hito?f.hito+'. ':'')+f.texto+(f.grados?' · '+f.grados+'°':''))}catch(e){}
     try{if(typeof map!=='undefined'&&map&&typeof map.setView==='function')map.setView(f.point,17)}catch(e){}
     // el trozo de ruta al que se refiere esa indicacion, en otro color (el amarillo de la navegacion): el autor, 7 dic 2026
     try{if(f.turno)pintaTramoGiro(f.turno,girosAlReves&&Array.isArray(junctionsReves)?junctionsReves:(Array.isArray(junctions)?junctions:[]),girosAlReves,girosAlReves?-1:1)}catch(e){}

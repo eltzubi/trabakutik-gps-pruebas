@@ -1208,7 +1208,7 @@ async function setup(context, aprendizaje = false) {
       // la ruta entera de lejos a tenerlo delante, a zoom 17.
       const zoom = () => p.evaluate(() => ((document.querySelector('.leaflet-tile-pane img') || {}).src || '').split('/').slice(-3)[0]);
       assert.notEqual(await zoom(), '17', 'la ruta entera se ve de lejos');
-      const amarillo = () => [...document.querySelectorAll('.leaflet-pane canvas')].some((c) => {
+      const amarillo = () => [...document.querySelectorAll('.leaflet-tramoGiro-pane canvas')].some((c) => {
         try {
           const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
           for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && Math.abs(d[i + 1] - 211) < 6 && Math.abs(d[i + 2] - 78) < 6 && d[i + 3] > 200) return true;
@@ -1221,6 +1221,8 @@ async function setup(context, aprendizaje = false) {
       await p.waitForFunction(() => ((document.querySelector('.leaflet-tile-pane img') || {}).src || '').split('/').slice(-3)[0] === '17');
       // y el trozo de ruta de ese aviso sale en otro color (el amarillo de la navegacion)
       await p.waitForFunction(amarillo, null, { timeout: 8000 });
+      // y esta ENCIMA de la ruta activa (en la capa por defecto quedaba debajo del cian y no se veia)
+      assert(await p.evaluate(() => Number(getComputedStyle(document.querySelector('.leaflet-tramoGiro-pane')).zIndex) > Number(getComputedStyle(document.querySelector('.leaflet-rutaActiva-pane')).zIndex)), 'el tramo amarillo va por encima de la ruta activa');
       // EL SIMULADOR: cada giro tiene su ▶ y arranca la ruta 280 m ANTES de ese
       // giro, que a 50 km/h son 18 s: entra hasta el primer aviso de todos. A
       // la vuelta se anda la linea hacia atras, asi que el arranque va al otro

@@ -68,6 +68,8 @@ const map=L.map('mapRot',{zoomControl:false,preferCanvas:true,attributionControl
 map.createPane('senderosOficiales').style.zIndex='385';
 map.createPane('rutasDeFondo').style.zIndex='390';
 map.createPane('rutaActiva').style.zIndex='410';
+// El trozo amarillo de un giro va ENCIMA de la ruta activa: en la capa por defecto (400) quedaba debajo del cian y no se veia (7 dic 2026).
+map.createPane('tramoGiro').style.zIndex='420';
 function dimensionaMapa(){
  const m=document.getElementById('map'),w=m.clientWidth,h=m.clientHeight;
  if(!w||!h)return;
