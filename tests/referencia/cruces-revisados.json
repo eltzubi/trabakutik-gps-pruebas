@@ -83,15 +83,17 @@
   {
    "ruta": "axmakurandikoa",
    "sentido": "ida",
-   "km": 1.77,
-   "llega": 205,
-   "sale": 235,
+   "km": 1.721,
+   "llega": 186,
+   "sale": 187,
    "dijo": {
     "texto": "nada",
     "fecha": "2026-12-03"
    },
-   "debia": "callar",
-   "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (su marca de ese dia era del 1,95)"
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»; correccion en data/avisos-manuales.json"
   },
   {
    "ruta": "axmakurandikoa",
@@ -109,26 +111,11 @@
    "fuente": "marca ✋ del autor, 3 dic 2026, y lo dijo él: en la herradura a la derecha avisó «izquierda»; debía decir derecha"
   },
   {
-   "ruta": "axmakurandikoa",
-   "sentido": "ida",
-   "km": 1.95,
-   "llega": 282,
-   "sale": 301,
-   "dijo": {
-    "texto": "nada",
-    "fecha": "2026-12-03"
-   },
-   "debia": {
-    "lado": "derecha"
-   },
-   "fuente": "el autor, 3 dic 2026: «1.95 hay giro a la derecha o cruce»; se resuelve con data/avisos-manuales.json (la ruta solo gira ~19° y no hay nodo de OSM)"
-  },
-  {
    "ruta": "zengotitamaguna",
    "sentido": "ida",
-   "km": 1.944,
-   "llega": 284,
-   "sale": 305,
+   "km": 1.733,
+   "llega": 189,
+   "sale": 204,
    "dijo": {
     "texto": "nada",
     "fecha": "2026-12-03"
@@ -136,14 +123,14 @@
    "debia": {
     "lado": "derecha"
    },
-   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+   "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»; correccion en data/avisos-manuales.json"
   },
   {
    "ruta": "zengotitagarai",
    "sentido": "ida",
-   "km": 2.091,
-   "llega": 280,
-   "sale": 298,
+   "km": 1.883,
+   "llega": 190,
+   "sale": 196,
    "dijo": {
     "texto": "nada",
     "fecha": "2026-12-03"
@@ -151,14 +138,14 @@
    "debia": {
     "lado": "derecha"
    },
-   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+   "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»; correccion en data/avisos-manuales.json"
   },
   {
    "ruta": "gereaiturzuriebike",
    "sentido": "ida",
-   "km": 2.094,
-   "llega": 269,
-   "sale": 304,
+   "km": 1.914,
+   "llega": 187,
+   "sale": 190,
    "dijo": {
     "texto": "nada",
     "fecha": "2026-12-03"
@@ -166,14 +153,14 @@
    "debia": {
     "lado": "derecha"
    },
-   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+   "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»; correccion en data/avisos-manuales.json"
   },
   {
    "ruta": "zengotitagane",
    "sentido": "ida",
-   "km": 2.153,
-   "llega": 287,
-   "sale": 310,
+   "km": 1.91,
+   "llega": 186,
+   "sale": 186,
    "dijo": {
     "texto": "nada",
     "fecha": "2026-12-03"
@@ -181,14 +168,14 @@
    "debia": {
     "lado": "derecha"
    },
-   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+   "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»; correccion en data/avisos-manuales.json"
   },
   {
    "ruta": "sancristobal",
    "sentido": "ida",
-   "km": 2.144,
-   "llega": 287,
-   "sale": 308,
+   "km": 1.921,
+   "llega": 185,
+   "sale": 190,
    "dijo": {
     "texto": "nada",
     "fecha": "2026-12-03"
@@ -196,14 +183,14 @@
    "debia": {
     "lado": "derecha"
    },
-   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+   "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»; correccion en data/avisos-manuales.json"
   },
   {
    "ruta": "maguna",
    "sentido": "ida",
-   "km": 2.113,
-   "llega": 290,
-   "sale": 310,
+   "km": 1.879,
+   "llega": 185,
+   "sale": 179,
    "dijo": {
     "texto": "nada",
     "fecha": "2026-12-03"
@@ -211,14 +198,14 @@
    "debia": {
     "lado": "derecha"
    },
-   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+   "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»; correccion en data/avisos-manuales.json"
   },
   {
    "ruta": "zengotitaosmagain",
    "sentido": "ida",
-   "km": 2.121,
-   "llega": 279,
-   "sale": 294,
+   "km": 1.884,
+   "llega": 184,
+   "sale": 188,
    "dijo": {
     "texto": "nada",
     "fecha": "2026-12-03"
@@ -226,7 +213,7 @@
    "debia": {
     "lado": "derecha"
    },
-   "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+   "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»; correccion en data/avisos-manuales.json"
   },
   {
    "ruta": "garaimaguna",

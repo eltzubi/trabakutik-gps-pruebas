@@ -4,132 +4,173 @@
   "axmakurandikoa": {
    "anadir": [
     {
-     "km": 1.95,
+     "km": 1.721,
      "lado": "derecha",
      "grados": 30,
-     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
     }
    ],
    "quitar": [
     {
+     "km": 1.95,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
+    },
+    {
      "km": 1.76,
      "margen": 30,
-     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
     }
    ]
   },
   "zengotitamaguna": {
    "anadir": [
     {
-     "km": 1.944,
+     "km": 1.733,
      "lado": "derecha",
      "grados": 30,
-     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
     }
    ],
    "quitar": [
     {
+     "km": 1.944,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
+    },
+    {
      "km": 1.75,
      "margen": 30,
-     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
     }
    ]
   },
   "zengotitagarai": {
    "anadir": [
     {
-     "km": 2.091,
+     "km": 1.883,
      "lado": "derecha",
      "grados": 30,
-     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
     }
    ],
    "quitar": [
     {
+     "km": 2.091,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
+    },
+    {
      "km": 1.9,
      "margen": 30,
-     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
     }
    ]
   },
   "gereaiturzuriebike": {
    "anadir": [
     {
-     "km": 2.094,
+     "km": 1.914,
      "lado": "derecha",
      "grados": 30,
-     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
     }
    ],
    "quitar": [
     {
+     "km": 2.094,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
+    },
+    {
      "km": 1.94,
      "margen": 30,
-     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
     }
    ]
   },
   "zengotitagane": {
    "anadir": [
     {
-     "km": 2.153,
+     "km": 1.91,
      "lado": "derecha",
      "grados": 30,
-     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
     }
    ],
    "quitar": [
     {
-     "km": 1.95,
+     "km": 2.153,
      "margen": 30,
-     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla; el 2,15 no me interesa». Se cambia el aviso del cruce de la pista de 2,153 a 1,90, solo en esta ruta. Sin coordenadas."
+    },
+    {
+     "km": 1.94,
+     "margen": 30,
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
     }
    ]
   },
   "sancristobal": {
    "anadir": [
     {
-     "km": 2.144,
+     "km": 1.921,
      "lado": "derecha",
      "grados": 30,
-     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
     }
    ],
    "quitar": [
     {
+     "km": 2.144,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
+    },
+    {
      "km": 1.95,
      "margen": 30,
-     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
     }
    ]
   },
   "maguna": {
    "anadir": [
     {
-     "km": 2.113,
+     "km": 1.879,
      "lado": "derecha",
      "grados": 30,
-     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
     }
    ],
    "quitar": [
     {
+     "km": 2.113,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
+    },
+    {
      "km": 1.91,
      "margen": 30,
-     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
     }
    ]
   },
   "zengotitaosmagain": {
    "anadir": [
     {
-     "km": 2.121,
+     "km": 1.884,
      "lado": "derecha",
      "grados": 30,
-     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 2.121,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
+    }
+   ]
   },
   "garaimaguna": {
    "anadir": [
