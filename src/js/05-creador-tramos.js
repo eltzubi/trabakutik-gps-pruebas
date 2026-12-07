@@ -498,6 +498,7 @@ function uneEnRectaMapa(){
  updateDraw();
  estadoMapaGps('');
  notice('Tramo trazado a mano, en recta · '+Math.round(metros(desde,hasta))+' m · no va por ningún camino del mapa');
+ if(typeof continuaUnionRuta==='function')continuaUnionRuta(hasta);
 }
 async function planificaTramoMapa(desde,hasta){
  tramoSinCamino=null;
