@@ -2730,3 +2730,12 @@ rutas pasan por el mismo punto a menos de 14 m, y salieron **12** (8 grabadas su
 Se añadieron las 12 a `data/avisos-manuales.json` y las 12 a `cruces-revisados.json` como candado. Una corrección no
 reemplaza un aviso que ya haya a 25 m. La foto cambia en 22 avisos (11 rutas nuevas × ida y vuelta, todos «callar → gira»).
 También avisa al bajar por la pista (el cruce lo es en los dos sentidos).
+
+## 7 de diciembre de 2026 · qué productos hay
+
+El autor: «el navegador Mallabitik lo borramos y todo lo que conlleva; solo dejamos Trabakutik, la 1.0.49 y la
+1.0.49-aprendizaje: esta última solo para mí para hacer pruebas, la otra para todos». Quedó escrito arriba en
+`CLAUDE.md` («Qué hay y qué NO hay»). Revisado antes de borrar: MallabiGPS (`trabaku/MallabiGPS`) no lo usa ningún
+build de Trabakutik; el motor de senderismo del lápiz se copió de su 1.0.15 y se queda como código propio. Los
+otros dos repositorios del autor (`trabakutik-monte`, `trabakutik-navegacion`) se dejan por ahora. Pendiente de
+documentar por el autor: cómo se compila la `-aprendizaje`.

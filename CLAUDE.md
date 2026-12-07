@@ -3,6 +3,23 @@
 **Idioma: contesta siempre en castellano, y al autor se le habla de tú, no de
 usted.** El euskera solo para los textos de la web (otro repositorio).
 
+## Qué hay y qué NO hay (decidido por el autor el 7 de diciembre de 2026)
+
+**Solo existe Trabakutik GPS, en dos versiones:**
+- **1.0.49** (y las que vengan): la **pública, para todos**. La compila el flujo de GitHub y se descarga de
+  `instalar.html`. Es la que hay que mantener y la que cubre la batería.
+- **1.0.49-aprendizaje**: **solo para el autor, para hacer pruebas**. Lleva el aprendizaje local de cruces
+  (`08b-aprendizaje.js`, `ObservacionesCruces.java`), oculto en la pública. **No sale del flujo de GitHub** (no hay
+  nada en `.github/workflows/` ni en `build.gradle.kts` con ese sufijo): se compila aparte. Nunca se publica.
+
+**MallabiGPS (el «navegador Mallabitik») se borra**: `trabaku/MallabiGPS`, navegador independiente basado en
+Trabakutik, candidata 1.0.6, sin compilar. Lo borra el autor en GitHub (hay que ser dueño). **No hay que tocar
+nada aquí por eso**: el motor de rutas a pie (`src/js/11-motor-senderismo.js`, y `trazado-motor.js` en la web)
+salió de MallabiGPS 1.0.15 pero ya es código de Trabakutik; los comentarios que lo mencionan son solo el origen.
+Ojo: **«Mallabitik» en los textos en euskera es «desde Mallabia»** (`Mallabitik datorren…`), no el producto.
+Quedan, sin decisión de borrado, `eltzubi/trabakutik-monte` y `eltzubi/trabakutik-navegacion` (experimentos del 3
+de diciembre; el primero usa el segundo como submódulo). `trabaku/trabakutik-gps` no es accesible desde aquí.
+
 ## Qué es esto
 
 El navegador GPS de Trabakutik, en dos piezas que se publican juntas:
