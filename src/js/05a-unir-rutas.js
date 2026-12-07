@@ -132,7 +132,6 @@ async function creaDesdeRutaAbierta(){
  if(i>=0&&tracks[i]&&abierta.length<=tracks[i].points.length)pts=await trazadoDeRutaPropia(i);
  if(!await esperaRedCreador()||anclasGps.length||mode!=='create'){baseUnirCargada=null;return false}
  const ok=await unirRutaAlBorrador(pts,i>=0&&tracks[i]?toName(tracks[i]):nombre);
- if(ok&&drawLayer){try{map.fitBounds(drawLayer.getBounds(),{padding:[30,30]})}catch(e){}}
  return ok;
 }
 // La lista de tus rutas, la de siempre, pero eligiendo una se AÑADE al borrador.

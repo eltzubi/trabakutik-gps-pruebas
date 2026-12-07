@@ -27,7 +27,7 @@ function entorno(extra={}){
    const ini=e.anclasGps[e.anclasGps.length-1],fin=e.nodoManualGps(hasta[0],hasta[1]);
    const tr=[ini,fin];tr.mapa=true;e.anclasGps.push(fin);e.tramosGps.push(tr);
   },
-  routePoints:[],drawLayer:null,map:{fitBounds(){}},chosen:-1,mode:'create',tracks:[],toName:t=>t.nombre,
+  routePoints:[],chosen:-1,mode:'create',tracks:[],toName:t=>t.nombre,
   fetchRouteJson:async()=>{throw new Error('sin red')},
   ...extra,
  };
