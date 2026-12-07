@@ -12,6 +12,15 @@ usted.** El euskera solo para los textos de la web (otro repositorio).
   (`08b-aprendizaje.js`, `ObservacionesCruces.java`), oculto en la pública. **No sale del flujo de GitHub** (no hay
   nada en `.github/workflows/` ni en `build.gradle.kts` con ese sufijo): se compila aparte. Nunca se publica.
 
+**Las dos NO deben avisar igual, y no se fusionan** (el autor, 7 dic 2026: «la de aprendizaje es diferente, en
+teorías mejorada; se está mejorando»). La rama `motor-aprendizaje-seguro` (la que compila la `-aprendizaje`, con
+Zori Alber) es una línea propia con otras teorías de avisos y otro servicio nativo. **No se fusiona `main` en ella ni
+se copian sus cambios a `main` sin que el autor lo pida.** Lo único que se hizo ahí: su flujo
+(`aprendizaje-apk.yml`) coge los `data/*.json` de `main` antes de compilar, porque el APK los lleva dentro y estaban
+congelados (le faltaban rutas nuevas). Y al revés: **los arreglos de `main` (cruces, correcciones por ruta, cambio de
+ruta con el trazado fino) no están en la de aprendizaje, ni tienen por qué estarlo**; una prueba de esos arreglos se
+hace en la pública.
+
 **MallabiGPS (el «navegador Mallabitik») se borra**: `trabaku/MallabiGPS`, navegador independiente basado en
 Trabakutik, candidata 1.0.6, sin compilar. Lo borra el autor en GitHub (hay que ser dueño). **No hay que tocar
 nada aquí por eso**: el motor de rutas a pie (`src/js/11-motor-senderismo.js`, y `trazado-motor.js` en la web)

@@ -2739,3 +2739,8 @@ El autor: «el navegador Mallabitik lo borramos y todo lo que conlleva; solo dej
 build de Trabakutik; el motor de senderismo del lápiz se copió de su 1.0.15 y se queda como código propio. Los
 otros dos repositorios del autor (`trabakutik-monte`, `trabakutik-navegacion`) se dejan por ahora. Pendiente de
 documentar por el autor: cómo se compila la `-aprendizaje`.
+
+**Las dos APK no se igualan (7 dic 2026).** El autor: la de aprendizaje es «diferente, en teorías mejorada», se está
+mejorando. No se fusiona `main` en `motor-aprendizaje-seguro`. Única excepción hecha: su flujo trae los datos de `main`
+antes de compilar (commit `cb99921` de esa rama), porque el APK de aprendizaje lleva `nuevo.html` y `data/*.json` dentro
+y sus rutas estaban congeladas del 1 de diciembre.
