@@ -2,6 +2,7 @@ name: Compilar APK de aprendizaje
 on:
   push:
     branches: [motor-aprendizaje-seguro]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -124,6 +125,18 @@ jobs:
             || { echo "::error::FIRMA_CLAVE no abre la llave de firma"; exit 1; }
           keytool -exportcert -keystore "$LLAVE" -storetype PKCS12 -storepass "$FIRMA_CLAVE" \
             -alias trabakutik -file "$RUNNER_TEMP/llave.der"
+      - name: Traer las rutas y sus datos de main
+        working-directory: ${{ github.workspace }}
+        # EL APK DE APRENDIZAJE LLEVA LOS data/*.json DENTRO (se sirven desde assets, ver
+        # shouldInterceptRequest), asi que sus rutas son las de LA RAMA el dia de la compilacion. Con la
+        # rama sin fusionar con main se quedaron congeladas el 1 de diciembre y le faltaban las rutas
+        # nuevas (garaimatiena, gereaiturzuriebike). Antes de compilar se cogen siempre las de main.
+        run: |
+          git fetch --depth=1 origin main
+          for f in $(git ls-tree --name-only FETCH_HEAD data/ | grep '\.json$'); do
+            git checkout FETCH_HEAD -- "$f"
+          done
+          python3 -c "import json;print(len(json.load(open('data/trailhead.json'))['tracks']),'rutas en data/trailhead.json')"
       - name: Compilar únicamente aprendizaje
         env:
           FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
