@@ -326,7 +326,7 @@ function rutaOsm(red,A,B){
   if(delante)for(i=A.seg+1;i<=B.seg;i++)out.push(pts[i]);
   else for(i=A.seg;i>B.seg;i--)out.push(pts[i]);
   out.push(B.p.slice());
-  return limpiaRuta(out);
+  return conClases(limpiaRuta(out),[red.clase[A.tr]]);
  }
  const aIni=haciaExtremoOsm(red,A,-1),aFin=haciaExtremoOsm(red,A,1);
  const bIni=haciaExtremoOsm(red,B,-1),bFin=haciaExtremoOsm(red,B,1);
@@ -352,7 +352,15 @@ function rutaOsm(red,A,B){
  }
  const cola=mejor.cola.pts.slice().reverse();
  for(i=1;i<cola.length;i++)out.push(cola[i]);
- return limpiaRuta(out);
+ return conClases(limpiaRuta(out),[red.clase[A.tr],red.clase[B.tr],...cadena.map(p=>red.clase[p.tramo])]);
+}
+// QUE CLASE DE CAMINO PISA LA RUTA. El creador lo necesita para decidir si
+// la calcula aqui o se la pide a Valhalla (ver planDeMonte en la 05): por
+// sendas y pistas, aqui; en cuanto toca una carretera, Valhalla, que sabe de
+// sentidos unicos. Va colgado del array para no cambiar lo que devuelve.
+function conClases(ruta,clases){
+ if(ruta)ruta.clases=[...new Set(clases)];
+ return ruta;
 }
 function limpiaRuta(pts){
  const out=[];let ultimo=null;
