@@ -551,7 +551,19 @@ function clearActiveRoute(){
  drawAll();
  notice('Ruta quitada del mapa y de la navegación');
 }
-$('clearActiveRoute').onclick=clearActiveRoute;
+// SIMULANDO, el ✕ SOLO PARA LA SIMULACION y la ruta sigue cargada (el autor, 7 dic 2026: «cuando pulso un punto para ver el aviso y
+// le doy a la X tengo que cargar de nuevo la ruta entera»). El ✕ es el de «Quitar ruta activa» y esta pegado al «Parar simulación»:
+// se pulsa creyendo que cierra la simulacion y descargaba la ruta. Fuera de la simulacion sigue quitandola, como siempre.
+$('clearActiveRoute').onclick=()=>{
+ if(typeof simulandoNativo!=='undefined'&&simulandoNativo&&typeof paraLaSimulacion==='function'){
+  paraLaSimulacion();simulandoNativo=false;
+  if(typeof pintaSimulacion==='function')pintaSimulacion();
+  if(typeof limpiaTramoGiro==='function'){try{limpiaTramoGiro()}catch(e){}}
+  notice('Simulación parada · la ruta sigue cargada');
+  return;
+ }
+ clearActiveRoute();
+};
 function parseImportedGpx(text,filename){
  const xml=new DOMParser().parseFromString(text,'application/xml');
  if(xml.getElementsByTagName('parsererror').length)throw new Error('El archivo GPX no tiene un XML válido');

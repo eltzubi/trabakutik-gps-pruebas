@@ -1715,6 +1715,10 @@ test('«↱ Giros»: la lista de avisos de la ruta, ida y vuelta, como los dice 
  // orden de marcha.
  globalThis.junctionsReves=[{i:35,along:1400,point:[43.25,-2.5],direction:'izquierda',hacia:'izquierda',cruce:true,angle:60}];
  assert.deepStrictEqual(c.girosDeLaRuta(true).map(f=>[f.km,f.texto]),[[0.6,'Gira a la izquierda']]);
+ // la frase previa («Dejamos el asfalto») llega a la lista; sin frase, la fila no lleva clave «hito»
+ globalThis.junctionsReves=[{i:35,along:1400,point:[43.25,-2.5],direction:'izquierda',hacia:'izquierda',cruce:true,angle:60,hito:'Entramos de pista a asfalto'}];
+ assert.equal(c.girosDeLaRuta(true)[0].hito,'Entramos de pista a asfalto');
+ assert.equal('hito' in c.girosDeLaRuta(false)[0],false);
  globalThis.junctionsReves=null;
  // El boton solo sale cuando la ruta tiene avisos.
  c.pintaGirosRuta();
@@ -2071,6 +2075,24 @@ test('el tramo amarillo de la rotonda llega a la salida sin pisar la siguiente c
  turno.limpiaTramoGiro();
  assert.equal(capas.length,0);
  assert.deepEqual(eventos,['tramoGiroCambiado','tramoGiroCambiado']);
+});
+
+test('el tramo amarillo de la lista de giros va en el sentido que se mira, aunque no se este navegando',()=>{
+ const capas=[];
+ const mapa={removeLayer(capa){capas.pop()},fire(){}};
+ const turno=pieza('09-navegacion.js',{
+  routePoints:[[0,0],[0,20],[0,40],[0,60],[0,80]],routeCumulative:[0,20,40,60,80],sentidoRuta:1,map:mapa,window:{},
+  interpolaMapaGps:(a,b,f)=>[0,a[1]+(b[1]-a[1])*f],
+  L:{polyline(puntos,opciones){return {puntos,opciones,addTo(){capas.push(this);return this}}}},
+ },arranque09());
+ const giro={along:40};
+ // yendo (+1): de su punto hacia delante, 25 m
+ turno.pintaTramoGiro(giro,[giro],false,1);
+ assert.deepEqual(capas[0].puntos,[[0,40],[0,60],[0,65]]);
+ // al reves (-1): hacia atras, aunque la pagina tenga sentidoRuta=+1 porque no navega
+ turno.pintaTramoGiro(giro,[giro],true,-1);
+ assert.deepEqual(capas[capas.length-1].puntos,[[0,15],[0,20],[0,40]]);
+ assert.equal(capas.length,1,'solo queda un tramo pintado');
 });
 
 // CORRECCIONES POR RUTA (3 dic 2026, el autor: «1.95 hay giro a la derecha o cruce», una curva suave sin nodo

@@ -1208,9 +1208,19 @@ async function setup(context, aprendizaje = false) {
       // la ruta entera de lejos a tenerlo delante, a zoom 17.
       const zoom = () => p.evaluate(() => ((document.querySelector('.leaflet-tile-pane img') || {}).src || '').split('/').slice(-3)[0]);
       assert.notEqual(await zoom(), '17', 'la ruta entera se ve de lejos');
+      const amarillo = () => [...document.querySelectorAll('.leaflet-pane canvas')].some((c) => {
+        try {
+          const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+          for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && Math.abs(d[i + 1] - 211) < 6 && Math.abs(d[i + 2] - 78) < 6 && d[i + 3] > 200) return true;
+        } catch (e) { /* canvas sin leer */ }
+        return false;
+      });
+      assert.equal(await p.evaluate(amarillo), false, 'antes de tocar el aviso no hay trozo amarillo');
       await p.click('#girosLista .giro-fila:last-child .giro-ver');
       await p.waitForFunction(() => document.getElementById('girosDialogo').classList.contains('hidden'));
       await p.waitForFunction(() => ((document.querySelector('.leaflet-tile-pane img') || {}).src || '').split('/').slice(-3)[0] === '17');
+      // y el trozo de ruta de ese aviso sale en otro color (el amarillo de la navegacion)
+      await p.waitForFunction(amarillo, null, { timeout: 8000 });
       // EL SIMULADOR: cada giro tiene su ▶ y arranca la ruta 280 m ANTES de ese
       // giro, que a 50 km/h son 18 s: entra hasta el primer aviso de todos. A
       // la vuelta se anda la linea hacia atras, asi que el arranque va al otro
@@ -1342,7 +1352,11 @@ async function setup(context, aprendizaje = false) {
       await pr.click('#simMandosToggle');
       assert(await pr.locator('#mandosMapa').isHidden() && await pr.locator('#mapasPanel').isHidden(),
         'ocultar mandos también cierra el selector');
-      await pr.click('#clearActiveRoute'); await pr.evaluate(() => { window.__native.active = false; window.__native.navigating = false; window.__native.simulando = false; }); await reglas('quitar la ruta simulando');
+      // El ✕ pegado al «Parar simulación» solo para la simulación: la ruta sigue cargada (el autor, 7 dic 2026).
+      await pr.click('#clearActiveRoute');
+      assert(await pr.evaluate(() => !document.getElementById('clearActiveRoute').classList.contains('hidden')), 'el ✕ simulando NO quita la ruta');
+      await pr.evaluate(() => { window.__native.active = false; window.__native.navigating = false; window.__native.simulando = false; });
+      await pr.click('#clearActiveRoute'); await reglas('quitar la ruta simulando');
       await carga(); await reglas('volver a cargarla');
       await dedo(); await reglas('el dedo en el perfil');
       await pr.click('#toggleProfile'); await reglas('plegar el perfil');

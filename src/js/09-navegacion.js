@@ -166,13 +166,16 @@ function limpiaTramoGiro(){
  tramoGiroMapa=[];
  map.fire?.('tramoGiroCambiado');
 }
-function pintaTramoGiro(turn,lista,alReves){
+// «sentido»: +1 si se va en el sentido de la ruta, -1 al reves; sin el, el de la marcha (sentidoRuta). La lista de giros lo pasa porque
+// ahi no se esta navegando y sentidoRuta no dice nada de la vuelta que se mira.
+function pintaTramoGiro(turn,lista,alReves,sentido){
+ const sg=sentido===1||sentido===-1?sentido:sentidoRuta;
  if(typeof L.polyline!=='function'||routeCumulative.length!==routePoints.length)return;
  limpiaTramoGiro();
  const desde=turn.along;
- let hasta=desde+sentidoRuta*(25+(alReves?0:turn.recorridoRotonda||0));
+ let hasta=desde+sg*(25+(alReves?0:turn.recorridoRotonda||0));
  for(const siguiente of lista){
-  if((siguiente.along-desde)*sentidoRuta>0&&(hasta-siguiente.along)*sentidoRuta>=0)
+  if((siguiente.along-desde)*sg>0&&(hasta-siguiente.along)*sg>=0)
    hasta=siguiente.along;
  }
  const min=Math.max(0,Math.min(desde,hasta)),max=Math.min(finDeLaRuta(),Math.max(desde,hasta));
@@ -689,7 +692,9 @@ function girosDeLaRuta(reves){
   // Los grados de una rotonda son el barrido del anillo, que no dice nada
   // de lo que vas a hacer: ahi manda el numero de salida.
   grados:j.rotonda||!(j.angle>0)?0:Math.round(j.angle),
-  point:j.point,
+  point:j.point,turno:j,
+  // la frase que se dice antes del giro («Dejamos el asfalto»), para verla en la lista y en la simulacion
+  ...(j.hito?{hito:j.hito}:{}),
  }));
 }
 function textoResumenGiros(filas){
@@ -753,6 +758,12 @@ function pintaSimulacion(){
   b.classList.toggle('hidden',!simulandoNativo);
   if(simulandoNativo)b.textContent=simulacionRapidaNativa?'Giro a giro · Parar':'Tiempo real · Parar';
  }
+ // el ✕ pegado al «Parar» solo para la simulacion mientras dura (ver el onclick de clearActiveRoute)
+ const x=$('clearActiveRoute');
+ if(x&&typeof x.setAttribute==='function'){
+  x.setAttribute('aria-label',simulandoNativo?'Parar la simulación (la ruta sigue cargada)':'Quitar ruta activa del mapa');
+  x.title=simulandoNativo?'Parar la simulación':'Quitar ruta activa';
+ }
  if(typeof muestraMandosSimulacion==='function')muestraMandosSimulacion(false);
 }
 
@@ -767,6 +778,7 @@ function pintaGirosRuta(){
 function abreGirosRuta(reves){
  if(typeof $!=='function'||!botonAvisosActivo())return[];
  girosAlReves=!!reves;
+ try{limpiaTramoGiro()}catch(e){}
  const girosEnPruebas=puedeSimular();
  const filas=girosDeLaRuta(girosAlReves);
  if($('girosResumen'))$('girosResumen').textContent=textoResumenGiros(filas);
@@ -791,10 +803,16 @@ function abreGirosRuta(reves){
    const ver=document.createElement('button');ver.type='button';ver.className='giro-ver';
    const km=document.createElement('b');km.className='giro-km';km.textContent='km '+f.km.toFixed(2).replace('.',',');
    const que=document.createElement('span');que.className='giro-que';que.textContent=f.texto;
+   if(f.hito){const h=document.createElement('small');h.className='giro-hito';h.style.display='block';h.style.opacity='.85';h.textContent='«'+f.hito+'»';que.appendChild(h)}
    ver.appendChild(km);ver.appendChild(que);
    if(f.grados){const g=document.createElement('i');g.className='giro-grados';g.textContent=f.grados+'°';ver.appendChild(g)}
    if(Array.isArray(f.point))ver.addEventListener('click',()=>{
+    // Estas mirando este giro: que el GPS (o la simulacion) no vuelva a centrar el mapa en el movil al segundo (el autor, 7 dic 2026:
+    // «cuando pulso un aviso, despues de un segundo vuelve a donde esta el movil»). Se vuelve a seguir con la mira 🎯 o con un ▶.
+    followGps=false;manualMapUntil=Date.now()+60000;
     try{if(typeof map!=='undefined'&&map&&typeof map.setView==='function')map.setView(f.point,17)}catch(e){}
+    // el trozo de ruta al que se refiere esa indicacion, en otro color (el amarillo de la navegacion): el autor, 7 dic 2026
+    try{if(f.turno)pintaTramoGiro(f.turno,girosAlReves&&Array.isArray(junctionsReves)?junctionsReves:(Array.isArray(junctions)?junctions:[]),girosAlReves,girosAlReves?-1:1)}catch(e){}
     if($('girosDialogo')&&$('girosDialogo').classList)$('girosDialogo').classList.add('hidden');
    });
    fila.appendChild(ver);
@@ -879,7 +897,7 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
  });
  pintaBotonAvisos();
  if($('girosDialogo')){
-  if($('girosCerrar'))$('girosCerrar').addEventListener('click',()=>$('girosDialogo').classList.add('hidden'));
+  if($('girosCerrar'))$('girosCerrar').addEventListener('click',()=>{$('girosDialogo').classList.add('hidden');try{limpiaTramoGiro()}catch(e){}});
   if($('girosIda'))$('girosIda').addEventListener('click',()=>abreGirosRuta(false));
   if($('girosVuelta'))$('girosVuelta').addEventListener('click',()=>abreGirosRuta(true));
   if($('girosEnCadena'))$('girosEnCadena').addEventListener('click',()=>simulaDesde(0,girosAlReves,true,true));
