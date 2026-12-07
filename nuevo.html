@@ -6677,12 +6677,14 @@ function aplicaAvisosManuales(cum){
   if(!Number.isFinite(a.km)||(a.lado!=='derecha'&&a.lado!=='izquierda'))continue;
   if(a.km*1000<=0||a.km*1000>=cum[n-1])continue;
   const k=iDe(a.km),grados=Number.isFinite(a.grados)?a.grados:30;
-  const aviso=lado=>({i:k,point:pts[k],along:cum[k],direction:lado,hacia:lado,angle:Math.round(grados),cruce:true,mantente:false,retorno:false,manual:true});
+  // «hito»: la frase que se dice antes del giro («Dejamos el asfalto. En 60 metros, gira a la derecha»); «hitoReves» es la de quien
+  // va al reves («Entramos de pista a asfalto»). El servicio de Android y la pagina ya sabian decir un hito.
+  const aviso=(lado,hito)=>Object.assign({i:k,point:pts[k],along:cum[k],direction:lado,hacia:lado,angle:Math.round(grados),cruce:true,mantente:false,retorno:false,manual:true},typeof hito==='string'&&hito.trim()?{hito:hito.trim().slice(0,45)}:{});
   // si ya hay un aviso a 25 m (un cruce de verdad, con sus ramas) manda ese: la correccion no lo reemplaza
-  if(!junctions.some(j=>Math.abs(j.along-cum[k])<=25))junctions=junctions.concat([aviso(a.lado)]).sort((p,q)=>p.along-q.along);
+  if(!junctions.some(j=>Math.abs(j.along-cum[k])<=25))junctions=junctions.concat([aviso(a.lado,a.hito)]).sort((p,q)=>p.along-q.along);
   if(Array.isArray(junctionsReves)){
    const inv=a.lado==='derecha'?'izquierda':'derecha';
-   if(!junctionsReves.some(j=>Math.abs(j.along-cum[k])<=25))junctionsReves=junctionsReves.concat([Object.assign(aviso(inv),{reves:true})]).sort((p,q)=>q.along-p.along);
+   if(!junctionsReves.some(j=>Math.abs(j.along-cum[k])<=25))junctionsReves=junctionsReves.concat([Object.assign(aviso(inv,a.hitoReves),{reves:true})]).sort((p,q)=>q.along-p.along);
   }
  }
 }
