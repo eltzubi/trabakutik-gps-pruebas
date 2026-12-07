@@ -154,3 +154,33 @@ test('Los ficheros gordos de la zona se sirven primero de la copia',()=>{
   'la copia va antes que la red, o no se gana nada');
  assert(corte.includes('e.waitUntil'),'y se refresca por detras');
 });
+// POR TUS CAMINOS, ANTES QUE VALHALLA (7 dic 2026). Por monte se calcula
+// aqui, con la red que lleva las rutas del autor; en cuanto se pisa una
+// calle o una carretera, Valhalla, que sabe de sentidos unicos.
+test('La ruta dice qué clase de camino pisa',()=>{
+ const red=red04.descifraCaminos(redDe([[43.2,-2.5],[43.2,-2.4988],[43.2,-2.4976],[43.2012,-2.4988]],
+  [0,1,7,98,0, 1,2,1,98,0, 1,3,3,133,0]));
+ const mismo=red04.rutaOsm(red,red04.enganchaOsm(red,43.2,-2.49965),red04.enganchaOsm(red,43.2,-2.49905));
+ assert.deepEqual(mismo.clases,[7]);
+ const cruza=red04.rutaOsm(red,red04.enganchaOsm(red,43.2,-2.4994),red04.enganchaOsm(red,43.2,-2.4982));
+ assert.deepEqual([...cruza.clases].sort(),[1,7]);
+});
+test('Por monte se calcula aquí; si toca carretera, no',()=>{
+ const c=contexto();
+ // tramo 0 grabado por el autor (7), tramo 1 pista (1), tramo 2 carretera (3)
+ c.ponRed(c.descifraCaminos(redDe([[43.2,-2.5],[43.2,-2.4988],[43.2,-2.4976],[43.2012,-2.4988]],
+  [0,1,7,98,0, 1,2,1,98,0, 1,3,3,133,0])));
+ const monte=c.planDeMonte([[43.2,-2.4994],[43.2,-2.4982]]);
+ assert(monte,'por la senda del autor y la pista tenia que salir aqui');
+ assert.deepEqual([...monte.clases].sort(),[1,7]);
+ assert.equal(c.planDeMonte([[43.2,-2.4994],[43.2006,-2.4988]]),null,
+  'pisa la carretera: eso es de Valhalla');
+ // Y sin red, a Valhalla como siempre.
+ c.ponRed(null);
+ assert.equal(c.planDeMonte([[43.2,-2.4994],[43.2,-2.4982]]),null);
+});
+test('Los dos cálculos del creador miran primero los caminos de monte',()=>{
+ const p05=pieza('05-creador-tramos.js');
+ assert(/planDeMonte\(\[desde,hasta\]\)\?\?await solicitaMapaGps/.test(p05.planificaTramoMapa.toString()));
+ assert(/planDeMonte\(coords\)\?\?await solicitaMapaGps/.test(p05.planificaMapaGps.toString()));
+});
