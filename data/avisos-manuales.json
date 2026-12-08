@@ -94,6 +94,21 @@
      "km": 1.94,
      "margen": 30,
      "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
+    },
+    {
+     "km": 8.134,
+     "margen": 30,
+     "fuente": "el autor, 8 dic 2026: «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos» (marca ✋ desde la ficha de revisar). El track tiene vertices a 1-5 m con el rumbo saltando (el GPS parado) justo en un nodo de OSM por el que la ruta pasa casi recta. Sin coordenadas."
+    },
+    {
+     "km": 12.418,
+     "margen": 30,
+     "fuente": "el autor, 8 dic 2026: «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos» (marca ✋ desde la ficha de revisar). El track tiene vertices a 1-5 m con el rumbo saltando (el GPS parado) justo en un nodo de OSM por el que la ruta pasa casi recta. Sin coordenadas."
+    },
+    {
+     "km": 13.546,
+     "margen": 30,
+     "fuente": "el autor, 8 dic 2026: «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos» (marca ✋ desde la ficha de revisar). El track tiene vertices a 1-5 m con el rumbo saltando (el GPS parado) justo en un nodo de OSM por el que la ruta pasa casi recta. Sin coordenadas."
     }
    ]
   },

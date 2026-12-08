@@ -483,6 +483,56 @@
    "fecha": "2026-12-03 15:32",
    "nota": "Marca del autor: «Gira a la izquierda» sobraba. El trozo pegado empieza en el metro 1992. El autor aclaro el mismo dia: «en plena curva a la derecha, cerrada, me ha dicho izquierda; si que deberia decir giro a la derecha». Por eso la marca pasa de «sobraba izquierda» a «falto derecha»: lo que cuenta es que haya un aviso a la derecha y no uno a la izquierda.",
    "cerca": null
+  },
+  {
+   "ruta": "Trabakua – Zengotitagane – Hayedo de Iturzuri – Bajada a Gerea y más (e-bike)",
+   "trazado": null,
+   "km": 6.02,
+   "que": "sobraba",
+   "aviso": "Curva a la derecha",
+   "lugar": null,
+   "fecha": "2026-12-08 00:09",
+   "nota": "Marca del autor desde la ficha de revisar avisos de la APK de aprendizaje (7-8 dic 2026), pegada tal cual: «sobraba». ACLARADO por el autor el 8 dic 2026: «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos». En los datos: vertices a 1-5 m con rumbos que saltan (el GPS parado). Sin coordenadas."
+  },
+  {
+   "ruta": "Trabakua – Zengotitagane – Hayedo de Iturzuri – Bajada a Gerea y más (e-bike)",
+   "trazado": null,
+   "km": 6.04,
+   "que": "sobraba",
+   "aviso": "Curva a la izquierda",
+   "lugar": null,
+   "fecha": "2026-12-08 00:09",
+   "nota": "Marca del autor desde la ficha de revisar avisos de la APK de aprendizaje (7-8 dic 2026), pegada tal cual: «sobraba». ACLARADO por el autor el 8 dic 2026: «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos». En los datos: vertices a 1-5 m con rumbos que saltan (el GPS parado). Sin coordenadas."
+  },
+  {
+   "ruta": "Trabakua – Zengotitagane – Hayedo de Iturzuri – Bajada a Gerea y más (e-bike)",
+   "trazado": null,
+   "km": 8.13,
+   "que": "sobraba",
+   "aviso": "Gira a la derecha",
+   "lugar": null,
+   "fecha": "2026-12-08 00:10",
+   "nota": "Marca del autor desde la ficha de revisar avisos de la APK de aprendizaje (7-8 dic 2026), pegada tal cual: «sobraba». ACLARADO por el autor el 8 dic 2026: «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos». En los datos: vertices a 1-5 m con rumbos que saltan (el GPS parado). Sin coordenadas."
+  },
+  {
+   "ruta": "Trabakua – Zengotitagane – Hayedo de Iturzuri – Bajada a Gerea y más (e-bike)",
+   "trazado": null,
+   "km": 12.42,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "lugar": null,
+   "fecha": "2026-12-08 00:10",
+   "nota": "Marca del autor desde la ficha de revisar avisos de la APK de aprendizaje (7-8 dic 2026), pegada tal cual: «sobraba». ACLARADO por el autor el 8 dic 2026: «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos». En los datos: vertices a 1-5 m con rumbos que saltan (el GPS parado). Sin coordenadas."
+  },
+  {
+   "ruta": "Trabakua – Zengotitagane – Hayedo de Iturzuri – Bajada a Gerea y más (e-bike)",
+   "trazado": null,
+   "km": 13.55,
+   "que": "sobraba",
+   "aviso": "Gira a la derecha",
+   "lugar": null,
+   "fecha": "2026-12-08 00:11",
+   "nota": "Marca del autor desde la ficha de revisar avisos de la APK de aprendizaje (7-8 dic 2026), pegada tal cual: «sobraba». ACLARADO por el autor el 8 dic 2026: «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos». En los datos: vertices a 1-5 m con rumbos que saltan (el GPS parado). Sin coordenadas."
   }
  ]
 }

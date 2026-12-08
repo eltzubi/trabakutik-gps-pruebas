@@ -6278,6 +6278,46 @@ function nudosDe(pts,cum){
   }
   if(fin>0){tramos.push([cum[a],cum[fin]]);a=fin}else a++;
  }
+ return tramos.concat(garabatosDe(pts,cum));
+}
+// LOS GARABATOS PEQUEÑOS DEL GPS PARADO TAMPOCO (8 dic 2026, el autor, con cinco marcas ✋ seguidas en una ruta e-bike: «son pasos o
+// giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos»). Un nudo de verdad son 30 m de track sin salir de
+// 20; el baile de quien se para un momento son 8-20 m: vertices a 1-5 m con el rumbo saltando a cada paso, y salian «curva a la
+// derecha 84°» y «curva a la izquierda 99°» a 15 m una de otra. Se reconoce porque el rumbo se DOBLA A UN LADO Y AL OTRO: una
+// herradura lenta tambien tiene los vertices juntos, pero gira siempre hacia el mismo lado, y esa no cae. Como los nudos, solo
+// callan CURVAS (quitaCurvasDeNudos): un cruce con su nodo de OSM se queda.
+function garabatosDe(pts,cum){
+ const MIN_M=8,RADIO_M=10,PROPORCION=2.5,MAX_M=40,PASO_MAX_M=6,PASO_MEDIO_M=4,GIRO_GRANDE=60,GIRO_REAL=50;
+ const n=pts.length,tramos=[];
+ let a=0;
+ while(a<n-3){
+  let fin=-1;
+  for(let b=a+1;b<n&&cum[b]-cum[a]<=MAX_M;b++){
+   if(cum[b]-cum[b-1]>PASO_MAX_M)break;                  // un paso largo es camino, no baile
+   let lejos=0;for(let k=a+1;k<=b;k++)lejos=Math.max(lejos,dist(pts[a],pts[k]));
+   if(lejos>RADIO_M)break;
+   const camino=cum[b]-cum[a];
+   if(b-a<3||camino<MIN_M||camino<PROPORCION*lejos)continue;
+   // el rumbo de cada paso, y cuantos giros grandes hay y si se doblan hacia los dos lados
+   let grandes=0,mas=0,menos=0,previo=null;
+   for(let k=a+1;k<=b;k++){
+    if(dist(pts[k-1],pts[k])<0.5)continue;
+    const r=bearingBetween(pts[k-1],pts[k]);
+    if(previo!==null){const d=difRumbo(previo,r);if(Math.abs(d)>=GIRO_GRANDE){grandes++;if(d>0)mas++;else menos++}}
+    previo=r;
+   }
+   // pasos cortos de verdad: una herradura recorrida a paso normal tiene vertices a 7-18 m y no es baile
+   if(grandes>=2&&mas>=1&&menos>=1&&camino/(b-a)<=PASO_MEDIO_M)fin=b;
+  }
+  // Y SOLO SI EL BAILE CAE EN LINEA RECTA: con el rumbo de llegada (a SEGUIR 25 m en recta antes) y el de salida (25 m despues) casi
+  // iguales. Una herradura de verdad con baile en el vertice -parar a mirar por donde se sigue- llega por un lado y sale por el
+  // otro, y esa se avisa (Garaimatiena km 7,31: 293 a 160 grados).
+  if(fin>0){
+   const antes=(()=>{for(let k=a;k>=0;k--)if(dist(pts[k],pts[a])>=25)return pts[k];return null})();
+   const despues=(()=>{for(let k=fin;k<n;k++)if(dist(pts[k],pts[fin])>=25)return pts[k];return null})();
+   if(antes&&despues&&Math.abs(difRumbo(bearingBetween(antes,pts[a]),bearingBetween(pts[fin],despues)))<GIRO_REAL){tramos.push([cum[a],cum[fin]]);a=fin}else a++;
+  }else a++;
+ }
  return tramos;
 }
 // Fuera las curvas que caen en un nudo, con NUDO_HOLGURA_M de margen: una
@@ -7276,7 +7316,7 @@ function resuelveRotondas(pts){
 }
 // Punto de avance sobre la ruta, no solo distancia en línea recta.
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports){module.exports={juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,nudosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
+if(typeof module==='object'&&module&&module.exports){module.exports={juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
  Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});
  Object.defineProperty(module.exports,'velocidadSuave',{get:()=>velocidadSuave,set:v=>{velocidadSuave=v}});

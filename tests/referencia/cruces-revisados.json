@@ -274,6 +274,71 @@
     "lado": "izquierda"
    },
    "fuente": "el autor, 3 dic 2026: avisar en todas las rutas que suben por esa pista; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "gereaiturzuriebike",
+   "sentido": "ida",
+   "km": 6.023,
+   "llega": 20,
+   "sale": 1,
+   "dijo": {
+    "texto": "Curva a la derecha",
+    "fecha": "2026-12-08"
+   },
+   "debia": "callar",
+   "fuente": "el autor, 8 dic 2026 (marca ✋ desde la ficha de revisar): «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos». Regla: garabatosDe (curvas) y correccion por ruta (cruces con nodo) en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "gereaiturzuriebike",
+   "sentido": "ida",
+   "km": 6.038,
+   "llega": 22,
+   "sale": 1,
+   "dijo": {
+    "texto": "Curva a la izquierda",
+    "fecha": "2026-12-08"
+   },
+   "debia": "callar",
+   "fuente": "el autor, 8 dic 2026 (marca ✋ desde la ficha de revisar): «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos». Regla: garabatosDe (curvas) y correccion por ruta (cruces con nodo) en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "gereaiturzuriebike",
+   "sentido": "ida",
+   "km": 8.134,
+   "llega": 332,
+   "sale": 343,
+   "dijo": {
+    "texto": "Gira a la derecha",
+    "fecha": "2026-12-08"
+   },
+   "debia": "callar",
+   "fuente": "el autor, 8 dic 2026 (marca ✋ desde la ficha de revisar): «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos». Regla: garabatosDe (curvas) y correccion por ruta (cruces con nodo) en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "gereaiturzuriebike",
+   "sentido": "ida",
+   "km": 12.418,
+   "llega": 43,
+   "sale": 40,
+   "dijo": {
+    "texto": "Gira a la izquierda",
+    "fecha": "2026-12-08"
+   },
+   "debia": "callar",
+   "fuente": "el autor, 8 dic 2026 (marca ✋ desde la ficha de revisar): «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos». Regla: garabatosDe (curvas) y correccion por ruta (cruces con nodo) en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "gereaiturzuriebike",
+   "sentido": "ida",
+   "km": 13.546,
+   "llega": 47,
+   "sale": 77,
+   "dijo": {
+    "texto": "Gira a la derecha",
+    "fecha": "2026-12-08"
+   },
+   "debia": "callar",
+   "fuente": "el autor, 8 dic 2026 (marca ✋ desde la ficha de revisar): «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos». Regla: garabatosDe (curvas) y correccion por ruta (cruces con nodo) en data/avisos-manuales.json"
   }
  ]
 }

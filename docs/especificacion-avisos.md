@@ -39,6 +39,14 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
 - **Herradura**: **160° o más** en 40 m (`HORQUILLA`); si vuelve por encima de lo andado (≤ 6 m),
   «da la vuelta» y no se dice lado.
 - Un aviso por sitio: dos a menos de **60 m** con otro nodo se unen; dos nodos a menos de **5 m**, uno.
+- **Ruido del GPS parado** (no son giros): `nudosDe` (30 m de track sin salir de 20 m) y, desde el **8 dic 2026**,
+  `garabatosDe` (**8 a 40 m** de track sin salir de **10 m**, **3 o más pasos** de ≤ 6 m y de media ≤ 4 m, con **2 o más
+  giros de ≥ 60° hacia los dos lados**, y solo si el rumbo con el que se llega (25 m antes, en línea recta) y con el que se
+  sale (25 m después) difieren **menos de 50°**: una herradura de verdad con baile en el vértice se avisa). Callan las
+  **curvas**, no los cruces con nodo de OSM (`quitaCurvasDeNudos`). Los cruces con nodo pegados a un garabato que la ruta pasa
+  casi recta se quitan con una corrección por ruta (sección 5b). El autor, 8 dic 2026: «son pasos o giros sobre sí mismo en
+  parado; no son giros, ni siquiera deberían indicarlos». Efecto medido: 26 avisos en 10 rutas, casi todos pares de curvas
+  opuestas pegadas.
 
 ## 4. Rotondas (`ROT_*`)
 - Dentro = a menos de radio + **10 m** (`ROT_MARGEN`). Se cuentan las salidas con los datos de OSM
