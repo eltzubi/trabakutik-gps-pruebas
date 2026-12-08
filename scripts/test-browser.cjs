@@ -1015,6 +1015,13 @@ async function setup(context) {
     assert.match(await creator.locator('#distance').textContent(),/m aprox/);
     assert(!/sin alturas/.test(await creator.locator('#distance').textContent()));
     await creator.click('#crearDesdeRuta');
+    // «Crear ruta» con una ruta abierta la carga ENTERA como primer tramo (Unir tus
+    // rutas, 7 dic 2026, c6d3d2b: «deberia ser facil crear rutas entre mis rutas»):
+    // dos anclas, sus extremos. La prueba de abajo edita desde un borrador vacio,
+    // asi que despues se borra con «Borrar» (su pregunta la acepta el manejador de dialogos de esta pagina).
+    await creator.waitForFunction(()=>window.__creator.anclasGps.length===2);
+    await creator.click('#creaMas');await creator.click('#creaBorrar');
+    await creator.waitForFunction(()=>window.__creator.anclasGps.length===0);
 
     // Editar con un solo creador: puntos nuevos, arrastre, cierre y guardado.
     await creator.evaluate(()=>window.__creator.map.fire('click',{latlng:L.latLng(43.01,-2.01)}));
@@ -1145,6 +1152,9 @@ async function setup(context) {
       await p.waitForSelector('#avisosDialogo:not(.hidden)');
       await p.click('#avisosSimular');
       const abreSimulador=async()=>{
+        // Tocar una fila abre la ficha de revisar avisos uno a uno (41147ca, 8 dic 2026), que ocupa la
+        // parte de abajo y se cierra con su ✕: se cierra antes de volver a «Avisos y pruebas».
+        if(await p.locator('#visorAviso').isVisible())await p.click('#visorCierra');
         await p.click('#avisosMarcados');
         await p.click('#avisosSimular');
       };
@@ -1167,6 +1177,7 @@ async function setup(context) {
       await p.click('#girosLista .giro-fila:last-child .giro-ver');
       await p.waitForFunction(() => document.getElementById('girosDialogo').classList.contains('hidden'));
       await p.waitForFunction(() => ((document.querySelector('.leaflet-tile-pane img') || {}).src || '').split('/').slice(-3)[0] === '17');
+      assert(await p.locator('#visorAviso').isVisible(), 'tocar una fila abre la ficha de revisar avisos');
       // EL SIMULADOR: cada giro tiene su ▶ y arranca la ruta 280 m ANTES de ese
       // giro, que a 50 km/h son 18 s: entra hasta el primer aviso de todos. A
       // la vuelta se anda la linea hacia atras, asi que el arranque va al otro
@@ -1397,6 +1408,8 @@ async function setup(context) {
         const archivo=new URL(r.request().url()).pathname.slice(1);
         if(!/^(nuevo\.html|data\/[a-z0-9-]+\.json|vendor\/(leaflet\/leaflet\.(js|css)|trabakutik-navegacion-nucleo\/(geometria|cruces)\.js))$/.test(archivo))
           return r.abort();
+        // Un fichero que la APK no lleva dentro no revienta la prueba: la APK lo pediria a la red, y aqui no hay.
+        if(!fs.existsSync(path.join(root,archivo)))return r.abort();
         let body=fs.readFileSync(path.join(root,archivo));
         if(archivo==='nuevo.html')body=String(body).replace('<script src="vendor/leaflet/leaflet.js">',
           '<script>window.TrabakutikAndroid.esAprendizajePrueba=()=>true;</script><script src="vendor/leaflet/leaflet.js">');
