@@ -2095,6 +2095,49 @@ test('el tramo amarillo de la lista de giros va en el sentido que se mira, aunqu
  assert.equal(capas.length,1,'solo queda un tramo pintado');
 });
 
+test('La ficha de revisar avisos: anterior/siguiente sin salir y ✋ sobra / falta aqui se guardan en la lista de marcas',()=>{
+ const nodos={};
+ const nodo=id=>nodos[id]||(nodos[id]={textContent:'',disabled:false,classList:{add(){},remove(){},toggle(){}}});
+ const almacen={};
+ const junctions=[
+  {i:1,along:400,point:[43.1,-2.5],direction:'izquierda',hacia:'izquierda',cruce:true,angle:79},
+  {i:2,along:1200,point:[43.2,-2.5],direction:'derecha',hacia:'derecha',cruce:true,angle:30,hito:'Dejamos el asfalto'},
+ ];
+ let centro={lat:43.1,lng:-2.5};
+ const c=pieza('09-navegacion.js',{window:{},$:nodo,junctions,junctionsReves:null,sentidoRuta:1,
+  routePoints:[[43.0,-2.5],[43.1,-2.5],[43.2,-2.5],[43.3,-2.5]],routeCumulative:[0,400,1200,2000],
+  localStorage:{getItem:k=>almacen[k]??null,setItem:(k,v)=>{almacen[k]=v},removeItem:k=>{delete almacen[k]}},
+  map:{setView(){},getCenter:()=>centro,getZoom:()=>17},notice(){},dist:meters,
+  textoSalida:()=>''},arranque09());
+ const filas=c.girosDeLaRuta(false);
+ assert.equal(filas.length,2);
+ assert.equal(c.abreVisorAviso(filas,0,false),true);
+ assert.equal(nodo('visorKm').textContent,'km 0,40');
+ assert.equal(nodo('visorAnt').disabled,true,'en el primero no hay anterior');
+ assert.equal(nodo('visorSig').disabled,false);
+ c.visorPaso(1);
+ assert.equal(nodo('visorKm').textContent,'km 1,20');
+ assert.match(nodo('visorTexto').textContent,/Dejamos el asfalto/);
+ assert.equal(nodo('visorSig').disabled,true,'en el ultimo no hay siguiente');
+ c.visorPaso(1);assert.equal(nodo('visorKm').textContent,'km 1,20','no se pasa del ultimo');
+ // sobra: se guarda con lo que decia y sin duplicarse
+ c.visorSobra();c.visorSobra();
+ let marcas=JSON.parse(almacen['avisos-mal']);
+ assert.equal(marcas.length,1);
+ assert.equal(marcas[0].visor,true);assert.equal(marcas[0].km,1.2);assert.equal(marcas[0].dicho,'Gira a la derecha');
+ assert.equal(nodo('visorSobra').textContent,'✔ Apuntado');
+ // falta aqui: la mira sobre la ruta (km 0,4) apunta «falto»; lejos de la ruta no apunta nada
+ centro={lat:43.1,lng:-2.5};c.visorFalta();
+ marcas=JSON.parse(almacen['avisos-mal']);
+ assert.equal(marcas.length,2);assert.equal(marcas[1].tipo,'falta');assert.equal(marcas[1].km,0.4);
+ assert.equal(marcas[1].cerca.texto,'Gira a la izquierda','y dice que habia uno cerca');
+ centro={lat:43.15,lng:-2.4};c.visorFalta();
+ assert.equal(JSON.parse(almacen['avisos-mal']).length,2,'con la mira fuera de la ruta no se apunta');
+ assert.match(nodo('visorEstado').textContent,/de la ruta/);
+ c.cierraVisorAviso();c.visorSobra();
+ assert.equal(JSON.parse(almacen['avisos-mal']).length,2,'cerrada la ficha no apunta nada');
+});
+
 // CORRECCIONES POR RUTA (3 dic 2026, el autor: «1.95 hay giro a la derecha o cruce», una curva suave sin nodo
 // en OSM que ninguna regla global avisa). Se añaden o quitan avisos por kilometro, solo en esa ruta, y al reves
 // el lado se invierte. Esta prueba falla sin el cambio.
