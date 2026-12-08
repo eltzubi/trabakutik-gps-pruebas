@@ -395,9 +395,39 @@
   {
    "ruta": "elgetabira",
    "sentido": "ida",
-   "km": 2.245,
-   "llega": 290,
-   "sale": 274,
+   "km": 2.201,
+   "llega": 278,
+   "sale": 294,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "vueltaoiz",
+   "sentido": "ida",
+   "km": 2.261,
+   "llega": 282,
+   "sale": 296,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "zengotitamaguna",
+   "sentido": "ida",
+   "km": 29.772,
+   "llega": 131,
+   "sale": 117,
    "dijo": {
     "texto": "nada",
     "fecha": "2026-12-08"
@@ -405,7 +435,277 @@
    "debia": {
     "lado": "izquierda"
    },
-   "fuente": "faltaba: el autor, 8 dic 2026 (marca ✋ desde la ficha de revisar); correccion en data/avisos-manuales.json"
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "askakosantakataline",
+   "sentido": "ida",
+   "km": 2.313,
+   "llega": 279,
+   "sale": 291,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "garaigaztelu",
+   "sentido": "ida",
+   "km": 2.399,
+   "llega": 281,
+   "sale": 293,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "garaigaztelu",
+   "sentido": "ida",
+   "km": 33.21,
+   "llega": 135,
+   "sale": 115,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "galdaraminio",
+   "sentido": "ida",
+   "km": 2.413,
+   "llega": 278,
+   "sale": 293,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "santamanazarandikoa",
+   "sentido": "ida",
+   "km": 2.204,
+   "llega": 277,
+   "sale": 292,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "sancristobalgaraiandikoa",
+   "sentido": "ida",
+   "km": 2.204,
+   "llega": 283,
+   "sale": 294,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "garaimaguna",
+   "sentido": "ida",
+   "km": 2.429,
+   "llega": 281,
+   "sale": 296,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "intxorta",
+   "sentido": "ida",
+   "km": 35.082,
+   "llega": 114,
+   "sale": 102,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "aixola",
+   "sentido": "ida",
+   "km": 2.39,
+   "llega": 283,
+   "sale": 294,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "argineta",
+   "sentido": "ida",
+   "km": 2.415,
+   "llega": 279,
+   "sale": 291,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "zengotitagane",
+   "sentido": "ida",
+   "km": 20.756,
+   "llega": 131,
+   "sale": 106,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "sancristobal",
+   "sentido": "ida",
+   "km": 25.561,
+   "llega": 134,
+   "sale": 115,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "zaldibar",
+   "sentido": "ida",
+   "km": 39.788,
+   "llega": 134,
+   "sale": 115,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "maguna",
+   "sentido": "ida",
+   "km": 31.899,
+   "llega": 131,
+   "sale": 114,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "potrera",
+   "sentido": "ida",
+   "km": 18.178,
+   "llega": 131,
+   "sale": 106,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "zengotitaosmagain",
+   "sentido": "ida",
+   "km": 10.771,
+   "llega": 115,
+   "sale": 98,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "sancristobaloiz",
+   "sentido": "ida",
+   "km": 2.216,
+   "llega": 280,
+   "sale": 293,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "karabieta",
+   "sentido": "ida",
+   "km": 2.386,
+   "llega": 282,
+   "sale": 293,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "derecha"
+   },
+   "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
   }
  ]
 }

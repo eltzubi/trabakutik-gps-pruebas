@@ -34,6 +34,14 @@
      "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 29.772,
+     "lado": "izquierda",
+     "grados": 14,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
     }
    ],
    "quitar": [
@@ -121,6 +129,14 @@
      "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 20.756,
+     "lado": "izquierda",
+     "grados": 24,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
     }
    ],
    "quitar": [
@@ -145,6 +161,14 @@
      "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 25.561,
+     "lado": "izquierda",
+     "grados": 19,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
     }
    ],
    "quitar": [
@@ -169,6 +193,14 @@
      "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 31.899,
+     "lado": "izquierda",
+     "grados": 18,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
     }
    ],
    "quitar": [
@@ -193,6 +225,14 @@
      "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 10.771,
+     "lado": "izquierda",
+     "grados": 17,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
     }
    ],
    "quitar": [
@@ -210,6 +250,14 @@
      "lado": "izquierda",
      "grados": 30,
      "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    },
+    {
+     "km": 2.429,
+     "lado": "derecha",
+     "grados": 15,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
     }
    ],
    "quitar": [
@@ -299,6 +347,14 @@
      "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.261,
+     "lado": "derecha",
+     "grados": 14,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
     }
    ],
    "quitar": []
@@ -312,6 +368,22 @@
      "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.399,
+     "lado": "derecha",
+     "grados": 12,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    },
+    {
+     "km": 33.21,
+     "lado": "izquierda",
+     "grados": 21,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
     }
    ],
    "quitar": []
@@ -325,6 +397,14 @@
      "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.413,
+     "lado": "derecha",
+     "grados": 15,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
     }
    ],
    "quitar": []
@@ -338,6 +418,14 @@
      "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.204,
+     "lado": "derecha",
+     "grados": 15,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
     }
    ],
    "quitar": []
@@ -351,6 +439,14 @@
      "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.204,
+     "lado": "derecha",
+     "grados": 12,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
     }
    ],
    "quitar": []
@@ -364,6 +460,14 @@
      "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.415,
+     "lado": "derecha",
+     "grados": 12,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
     }
    ],
    "quitar": []
@@ -377,6 +481,14 @@
      "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.216,
+     "lado": "derecha",
+     "grados": 13,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
     }
    ],
    "quitar": []
@@ -390,6 +502,14 @@
      "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.386,
+     "lado": "derecha",
+     "grados": 11,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
     }
    ],
    "quitar": []
@@ -397,10 +517,12 @@
   "elgetabira": {
    "anadir": [
     {
-     "km": 2.245,
-     "lado": "izquierda",
-     "grados": 28,
-     "fuente": "el autor, 8 dic 2026, marca ✋ «faltó un aviso» en el km 2,23 sin ninguno a menos de 120 m. A la vuelta el motor ya avisa «gira derecha» en ese nodo (2,245): a la ida es el mismo giro al revés, a la izquierda (medido: 295° a 282°). Sin coordenadas."
+     "km": 2.201,
+     "lado": "derecha",
+     "grados": 17,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
     }
    ],
    "quitar": [
@@ -430,6 +552,71 @@
      "fuente": "el autor, 8 dic 2026, marca ✋ desde la ficha de revisar avisos: «sobraba». La ruta sigue casi recta por su camino (giro de 6° a 25°) en un nodo de OSM con un ramal lateral. Sin coordenadas."
     }
    ]
+  },
+  "askakosantakataline": {
+   "anadir": [
+    {
+     "km": 2.313,
+     "lado": "derecha",
+     "grados": 11,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    }
+   ],
+   "quitar": []
+  },
+  "intxorta": {
+   "anadir": [
+    {
+     "km": 35.082,
+     "lado": "izquierda",
+     "grados": 12,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
+    }
+   ],
+   "quitar": []
+  },
+  "aixola": {
+   "anadir": [
+    {
+     "km": 2.39,
+     "lado": "derecha",
+     "grados": 11,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    }
+   ],
+   "quitar": []
+  },
+  "zaldibar": {
+   "anadir": [
+    {
+     "km": 39.788,
+     "lado": "izquierda",
+     "grados": 20,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
+    }
+   ],
+   "quitar": []
+  },
+  "potrera": {
+   "anadir": [
+    {
+     "km": 18.178,
+     "lado": "izquierda",
+     "grados": 26,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
+    }
+   ],
+   "quitar": []
   }
  }
 }
