@@ -1,0 +1,622 @@
+{
+ "nota": "CORRECCIONES POR RUTA SOLO DE LA APK DE APRENDIZAJE (separadas de main el 8 dic 2026, por decision del autor: «los hice diferentes»). Cada motor tiene las suyas: una correccion lleva un margen de 30-40 m ajustado a donde pone SU aviso un motor, y aplicada al otro puede quitar un aviso bueno o repetir uno. Este fichero arranca como copia exacta del data/avisos-manuales.json de main de ese dia (commit 2245468), para que la APK siga avisando igual; desde ahi, las marcas de la APK de aprendizaje se corrigen AQUI y las de la publica en main. El flujo aprendizaje-apk.yml ya no trae avisos-manuales.json de main. Formato, el mismo: CORRECCIONES POR RUTA de los avisos de giro (3 dic 2026). Las reglas globales calculan los avisos; esto añade o quita avisos en UN sitio de UNA ruta, sin tocar ninguna regla y sin poder estropear otro sitio. «km» es el kilometro de la ruta tal como la mide la aplicacion (el de las marcas ✋). «anadir»: {km, lado: derecha|izquierda, grados}. «quitar»: {km, margen en metros (por defecto 40)}. Al reves, el lado de lo añadido se invierte solo. Cada correccion lleva su fuente fechada. «lado» es el de la ruta TAL COMO ESTA GRABADA (ida); las que estan grabadas bajando por esa pista llevan «izquierda» y al reves (subiendo) la aplicacion dice derecha.",
+ "rutas": {
+  "axmakurandikoa": {
+   "anadir": [
+    {
+     "km": 1.721,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    }
+   ],
+   "quitar": [
+    {
+     "km": 1.95,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
+    },
+    {
+     "km": 1.76,
+     "margen": 30,
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
+    }
+   ]
+  },
+  "zengotitamaguna": {
+   "anadir": [
+    {
+     "km": 1.733,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 29.772,
+     "lado": "izquierda",
+     "grados": 14,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
+    }
+   ],
+   "quitar": [
+    {
+     "km": 1.944,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
+    },
+    {
+     "km": 1.75,
+     "margen": 30,
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
+    }
+   ]
+  },
+  "zengotitagarai": {
+   "anadir": [
+    {
+     "km": 1.883,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    }
+   ],
+   "quitar": [
+    {
+     "km": 2.091,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
+    },
+    {
+     "km": 1.9,
+     "margen": 30,
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
+    }
+   ]
+  },
+  "gereaiturzuriebike": {
+   "anadir": [
+    {
+     "km": 1.914,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    }
+   ],
+   "quitar": [
+    {
+     "km": 2.094,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
+    },
+    {
+     "km": 1.94,
+     "margen": 30,
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
+    },
+    {
+     "km": 8.134,
+     "margen": 30,
+     "fuente": "el autor, 8 dic 2026: «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos» (marca ✋ desde la ficha de revisar). El track tiene vertices a 1-5 m con el rumbo saltando (el GPS parado) justo en un nodo de OSM por el que la ruta pasa casi recta. Sin coordenadas."
+    },
+    {
+     "km": 12.418,
+     "margen": 30,
+     "fuente": "el autor, 8 dic 2026: «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos» (marca ✋ desde la ficha de revisar). El track tiene vertices a 1-5 m con el rumbo saltando (el GPS parado) justo en un nodo de OSM por el que la ruta pasa casi recta. Sin coordenadas."
+    },
+    {
+     "km": 13.546,
+     "margen": 30,
+     "fuente": "el autor, 8 dic 2026: «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos» (marca ✋ desde la ficha de revisar). El track tiene vertices a 1-5 m con el rumbo saltando (el GPS parado) justo en un nodo de OSM por el que la ruta pasa casi recta. Sin coordenadas."
+    }
+   ]
+  },
+  "zengotitagane": {
+   "anadir": [
+    {
+     "km": 1.91,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 20.756,
+     "lado": "izquierda",
+     "grados": 24,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
+    }
+   ],
+   "quitar": [
+    {
+     "km": 2.153,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla; el 2,15 no me interesa». Se cambia el aviso del cruce de la pista de 2,153 a 1,90, solo en esta ruta. Sin coordenadas."
+    },
+    {
+     "km": 1.94,
+     "margen": 30,
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
+    }
+   ]
+  },
+  "sancristobal": {
+   "anadir": [
+    {
+     "km": 1.921,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 25.561,
+     "lado": "izquierda",
+     "grados": 19,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
+    }
+   ],
+   "quitar": [
+    {
+     "km": 2.144,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
+    },
+    {
+     "km": 1.95,
+     "margen": 30,
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
+    }
+   ]
+  },
+  "maguna": {
+   "anadir": [
+    {
+     "km": 1.879,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 31.899,
+     "lado": "izquierda",
+     "grados": 18,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
+    }
+   ],
+   "quitar": [
+    {
+     "km": 2.113,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
+    },
+    {
+     "km": 1.91,
+     "margen": 30,
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
+    }
+   ]
+  },
+  "zengotitaosmagain": {
+   "anadir": [
+    {
+     "km": 1.884,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 10.771,
+     "lado": "izquierda",
+     "grados": 17,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
+    }
+   ],
+   "quitar": [
+    {
+     "km": 2.121,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas."
+    }
+   ]
+  },
+  "garaimaguna": {
+   "anadir": [
+    {
+     "km": 31.422,
+     "lado": "izquierda",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    },
+    {
+     "km": 2.429,
+     "lado": "derecha",
+     "grados": 15,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    }
+   ],
+   "quitar": [
+    {
+     "km": 31.6,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
+  },
+  "zenarruza": {
+   "anadir": [
+    {
+     "km": 29.44,
+     "lado": "izquierda",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    }
+   ],
+   "quitar": [
+    {
+     "km": 29.62,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
+  },
+  "exigente": {
+   "anadir": [
+    {
+     "km": 37.347,
+     "lado": "izquierda",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    }
+   ],
+   "quitar": [
+    {
+     "km": 37.52,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
+  },
+  "axmakuriturrizuri": {
+   "anadir": [
+    {
+     "km": 12.836,
+     "lado": "izquierda",
+     "grados": 30,
+     "fuente": "el autor, 3 dic 2026: en ese cruce tiene que avisar «en todas las rutas que suben por esa pista» (la ruta solo gira ~15-35° ahi y no hay nodo de OSM). Mismo sitio que axmakurandikoa km 1,95, hallado por geometria; sin coordenadas."
+    }
+   ],
+   "quitar": [
+    {
+     "km": 13.01,
+     "margen": 30,
+     "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    }
+   ]
+  },
+  "garaimatiena": {
+   "anadir": [
+    {
+     "km": 1.708,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    }
+   ],
+   "quitar": [
+    {
+     "km": 1.74,
+     "margen": 30,
+     "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; queda el del cruce"
+    }
+   ]
+  },
+  "vueltaoiz": {
+   "anadir": [
+    {
+     "km": 1.78,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.261,
+     "lado": "derecha",
+     "grados": 14,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    }
+   ],
+   "quitar": []
+  },
+  "garaigaztelu": {
+   "anadir": [
+    {
+     "km": 1.898,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.399,
+     "lado": "derecha",
+     "grados": 12,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    },
+    {
+     "km": 33.21,
+     "lado": "izquierda",
+     "grados": 21,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
+    }
+   ],
+   "quitar": []
+  },
+  "galdaraminio": {
+   "anadir": [
+    {
+     "km": 1.908,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.413,
+     "lado": "derecha",
+     "grados": 15,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    }
+   ],
+   "quitar": []
+  },
+  "santamanazarandikoa": {
+   "anadir": [
+    {
+     "km": 1.721,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.204,
+     "lado": "derecha",
+     "grados": 15,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    }
+   ],
+   "quitar": []
+  },
+  "sancristobalgaraiandikoa": {
+   "anadir": [
+    {
+     "km": 1.709,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.204,
+     "lado": "derecha",
+     "grados": 12,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    }
+   ],
+   "quitar": []
+  },
+  "argineta": {
+   "anadir": [
+    {
+     "km": 1.907,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.415,
+     "lado": "derecha",
+     "grados": 12,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    }
+   ],
+   "quitar": []
+  },
+  "sancristobaloiz": {
+   "anadir": [
+    {
+     "km": 1.705,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.216,
+     "lado": "derecha",
+     "grados": 13,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    }
+   ],
+   "quitar": []
+  },
+  "karabieta": {
+   "anadir": [
+    {
+     "km": 1.875,
+     "lado": "derecha",
+     "grados": 30,
+     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
+     "hito": "Dejamos el asfalto",
+     "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 2.386,
+     "lado": "derecha",
+     "grados": 11,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    }
+   ],
+   "quitar": []
+  },
+  "elgetabira": {
+   "anadir": [
+    {
+     "km": 2.201,
+     "lado": "derecha",
+     "grados": 17,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    }
+   ],
+   "quitar": [
+    {
+     "km": 7.021,
+     "margen": 12,
+     "fuente": "el autor, 8 dic 2026, marca ✋ desde la ficha de revisar avisos: «sobraba». La ruta sigue casi recta por su camino (giro de 6° a 25°) en un nodo de OSM con un ramal lateral. Sin coordenadas."
+    },
+    {
+     "km": 15.522,
+     "margen": 6,
+     "fuente": "el autor, 8 dic 2026, marca ✋ desde la ficha de revisar avisos: «sobraba». La ruta sigue casi recta por su camino (giro de 6° a 25°) en un nodo de OSM con un ramal lateral. Sin coordenadas."
+    },
+    {
+     "km": 18.401,
+     "margen": 12,
+     "fuente": "el autor, 8 dic 2026, marca ✋ desde la ficha de revisar avisos: «sobraba». La ruta sigue casi recta por su camino (giro de 6° a 25°) en un nodo de OSM con un ramal lateral. Sin coordenadas."
+    },
+    {
+     "km": 27.78,
+     "margen": 12,
+     "fuente": "el autor, 8 dic 2026, marca ✋ desde la ficha de revisar avisos: «sobraba». La ruta sigue casi recta por su camino (giro de 6° a 25°) en un nodo de OSM con un ramal lateral. Sin coordenadas."
+    },
+    {
+     "km": 35.704,
+     "margen": 12,
+     "fuente": "el autor, 8 dic 2026, marca ✋ desde la ficha de revisar avisos: «sobraba». La ruta sigue casi recta por su camino (giro de 6° a 25°) en un nodo de OSM con un ramal lateral. Sin coordenadas."
+    }
+   ]
+  },
+  "askakosantakataline": {
+   "anadir": [
+    {
+     "km": 2.313,
+     "lado": "derecha",
+     "grados": 11,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    }
+   ],
+   "quitar": []
+  },
+  "intxorta": {
+   "anadir": [
+    {
+     "km": 35.082,
+     "lado": "izquierda",
+     "grados": 12,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
+    }
+   ],
+   "quitar": []
+  },
+  "aixola": {
+   "anadir": [
+    {
+     "km": 2.39,
+     "lado": "derecha",
+     "grados": 11,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Entramos al camino de barrio",
+     "hitoReves": "Salimos a la general"
+    }
+   ],
+   "quitar": []
+  },
+  "zaldibar": {
+   "anadir": [
+    {
+     "km": 39.788,
+     "lado": "izquierda",
+     "grados": 20,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
+    }
+   ],
+   "quitar": []
+  },
+  "potrera": {
+   "anadir": [
+    {
+     "km": 18.178,
+     "lado": "izquierda",
+     "grados": 26,
+     "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
+     "hito": "Salimos a la general",
+     "hitoReves": "Entramos al camino de barrio"
+    }
+   ],
+   "quitar": []
+  }
+ }
+}

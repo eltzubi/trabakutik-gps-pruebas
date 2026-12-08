@@ -549,7 +549,7 @@ fetch('data/rutas.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
 }).catch(e=>console.warn('No se han podido cargar los nombres de las rutas',e));
 // Correcciones por ruta de los avisos (ver aplicaAvisosManuales en 08-cruces.js). Si llegan con una ruta ya elegida,
 // se recalculan los avisos; si no llegan, todo sigue como siempre.
-fetch('data/avisos-manuales.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{
+fetch('data/avisos-manuales-aprendizaje.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||!d.rutas)return;
  avisosManuales=d;
  if(chosen>=0&&routePoints.length>2&&!esperandoRutaFina())computeJunctions();

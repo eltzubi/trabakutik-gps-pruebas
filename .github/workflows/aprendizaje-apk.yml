@@ -133,9 +133,13 @@ jobs:
         # nuevas (garaimatiena, gereaiturzuriebike). Antes de compilar se cogen siempre las de main.
         run: |
           git fetch --depth=1 origin main
-          for f in $(git ls-tree --name-only FETCH_HEAD data/ | grep '\.json$'); do
+          # Las CORRECCIONES POR RUTA no se traen (8 dic 2026, el autor: «los hice diferentes»): main
+          # tiene las suyas, ajustadas a su motor, y esta rama las suyas en data/avisos-manuales-aprendizaje.json.
+          for f in $(git ls-tree --name-only FETCH_HEAD data/ | grep '\.json$' | grep -v '^data/avisos-manuales\.json$'); do
             git checkout FETCH_HEAD -- "$f"
           done
+          test -f data/avisos-manuales-aprendizaje.json
+          test ! -f data/avisos-manuales.json
           python3 -c "import json;print(len(json.load(open('data/trailhead.json'))['tracks']),'rutas en data/trailhead.json')"
       - name: Compilar únicamente aprendizaje
         env:
@@ -151,7 +155,7 @@ jobs:
           python3 scripts/firma-apk.py "$APK" "$RUNNER_TEMP/llave.der"
           "$TOOLS/aapt" dump badging "$APK" | grep "^package: name='com.trabakutik.gps.aprendizaje'"
           unzip -p "$APK" assets/nuevo.html | cmp - nuevo.html
-          for archivo in vendor/leaflet/leaflet.css vendor/leaflet/leaflet.js vendor/trabakutik-navegacion-nucleo/{geometria,cruces}.js data/{trailhead,rutas,alturas}.json; do
+          for archivo in vendor/leaflet/leaflet.css vendor/leaflet/leaflet.js vendor/trabakutik-navegacion-nucleo/{geometria,cruces}.js data/{trailhead,rutas,alturas,avisos-manuales-aprendizaje}.json; do
             unzip -p "$APK" "assets/$archivo" | cmp - "$archivo"
           done
           grep -F 'Compartir diagnóstico' nuevo.html

@@ -137,7 +137,7 @@ const URL_CRUCES='https://raw.githubusercontent.com/eltzubi/Rutas-Mallabia/main/
 let zonaCruces=null,zonaPide=null,crucesPeticion=0,zonaRefrescada=false;
 // Las rotondas de cruces-zona.json pegadas al track cargado: [lat,lon,radio].
 let rotondasOsm=[];
-// Correcciones por ruta (data/avisos-manuales.json): la pagina las carga al abrir. Ver aplicaAvisosManuales.
+// Correcciones por ruta (data/avisos-manuales-aprendizaje.json, las de esta rama; main tiene las suyas): la pagina las carga al abrir. Ver aplicaAvisosManuales.
 let avisosManuales=null;
 // Se guarda TAL COMO VIENE -en diferencias-, no descifrado: en pares de
 // grados sueltos ocupa 338 KB del movil y asi 127, y ahi dentro estan tambien

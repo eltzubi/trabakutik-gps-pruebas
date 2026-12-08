@@ -2710,3 +2710,20 @@ vuelve a avisar con la general, como antes. **Coste**: hasta que llega el fino n
 **Candados** (CLAUDE.md, «Por qué se rompía lo que se arreglaba»): `scripts/bateria.sh` (una orden, código
 de salida), `marcas-campo.cjs --candado` (16 marcas resueltas que no pueden volver atrás; probado: con el
 código del 30 de noviembre salta con 3 rotas) y cruces revisados con `"pendiente"`.
+
+## 8 de diciembre de 2026 · cada versión con sus correcciones por ruta
+
+El autor: «no me gusta que se mezclaran las dos versiones; la de aprendizaje tenía otro motor de
+navegación e iba bien». Desde el 7 de diciembre la APK de aprendizaje aplicaba las correcciones por
+ruta (`aplicaAvisosManuales`, traído de main en e4d41d7) leyendo **el mismo fichero que la pública**:
+el flujo `aprendizaje-apk.yml` copiaba `data/avisos-manuales.json` de main antes de compilar. Ese
+fichero ya mezclaba correcciones pensadas para un motor y para el otro («el motor de la rama pone su
+aviso unos metros después…», o las quitas de Elgeta hechas desde la ficha de revisar avisos, que solo
+existe aquí), y una corrección lleva un margen de 30-40 m ajustado a dónde pone SU aviso cada motor.
+
+Lo que se hizo: esta rama lee **`data/avisos-manuales-aprendizaje.json`**, que va dentro del APK (el
+flujo lo comprueba con `cmp`), y el flujo ya no trae `avisos-manuales.json` de main (las rutas y sus
+datos, sí). Arranca como **copia exacta** de las de main de ese día (commit 2245468), así que la APK
+avisa igual que antes; desde ahí, las marcas de la APK de aprendizaje se corrigen aquí y las de la
+pública en main. Medido de paso: si al APK le falta un `data/*.json`, `shouldInterceptRequest` cae a la
+red, o sea a GitHub Pages de main; con el fichero propio dentro, eso no pasa para las correcciones.
