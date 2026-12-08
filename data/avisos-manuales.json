@@ -393,6 +393,43 @@
     }
    ],
    "quitar": []
+  },
+  "elgetabira": {
+   "anadir": [
+    {
+     "km": 2.245,
+     "lado": "izquierda",
+     "grados": 28,
+     "fuente": "el autor, 8 dic 2026, marca ✋ «faltó un aviso» en el km 2,23 sin ninguno a menos de 120 m. A la vuelta el motor ya avisa «gira derecha» en ese nodo (2,245): a la ida es el mismo giro al revés, a la izquierda (medido: 295° a 282°). Sin coordenadas."
+    }
+   ],
+   "quitar": [
+    {
+     "km": 7.021,
+     "margen": 12,
+     "fuente": "el autor, 8 dic 2026, marca ✋ desde la ficha de revisar avisos: «sobraba». La ruta sigue casi recta por su camino (giro de 6° a 25°) en un nodo de OSM con un ramal lateral. Sin coordenadas."
+    },
+    {
+     "km": 15.522,
+     "margen": 6,
+     "fuente": "el autor, 8 dic 2026, marca ✋ desde la ficha de revisar avisos: «sobraba». La ruta sigue casi recta por su camino (giro de 6° a 25°) en un nodo de OSM con un ramal lateral. Sin coordenadas."
+    },
+    {
+     "km": 18.401,
+     "margen": 12,
+     "fuente": "el autor, 8 dic 2026, marca ✋ desde la ficha de revisar avisos: «sobraba». La ruta sigue casi recta por su camino (giro de 6° a 25°) en un nodo de OSM con un ramal lateral. Sin coordenadas."
+    },
+    {
+     "km": 27.78,
+     "margen": 12,
+     "fuente": "el autor, 8 dic 2026, marca ✋ desde la ficha de revisar avisos: «sobraba». La ruta sigue casi recta por su camino (giro de 6° a 25°) en un nodo de OSM con un ramal lateral. Sin coordenadas."
+    },
+    {
+     "km": 35.704,
+     "margen": 12,
+     "fuente": "el autor, 8 dic 2026, marca ✋ desde la ficha de revisar avisos: «sobraba». La ruta sigue casi recta por su camino (giro de 6° a 25°) en un nodo de OSM con un ramal lateral. Sin coordenadas."
+    }
+   ]
   }
  }
 }

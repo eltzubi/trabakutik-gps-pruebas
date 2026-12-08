@@ -533,6 +533,71 @@
    "lugar": null,
    "fecha": "2026-12-08 00:11",
    "nota": "Marca del autor desde la ficha de revisar avisos de la APK de aprendizaje (7-8 dic 2026), pegada tal cual: «sobraba». ACLARADO por el autor el 8 dic 2026: «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos». En los datos: vertices a 1-5 m con rumbos que saltan (el GPS parado). Sin coordenadas."
+  },
+  {
+   "ruta": "Trabakua, Aixola, Elgeta, San Asentzio e Intxorta",
+   "trazado": null,
+   "km": 7.02,
+   "que": "sobraba",
+   "lugar": null,
+   "fecha": "2026-12-08 07:56",
+   "nota": "Marca del autor desde la ficha de revisar avisos de la APK de aprendizaje (8 dic 2026), pegada tal cual. Sin coordenadas.",
+   "aviso": "Sigue recto por la izquierda"
+  },
+  {
+   "ruta": "Trabakua, Aixola, Elgeta, San Asentzio e Intxorta",
+   "trazado": null,
+   "km": 15.52,
+   "que": "amontonado",
+   "lugar": null,
+   "fecha": "2026-12-08 07:57",
+   "nota": "Marca del autor desde la ficha de revisar avisos de la APK de aprendizaje (8 dic 2026), pegada tal cual. Sin coordenadas. LECTURA MIA, a confirmar con el autor: marco «Gira a la derecha» como sobrante y no marco el aviso que queda a menos de 40 m (en el 15,51 «curva a la derecha»), asi que son dos avisos pegados de los que bastaba uno. Por eso pasa de «sobraba» a «amontonado» (deja 1).",
+   "aviso": "Gira a la derecha",
+   "veces": 2,
+   "deja": 1
+  },
+  {
+   "ruta": "Trabakua, Aixola, Elgeta, San Asentzio e Intxorta",
+   "trazado": null,
+   "km": 18.4,
+   "que": "sobraba",
+   "lugar": null,
+   "fecha": "2026-12-08 07:58",
+   "nota": "Marca del autor desde la ficha de revisar avisos de la APK de aprendizaje (8 dic 2026), pegada tal cual. Sin coordenadas.",
+   "aviso": "Sigue por la izquierda"
+  },
+  {
+   "ruta": "Trabakua, Aixola, Elgeta, San Asentzio e Intxorta",
+   "trazado": null,
+   "km": 27.78,
+   "que": "sobraba",
+   "lugar": null,
+   "fecha": "2026-12-08 08:00",
+   "nota": "Marca del autor desde la ficha de revisar avisos de la APK de aprendizaje (8 dic 2026), pegada tal cual. Sin coordenadas.",
+   "aviso": "Gira a la izquierda"
+  },
+  {
+   "ruta": "Trabakua, Aixola, Elgeta, San Asentzio e Intxorta",
+   "trazado": null,
+   "km": 35.7,
+   "que": "amontonado",
+   "lugar": null,
+   "fecha": "2026-12-08 08:01",
+   "nota": "Marca del autor desde la ficha de revisar avisos de la APK de aprendizaje (8 dic 2026), pegada tal cual. Sin coordenadas. LECTURA MIA, a confirmar con el autor: marco «Gira a la derecha» como sobrante y no marco el aviso que queda a menos de 40 m (en el 35,73 «gira a la izquierda»), asi que son dos avisos pegados de los que bastaba uno. Por eso pasa de «sobraba» a «amontonado» (deja 1).",
+   "aviso": "Gira a la derecha",
+   "veces": 2,
+   "deja": 1
+  },
+  {
+   "ruta": "Trabakua, Aixola, Elgeta, San Asentzio e Intxorta",
+   "trazado": null,
+   "km": 2.23,
+   "que": "falto",
+   "lugar": null,
+   "fecha": "2026-12-08 08:02",
+   "nota": "Marca del autor desde la ficha de revisar avisos de la APK de aprendizaje (8 dic 2026), pegada tal cual. Sin coordenadas.",
+   "cerca": null,
+   "veces": 1
   }
  ]
 }

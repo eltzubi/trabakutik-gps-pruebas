@@ -339,6 +339,73 @@
    },
    "debia": "callar",
    "fuente": "el autor, 8 dic 2026 (marca ✋ desde la ficha de revisar): «son pasos o giros sobre si mismo en parado; no son giros, ni siquiera deberian indicarlos». Regla: garabatosDe (curvas) y correccion por ruta (cruces con nodo) en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "elgetabira",
+   "sentido": "ida",
+   "km": 7.021,
+   "llega": 148,
+   "sale": 137,
+   "dijo": {
+    "texto": "Sigue recto por la izquierda",
+    "fecha": "2026-12-08"
+   },
+   "debia": "callar",
+   "fuente": "sobraba: el autor, 8 dic 2026 (marca ✋ desde la ficha de revisar); correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "elgetabira",
+   "sentido": "ida",
+   "km": 18.401,
+   "llega": 299,
+   "sale": 285,
+   "dijo": {
+    "texto": "Sigue por la izquierda",
+    "fecha": "2026-12-08"
+   },
+   "debia": "callar",
+   "fuente": "sobraba: el autor, 8 dic 2026 (marca ✋ desde la ficha de revisar); correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "elgetabira",
+   "sentido": "ida",
+   "km": 27.78,
+   "llega": 32,
+   "sale": 26,
+   "dijo": {
+    "texto": "Gira a la izquierda",
+    "fecha": "2026-12-08"
+   },
+   "debia": "callar",
+   "fuente": "sobraba: el autor, 8 dic 2026 (marca ✋ desde la ficha de revisar); correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "elgetabira",
+   "sentido": "ida",
+   "km": 35.704,
+   "llega": 93,
+   "sale": 125,
+   "dijo": {
+    "texto": "Gira a la derecha",
+    "fecha": "2026-12-08"
+   },
+   "debia": "callar",
+   "fuente": "sobraba: el autor, 8 dic 2026 (marca ✋ desde la ficha de revisar); correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "elgetabira",
+   "sentido": "ida",
+   "km": 2.245,
+   "llega": 290,
+   "sale": 274,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-08"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "faltaba: el autor, 8 dic 2026 (marca ✋ desde la ficha de revisar); correccion en data/avisos-manuales.json"
   }
  ]
 }
