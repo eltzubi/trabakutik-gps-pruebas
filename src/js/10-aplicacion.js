@@ -195,7 +195,6 @@ const botonesMapa=$('mapasOpciones').querySelectorAll('button[data-mapa]');
 function pintaMapas(){
  const clave=$('basemap').value;
  for(const boton of botonesMapa)boton.setAttribute('aria-pressed',String(boton.dataset.mapa===clave));
- for(const boton of document.querySelectorAll('[data-capa-directa]'))boton.setAttribute('aria-pressed',String(boton.dataset.capaDirecta===clave));
 }
 function abreMapas(abierto){
  $('mapasPanel').hidden=!abierto;$('mapasToggle').setAttribute('aria-expanded',String(abierto));
@@ -217,10 +216,6 @@ if($('simMandosToggle'))$('simMandosToggle').onclick=()=>{
 $('mapasToggle').onclick=()=>abreMapas($('mapasPanel').hidden);
 for(const boton of botonesMapa)boton.onclick=()=>{
  $('basemap').value=boton.dataset.mapa;$('basemap').dispatchEvent(new Event('change'));pintaMapas();
-};
-for(const boton of document.querySelectorAll('[data-capa-directa]'))boton.onclick=()=>{
- const original=Array.from(botonesMapa).find(b=>b.dataset.mapa===boton.dataset.capaDirecta);
- if(original)original.click();
 };
 map.on('fondoCambiado',pintaMapas);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mapasPanel').hidden){abreMapas(false);$('mapasToggle').focus()}});
@@ -717,7 +712,6 @@ function puntosDelMapa(){
 function pintaBotonMapa(){
  const b=$('guardaMapa');if(!b)return;
  b.hidden=!(routePoints.length>1);b.disabled=b.hidden;
- const directo=$('descargaDirecta');if(directo){directo.hidden=b.hidden;directo.disabled=b.disabled;}
  b.classList.toggle('tiene',hayMapaGuardado);
  b.title=b.disabled?'Carga una ruta para poder guardar su mapa'
    :'Guardar el mapa de esta ruta para andar sin cobertura';
@@ -749,8 +743,6 @@ function pintaDialogoMapa(){
 }
 function abreDialogoMapa(){pintaDialogoMapa();$('mapaDialog').classList.remove('hidden')}
 if($('guardaMapa'))$('guardaMapa').onclick=abreDialogoMapa;
-if($('cargaDirecta'))$('cargaDirecta').onclick=abreDialogoMapa;
-if($('descargaDirecta'))$('descargaDirecta').onclick=abreDialogoMapa;
 if($('closeMapa'))$('closeMapa').onclick=()=>$('mapaDialog').classList.add('hidden');
 if($('mapaBorrar'))$('mapaBorrar').onclick=()=>{
  if(!confirm('¿Borrar los mapas guardados en el teléfono?'))return;
