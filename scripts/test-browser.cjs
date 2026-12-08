@@ -1223,6 +1223,25 @@ async function setup(context, aprendizaje = false) {
       await p.waitForFunction(amarillo, null, { timeout: 8000 });
       // y esta ENCIMA de la ruta activa (en la capa por defecto quedaba debajo del cian y no se veia)
       assert(await p.evaluate(() => Number(getComputedStyle(document.querySelector('.leaflet-tramoGiro-pane')).zIndex) > Number(getComputedStyle(document.querySelector('.leaflet-rutaActiva-pane')).zIndex)), 'el tramo amarillo va por encima de la ruta activa');
+      // LA FICHA DE REVISAR (7 dic 2026): anterior/siguiente sin volver a la lista, y ✋ sobra / falta aqui, que se guardan.
+      await p.waitForSelector('#visorAviso:not(.hidden)');
+      assert.equal(await p.locator('#visorSig').isDisabled(), true, 'en el ultimo aviso no hay siguiente');
+      const kmVisor = await p.textContent('#visorKm');
+      await p.click('#visorAnt');
+      assert.notEqual(await p.textContent('#visorKm'), kmVisor, 'anterior cambia de aviso sin volver a la lista');
+      assert.equal(await p.locator('#visorSig').isDisabled(), false);
+      await p.click('#visorSobra');
+      await p.waitForFunction(() => /Apuntado/.test(document.getElementById('visorEstado').textContent));
+      let marcas = await p.evaluate(() => JSON.parse(localStorage.getItem('avisos-mal') || '[]'));
+      assert.equal(marcas.length, 1, 'una marca de sobra: ' + JSON.stringify(marcas));
+      assert.equal(marcas[0].visor, true); assert(marcas[0].dicho && marcas[0].dicho.length > 3, 'con lo que decia');
+      assert.equal(await p.textContent('#visorSobra'), '✔ Apuntado', 'no se puede apuntar dos veces el mismo');
+      await p.click('#visorFalta');
+      await p.waitForFunction(() => JSON.parse(localStorage.getItem('avisos-mal') || '[]').length === 2);
+      marcas = await p.evaluate(() => JSON.parse(localStorage.getItem('avisos-mal') || '[]'));
+      assert.equal(marcas[1].tipo, 'falta'); assert.equal(marcas[1].visor, true);
+      await p.click('#visorCierra');
+      assert.equal(await p.locator('#visorAviso').isHidden(), true, 'la ficha se cierra');
       // EL SIMULADOR: cada giro tiene su ▶ y arranca la ruta 280 m ANTES de ese
       // giro, que a 50 km/h son 18 s: entra hasta el primer aviso de todos. A
       // la vuelta se anda la linea hacia atras, asi que el arranque va al otro
