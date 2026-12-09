@@ -627,7 +627,8 @@ function pintaBotonAvisos(){
  const aprendizaje=typeof puenteObservacionCruces==='function'&&!!puenteObservacionCruces();
  const pruebas=botonAvisosActivo();
  b.classList.toggle('hidden',!pruebas);
- b.textContent=aprendizaje?'Avisos y aprendizaje':'Avisos y pruebas'+(n?' ('+n+')':'');
+ b.textContent='✋ Avisos'+(!aprendizaje&&n?' ('+n+')':'');
+ if(b.setAttribute)b.setAttribute('aria-label',aprendizaje?'Avisos y aprendizaje':'Avisos y pruebas'+(n?' ('+n+')':''));
  // Y una manita al final de la version mientras este activado: se ve de un
  // vistazo sin ningun aviso (lo pidio el autor). Va por clase y no por texto
  // porque pintaVersion reescribe el texto de la version.

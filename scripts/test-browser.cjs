@@ -272,7 +272,7 @@ async function setup(context) {
     assert.equal(await page.locator('#pantallaCompleta').count(),0,'sin pantalla completa');
     assert((await page.locator('#map').boundingBox()).height>=mapaAntes.height);
     assert(await page.locator('footer.bottom').isVisible(),'el pie sigue');
-    assert.deepEqual(await page.locator('#navActions > button').allTextContents(),['Mis rutas','Importar GPX o KML','Crear ruta']);
+    assert.deepEqual(await page.locator('#navActions > button').allTextContents(),['Mis rutas','Importar','Crear ruta']);
     await page.click('#savedRoutes');
     assert(await page.locator('#savedItems').isVisible());
     assert.equal(await page.locator('#tabSaved').getAttribute('aria-selected'),'true');
