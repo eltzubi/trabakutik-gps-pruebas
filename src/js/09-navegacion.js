@@ -1087,7 +1087,7 @@ function onFix(pos){
  pintaMandos();
  pintaPosicionGps(p,h);
  pintaProximoCruce(progreso);
- if(centrarEditorAlLocalizar||(mode!=='create'&&followGps&&$('vistaRuta')?.hidden!==false&&Date.now()>=manualMapUntil)){
+ if(centrarEditorAlLocalizar||(mode!=='create'&&followGps&&($('vistaRuta')?.hidden!==false||guiaIniciada())&&Date.now()>=manualMapUntil)){
   centrarEditorAlLocalizar=false;
   const center=map.getCenter();
   if(dist([center.lat,center.lng],p)>2)map.panTo(p,{animate:false});

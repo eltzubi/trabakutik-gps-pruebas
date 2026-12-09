@@ -571,7 +571,7 @@ async function setup(context) {
       await setup(ctxVista);
       const html=fs.readFileSync(path.join(root,'nuevo.html'),'utf8');
       await ctxVista.route('**/nuevo.html',r=>r.fulfill({contentType:'text/html',body:
-        html.replace('})();\n</script>','window.__vistaMapa={map,get elegida(){return chosen},pruebaGps(){followGps=true;manualMapUntil=0;onFix({coords:{latitude:43.2,longitude:-2.5,accuracy:5,heading:null,speed:0}})}};})();\n</script>')}));
+        html.replace('})();\n</script>','window.__vistaMapa={map,get elegida(){return chosen},guiar(){navegaNativo=true;followGps=false},get guia(){return guiaIniciada()},pruebaGps(){followGps=true;manualMapUntil=0;onFix({coords:{latitude:43.2,longitude:-2.5,accuracy:5,heading:null,speed:0}})}};})();\n</script>')}));
       const rutas=[
         {href:'prueba-oeste.html',color:'teal',points:[[43.17,-2.556],[43.19,-2.556],[43.21,-2.556]]},
         {href:'prueba-este.html',color:'violet',points:[[43.17,-2.548],[43.19,-2.548],[43.21,-2.548]]},
@@ -626,8 +626,30 @@ async function setup(context) {
       await pv.click('#vistaRutaElegir');
       await pv.waitForFunction(()=>window.__vistaMapa.elegida===1);
       assert(await pv.locator('#vistaRuta').isHidden());
+
+      // Guiando (9 dic 2026): tocar otra ruta la marca sin mover el mapa ni
+      // cambiar nada; cambiar exige el botón, y un doble toque no la abre.
+      await pv.evaluate(()=>window.__vistaMapa.guiar());
+      assert(await pv.evaluate(()=>window.__vistaMapa.guia),'la prueba guía de verdad');
+      await pv.evaluate(()=>window.__vistaMapa.map.setView([43.19,-2.552],14,{animate:false}));
+      await pv.waitForTimeout(700);
+      const centroAntes=await pv.evaluate(()=>window.__vistaMapa.map.getCenter());
+      const puntoOeste=await pv.evaluate(()=>{const m=window.__vistaMapa.map;const p=m.latLngToContainerPoint([43.19,-2.556]),r=m.getContainer().getBoundingClientRect();return {x:r.left+p.x,y:r.top+p.y}});
+      await pv.mouse.dblclick(puntoOeste.x,puntoOeste.y);
+      await pv.waitForTimeout(500);
+      assert(await pv.locator('#vistaRuta').isHidden(),'un doble toque para acercar no abre la vista previa');
+      await pv.evaluate(c=>window.__vistaMapa.map.setView(c,14,{animate:false}),centroAntes);
+      await pv.waitForTimeout(700);
+      await tocaRuta(-2.556);
+      await pv.waitForSelector('#vistaRuta:not([hidden])');
+      assert.equal(await pv.locator('#vistaRutaElegir').textContent(),'Cambiar a esta ruta');
+      assert.equal(await pv.evaluate(()=>window.__vistaMapa.elegida),1,'tocar no cambia la ruta guiada');
+      assert(await pv.evaluate(c=>{const a=window.__vistaMapa.map.getCenter();return Math.abs(a.lat-c.lat)<1e-9&&Math.abs(a.lng-c.lng)<1e-9},centroAntes),'guiando, la vista previa no mueve el mapa');
+      await pv.click('#vistaRutaElegir');
+      await pv.waitForFunction(()=>window.__vistaMapa.elegida===0);
+      assert(await pv.evaluate(()=>window.__vistaMapa.guia),'cambiar de ruta sigue guiando');
       await ctxVista.close();
-      console.log('PASS Chromium: tocar otra línea cambia la vista previa y Elegir ruta confirma');
+      console.log('PASS Chromium: tocar otra línea cambia la vista previa y Elegir ruta confirma; guiando, marca sin mover el mapa');
     }
 
     // SIN SERVICE WORKER EN ESTE CONTEXTO. El puente window.__creator se

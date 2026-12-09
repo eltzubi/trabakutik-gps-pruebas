@@ -1774,11 +1774,18 @@ function cierraVistaRuta(){
  indiceVistaRuta=-1;
  capaVistaRuta?.remove();
  capaVistaRuta=null;
+ clearTimeout(relojVistaRuta);relojVistaRuta=0;
  $('vistaRuta').hidden=true;
  map.fire('vistaRutaCambiada');
 }
+// Tambien en marcha (9 dic 2026, lo pidio el autor): tocar otra ruta solo la
+// marca; cambiar exige el boton. Guiando, el mapa no se mueve de tu posicion,
+// la marca se va sola a los VISTA_EN_MARCHA_MS y no cuenta el toque que va
+// pegado a un zoom, un arrastre o un doble toque. La grabacion sigue.
+const VISTA_EN_MARCHA_MS=10000,GESTO_RECIENTE_MS=600,ESPERA_DOBLE_TOQUE_MS=320;
+let relojVistaRuta=0,ultimoGestoMapa=0,toqueVistaPendiente=0,pellizco=false;
 function puedeVerRutaEnMapa(){
- return mode==='nav'&&!guiaIniciada()&&!recording&&!recordingPendingSave&&otherTracksVisible;
+ return mode==='nav'&&!recordingPendingSave&&otherTracksVisible;
 }
 function muestraVistaRuta(i){
  const ruta=tracks[i];
@@ -1796,6 +1803,13 @@ function muestraVistaRuta(i){
  enlace.hidden=!/^[a-z0-9_-]+\.html$/i.test(ruta.href||'');
  if(!enlace.hidden)enlace.href='https://trabakutik.com/'+ruta.href;
  $('vistaRuta').hidden=false;
+ const enMarcha=guiaIniciada();
+ $('vistaRutaElegir').textContent=enMarcha?'Cambiar a esta ruta':'Elegir ruta';
+ if(enMarcha){
+  relojVistaRuta=setTimeout(cierraVistaRuta,VISTA_EN_MARCHA_MS);
+  map.fire('vistaRutaCambiada');
+  return;
+ }
  const lienzo=$('map'),tam=map.getSize();
  const margen=Math.min(lienzo.clientWidth,lienzo.clientHeight)/(2*Math.SQRT2);
  const padding=[Math.max(28,tam.x/2-margen+26),Math.max(28,tam.y/2-margen+26)];
@@ -1812,11 +1826,25 @@ function rutaDeFondoEnPunto(punto){
  }
  return indice;
 }
-map.on('click',e=>{
+function gestoMapa(){ultimoGestoMapa=Date.now()}
+function tocaRutaEnMapa(e){
  if(!puedeVerRutaEnMapa()||$('mapasPanel')?.hidden===false||!e.layerPoint)return;
  const i=rutaDeFondoEnPunto(e.layerPoint);
  if(i>=0)muestraVistaRuta(i);
+}
+map.on('click',e=>{
+ if(!guiaIniciada()){tocaRutaEnMapa(e);return}
+ if(Date.now()-ultimoGestoMapa<GESTO_RECIENTE_MS)return;
+ clearTimeout(toqueVistaPendiente);
+ toqueVistaPendiente=setTimeout(()=>{toqueVistaPendiente=0;tocaRutaEnMapa(e)},ESPERA_DOBLE_TOQUE_MS);
 });
+map.on('dblclick',()=>{clearTimeout(toqueVistaPendiente);toqueVistaPendiente=0;gestoMapa()});
+map.on('dragend zoomstart',gestoMapa);
+{
+ const lienzoToques=map.getContainer?.();
+ lienzoToques?.addEventListener?.('touchstart',e=>{if(e.touches.length>1)pellizco=true},{passive:true});
+ lienzoToques?.addEventListener?.('touchend',e=>{if(pellizco){gestoMapa();if(!e.touches.length)pellizco=false}},{passive:true});
+}
 $('vistaRutaCerrar')?.addEventListener('click',cierraVistaRuta);
 $('vistaRutaElegir')?.addEventListener('click',()=>{
  if(indiceVistaRuta>=0&&puedeVerRutaEnMapa())selectRoute(indiceVistaRuta);
@@ -8882,7 +8910,7 @@ function onFix(pos){
  pintaMandos();
  pintaPosicionGps(p,h);
  pintaProximoCruce(progreso);
- if(centrarEditorAlLocalizar||(mode!=='create'&&followGps&&$('vistaRuta')?.hidden!==false&&Date.now()>=manualMapUntil)){
+ if(centrarEditorAlLocalizar||(mode!=='create'&&followGps&&($('vistaRuta')?.hidden!==false||guiaIniciada())&&Date.now()>=manualMapUntil)){
   centrarEditorAlLocalizar=false;
   const center=map.getCenter();
   if(dist([center.lat,center.lng],p)>2)map.panTo(p,{animate:false});
