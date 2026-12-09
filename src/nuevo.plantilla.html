@@ -1102,27 +1102,27 @@ body.creating-route #creadorBarra .modes button{flex:1 1 0!important;min-width:0
 @media(max-width:379px){body.creating-route #creadorBarra{flex-wrap:wrap!important}body.creating-route #creadorBarra .modes{flex:1 1 100%!important}body.creating-route #creadorBarra .crea-mandos{margin-left:auto}}
 /* TODOS LOS MANDOS EN UNA COLUMNA A LA DERECHA (9 dic 2026, el autor eligio la opcion A entre tres: «botones
    comodos, chulos, modernos, identificables», sin pantalla completa). Mapas, Rutas, Centrar, Rumbo (la brujula),
-   Voz y, con ruta, Mapa (descarga), cada uno con su nombre, a 62 px: todo bajo el pulgar derecho, como Wikiloc.
+   Voz y, con ruta, Mapa (descarga), cada uno con su nombre, a 52 px (62 hasta el 9 dic; el autor los quiso algo mas pequeños): todo bajo el pulgar derecho, como Wikiloc.
    Lo activo -Rumbo puesto, Voz/Pitidos, Mapas abierto, rutas de fondo a la vista- va con borde e icono turquesa
    sobre el fondo de siempre (el autor eligio «solo borde» el 9 dic: el ambar con fondo marron no le gustaba).
-   Con menos mapa la columna se compacta: 46 px sin nombre, y 40 px (el minimo para el dedo) si aun es mas bajo. */
+   Con menos mapa la columna se compacta: 42 px sin nombre, y 40 px (el minimo para el dedo) si aun es mas bajo. */
 #map>#mandosMapa.tools{left:auto!important;right:6px!important}
 #map>#mandosMapa>.tool-stack{display:flex!important;flex-direction:column!important;gap:4px!important}
-#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button{flex:none!important;width:62px!important;min-width:62px!important;height:62px!important;min-height:62px!important;flex-direction:column!important;gap:4px!important;padding:0!important}
-#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button svg{width:26px!important;height:26px!important}
-#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button#orient svg{width:36px!important;height:36px!important}
-#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button small,#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa #audioMode .audio-label{display:block!important;font-size:11px!important;line-height:1!important;font-weight:700!important;letter-spacing:.01em}
+#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button{flex:none!important;width:52px!important;min-width:52px!important;height:52px!important;min-height:52px!important;flex-direction:column!important;gap:3px!important;padding:0!important}
+#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button svg{width:22px!important;height:22px!important}
+#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button#orient svg{width:30px!important;height:30px!important}
+#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button small,#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa #audioMode .audio-label{display:block!important;font-size:10px!important;line-height:1!important;font-weight:700!important;letter-spacing:.01em}
 #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa :is(#orient[aria-pressed=true],#audioMode[data-modo],#mapasToggle[aria-expanded=true],#eye[aria-pressed=true]){background:#0f2733!important;border:2px solid #7fe8ff!important;color:#7fe8ff!important;box-shadow:none!important}
 #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa :is(#orient[aria-pressed=true],#mapasToggle[aria-expanded=true],#eye[aria-pressed=true]) small,#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa #audioMode .audio-label{color:#7fe8ff!important}
-@container mapa (min-height: 311px){#map>.info{left:8px!important;right:84px!important;width:auto!important;max-width:none!important}}
+@container mapa (min-height: 311px){#map>.info{left:8px!important;right:74px!important;width:auto!important;max-width:none!important}}
 @container mapa (max-height: 479px){
- #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button{width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important}
+ #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button{width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important}
  #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button small,#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa #audioMode .audio-label{display:none!important}
- #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button svg{width:22px!important;height:22px!important}
- #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button#orient svg{width:30px!important;height:30px!important}
+ #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button svg{width:20px!important;height:20px!important}
+ #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button#orient svg{width:27px!important;height:27px!important}
  #map>#mandosMapa>.tool-stack{gap:3px!important}
 }
-@container mapa (min-height: 311px) and (max-height: 479px){#map>.info{right:66px!important}}
+@container mapa (min-height: 311px) and (max-height: 479px){#map>.info{right:62px!important}}
 @container mapa (max-height: 399px){
  #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
  #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button svg{width:19px!important;height:19px!important}
