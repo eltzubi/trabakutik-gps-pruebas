@@ -626,6 +626,17 @@
    "lugar": null,
    "fecha": "2026-12-09 06:11",
    "nota": "Marca del autor en la APK de aprendizaje. Sin decidir que aviso faltaba: la ruta sigue casi recta (13° a la derecha) y hay un nodo de OSM a 5 m con una rama que sale hacia el norte."
+  },
+  {
+   "ruta": "Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja",
+   "trazado": null,
+   "km": 11.63,
+   "que": "falto",
+   "cerca": "ninguno a menos de 120 m",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 06:48",
+   "nota": "Marca del autor en la APK de aprendizaje. Sin decidir que aviso faltaba: la ruta sigue casi recta (curva suave de menos de 25°) con dos nodos de OSM a menos de 25 m, y las ramas que salen quedan a la izquierda."
   }
  ]
 }
