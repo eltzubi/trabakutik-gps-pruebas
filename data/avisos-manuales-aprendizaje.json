@@ -675,6 +675,15 @@
      "margen": 10,
      "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Curva a la derecha» sobraba (marca del km 8,41). Es la curva por la forma del trazado, sin cruce; el 8,35 y el 8,41 son la misma revuelta."
     }
+   ],
+   "anadir": [
+    {
+     "km": 1.376,
+     "lado": "derecha",
+     "grados": 13,
+     "mantente": true,
+     "fuente": "el autor, 9 dic 2026, marca «faltó un aviso» del km 1,38: «hay recta pero había un cruce a la izquierda; había que seguir recto por la derecha». Se añade «Sigue recto por la derecha»."
+    }
    ]
   }
  }

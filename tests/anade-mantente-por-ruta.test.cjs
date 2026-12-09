@@ -1,0 +1,28 @@
+// «anadir» con «mantente:true» (9 dic 2026): una correccion por ruta puede añadir «Sigue recto por la derecha»
+// (hay un cruce al otro lado y tu camino sigue) y no solo «Gira a la ...». Sin la opcion, todo igual que siempre.
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const src=fs.readFileSync(path.join(__dirname,'../src/js/08-cruces.js'),'utf8');
+const i=src.indexOf('function aplicaAvisosManuales(cum){');
+const funcion=src.slice(i,src.indexOf('\n}\n',i)+3);
+function corre(anadir,reves){
+ const N=200,ctx={avisosManuales:{rutas:{r:{anadir}}},chosen:0,tracks:[{href:'r.html'}],
+  routePoints:Array.from({length:N},(_,k)=>[43+k*1e-5,-2]),junctions:[],junctionsReves:reves?[]:null,CUM:Array.from({length:N},(_,k)=>k*10)};
+ vm.createContext(ctx);vm.runInContext(funcion+';aplicaAvisosManuales(CUM)',ctx);return ctx;
+}
+test('con mantente:true el aviso añadido es de seguir, no de girar, y al reves cambia de lado',()=>{
+ const c=corre([{km:1,lado:'derecha',grados:13,mantente:true}],true);
+ assert.equal(c.junctions.length,1);
+ assert.equal(c.junctions[0].mantente,true);
+ assert.equal(c.junctions[0].direction,'derecha');
+ assert.equal(c.junctions[0].noRecto,undefined);   // «Sigue recto por la derecha», no «Sigue por la derecha»
+ assert.equal(c.junctionsReves[0].mantente,true);
+ assert.equal(c.junctionsReves[0].direction,'izquierda');
+});
+test('sin mantente, o con algo que no es true, sigue siendo un giro',()=>{
+ for(const m of [undefined,false,'true',1]){
+  const c=corre([{km:1,lado:'izquierda',grados:40,mantente:m}],false);
+  assert.equal(c.junctions[0].mantente,false);
+ }
+});

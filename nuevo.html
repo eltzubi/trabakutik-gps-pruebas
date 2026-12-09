@@ -6855,7 +6855,8 @@ function aplicaAvisosManuales(cum){
   const k=iDe(a.km),grados=Number.isFinite(a.grados)?a.grados:30;
   // «hito»: la frase que se dice antes del giro («Dejamos el asfalto. En 60 metros, gira a la derecha»); «hitoReves» es la de quien
   // va al reves («Entramos de pista a asfalto»). El servicio de Android y la pagina ya sabian decir un hito.
-  const aviso=(lado,hito)=>Object.assign({i:k,point:pts[k],along:cum[k],direction:lado,hacia:lado,angle:Math.round(grados),cruce:true,mantente:false,retorno:false,manual:true},typeof hito==='string'&&hito.trim()?{hito:hito.trim().slice(0,45)}:{});
+  const aviso=(lado,hito)=>Object.assign({i:k,point:pts[k],along:cum[k],direction:lado,hacia:lado,angle:Math.round(grados),cruce:true,mantente:a.mantente===true,retorno:false,manual:true},typeof hito==='string'&&hito.trim()?{hito:hito.trim().slice(0,45)}:{});
+  // «mantente»:true añade «Sigue recto por la derecha/izquierda» (hay un cruce al otro lado y tu camino sigue) en vez de «Gira a la...»
   // si ya hay un aviso a 25 m (un cruce de verdad, con sus ramas) manda ese: la correccion no lo reemplaza
   if(!junctions.some(j=>Math.abs(j.along-cum[k])<=25))junctions=junctions.concat([aviso(a.lado,a.hito)]).sort((p,q)=>p.along-q.along);
   if(Array.isArray(junctionsReves)){
