@@ -9544,13 +9544,44 @@ fetch('data/avisos-manuales.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null
  avisosManuales=d;
  if(chosen>=0&&routePoints.length>2&&!esperandoRutaFina())computeJunctions();
 }).catch(()=>{});
+// UNA RUTA RECIEN PUBLICADA LLEGABA SIN TRAZADO (9 dic 2026). El autor, al
+// darle a «Navegar con la app» en la ficha nueva: «abre la aplicacion pero no
+// veo ruta». trailhead.json pesa 500 kB y el service worker lo pide «primero
+// la red» con un plazo de 4 s: si tarda mas, entrega la copia de la ultima
+// vez, y en esa copia la ruta de ayer todavia no existe. Asi que, si viene
+// con ?ruta= y la ruta no esta en lo que ha llegado, se pide otra vez con un
+// parametro que no tiene copia guardada -el service worker no puede
+// contestar con la vieja y espera a la red- y se elige al llegar. Sin red,
+// se dice que la ruta aun no esta en el movil en vez de callar.
+const slugDeRuta=s=>String(s||'').replace(/\.html$/,'');
+function indiceDeRuta(lista,slug){
+ return slug?lista.findIndex(t=>slugDeRuta(t.href)===slugDeRuta(slug)):-1;
+}
+function rutasDeTrailhead(data){return data.tracks.filter(t=>t.points?.length>1)}
+async function rutaNuevaSinCopia(slug){
+ try{
+  const data=await fetchRouteJson('data/trailhead.json?ruta='+encodeURIComponent(slug)+'&t='+Date.now(),{cache:'no-store'});
+  const lista=rutasDeTrailhead(data),n=indiceDeRuta(lista,slug);
+  if(n<0)return false;
+  tracks=lista;
+  if(mode==='nav'&&routePoints.length<2)selectRoute(n);else refreshRouteLayers();
+  showRoutesIfOpen();
+  return true;
+ }catch(e){return false}
+}
 fetchRouteJson('data/trailhead.json',{cache:'no-cache'}).then(data=>{
- tracks=data.tracks.filter(t=>t.points?.length>1);
+ tracks=rutasDeTrailhead(data);
  const slug=new URLSearchParams(location.search).get('ruta');
- const n=slug?tracks.findIndex(t=>t.href.replace(/\.html$/,'')===slug.replace(/\.html$/,'')):-1;
+ const n=indiceDeRuta(tracks,slug);
  if(mode==='nav'&&routePoints.length<2){
   if(n>=0)selectRoute(n);
-  else{drawAll();notice('Elige una ruta, o pulsa Empezar para solo grabar por donde vas')}
+  else{
+   drawAll();
+   if(slug&&/^[a-z0-9_-]+$/i.test(slug)){
+    notice('Cargando la ruta…');
+    rutaNuevaSinCopia(slug).then(ok=>{if(!ok)notice('Esta ruta todavía no ha llegado al móvil: abre la app con cobertura y vuelve a darle a Navegar')});
+   }else notice('Elige una ruta, o pulsa Empezar para solo grabar por donde vas');
+  }
  }else refreshRouteLayers();
  rutasListas=true;showRoutesIfOpen();
 }).catch(e=>notice('No se han podido cargar las rutas: '+e.message));
@@ -9861,7 +9892,7 @@ if($('closeSos'))$('closeSos').onclick=()=>$('sosDialog').classList.add('hidden'
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={textoRegistroCaidas,muestraMas,ajustaCifras,compruebaBateria,pintaDespeja,actualizaDespeje,pintaBotonNavegar,reconciliaBotonera,recordingControls,pausaGrabacion,avisoDeCortes,confirmaParar,pideGasto,apagaGps,teselasDelMapa,urlTesela,cacheDeMapas,mapaGuardadoInfo,borraMapaGuardado,guardaMapaRuta,puntosDelMapa,pintaBotonMapa,pintaDialogoMapa,abreDialogoMapa,abreSos,pintaSos,bloquea,desbloquea,empiezaQuita,cancelaQuita};
+ module.exports={indiceDeRuta,rutaNuevaSinCopia,textoRegistroCaidas,muestraMas,ajustaCifras,compruebaBateria,pintaDespeja,actualizaDespeje,pintaBotonNavegar,reconciliaBotonera,recordingControls,pausaGrabacion,avisoDeCortes,confirmaParar,pideGasto,apagaGps,teselasDelMapa,urlTesela,cacheDeMapas,mapaGuardadoInfo,borraMapaGuardado,guardaMapaRuta,puntosDelMapa,pintaBotonMapa,pintaDialogoMapa,abreDialogoMapa,abreSos,pintaSos,bloquea,desbloquea,empiezaQuita,cancelaQuita};
  Object.defineProperties(module.exports,{MAPA_Z_MIN:{get:()=>MAPA_Z_MIN,enumerable:true},MAPA_Z_MAX:{get:()=>MAPA_Z_MAX,enumerable:true},MAPA_MARGEN:{get:()=>MAPA_MARGEN,enumerable:true},CAPAS_GUARDABLES:{get:()=>CAPAS_GUARDABLES,enumerable:true},guiandoAntes:{get:()=>guiandoAntes,set:v=>{guiandoAntes=v},enumerable:true},pausado:{get:()=>pausado,set:v=>{pausado=v},enumerable:true},bajadaMapa:{get:()=>bajadaMapa,set:v=>{bajadaMapa=v},enumerable:true},bloqueada:{get:()=>bloqueada,enumerable:true}});
 }
 const MotorSenderismo=(()=>{
