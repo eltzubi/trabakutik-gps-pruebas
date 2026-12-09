@@ -683,6 +683,12 @@
      "grados": 13,
      "mantente": true,
      "fuente": "el autor, 9 dic 2026, marca «faltó un aviso» del km 1,38: «hay recta pero había un cruce a la izquierda; había que seguir recto por la derecha». Se añade «Sigue recto por la derecha»."
+    },
+    {
+     "km": 11.629,
+     "lado": "derecha",
+     "grados": 22,
+     "fuente": "el autor, 9 dic 2026, marca «faltó un aviso» del km 11,63: «faltaba un cruce, muy importante, por el lado izquierdo; si fuera por ahí iría a Barinaga; hay que girar a la derecha aunque parezca que vamos de frente». Se añade «Gira a la derecha»."
     }
    ]
   }
