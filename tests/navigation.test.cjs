@@ -1476,6 +1476,23 @@ test('«✋ Sobraba»: sale tras pasar un aviso, apunta lo dicho y el sitio, y n
  assert.equal(c.textoDeGiro(lista[0],true),'Gira a la derecha');
  assert.equal(c.textoDeGiro(lista[1],false),'Curva cerrada a la derecha');
 });
+test('desvío con vuelta del servicio: entra como «faltó un aviso» AUTOMÁTICA en la lista de marcas',()=>{
+ const almacen={},nodos={};
+ const nodo=id=>nodos[id]||(nodos[id]={textContent:id==='tripRuta'?'Barinagara zuzen':'',classList:{s:new Set(['hidden']),add(k){this.s.add(k)},remove(k){this.s.delete(k)},toggle(k,on){if(on)this.s.add(k);else this.s.delete(k)},contains(k){return this.s.has(k)}},setAttribute(){}});
+ const c=pieza('09-navegacion.js',{window:{},$:nodo,localStorage:{getItem:k=>almacen[k]??null,setItem:(k,v)=>{almacen[k]=v},removeItem:k=>{delete almacen[k]}},
+  notice(){},junctionActive:-1,sentidoRuta:1,junctions:[]},arranque09());
+ assert.equal(c.apuntaDesvio({tipo:'cruce'}),false,'solo los desvíos');
+ assert.equal(c.apuntaDesvio({tipo:'desvio',ruta:'Barinagara zuzen',km:15.04,sentido:1,segundos:38,lejos:61,lat:43.2,lon:-2.5,t:Date.UTC(2026,11,9,10,0),aviso:{lado:'izquierda',d:-3}}),true);
+ assert.equal(c.apuntaDesvio({tipo:'desvio',ruta:'Otra ruta',km:2.5,sentido:-1,segundos:20,lejos:30,lat:43.1,lon:-2.4,t:Date.UTC(2026,11,9,11,0)}),true);
+ const l=JSON.parse(almacen['avisos-mal']);
+ assert.equal(l.length,2);
+ assert.equal(l[0].tipo,'falta');assert.equal(l[0].auto,'desvio');assert.equal(l[0].km,15.04);
+ assert.deepEqual(l[0].cerca,{d:-3,texto:'aviso a la izquierda'});
+ assert.equal(l[1].cerca,null,'sin aviso cerca: faltó');assert.equal(l[1].tramo,null,'otra ruta: sin trozo de trazado');
+ const txt=c.textoAvisos();
+ assert(/Barinagara zuzen · km 15,04 \(AUTOMÁTICA: te saliste y volviste en 38 s, hasta 61 m\) · faltó un aviso · había «aviso a la izquierda» a -3 m/.test(txt),txt);
+ assert(/Otra ruta · km 2,50 \(al revés\) \(AUTOMÁTICA[^)]*\) · faltó un aviso · no había ninguno/.test(txt),txt);
+});
 // LA FRANJA MUERTA (como el servicio): de vuelta al camino a 15 m del track,
 // con 5 m de precision, la pagina se quedaba «fuera de ruta» para siempre.
 test('volver y quedarse en la franja (15 m) devuelve a la ruta a los 4 s; un rebote suelto, no',()=>{

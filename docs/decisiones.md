@@ -2727,3 +2727,21 @@ datos, sí). Arranca como **copia exacta** de las de main de ese día (commit 22
 avisa igual que antes; desde ahí, las marcas de la APK de aprendizaje se corrigen aquí y las de la
 pública en main. Medido de paso: si al APK le falta un `data/*.json`, `shouldInterceptRequest` cae a la
 red, o sea a GitHub Pages de main; con el fichero propio dentro, eso no pasa para las correcciones.
+
+## 9 de diciembre de 2026 · el navegador de aprendizaje apunta solo los desvíos con vuelta
+
+El autor quiere que el navegador de aprendizaje aprenda solo con lo que va acumulando, y puso la
+regla de qué es un fallo: «si salgo de la ruta y continúo es porque lo he hecho queriendo, así que
+no sería un error, ni tendrías que registrarlo como error. Solo si avanzo unos metros y vuelvo».
+
+Lo hace `DesvioConVuelta.java` (clase pura, probada sola en `tests/desvio_con_vuelta.py`), que el
+servicio alimenta con cada posición. Cuenta solo si vuelves a menos de 60 m (por el track) de donde
+saliste y en el mismo sentido, te alejaste al menos 25 m, estuviste fuera menos de 5 minutos, no
+estuviste parado 45 s y el GPS iba a 20 m o mejor. Volver más adelante es un atajo o una variante;
+pararse fuera es una fuente o una foto: las dos cosas, queriendo. Esos metros no deciden cuándo se
+habla, solo si dos sitios son el mismo, así que no dependen de la velocidad.
+
+Lo apuntado viaja por la cola de `ObservacionesCruces` (solo con la observación activa, nunca con
+posición simulada) y la página lo mete en la lista de marcas ✋ como «faltó un aviso», marcado
+AUTOMÁTICA, con el aviso que había cerca si lo había. **No cambia ningún aviso**: es el primer
+paso, que sepa dónde falla. Que añada avisos por su cuenta será otro paso, con el autor delante.

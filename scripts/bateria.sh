@@ -12,7 +12,7 @@ paso node scripts/revisa-tipos.cjs
 paso node --test tests/*.test.cjs
 paso node scripts/test-browser.cjs
 paso python3 scripts/test-native-turns.py
-for t in regression_tracking sin_senal_gps silencio background_lifecycle giros_limite grabaciones_borrar caida_sos barometro llegada tolerancia_rotonda fuera_ruta_igual tiempo_marcha informe_fallo voz_activada voz_reintento caida_aviso simulacion_grabar firma_flujo; do
+for t in regression_tracking sin_senal_gps silencio background_lifecycle giros_limite grabaciones_borrar caida_sos barometro llegada tolerancia_rotonda fuera_ruta_igual tiempo_marcha informe_fallo voz_activada voz_reintento caida_aviso simulacion_grabar firma_flujo desvio_con_vuelta; do
   paso timeout 300 python3 "tests/$t.py"
 done
 paso python3 scripts/test-gasto-bateria.py

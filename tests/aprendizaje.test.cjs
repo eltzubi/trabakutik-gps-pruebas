@@ -110,3 +110,18 @@ test('Respeta desactivación explícita y mantiene la web sin aprendizaje por de
  const web=iniciaApp(storage(),false);
  assert.equal(vm.runInContext('aprendizajeLocal().resumen().activo',web.ctx),false);
 });
+
+test('los desvíos con vuelta de la cola se apuntan como marcas y no como cruces',()=>{
+ const almacen={};const storage={getItem:k=>almacen[k]??null,setItem:(k,v)=>{almacen[k]=v}};
+ const m=creaMemoriaCruces(storage,true);
+ let confirmado=0;const apuntados=[];
+ const cola=[{seq:1,tipo:'desvio',ruta:'R',km:1.2,sentido:1,segundos:30,lejos:40,lat:43,lon:-2,t:1}];
+ const puente={observacionesCrucesPendientes:()=>JSON.stringify(cola),confirmaObservacionesCruces:s=>{confirmado=s}};
+ importaObservacionesCruces(m,puente,e=>apuntados.push(e));
+ assert.equal(apuntados.length,1);assert.equal(confirmado,1);
+ assert.equal(m.resumen().cruces.length,0,'un desvío no es un cruce');
+ // Sin quien lo apunte, el desvío se queda en la cola: no se pierde.
+ confirmado=0;
+ importaObservacionesCruces(m,puente,null);
+ assert.equal(confirmado,0);
+});

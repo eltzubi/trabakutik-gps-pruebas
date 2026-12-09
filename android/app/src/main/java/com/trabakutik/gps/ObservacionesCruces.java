@@ -55,6 +55,20 @@ final class ObservacionesCruces {
   }
  }
 
+ /** Un desvio con vuelta (ver DesvioConVuelta): va a la misma cola, con tipo «desvio». */
+ boolean guardaDesvio(JSONObject desvio) {
+  synchronized(ObservacionesCruces.class) {
+   if(!activo()||desvio==null||!"desvio".equals(desvio.optString("tipo")))return false;
+   try {
+    JSONArray cola=carga(), nueva=new JSONArray();
+    for(int i=Math.max(0,cola.length()-LIMITE+1);i<cola.length();i++)nueva.put(cola.getJSONObject(i));
+    long seq=prefs.getLong("seq",0)+1;
+    nueva.put(new JSONObject(desvio.toString()).put("seq",seq));
+    return prefs.edit().putLong("seq",seq).putString("cola",nueva.toString()).commit();
+   }catch(JSONException e){return false;}
+  }
+ }
+
  String pendientes() {
   synchronized(ObservacionesCruces.class) { return activo()?carga().toString():"[]"; }
  }

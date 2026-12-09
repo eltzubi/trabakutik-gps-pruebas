@@ -601,6 +601,26 @@ function marcaAvisoFalta(){
  const trazado=guardaTrazadoDeMarca(ruta);
  try{notice('Apuntado: aquí faltó un aviso · '+l.length+' en la lista'+(trazado?' · trazado guardado':''))}catch(err){}
 }
+// DESVIO CON VUELTA, apuntado por el servicio (APK de aprendizaje): te saliste, avanzaste unos
+// metros y volviste por donde dejaste la ruta. Entra como «falto un aviso», marcada AUTOMATICA para
+// que se distinga de un ✋ tuyo. Salir y seguir no llega aqui: es queriendo (regla del autor,
+// 9 dic 2026). El trozo de trazado solo si sigue abierta la misma ruta.
+function apuntaDesvio(e){
+ if(!e||e.tipo!=='desvio'||!Number.isFinite(+e.km))return false;
+ const l=avisosMarcados();
+ const actual=(typeof $==='function'?(($('tripRuta')&&$('tripRuta').textContent)||($('mapTitle')&&$('mapTitle').textContent)||''):'').trim();
+ const ruta=String(e.ruta||'').trim()||actual||'Ruta';
+ const lado=e.aviso&&(e.aviso.lado==='izquierda'||e.aviso.lado==='derecha')?e.aviso.lado:'';
+ l.push({tipo:'falta',auto:'desvio',ruta,km:Math.round(+e.km*1000)/1000,sentido:e.sentido<0?-1:1,
+  tramo:ruta===actual?tramoDeMarca(+e.km*1000):null,
+  cerca:lado&&Number.isFinite(+e.aviso.d)?{d:Math.round(+e.aviso.d),texto:'aviso a la '+lado}:null,
+  segundos:Number.isFinite(+e.segundos)?Math.round(+e.segundos):null,lejos:Number.isFinite(+e.lejos)?Math.round(+e.lejos):null,
+  lat:+(+e.lat).toFixed(5),lon:+(+e.lon).toFixed(5),fecha:new Date(Number.isFinite(+e.t)&&+e.t>0?+e.t:Date.now()).toISOString()});
+ while(l.length>300)l.shift();
+ guardaAvisos(l);
+ if(typeof pintaBotonAvisos==='function')pintaBotonAvisos();
+ return true;
+}
 // Apunta un aviso que SOBRABA y devuelve cuantas marcas hay. Lo usan el ✋ de la marcha (marcaAvisoMal) y la ficha de revisar avisos.
 function apuntaSobra(t,texto,sentido,extra){
  const l=avisosMarcados();
@@ -645,6 +665,7 @@ function textoDiario(){
 function textoAvisos(){
  const km=a=>Number.isFinite(+a.km)&&a.km!==null?' · km '+(+a.km).toFixed(2).replace('.',','):'';
  return avisosMarcados().map(a=>(a.ruta||'Ruta')+km(a)+(a.sentido<0?' (al revés)':'')+(a.sim?' (SIMULADO, no es del terreno)':'')
+  +(a.auto==='desvio'?' (AUTOMÁTICA: te saliste y volviste'+(a.segundos!=null?' en '+a.segundos+' s':'')+(a.lejos!=null?', hasta '+a.lejos+' m':'')+')':'')
   +(a.tipo==='falta'
    ?' · faltó un aviso · '+(a.cerca?'había «'+a.cerca.texto+'» a '+a.cerca.d+' m':'no había ninguno a menos de 120 m')
     +(a.fuera?' · fuera de ruta':'')+(a.parado?' · parado':'')+(a.precision>60?' · GPS ±'+a.precision+' m':'')+(a.distancia>25?' · a '+a.distancia+' m del track':'')
@@ -1446,7 +1467,7 @@ if(window.TrabakutikAndroid?.shareSos){$('sos').hidden=false;$('sos').onclick=()
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={guardaDiarioServicio,textoDiario,olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,abreVisorAviso,cierraVisorAviso,visorPaso,visorSobra,visorFalta,apuntaSobra,pintaTramoGiro,limpiaTramoGiro,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
+ module.exports={guardaDiarioServicio,apuntaDesvio,textoDiario,olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,abreVisorAviso,cierraVisorAviso,visorPaso,visorSobra,visorFalta,apuntaSobra,pintaTramoGiro,limpiaTramoGiro,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
  Object.defineProperty(module.exports,'avisoMarcable',{get:()=>avisoMarcable,set:v=>{avisoMarcable=v}});
  Object.defineProperty(module.exports,'estadoGuia',{get:()=>estadoGuia,set:v=>{estadoGuia=v}});
  Object.defineProperties(module.exports,{anclaRumbo:{get:()=>anclaRumbo,set:v=>{anclaRumbo=v},enumerable:true},refParado:{get:()=>refParado,set:v=>{refParado=v},enumerable:true},refParadoT:{get:()=>refParadoT,set:v=>{refParadoT=v},enumerable:true},listaCrucesActiva:{get:()=>listaCrucesActiva,set:v=>{listaCrucesActiva=v},enumerable:true}});

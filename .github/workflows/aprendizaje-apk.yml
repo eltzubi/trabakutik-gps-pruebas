@@ -88,6 +88,9 @@ jobs:
       - name: Comprobar el aviso de caida (verdadera y de prueba)
         working-directory: ${{ github.workspace }}
         run: python3 tests/caida_aviso.py
+      - name: Comprobar el desvio con vuelta
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/desvio_con_vuelta.py
       - name: Comprobar el paso de la llave de firma
         working-directory: ${{ github.workspace }}
         run: python3 tests/firma_flujo.py

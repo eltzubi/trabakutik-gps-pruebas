@@ -1243,6 +1243,52 @@ public class TrackingService extends Service implements LocationListener {
    crucesObservables.put(cruce,new JSONObject().put("entrada",entrada).put("ramales",datos).put("maniobra",maniobra));
   }catch(JSONException ignored){}
  }
+ // DESVIO CON VUELTA (solo en la APK de aprendizaje y con el aprendizaje activo): te sales, avanzas
+ // unos metros y vuelves por donde dejaste la ruta. Es el unico fuera de ruta que cuenta como fallo
+ // del navegador -salir y seguir es queriendo-; ver DesvioConVuelta. Se guarda en la cola de
+ // ObservacionesCruces y la pagina lo pasa a la lista de marcas como «falto un aviso» automatica.
+ private final DesvioConVuelta desvio=new DesvioConVuelta();
+ private void notaDesvio(Location l,NavigationMetrics.Projection p,boolean wasOff){
+  if(observacionesCruces==null)return;
+  boolean simulada=simulando||(android.os.Build.VERSION.SDK_INT>=31?l.isMock():l.isFromMockProvider());
+  if(!observacionesCruces.activo()||simulada||!LocationManager.GPS_PROVIDER.equals(l.getProvider())){desvio.olvida();return;}
+  long ahora=l.getElapsedRealtimeNanos()/1_000_000L;
+  boolean sobreRuta=!p.ambiguous()&&p.distance()<=FUERA_M&&l.getAccuracy()<=35;
+  if(offRoute){
+   if(!wasOff)desvio.sale(ahora);
+   desvio.fuera(ahora,l.hasSpeed()?l.getSpeed():Double.NaN,p.distance(),l.getAccuracy());
+  }else if(wasOff){
+   DesvioConVuelta.Vuelta v=desvio.vuelve(sobreRuta?p.along():Double.NaN,sentido,ahora);
+   if(v!=null)guardaDesvio(l,v);
+  }else if(sobreRuta)desvio.enRuta(p.along(),sentido,ahora);
+ }
+ private void guardaDesvio(Location l,DesvioConVuelta.Vuelta v){
+  int n=Math.min(route.size(),metrics.distance.length);
+  if(n<2)return;
+  int a=0,b=n-1;
+  while(a<b){int m=(a+b)>>>1;if(metrics.distance[m]<v.along)a=m+1;else b=m;}
+  double[] punto=route.get(a);
+  // El aviso que habia donde saliste (el mas cercano a 40 m), para saber si falto o confundio.
+  ArrayList<double[]> lista=v.sentido<0&&hayReves?turnsReves:turns;
+  double[] cerca=null;double dCerca=Double.MAX_VALUE;
+  for(double[] giro:lista){
+   int i=(int)giro[0];
+   if(i<0||i>=metrics.distance.length)continue;
+   double d=(metrics.distance[i]-v.along)*v.sentido;
+   if(Math.abs(d)<=40&&Math.abs(d)<Math.abs(dCerca)){cerca=giro;dCerca=d;}
+  }
+  SharedPreferences rutaActiva=getSharedPreferences("ruta_activa",MODE_PRIVATE);
+  String nombre=rutaActiva.getInt("clave",0)==metricsRouteKey?rutaActiva.getString("nombre",""):"";
+  try{
+   JSONObject e=new JSONObject().put("tipo","desvio").put("ruta",nombre)
+    .put("km",Math.round(v.along)/1000.0).put("sentido",v.sentido)
+    .put("segundos",Math.round(v.ms/1000.0)).put("lejos",Math.round(v.lejos))
+    .put("lat",Math.round(punto[0]*1e5)/1e5).put("lon",Math.round(punto[1]*1e5)/1e5)
+    .put("t",l.getTime());
+   if(cerca!=null)e.put("aviso",new JSONObject().put("lado",cerca[1]<0?"izquierda":"derecha").put("d",Math.round(dCerca)));
+   observacionesCruces.guardaDesvio(e);
+  }catch(JSONException ignored){}
+ }
  private void observaCruceConfirmado(Location l,ConfirmaRamal.Cruce candidato){
   if(observacionesCruces==null)return;
   boolean simulada=simulando||(android.os.Build.VERSION.SDK_INT>=31?l.isMock():l.isFromMockProvider());
@@ -1903,6 +1949,7 @@ public class TrackingService extends Service implements LocationListener {
     // Solo evita iniciar una alarma estando en el anillo de una rotonda conocida.
     if(!offRoute&&routeReached&&ramal>=0&&enAnilloDeRuta(l,position)){farSince=0;cercaDesde=0;ultimoDesvio=0;}
     else checkDeviation(l,ramal<0);
+    notaDesvio(l,position,wasOff);
     // Antes de los giros, que el lado de este mismo aviso ya salga bien.
     if(!offRoute&&!position.ambiguous()&&l.getAccuracy()<=35&&position.distance()<=30)decideSentido(position.along(),l.getLatitude(),l.getLongitude());
     if(entradaAnterior==entradaAvisada)checkTurns(l,position);

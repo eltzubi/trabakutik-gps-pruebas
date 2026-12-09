@@ -91,11 +91,17 @@ function puenteObservacionCruces(){
  const app=typeof window==='undefined'?null:window.TrabakutikAndroid;
  return app?.esAprendizajePrueba?.()&&app.observacionesCrucesPendientes?app:null;
 }
-function importaObservacionesCruces(memoria,puente){
+// Los desvios con vuelta del servicio (DesvioConVuelta.java) van a la lista de marcas ✋ como
+// «falto un aviso» automatica; si la pagina aun no sabe apuntarlos, se dejan en la cola.
+function importaObservacionesCruces(memoria,puente,apunta){
  const pendientes=JSON.parse(puente.observacionesCrucesPendientes());
+ const alApuntar=apunta||(typeof apuntaDesvio==='function'?apuntaDesvio:null);
  let hasta=0;
  for(const evento of pendientes){
-  memoria.observa(evento,true);
+  if(evento&&evento.tipo==='desvio'){
+   if(!alApuntar)break;
+   alApuntar(evento);
+  }else memoria.observa(evento,true);
   hasta=evento.seq;
  }
  if(hasta>0)puente.confirmaObservacionesCruces(hasta);
