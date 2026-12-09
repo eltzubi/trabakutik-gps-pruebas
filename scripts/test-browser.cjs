@@ -335,6 +335,11 @@ async function setup(context, aprendizaje = false) {
     // Con el perfil desplegado el recuadro de información se esconde a
     // propósito (más mapa mientras no se está navegando): hay que recogerlo
     // para ver la leyenda, igual que haría alguien mirando el mapa.
+    // Antes hay que esperar a que lleguen las alturas (data/alturas.json se pide al elegir
+    // la ruta): sin ellas el perfil sale vacio, la prueba no lo plegaba, y al llegar se
+    // desplegaba solo y escondia la leyenda. En GitHub fallaba una de cada dos pasadas
+    // desde el 4 dic 2026 (siempre aqui); reproducido en local reteniendo las alturas.
+    await page.waitForFunction(() => !document.getElementById('elevationPanel').classList.contains('profile-empty'));
     if (await page.locator('#elevationSvg').isVisible()) await page.click('#toggleProfile');
     await page.click('#eye');
     assert(await page.locator('#backgroundRouteLegend').isVisible());
