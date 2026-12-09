@@ -1103,7 +1103,8 @@ body.creating-route #creadorBarra .modes button{flex:1 1 0!important;min-width:0
 /* TODOS LOS MANDOS EN UNA COLUMNA A LA DERECHA (9 dic 2026, el autor eligio la opcion A entre tres: «botones
    comodos, chulos, modernos, identificables», sin pantalla completa). Mapas, Rutas, Centrar, Rumbo (la brujula),
    Voz y, con ruta, Mapa (descarga), cada uno con su nombre, a 62 px: todo bajo el pulgar derecho, como Wikiloc.
-   Lo activo -Rumbo puesto, Voz/Pitidos, Mapas abierto, rutas de fondo a la vista- va en ambar.
+   Lo activo -Rumbo puesto, Voz/Pitidos, Mapas abierto, rutas de fondo a la vista- va con borde e icono turquesa
+   sobre el fondo de siempre (el autor eligio «solo borde» el 9 dic: el ambar con fondo marron no le gustaba).
    Con menos mapa la columna se compacta: 46 px sin nombre, y 40 px (el minimo para el dedo) si aun es mas bajo. */
 #map>#mandosMapa.tools{left:auto!important;right:6px!important}
 #map>#mandosMapa>.tool-stack{display:flex!important;flex-direction:column!important;gap:4px!important}
@@ -1111,8 +1112,8 @@ body.creating-route #creadorBarra .modes button{flex:1 1 0!important;min-width:0
 #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button svg{width:26px!important;height:26px!important}
 #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button#orient svg{width:36px!important;height:36px!important}
 #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button small,#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa #audioMode .audio-label{display:block!important;font-size:11px!important;line-height:1!important;font-weight:700!important;letter-spacing:.01em}
-#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa :is(#orient[aria-pressed=true],#audioMode[data-modo],#mapasToggle[aria-expanded=true],#eye[aria-pressed=true]){background:#2a1d08!important;border:2px solid #f0aa50!important;color:#f0aa50!important;box-shadow:0 0 12px #f0aa5055!important}
-#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa :is(#orient[aria-pressed=true],#mapasToggle[aria-expanded=true],#eye[aria-pressed=true]) small,#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa #audioMode .audio-label{color:#f0aa50!important}
+#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa :is(#orient[aria-pressed=true],#audioMode[data-modo],#mapasToggle[aria-expanded=true],#eye[aria-pressed=true]){background:#0f2733!important;border:2px solid #7fe8ff!important;color:#7fe8ff!important;box-shadow:none!important}
+#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa :is(#orient[aria-pressed=true],#mapasToggle[aria-expanded=true],#eye[aria-pressed=true]) small,#map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa #audioMode .audio-label{color:#7fe8ff!important}
 @container mapa (min-height: 311px){#map>.info{left:8px!important;right:84px!important;width:auto!important;max-width:none!important}}
 @container mapa (max-height: 479px){
  #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button{width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important}
