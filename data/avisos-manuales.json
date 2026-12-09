@@ -624,7 +624,8 @@
      "km": 15.04,
      "lado": "izquierda",
      "grados": 50,
-     "fuente": "el autor, 9 dic 2026, captura de Wikiloc: en la curva bajan dos pistas a la izquierda y la ruta va por la de la derecha (la mas abierta); OSM solo tiene una de las dos y el cruce se quedaba sin aviso. Ver tests/referencia/cruces-revisados.json"
+     "fuente": "el autor, 9 dic 2026, captura de Wikiloc: en la curva bajan dos pistas a la izquierda y la ruta va por la de la derecha (la mas abierta); OSM solo tiene una de las dos y el cruce se quedaba sin aviso. Ver tests/referencia/cruces-revisados.json. Hito, el autor, 9 dic 2026: «Continúa por la de la derecha» (asuntzabira e iturreta bajan por la de la izquierda, la de las rodadas, y oyen el mismo «gira a la izquierda»)",
+     "hito": "Continúa por la de la derecha"
     }
    ]
   }
