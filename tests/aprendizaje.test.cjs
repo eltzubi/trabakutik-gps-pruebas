@@ -125,3 +125,41 @@ test('los desvíos con vuelta de la cola se apuntan como marcas y no como cruces
  importaObservacionesCruces(m,puente,null);
  assert.equal(confirmado,0);
 });
+
+test('la APK de aprendizaje baja los cruces con la BTB de sus datos y, si no estan, los de la web',async()=>{
+ const {pieza}=require('./pieza.cjs');
+ const z={escala:100000,dif:[4312000,-250000,10,10],ramas:Buffer.from([0x0f,0x2d|128,0x0f,0x2d|128]).toString('base64')};
+ const pedidas=[];
+ const guardado={};
+ const crea=falla=>pieza('08-cruces.js',{
+  fetch:async url=>{pedidas.push(url);if(falla&&!url.startsWith('https:'))return {ok:false,status:404};return {ok:true,json:async()=>z}},
+  localStorage:{getItem:k=>guardado[k]??null,setItem:(k,v)=>{guardado[k]=v}}});
+ let c=crea(false);
+ assert.equal((await c.bajaZona()).puntos.length,2);
+ assert.deepEqual(pedidas,['data/cruces-zona-btb.json']);
+ pedidas.length=0;c=crea(true);
+ assert.equal((await c.bajaZona()).puntos.length,2);
+ assert.deepEqual(pedidas,['data/cruces-zona-btb.json','https://raw.githubusercontent.com/eltzubi/Rutas-Mallabia/main/data/cruces-zona.json']);
+});
+
+test('data/cruces-zona-btb.json conserva todos los cruces de la web y sus ramas',()=>{
+ const fs=require('fs'),path=require('path');
+ const f=path.join(__dirname,'..','data','cruces-zona-btb.json');
+ const web=[process.env.RUTAS_MALLABIA,path.join(__dirname,'..','..','Rutas-Mallabia'),path.join(__dirname,'..','..','rutas-mallabia')].filter(Boolean).map(d=>path.join(d,'data','cruces-zona.json')).find(p=>fs.existsSync(p));
+ const {descifraZona}=require('../src/js/08-cruces.js');
+ const b=descifraZona(JSON.parse(fs.readFileSync(f,'utf8')));
+ assert(b.puntos.length>20000,'el fichero de la APK tiene que tener los cruces de la zona');
+ assert(b.puntos.every(p=>Array.isArray(p[2])),'todos con ramas');
+ if(!web)return;   // sin la web al lado no hay con que comparar
+ const w=descifraZona(JSON.parse(fs.readFileSync(web,'utf8')));
+ const porClave=new Map(b.puntos.map(p=>[p[0]+','+p[1],p]));
+ let mas=0;
+ for(const p of w.puntos){
+  const q=porClave.get(p[0]+','+p[1]);
+  assert(q,'falta un cruce de la web ('+p[0]+','+p[1]+'): el mapa de cruces de la web ha cambiado; rehaz el de la APK con python3 scripts/baja-btb.py y python3 scripts/btb-cruces.py');
+  const rw=p[2].flat(),rb=q[2].flat();
+  for(const r of rw)assert(rb.includes(r),'un cruce de la web ha perdido una rama');
+  if(rb.length>rw.length)mas++;
+ }
+ assert(mas>0,'ningun cruce gana ramas de la BTB');
+});

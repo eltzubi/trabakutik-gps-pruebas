@@ -24,6 +24,8 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {pieza}=require('../tests/pieza.cjs');
 const RAIZ=path.join(__dirname,'..');
 const DATOS=process.env.RUTAS_MALLABIA||path.join(RAIZ,'..','Rutas-Mallabia');
+// CRUCES_ZONA=<fichero> mide con otro mapa de cruces (el de la APK de aprendizaje, con la BTB).
+const ZONA_CRUCES=process.env.CRUCES_ZONA||path.join(DATOS,'data/cruces-zona.json');
 const MARCAS=path.join(RAIZ,'tests/referencia/marcas-campo.json');
 const TRAZADOS=path.join(RAIZ,'tests/referencia/trazados');
 // UNA MARCA NO SE APRIETA EN EL NODO. El autor la hace cuando se da cuenta,
@@ -47,11 +49,11 @@ const c=pieza('08-cruces.js',{versionMayor:geo.versionMayor,R:geo.R,dist,bearing
  $:()=>nodo,notice(){},syncNativeRoute(){},tracks:[],chosen:-1,
  window:{TrabakutikAndroid:{getAppVersion:()=>'9.9.99',setJunctions(){},setJunctionsReves(){}}}});
 
-function hayDatos(){return fs.existsSync(path.join(DATOS,'data/cruces-zona.json'))}
+function hayDatos(){return fs.existsSync(ZONA_CRUCES)}
 let zona=null,indice=null;
 function datos(){
  if(zona)return;
- zona=c.descifraZona(JSON.parse(fs.readFileSync(path.join(DATOS,'data/cruces-zona.json'),'utf8')));
+ zona=c.descifraZona(JSON.parse(fs.readFileSync(ZONA_CRUCES,'utf8')));
  const f=path.join(DATOS,'data/cruces/indice.json');
  if(fs.existsSync(f))indice=JSON.parse(fs.readFileSync(f,'utf8'));
 }

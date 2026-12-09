@@ -163,7 +163,10 @@ if(window.TrabakutikAndroid?.esAprendizajePrueba?.()&&'caches' in window){
  }
 }
 
-function changeBase(key){if(!baseMaps[key])key='osm';$('basemap').value=key;if(currentBase)map.removeLayer(currentBase);currentBase=baseMaps[key];currentBase.addTo(map);currentBase.bringToBack();$('mapCredit').textContent=(currentBase.options.attribution||'')+(hayMapaGuardado&&FONDOS_GUARDABLES.includes(key)?' · guardado en el teléfono':(FONDOS_GUARDABLES.includes(key)?' · necesita conexión':''));try{localStorage.setItem('trabakutik-mapa-fondo',key)}catch(e){}map.fire('fondoCambiado',{key})}
+// APK de aprendizaje: sus cruces llevan caminos de la cartografia 1:5000 de la Diputacion de
+// Bizkaia (CC BY 4.0), y esa licencia pide citarla.
+const CREDITO_CRUCES=' · cruces: Diputación de Bizkaia';
+function changeBase(key){if(!baseMaps[key])key='osm';$('basemap').value=key;if(currentBase)map.removeLayer(currentBase);currentBase=baseMaps[key];currentBase.addTo(map);currentBase.bringToBack();$('mapCredit').textContent=(currentBase.options.attribution||'')+(hayMapaGuardado&&FONDOS_GUARDABLES.includes(key)?' · guardado en el teléfono':(FONDOS_GUARDABLES.includes(key)?' · necesita conexión':''))+CREDITO_CRUCES;try{localStorage.setItem('trabakutik-mapa-fondo',key)}catch(e){}map.fire('fondoCambiado',{key})}
 // FUERA TOPO, EN EL NAVEGADOR (la primera vez, nov 2026). Era OpenTopoMap:
 // lo sirve un servidor de voluntarios, tarda el triple que los demas y -lo
 // que de verdad lo descarta- NO SE PUEDE GUARDAR para andar sin cobertura,

@@ -12,6 +12,8 @@ const {pieza}=require('../tests/pieza.cjs');
 
 const RAIZ=path.join(__dirname,'..');
 const DATOS=process.env.RUTAS_MALLABIA||path.join(RAIZ,'..','Rutas-Mallabia');
+// CRUCES_ZONA=<fichero> mide con otro mapa de cruces (el de la APK de aprendizaje, con la BTB).
+const ZONA_CRUCES=process.env.CRUCES_ZONA||path.join(DATOS,'data/cruces-zona.json');
 const FOTO=path.join(RAIZ,'tests/referencia/avisos.json');
 const REVISADOS=path.join(RAIZ,'tests/referencia/cruces-revisados.json');
 const CERCA_M=30;          // un aviso a esto del cruce revisado es «suyo»
@@ -46,13 +48,13 @@ function cruces(){
 // --- los datos ---------------------------------------------------------------
 const huella=b=>crypto.createHash('sha256').update(b).digest('hex').slice(0,12);
 function leeJson(f){const b=fs.readFileSync(f);return {j:JSON.parse(b),h:huella(b)}}
-function hayDatos(){return fs.existsSync(path.join(DATOS,'data/cruces-zona.json'))}
+function hayDatos(){return fs.existsSync(ZONA_CRUCES)}
 
 let c=null,zona=null,indice=null;const teselas=new Map(),huellas={};
 function prepara(){
  if(c)return;
  c=cruces();
- const z=leeJson(path.join(DATOS,'data/cruces-zona.json'));
+ const z=leeJson(ZONA_CRUCES);
  zona=c.descifraZona(z.j);huellas['cruces-zona.json']=z.h;
  const f=path.join(DATOS,'data/cruces/indice.json');
  if(fs.existsSync(f)){const i=leeJson(f);indice=i.j;huellas['cruces/indice.json']=i.h}

@@ -158,7 +158,7 @@ jobs:
           python3 scripts/firma-apk.py "$APK" "$RUNNER_TEMP/llave.der"
           "$TOOLS/aapt" dump badging "$APK" | grep "^package: name='com.trabakutik.gps.aprendizaje'"
           unzip -p "$APK" assets/nuevo.html | cmp - nuevo.html
-          for archivo in vendor/leaflet/leaflet.css vendor/leaflet/leaflet.js vendor/trabakutik-navegacion-nucleo/{geometria,cruces}.js data/{trailhead,rutas,alturas,avisos-manuales-aprendizaje}.json; do
+          for archivo in vendor/leaflet/leaflet.css vendor/leaflet/leaflet.js vendor/trabakutik-navegacion-nucleo/{geometria,cruces}.js data/{trailhead,rutas,alturas,avisos-manuales-aprendizaje,cruces-zona-btb}.json; do
             unzip -p "$APK" "assets/$archivo" | cmp - "$archivo"
           done
           grep -F 'Compartir diagnóstico' nuevo.html

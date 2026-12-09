@@ -2745,3 +2745,39 @@ Lo apuntado viaja por la cola de `ObservacionesCruces` (solo con la observación
 posición simulada) y la página lo mete en la lista de marcas ✋ como «faltó un aviso», marcado
 AUTOMÁTICA, con el aviso que había cerca si lo había. **No cambia ningún aviso**: es el primer
 paso, que sepa dónde falla. Que añada avisos por su cuenta será otro paso, con el autor delante.
+
+## 9 de diciembre de 2026 · la APK de aprendizaje suma los caminos de la Diputación de Bizkaia a sus cruces
+
+El autor: «¿no hay otro tipo de mapa más visible o que funcione mejor a la hora de navegar?».
+Lo que había: la cartografía 1:5000 de la Diputación Foral de Bizkaia (BTB), oficial, anual,
+CC BY 4.0 y con servicio WFS; separa caminos, sendas, carreteras y bidegorris, y las pistas
+forestales en principal (VFP) y secundaria (VFS). Medido sobre las 80 rutas, en lo que cae en
+Bizkaia, a 15 m o menos de un camino: OSM 92,6 %, BTB 92,5 %, **las dos 97,5 %**. En la curva del
+km 15,04 de barinagazuzen la BTB tiene las dos pistas y la ruta va clavada sobre la principal.
+
+Cómo entra, **solo en la APK de aprendizaje**: `scripts/baja-btb.py` baja la BTB de la caja de
+cruces-zona a `.cache-btb/` (fuera de git, 45 MB, unos 45 minutos) y `scripts/btb-cruces.py`
+escribe `data/cruces-zona-btb.json`, que es cruces-zona.json de la web **tal cual** más las ramas
+que solo tiene la BTB. La APK lo lleva dentro y la página lo lee antes que el de la web.
+
+Lo que se probó y se apagó, medido con `avisos-referencia.cjs --juzga` (nuevo: compara cada aviso
+cambiado con el giro de verdad de la ruta):
+- **Cruces nuevos de la BTB** (5.173 en la zona): con media zona movían 150 avisos y 23 eran
+  sospechosos (lado contrario al giro, o callar en giros de 45° o más: la herradura de sarrimendi
+  km 2,46 se quedaba muda). Apagados (`CRUCES_NUEVOS`).
+- **Entradas de la BTB** (la de un caserío): cambiaban el lado del cruce de al lado
+  (trabakuaondarroa km 0,11). No se suman.
+- Una rama nueva solo si a 25, 40 y 60 m va, casi siempre, a más de 12 m de OSM (si no es el mismo
+  camino desplazado) y a 35° o más de las que ya tiene el cruce.
+
+Lo que queda: 283 cruces de OSM ganan 298 ramas. En las rutas, **14 avisos cambian y ninguno es
+sospechoso**: «curva» pasa a «gira» donde de verdad hay cruce (zengotitagarai 14,90, astorkigane
+4,59, garaimaguna 14,71), y aparecen avisos donde se callaba (trabakuadeba 17,53 en los dos
+sentidos, kalamua 28,11 a la vuelta). Dos a vigilar en el monte: karabieta ida 32,28 («sigue la
+curva» 30 m después de un «gira») y kalamua vuelta 11,33 («sigue recto» en un tramo recto). Los 7
+cruces revisados de esta rama siguen bien, las marcas ✋ igual (4 resueltas, 23 vivas, ninguna
+vuelve atrás) y la auditoría sin huecos nuevos. Para medir con este mapa:
+`CRUCES_ZONA=data/cruces-zona-btb.json node scripts/avisos-referencia.cjs --juzga`.
+
+Si el cruces-zona.json de la web cambia, la prueba de `tests/aprendizaje.test.cjs` lo dice y hay que
+rehacer el de la APK. La línea de créditos del mapa cita a la Diputación, como pide su licencia.

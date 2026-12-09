@@ -31,6 +31,8 @@ const {pieza}=require('../tests/pieza.cjs');
 
 const RAIZ=path.join(__dirname,'..');
 const DATOS=process.env.RUTAS_MALLABIA||path.join(RAIZ,'..','Rutas-Mallabia');
+// CRUCES_ZONA=<fichero> mide con otro mapa de cruces (el de la APK de aprendizaje, con la BTB).
+const ZONA_CRUCES=process.env.CRUCES_ZONA||path.join(DATOS,'data/cruces-zona.json');
 const FOTO=path.join(RAIZ,'tests/referencia/avisos.json');
 const REVISADOS=path.join(RAIZ,'tests/referencia/cruces-revisados.json');
 const CERCA_M=30;          // un aviso a esto del cruce revisado es «suyo»
@@ -71,13 +73,13 @@ function cruces(){
 // --- los datos ---------------------------------------------------------------
 const huella=b=>crypto.createHash('sha256').update(b).digest('hex').slice(0,12);
 function leeJson(f){const b=fs.readFileSync(f);return {j:JSON.parse(b),h:huella(b)}}
-function hayDatos(){return fs.existsSync(path.join(DATOS,'data/cruces-zona.json'))}
+function hayDatos(){return fs.existsSync(ZONA_CRUCES)}
 
 let c=null,zona=null,indice=null;const teselas=new Map(),huellas={};
 function prepara(){
  if(c)return;
  c=cruces();
- const z=leeJson(path.join(DATOS,'data/cruces-zona.json'));
+ const z=leeJson(ZONA_CRUCES);
  zona=c.descifraZona(z.j);huellas['cruces-zona.json']=z.h;
  const f=path.join(DATOS,'data/cruces/indice.json');
  if(fs.existsSync(f)){const i=leeJson(f);indice=i.j;huellas['cruces/indice.json']=i.h}
@@ -242,6 +244,25 @@ function fotoDeHoy(){
  return salida;
 }
 // Empareja por kilometro (30 m) y cuenta lo que aparece, se va o cambia.
+let ultimasLineas=[];
+// --juzga: cada aviso que la foto da por cambiado, contra el giro de verdad de la ruta en ese
+// punto (los mismos llega/sale de --ancla). Un lado que contradice un giro de 30 grados o mas,
+// o un callar donde la ruta gira 45 o mas, es sospechoso y hay que mirarlo a mano. Sirve para
+// medir un cambio de DATOS (un mapa de cruces nuevo), que mueve cientos de avisos a la vez.
+function juzgaCambios(){
+ let sosp=0,lado=0;
+ for(const l of ultimasLineas){
+  const r=/^(\S+) (ida|vuelta) km ([\d,]+): (.*) → (.*)$/.exec(l);if(!r)continue;
+  const [,slug,sentido,k,,despues]=r,m=parseFloat(k.replace(',','.'))*1000;
+  const q=rumbos(avisosDe(slug),m,sentido),g=((q.sale-q.llega+540)%360)-180;
+  const ld=/izquierda|derecha/.exec(despues);if(ld)lado++;
+  let v='';
+  if(ld&&Math.abs(g)>=30&&(ld[0]==='derecha')!==(g>0))v='LADO CONTRARIO';
+  else if(despues==='callar'&&Math.abs(g)>=45)v='CALLA EN GIRO';
+  if(v){sosp++;console.log(`  ${v}: ${l} (llega ${q.llega}, sale ${q.sale}, gira ${g>0?'+':''}${g})`)}
+ }
+ console.log(`Juzgados: ${ultimasLineas.length} cambios, ${lado} con lado, ${sosp} sospechosos`);
+}
 function comparaFoto(){
  const antes=JSON.parse(fs.readFileSync(FOTO,'utf8')),hoy=fotoDeHoy();
  const lineas=[];
@@ -265,6 +286,7 @@ function comparaFoto(){
   }
  }
  for(const l of lineas)console.log('  '+l);
+ ultimasLineas=lineas;
  const avisos=Object.values(hoy.rutas).reduce((n,r)=>n+r.ida.length+r.vuelta.length,0);
  console.log(lineas.length?`Foto: ${lineas.length} diferencias (${avisos} avisos hoy). Si son buenas: --escribe-foto`
                           :`Foto: igual (${avisos} avisos en ${Object.keys(hoy.rutas).length} rutas, ida y vuelta)`);
@@ -356,6 +378,7 @@ if(require.main===module){
   console.log(`Foto escrita: ${Object.keys(f.rutas).length} rutas`);process.exit(0);
  }
  const mal=compruebaRevisados(),juntos=miraElMismoSitio(),cambios=comparaFoto();
+ if(a.includes('--juzga'))juzgaCambios();
  process.exit(mal||juntos||cambios?1:0);
 }
 module.exports={decision,texto,cumple,encuentra,rumbos,avisosDe};

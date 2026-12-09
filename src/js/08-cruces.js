@@ -133,7 +133,11 @@ if(typeof map!=='undefined')map.on('zoomstart',()=>{
 // cruces, 127 KB -49 KB por el cable-, y se guardan en el movil para cuando no
 // haya cobertura, que es cuando mas falta hacen. Lo genera
 // scripts/make_cruces.py del repo Rutas-Mallabia.
-const URL_CRUCES='https://raw.githubusercontent.com/eltzubi/Rutas-Mallabia/main/data/cruces-zona.json';
+// APK DE APRENDIZAJE (9 dic 2026): el mapa de cruces es el de la web MAS los caminos de la
+// cartografia 1:5000 de la Diputacion de Bizkaia (scripts/btb-cruces.py), y va dentro de la APK
+// (data/*.json se sirve desde assets). Si no esta -la pagina abierta fuera de la APK-, el de la web.
+const URL_CRUCES='data/cruces-zona-btb.json';
+const URL_CRUCES_WEB='https://raw.githubusercontent.com/eltzubi/Rutas-Mallabia/main/data/cruces-zona.json';
 let zonaCruces=null,zonaPide=null,crucesPeticion=0,zonaRefrescada=false;
 // Las rotondas de cruces-zona.json pegadas al track cargado: [lat,lon,radio].
 let rotondasOsm=[];
@@ -268,9 +272,10 @@ function descifraZona(j){
  return {bbox:Array.isArray(j.bbox)?j.bbox:null,fecha:j.fecha_osm||'',puntos,ramas:!!ramas,rotondas,salidas:!!sal,carreteras:typeof j.cruces_carretera==='string'?j.cruces_carretera:''};
 }
 function bajaZona(){
- return fetch(URL_CRUCES,{cache:'default'})
+ const baja=url=>fetch(url,{cache:'default'})
   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
   .then(j=>{const z=descifraZona(j);guardaZona(j);return z});
+ return baja(URL_CRUCES).catch(()=>baja(URL_CRUCES_WEB));
 }
 function cargaZonaCruces(){
  if(zonaCruces){
