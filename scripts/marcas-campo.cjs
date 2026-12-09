@@ -161,6 +161,12 @@ for(const m of marcas){
   }
  }
  const r=cache.get(clave);
+ // EL CANDADO NO SE FIA DE LO QUE SALE SIN EL GPX DEL AUTOR (9 dic 2026). Una marca que nombra su propio GPX
+ // («trazado» o «grabacion»), que no se sube, y que aqui no esta, se mira con la ruta PUBLICADA por el titulo. Eso sirve
+ // para ver que pasa, pero no es lo mismo que con su recorrido: la de Aixola del 24 de noviembre salia «resuelta» en la
+ // maquina que tiene el GPX y «viva» en las que no. Esas marcas se ensenan, y no cuentan para el candado.
+ const gpxQueFalta=(m.grabacion&&!fs.existsSync(path.join(TRAZADOS,m.grabacion)))
+  ||(!m.grabacion&&m.trazado&&!fs.existsSync(path.join(TRAZADOS,m.trazado))&&!fs.existsSync(path.join(DATOS,'data/'+String(m.ruta||'').toLowerCase()+'.json')));
  // TRES CLASES DE MARCA, no dos. «sobraba» quiere cero avisos ahi, «falto»
  // quiere uno, y «amontonado» quiere UNO en vez de los cuatro o cinco que
  // soltó: el aviso era bueno, la repeticion no. Sin esta tercera clase, el
@@ -244,9 +250,10 @@ for(const m of marcas){
   :m.que==='amontonado'?(suyo.length>0&&suyo.length<=(m.deja||1))
   :!!suyo.length;
  if(bien)resueltas++;else vivas++;
- estado[id]=bien?'resuelta':'viva';
+ estado[id]=gpxQueFalta?'sin':bien?'resuelta':'viva';
  console.log('\n'+cabeza+fuera);
  console.log('   hoy: '+(bien?'RESUELTA':'SIGUE')+(suyo.length?' · '+suyo.length+' aviso'+(suyo.length>1?'s':'')+': '+suyo.map(a=>'«'+a.t+' '+Math.round(a.g)+'°»').join(', '):' · sin aviso a '+CERCA_M+' m'));
+ if(gpxQueFalta)console.log('   (falta su GPX en tests/referencia/trazados/: esto es con la ruta publicada y no cuenta para el candado)');
  for(const a of cerca)if(!suyo.includes(a))
   console.log('      (cerca, a '+(a.m-aqui>0?'+':'')+Math.round(a.m-aqui)+' m: '+a.t+' '+Math.round(a.g)+'°'+(a.nodo?', nodo de OSM':', forma del track')+')');
 }
@@ -260,14 +267,18 @@ if(vivas&&process.argv.includes('--estricto'))process.exit(1);
 //   --escribe-estado apunta el estado de hoy (solo cuando se ha MEJORADO a proposito)
 const ESTADO=path.join(RAIZ,'tests/referencia/marcas-estado.json');
 if(process.argv.includes('--escribe-estado')){
+ // Escribir el estado donde falta el GPX del autor no borra lo que ya estaba resuelto.
+ if(fs.existsSync(ESTADO)){const previo=JSON.parse(fs.readFileSync(ESTADO,'utf8')).estado||{};for(const id of Object.keys(estado))if(estado[id]==='sin'&&previo[id]==='resuelta')estado[id]='resuelta';}
  fs.writeFileSync(ESTADO,JSON.stringify({nota:'Lo escribe scripts/marcas-campo.cjs --escribe-estado. No se edita a mano.',estado},null,1)+'\n');
  console.log('Estado escrito: '+Object.values(estado).filter(x=>x==='resuelta').length+' resueltas.');
 }
 if(process.argv.includes('--candado')){
  if(!fs.existsSync(ESTADO)){console.log('CANDADO: falta '+ESTADO+' (escribelo con --escribe-estado).');process.exit(1)}
  const antes=JSON.parse(fs.readFileSync(ESTADO,'utf8')).estado;
- let rotas=0;
- for(const [id,e] of Object.entries(antes))if(e==='resuelta'&&estado[id]!=='resuelta'){rotas++;console.log('CANDADO ROTO: la marca «'+id+'» estaba resuelta y hoy '+(estado[id]||'no existe'))}
+ let rotas=0,noComprobables=0;
+ for(const [id,e] of Object.entries(antes))if(e==='resuelta'&&estado[id]==='sin')noComprobables++;
+ for(const [id,e] of Object.entries(antes))if(e==='resuelta'&&estado[id]!=='resuelta'&&estado[id]!=='sin'){rotas++;console.log('CANDADO ROTO: la marca «'+id+'» estaba resuelta y hoy '+(estado[id]||'no existe'))}
+ if(noComprobables)console.log('Candado de marcas: '+noComprobables+' marcas resueltas no se pueden comprobar aqui (falta su GPX o su ruta); no cuentan.');
  console.log('Candado de marcas: '+(rotas?rotas+' resueltas que han vuelto atras':'ninguna resuelta ha vuelto atras'));
  if(rotas)process.exit(1);
 }
