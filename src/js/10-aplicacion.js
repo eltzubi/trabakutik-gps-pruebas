@@ -573,6 +573,20 @@ fetch('data/avisos-manuales-aprendizaje.json',{cache:'no-cache'}).then(r=>r.ok?r
  if(!d||!d.rutas)return;
  avisosManuales=d;
  if(chosen>=0&&routePoints.length>2&&!esperandoRutaFina())computeJunctions();
+}).catch(()=>{}).then(()=>{
+ // SOLO LA APK DE APRENDIZAJE (9 dic 2026, el autor: «hace falta una APK nueva cada vez que haga un cambio, ¿no se puede
+ // hacer por la web?»). Las correcciones por ruta se piden tambien a la rama, para no recompilar por cada una (GitHub
+ // las guarda unos 5 minutos). Va DESPUES de la copia que lleva la APK, para que no la pise una vieja. Sin red, o si el
+ // fichero no vale, se queda lo que lleva la APK. En plena guia no se recalcula: se aplica al abrir la ruta otra vez.
+ if(!window.TrabakutikAndroid?.esAprendizajePrueba?.())return;
+ const ctl=new AbortController(),plazo=setTimeout(()=>ctl.abort(),5000);
+ return fetch('https://raw.githubusercontent.com/eltzubi/trabakutik-gps-pruebas/motor-aprendizaje-seguro/data/avisos-manuales-aprendizaje.json',{cache:'no-cache',signal:ctl.signal})
+  .then(r=>r.ok?r.json():null).then(d=>{
+   clearTimeout(plazo);
+   if(!d||!d.rutas||typeof d.rutas!=='object'||Array.isArray(d.rutas))return;
+   avisosManuales=d;
+   if(chosen>=0&&routePoints.length>2&&!esperandoRutaFina()&&!guiaIniciada())computeJunctions();
+  });
 }).catch(()=>{});
 fetchRouteJson('data/trailhead.json',{cache:'no-cache'}).then(data=>{
  tracks=data.tracks.filter(t=>t.points?.length>1);
