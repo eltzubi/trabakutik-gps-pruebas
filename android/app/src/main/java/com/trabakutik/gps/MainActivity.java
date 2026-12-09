@@ -555,6 +555,10 @@ public class MainActivity extends Activity {
    try{return Grabaciones.lista(new File(getFilesDir(),"grabaciones"),TrackingService.ACTIVO?TrackingService.GRABANDO:null);}
    catch(Exception e){return "[]";}
   }
+  @JavascriptInterface public String readRecording(String nombre){
+   try{String t=Grabaciones.lee(new File(getFilesDir(),"grabaciones"),nombre,TrackingService.ACTIVO?TrackingService.GRABANDO:null);return t==null?"":t;}
+   catch(Exception e){return "";}
+  }
   @JavascriptInterface public boolean deleteRecording(String nombre){
    try{return Grabaciones.borra(new File(getFilesDir(),"grabaciones"),nombre,TrackingService.ACTIVO?TrackingService.GRABANDO:null);}
    catch(Exception e){return false;}

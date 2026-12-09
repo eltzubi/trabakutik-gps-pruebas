@@ -1079,6 +1079,33 @@ async function setup(context) {
     assert.deepEqual(creatorErrors,[],'errores del creador');
     await personal.close();
     console.log('PASS Chromium: creador único sin selector ni aviso fijo, perfil, 4 anchos, deshacer, arrastrar, cerrar, ida y vuelta y guardar/reabrir con alturas');
+    {
+      // ABRIR UNA GRABACION desde «Mis rutas» (9 dic 2026, el autor): se guarda con nombre claro, se abre, y la
+      // segunda vez se abre la guardada sin volver a leerla ni duplicarla.
+      const ctxG = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      await setup(ctxG);
+      await ctxG.addInitScript(() => {
+        const pts = []; for (let k = 0; k < 60; k++) pts.push('<trkpt lat="' + (43.2 + k * 0.0003).toFixed(6) + '" lon="-2.5"><ele>100</ele></trkpt>');
+        const gpx = '<?xml version="1.0"?><gpx version="1.1"><trk><name>Grabacion</name><trkseg>' + pts.join('') + '</trkseg></trk></gpx>';
+        window.__leidas = 0;
+        const A = window.TrabakutikAndroid;
+        A.listRecordings = () => JSON.stringify([{ nombre: 'trabakutik-20261208-210552.gpx', km: 16.7, inicio: '2026-12-08T20:05:53Z', fin: '2026-12-08T20:25:13Z', puntos: 60, grabando: false }]);
+        A.deleteRecording = () => false;
+        A.readRecording = n => { window.__leidas++; return n === 'trabakutik-20261208-210552.gpx' ? gpx : ''; };
+      });
+      const pg = await ctxG.newPage();
+      await pg.goto(base + 'nuevo.html');
+      await pg.click('#savedRoutes');
+      await pg.click('.grab-item .btn-abrir');
+      await pg.waitForFunction(() => /^Grabación /.test(document.getElementById('title').textContent));
+      assert(await pg.locator('#savedDialog').evaluate(e => e.classList.contains('hidden')), 'abrir cierra Mis rutas');
+      await pg.click('#savedRoutes');
+      await pg.click('.grab-item .btn-abrir');
+      assert.equal(await pg.evaluate(() => window.__leidas), 1, 'la segunda vez no se vuelve a leer');
+      assert.equal(await pg.evaluate(() => JSON.parse(localStorage.getItem('trabakutik-gps-creadas-v1') || '[]').filter(x => x.grabacion).length), 1, 'ni se duplica');
+      await ctxG.close();
+      console.log('PASS Chromium: abrir una grabación desde Mis rutas, una sola copia');
+    }
     // LA FLECHA DEL CRUCE EN EL MAPA, EN LA PANTALLA. El 17 nov 2026 el autor la
     // vio dada la vuelta: ruta hacia el sur y el mapa girado con la marcha. La
     // prueba de la cuenta no basta: aqui se mide hacia donde apunta de verdad

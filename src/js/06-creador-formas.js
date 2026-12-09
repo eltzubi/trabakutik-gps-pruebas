@@ -728,6 +728,18 @@ function textoBorrarGrabacion(g){
   +([d.km,d.dura].filter(Boolean).length?' ('+[d.km,d.dura].filter(Boolean).join(', ')+')':'')+'?'
   +'\n\nSe borra del teléfono y no se puede recuperar. Si antes la guardaste en Descargas, esa copia no se toca.';
 }
+function abreGrabacion(app,g,d){
+ const ya=savedList().find(x=>x&&x.grabacion===g.nombre);
+ if(ya){loadSaved(ya);notice('Grabación abierta: '+ya.name);return true}
+ let texto='';try{texto=app.readRecording(g.nombre)||''}catch(e){texto=''}
+ if(!texto){alert('No se ha podido abrir esta grabación. Si pesa más de 4 MB, guárdala en Descargas y ábrela desde ahí.');return false}
+ const nombre='Grabación '+d.linea.split(' · ').slice(0,2).join(' · ');
+ if(!importaTextoGpx(texto,g.nombre,false))return false;
+ const lista=savedList();
+ if(lista[0]&&lista[0].imported){lista[0].name=nombre;lista[0].grabacion=g.nombre;putSaved(lista)}
+ loadSaved(savedList()[0]);notice('Grabación abierta: '+nombre);
+ return true;
+}
 function pintaGrabaciones(target){
  const app=typeof window==='object'&&window?window.TrabakutikAndroid:null;
  if(!app||typeof app.listRecordings!=='function'||typeof app.deleteRecording!=='function')return;
@@ -743,6 +755,14 @@ function pintaGrabaciones(target){
   if(g.grabando){
    const s=document.createElement('span');s.className='grab-ahora';s.textContent='● Grabando ahora';row.append(s);
   }else{
+   // ABRIR (9 dic 2026, el autor: «opcion de abrir desde ese menu estaria bien»). La primera vez se guarda en
+   // Mis rutas con un nombre que se entienda y se abre; las siguientes se abre la ya guardada, sin duplicarla.
+   if(typeof app.readRecording==='function'){
+    const abre=document.createElement('button');abre.type='button';abre.className='btn-sub btn-abrir';abre.textContent='Abrir';
+    abre.setAttribute('aria-label','Abrir la grabación del '+d.dia+(d.hora?' a las '+d.hora:''));
+    abre.onclick=()=>abreGrabacion(app,g,d);
+    row.append(abre);
+   }
    const del=document.createElement('button');del.type='button';del.className='btn-sub btn-borrar';del.textContent='Borrar';
    del.setAttribute('aria-label','Borrar la grabación del '+d.dia+(d.hora?' a las '+d.hora:''));
    del.onclick=()=>{
