@@ -664,6 +664,16 @@
      "km": 19.2251,
      "margen": 10,
      "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Curva de herradura a la izquierda» sobraba (marca del km 19,23). Un solo aviso (herradura 179°), se quita."
+    },
+    {
+     "km": 8.3532,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Curva a la izquierda» sobraba (marca del km 8,35). Es la curva por la forma del trazado, sin cruce; el 8,35 y el 8,41 son la misma revuelta."
+    },
+    {
+     "km": 8.4101,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Curva a la derecha» sobraba (marca del km 8,41). Es la curva por la forma del trazado, sin cruce; el 8,35 y el 8,41 son la misma revuelta."
     }
    ]
   }

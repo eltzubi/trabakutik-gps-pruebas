@@ -582,6 +582,50 @@
    "lugar": null,
    "fecha": "2026-12-09 05:28",
    "nota": "Marca del autor en la APK de aprendizaje, simulando la ruta: «Curva de herradura a la izquierda» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja",
+   "trazado": null,
+   "km": 10.03,
+   "que": "falto",
+   "cerca": "Gira a la izquierda a -6 m",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 06:10",
+   "nota": "Marca del autor en la APK de aprendizaje. Sin decidir que aviso faltaba: a 53 m despues hay un «sigue derecha 19°» que el autor marco como sobraba a las 05:27 y se quito."
+  },
+  {
+   "ruta": "Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja",
+   "trazado": null,
+   "km": 8.41,
+   "que": "sobraba",
+   "aviso": "Curva a la derecha",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 06:10",
+   "nota": "Marca del autor en la APK de aprendizaje: «Curva a la derecha» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja",
+   "trazado": null,
+   "km": 8.35,
+   "que": "sobraba",
+   "aviso": "Curva a la izquierda",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 06:10",
+   "nota": "Marca del autor en la APK de aprendizaje: «Curva a la izquierda» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja",
+   "trazado": null,
+   "km": 1.38,
+   "que": "falto",
+   "cerca": "ninguno a menos de 120 m",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 06:11",
+   "nota": "Marca del autor en la APK de aprendizaje. Sin decidir que aviso faltaba: la ruta sigue casi recta (13° a la derecha) y hay un nodo de OSM a 5 m con una rama que sale hacia el norte."
   }
  ]
 }
