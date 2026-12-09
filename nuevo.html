@@ -6849,6 +6849,15 @@ function aplicaAvisosManuales(cum){
   junctions=quita(junctions,q);
   if(Array.isArray(junctionsReves))junctionsReves=quita(junctionsReves,q);
  }
+ // «giroMinimo» (9 dic 2026, el autor: «endurece esta ruta y miro como quedaria»): en ESTA ruta no se avisa de un
+ // giro ni de una curva que sigue por debajo de esos grados. Es una prueba por ruta para decidir si la regla global
+ // se endurece: no cambia ninguna otra ruta. Se quedan los avisos de horquilla («mantente»), las vueltas, las
+ // rotondas, las curvas de la forma del track y los que el autor ha añadido a mano.
+ if(Number.isFinite(m.giroMinimo)&&m.giroMinimo>0){
+  const flojo=j=>!j.manual&&j.cruce===true&&!j.mantente&&!j.rotonda&&j.direction!=='vuelta'&&Number.isFinite(j.angle)&&j.angle<m.giroMinimo;
+  junctions=junctions.filter(j=>!flojo(j));
+  if(Array.isArray(junctionsReves))junctionsReves=junctionsReves.filter(j=>!flojo(j));
+ }
  for(const a of m.anadir||[]){
   if(!Number.isFinite(a.km)||(a.lado!=='derecha'&&a.lado!=='izquierda'))continue;
   if(a.km*1000<=0||a.km*1000>=cum[n-1])continue;
