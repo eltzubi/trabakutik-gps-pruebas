@@ -212,7 +212,10 @@ async function setup(context) {
     await page.click('#mapasToggle');
     assert(await page.locator('#mapasPanel').isVisible(),'mapas accesibles durante navegación');
     assert.equal(await page.locator('#mapasOpciones button').count(),5);
-    assert((await page.locator('#mapasPanel').boundingBox()).width <= 224, 'selector compacto');
+    // Debajo de la ficha y en una sola fila (9 dic 2026, el autor eligio ese sitio): no la tapa.
+    { const pan=await page.locator('#mapasPanel').boundingBox(), fi=await page.locator('#map>.info').boundingBox();
+      const filas=await page.$$eval('#mapasOpciones button',b=>new Set(b.map(x=>Math.round(x.getBoundingClientRect().top))).size);
+      assert(pan.y >= fi.y + fi.height && filas===1, 'selector de mapas bajo la ficha y en una fila: '+JSON.stringify([fi,pan,filas])); }
     await page.click('#mapasToggle');
     assert(await page.locator('#mapasPanel').isHidden(),'el mismo botón cierra mapas');
     await page.click('#mapasToggle');
@@ -234,7 +237,7 @@ async function setup(context) {
     // Controles utilizables incluso cuando la columna no cabe completa.
     for (const size of [{width:320,height:568},{width:568,height:320},{width:390,height:844}]) {
       await page.setViewportSize(size);
-      for (const id of ['eye','locate','orient','pantallaCompleta','audioMode','mapasToggle']) {
+      for (const id of ['eye','locate','orient','audioMode','mapasToggle']) {
         const box=await page.locator('#'+id).boundingBox();
         assert(box.width>=40&&box.height>=26,'zona táctil de '+id+' '+JSON.stringify(box)+' a '+size.width+'x'+size.height);
       }
@@ -245,17 +248,19 @@ async function setup(context) {
       await page.evaluate(()=>{document.getElementById('sos').hidden=false});
       const sosb=await page.locator('#sos').boundingBox();
       assert(sosb.x>=0&&sosb.x+sosb.width<=size.width&&sosb.y>=0&&sosb.y+sosb.height<=size.height,'el SOS cabe en pantalla');
-      for(const id of ['mandosCapas','mandosMapa']){
+      for(const id of ['mandosMapa']){
         const colu=await page.locator('#'+id).boundingBox();
         const choca=!(sosb.x+sosb.width<=colu.x||colu.x+colu.width<=sosb.x||sosb.y+sosb.height<=colu.y||colu.y+colu.height<=sosb.y);
         assert(!choca,'el SOS no pisa '+id+' a '+size.width+'x'+size.height);
       }
     }
     await page.setViewportSize({width:390,height:844});
-    const izquierda = await page.locator('#mandosCapas').boundingBox();
+    // Opcion A (9 dic 2026): todos los mandos en UNA columna a la derecha y la ficha a su izquierda, sin tocarse.
+    assert.equal(await page.locator('#mandosCapas').count(),0,'sin columna izquierda');
     const derecha = await page.locator('#mandosMapa').boundingBox();
-    assert(izquierda.x < 10 && derecha.x > 330 && derecha.x - izquierda.x - izquierda.width > 250,
-      'los mandos dejan libre el centro del mapa');
+    const ficha = await page.locator('#map>.info').boundingBox();
+    assert(derecha.x > 300 && ficha.x < 20 && ficha.x + ficha.width <= derecha.x,
+      'la columna de mandos a la derecha y la ficha a su izquierda: '+JSON.stringify([ficha,derecha]));
     assert.equal(await page.locator('#sateliteDirecto').count(),0);
     await page.click('#mapasToggle');
     await page.click('#mapasOpciones [data-mapa="pnoa"]');
@@ -263,13 +268,10 @@ async function setup(context) {
     await page.click('#mapasOpciones [data-mapa="osm"]');
     await page.click('#mapasToggle');
     const mapaAntes=await page.locator('#map').boundingBox();
-    await page.locator('#pantallaCompleta').click();
-    assert.equal(await page.locator('#pantallaCompleta').getAttribute('aria-pressed'),'true');
-    assert(await page.locator('footer.bottom').isHidden(),'pantalla completa oculta pie');
-    assert((await page.locator('#map').boundingBox()).height>=mapaAntes.height,'mapa ampliado');
-    await page.locator('#pantallaCompleta').click();
-    assert.equal(await page.locator('#pantallaCompleta').getAttribute('aria-pressed'),'false');
-    assert(await page.locator('footer.bottom').isVisible(),'recupera pie');
+    // «Pantalla completa» se quito (el autor, 9 dic 2026).
+    assert.equal(await page.locator('#pantallaCompleta').count(),0,'sin pantalla completa');
+    assert((await page.locator('#map').boundingBox()).height>=mapaAntes.height);
+    assert(await page.locator('footer.bottom').isVisible(),'el pie sigue');
     assert.deepEqual(await page.locator('#navActions > button').allTextContents(),['Mis rutas','Importar GPX o KML','Crear ruta']);
     await page.click('#savedRoutes');
     assert(await page.locator('#savedItems').isVisible());
@@ -422,7 +424,7 @@ async function setup(context) {
     for(const width of [320,390,768,1280]){
       await page.setViewportSize({width,height:844});
       const gpsBox=await page.locator('#gpsState').boundingBox();
-      for(const id of ['mandosCapas','mandosMapa']){
+      for(const id of ['mandosMapa']){
         const toolsBox=await page.locator('#'+id).boundingBox();
         assert(gpsBox.x>=0&&(gpsBox.x+gpsBox.width<=toolsBox.x||toolsBox.x+toolsBox.width<=gpsBox.x||gpsBox.y+gpsBox.height<=toolsBox.y||toolsBox.y+toolsBox.height<=gpsBox.y),'estado GPS sin tapar '+id+' a '+width);
       }
@@ -1270,9 +1272,9 @@ async function setup(context) {
       const mapaSimulado = await pr.locator('#map').boundingBox();
       assert(mapaSimulado.height > mapaNormal.height, 'el mapa gana altura durante el simulacro');
       const parar = await pr.locator('#simBanda').boundingBox();
-      assert(await pr.locator('#mandosMapa').isHidden() && await pr.locator('#mandosCapas').isHidden(), 'mandos ocultos al simular');
+      assert(await pr.locator('#mandosMapa').isHidden(), 'mandos ocultos al simular');
       await pr.click('#simMandosToggle');
-      const mandosSimulados = await pr.locator('#pantallaCompleta').boundingBox();
+      const mandosSimulados = await pr.locator('#mandosMapa').boundingBox();
       assert(parar.height < parar.width && parar.y + parar.height <= mandosSimulados.y,
         'el botón de parar es bajo y queda por encima de los mandos');
       await pr.click('#mapasToggle');
@@ -1305,7 +1307,7 @@ async function setup(context) {
         await ps.evaluate((h) => { const m = document.getElementById('map'); m.style.height = h ? h + 'px' : ''; m.style.flex = h ? 'none' : ''; }, tam.mapa || 0);
         const m = await ps.evaluate(() => {
           const g = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
-          return { sos: g('#sos'), mapa: g('#map'), columnas: [g('#mandosCapas'),g('#mandosMapa')] };
+          return { sos: g('#sos'), mapa: g('#map'), columnas: [g('#mandosMapa')] };
         });
         const dentro = (a, b) => a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.w <= b.x + b.w + 1 && a.y + a.h <= b.y + b.h + 1;
         assert(dentro(m.sos, { x: 0, y: 0, w: tam.width, h: tam.height }), 'el SOS cabe en la pantalla a ' + tam.width + 'x' + tam.height + ': ' + JSON.stringify(m.sos));
