@@ -111,6 +111,21 @@
     "lado": "derecha"
    },
    "fuente": "marca ✋ del autor, 3 dic 2026, y lo dijo él: en la herradura a la derecha avisó «izquierda»; debía decir derecha"
+  },
+  {
+   "ruta": "garaimatiena",
+   "sentido": "ida",
+   "km": 29.47,
+   "llega": 127,
+   "sale": 102,
+   "dijo": {
+    "texto": "callar",
+    "fecha": "2026-12-09"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "marca ✋ del autor, 9 dic 2026 22:21 («faltó un aviso, había Gira a la derecha a -41 m»), y lo dijo él: «la última marca derecha y ya nada más, cuando falta izquierda para volver a Trabakua»; y con captura a las 23:26: «aquí marca derecha y derecha sobra, porque giramos a la izquierda»"
   }
  ]
 }

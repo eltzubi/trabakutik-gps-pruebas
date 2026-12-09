@@ -637,6 +637,72 @@
    "lugar": null,
    "fecha": "2026-12-09 06:48",
    "nota": "Marca del autor en la APK de aprendizaje. Sin decidir que aviso faltaba: la ruta sigue casi recta (curva suave de menos de 25°) con dos nodos de OSM a menos de 25 m, y las ramas que salen quedan a la izquierda."
+  },
+  {
+   "ruta": "Trabakua – Zengotitagane – Askako – Garai – Matiena",
+   "trazado": null,
+   "km": 6.1,
+   "que": "falto",
+   "cerca": "ninguno a menos de 120 m",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 22:18",
+   "nota": "Marca del autor en la APK de aprendizaje (con los cruces de la BTB). Faltó un aviso; sin decidir cuál."
+  },
+  {
+   "ruta": "Trabakua – Zengotitagane – Askako – Garai – Matiena",
+   "trazado": null,
+   "km": 10.41,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 22:19",
+   "nota": "Marca del autor en la APK de aprendizaje (con los cruces de la BTB). «Gira a la izquierda» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Zengotitagane – Askako – Garai – Matiena",
+   "trazado": null,
+   "km": 10.46,
+   "que": "sobraba",
+   "aviso": "Curva a la derecha",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 22:19",
+   "nota": "Marca del autor en la APK de aprendizaje (con los cruces de la BTB). «Curva a la derecha» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Zengotitagane – Askako – Garai – Matiena",
+   "trazado": null,
+   "km": 10.61,
+   "que": "sobraba",
+   "aviso": "Sigue por la derecha",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 22:19",
+   "nota": "Marca del autor en la APK de aprendizaje (con los cruces de la BTB). «Sigue por la derecha» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Zengotitagane – Askako – Garai – Matiena",
+   "trazado": null,
+   "km": 24.32,
+   "que": "sobraba",
+   "aviso": "Gira a la derecha",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 22:20",
+   "nota": "Marca del autor en la APK de aprendizaje (con los cruces de la BTB). «Gira a la derecha» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Zengotitagane – Askako – Garai – Matiena",
+   "trazado": null,
+   "km": 29.47,
+   "que": "falto",
+   "cerca": "Gira a la derecha a -41 m",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 22:21",
+   "nota": "Marca del autor en la APK de aprendizaje (con los cruces de la BTB). Faltó un aviso; sin decidir cuál."
   }
  ]
 }

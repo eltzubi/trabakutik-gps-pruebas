@@ -328,6 +328,12 @@
      "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 29.47,
+     "lado": "izquierda",
+     "grados": 35,
+     "fuente": "marca ✋ del autor, 9 dic 2026 22:21 («faltó un aviso, había Gira a la derecha a -41 m»), y lo dijo él: «la última marca derecha y ya nada más, cuando falta izquierda para volver a Trabakua». Sin coordenadas."
     }
    ],
    "quitar": [
@@ -335,6 +341,11 @@
      "km": 1.74,
      "margen": 30,
      "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; queda el del cruce"
+    },
+    {
+     "km": 29.43,
+     "margen": 20,
+     "fuente": "el autor, 9 dic 2026 23:26, con captura en el km 29,4: «aquí marca derecha y derecha sobra, porque giramos a la izquierda». Sin coordenadas."
     }
    ]
   },
