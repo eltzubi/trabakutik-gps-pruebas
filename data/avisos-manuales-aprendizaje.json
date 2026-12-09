@@ -665,9 +665,7 @@
      "margen": 10,
      "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Curva de herradura a la izquierda» sobraba (marca del km 19,23). Un solo aviso (herradura 179°), se quita."
     }
-   ],
-   "giroMinimo": 45,
-   "giroMinimoFuente": "el autor, 9 dic 2026: «endurece esta ruta y miro como quedaria, luego decidimos». Prueba solo en esta ruta: sin avisos de «gira» ni de «sigue-curva» por debajo de 45 grados. Se quita quitando esta linea."
+   ]
   }
  }
 }
