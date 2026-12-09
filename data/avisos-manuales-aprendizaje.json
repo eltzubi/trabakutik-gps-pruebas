@@ -617,6 +617,55 @@
     }
    ],
    "quitar": []
+  },
+  "barinagazuzen": {
+   "quitar": [
+    {
+     "km": 0.2798,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Gira a la derecha» sobraba (marca del km 0,28). Un solo aviso, se quita."
+    },
+    {
+     "km": 1.8903,
+     "margen": 3,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Gira a la izquierda» sobraba (marca del km 1,88). Dos «sigue-curva izquierda» a 7 m en la misma curva (75° y 66°): el autor, mismo dia: «la misma curva indica dos veces, izquierda y giro izquierda, seguido; una se quita». Queda el de 75°, el mayor."
+    },
+    {
+     "km": 5.0605,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Gira a la izquierda» sobraba (marca del km 5,06). Misma curva a la izquierda que el «curva izquierda 142°» de 41 m antes; queda ese, el mayor."
+    },
+    {
+     "km": 5.8452,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Gira a la derecha» sobraba (marca del km 5,84). Se quita el «gira derecha 61°»; queda el «sigue-curva izquierda» de 34 m despues."
+    },
+    {
+     "km": 6.2982,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Gira a la derecha» sobraba (marca del km 6,30). Un solo aviso, se quita."
+    },
+    {
+     "km": 7.4349,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Gira a la izquierda» sobraba (marca del km 7,43). Un solo aviso, se quita."
+    },
+    {
+     "km": 10.0825,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Sigue por la derecha» sobraba (marca del km 10,08). Un solo aviso («sigue derecha 19°»), se quita; el «gira izquierda 93°» de 60 m antes se queda."
+    },
+    {
+     "km": 15.8973,
+     "margen": 8,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Gira a la izquierda» sobraba (marca del km 15,92). Dos «gira izquierda» a 24 m en la misma curva (71° y 157°); queda el de 157°, el mayor."
+    },
+    {
+     "km": 19.2251,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Curva de herradura a la izquierda» sobraba (marca del km 19,23). Un solo aviso (herradura 179°), se quita."
+    }
+   ]
   }
  }
 }

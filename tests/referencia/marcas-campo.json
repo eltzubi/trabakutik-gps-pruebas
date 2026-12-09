@@ -483,6 +483,105 @@
    "lugar": null,
    "fecha": "2026-12-03 15:32",
    "nota": "Marca del autor: «Gira a la izquierda» sobraba. El trozo pegado empieza en el metro 1992."
+  },
+  {
+   "ruta": "Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja",
+   "trazado": null,
+   "km": 0.28,
+   "que": "sobraba",
+   "aviso": "Gira a la derecha",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 05:26",
+   "nota": "Marca del autor en la APK de aprendizaje, simulando la ruta: «Gira a la derecha» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja",
+   "trazado": null,
+   "km": 1.88,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 05:26",
+   "nota": "Marca del autor en la APK de aprendizaje, simulando la ruta: «Gira a la izquierda» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja",
+   "trazado": null,
+   "km": 5.06,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 05:26",
+   "nota": "Marca del autor en la APK de aprendizaje, simulando la ruta: «Gira a la izquierda» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja",
+   "trazado": null,
+   "km": 5.84,
+   "que": "sobraba",
+   "aviso": "Gira a la derecha",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 05:27",
+   "nota": "Marca del autor en la APK de aprendizaje, simulando la ruta: «Gira a la derecha» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja",
+   "trazado": null,
+   "km": 6.3,
+   "que": "sobraba",
+   "aviso": "Gira a la derecha",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 05:27",
+   "nota": "Marca del autor en la APK de aprendizaje, simulando la ruta: «Gira a la derecha» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja",
+   "trazado": null,
+   "km": 7.43,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 05:27",
+   "nota": "Marca del autor en la APK de aprendizaje, simulando la ruta: «Gira a la izquierda» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja",
+   "trazado": null,
+   "km": 10.08,
+   "que": "sobraba",
+   "aviso": "Sigue por la derecha",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 05:27",
+   "nota": "Marca del autor en la APK de aprendizaje, simulando la ruta: «Sigue por la derecha» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja",
+   "trazado": null,
+   "km": 15.92,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 05:28",
+   "nota": "Marca del autor en la APK de aprendizaje, simulando la ruta: «Gira a la izquierda» sobraba."
+  },
+  {
+   "ruta": "Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja",
+   "trazado": null,
+   "km": 19.23,
+   "que": "sobraba",
+   "aviso": "Curva de herradura a la izquierda",
+   "veces": 1,
+   "lugar": null,
+   "fecha": "2026-12-09 05:28",
+   "nota": "Marca del autor en la APK de aprendizaje, simulando la ruta: «Curva de herradura a la izquierda» sobraba."
   }
  ]
 }
