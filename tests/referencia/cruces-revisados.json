@@ -706,6 +706,21 @@
     "lado": "derecha"
    },
    "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «azul entrada barrio, verde salida a la general; tiene que indicar, siempre»; correccion en data/avisos-manuales.json"
+  },
+  {
+   "ruta": "barinagazuzen",
+   "sentido": "ida",
+   "km": 15.04,
+   "llega": 291,
+   "sale": 241,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-09"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 9 dic 2026, con captura de Wikiloc en la curva (km 15,13 alli): llegando del este bajan dos pistas a la izquierda, «va por la pista de la derecha esta vez», la mas abierta por el borde del claro; la de las dos rodadas cierra mas a la izquierda («alguna vez hemos subido por ella; ahi estaba el problema»). Sin aviso hoy (hueco de auditoria-avisos F:barinagazuzen:15,04)"
   }
  ]
 }
