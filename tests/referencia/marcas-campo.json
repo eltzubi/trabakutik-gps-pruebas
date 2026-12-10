@@ -623,6 +623,18 @@
    "sentido": 1,
    "fecha": "2026-12-10 16:48",
    "nota": "Marca del autor, pegada tal cual: «barandiku · km 25,40 · «Curva a la izquierda» sobraba · 2026-12-10 16:48». «barandiku» NO es ninguna de las 80 publicadas ni hay ninguna cuyo titulo la nombre: es un trazado guardado del autor, asi que no tiene GPX aqui y no se puede corregir con data/avisos-manuales.json, que va por el href de la ruta. En su propio trazado de la marca ese vertice es una izquierda real de 77 grados, y 90 m despues hay una horquilla (tres vertices de -73, -61 y -36). Para poder tocarlo hace falta su GPX en tests/referencia/trazados/."
+  },
+  {
+   "ruta": "Arteta desde Gerea",
+   "trazado": "arteta-desde-gerea.gpx",
+   "km": 4.8,
+   "que": "falto",
+   "cerca": null,
+   "veces": 1,
+   "lugar": null,
+   "sentido": 1,
+   "fecha": "2026-12-10 17:30",
+   "nota": "El autor, 10 dic 2026: «kilometro 4,8 deberia indicar gira a la izquierda». Es la ruta que creo ese dia con la herramienta y grabo despues (15,13 km, 5.097 puntos a 1 Hz, de 15:50 a 17:15); no esta publicada, asi que su GPX va en esta carpeta y no se sube. Medido: el codo esta en el km 4,824 y es una IZQUIERDA de 91 grados en la ventana de 12 m (por encima de CRUCE_GIRO, 45, y por debajo de CURVA_SOLA, 130), con un cruce de cruces-zona.json a 3 m del track en el km 4,820. O sea que los ingredientes estan y hay que ver que dice el motor ahi."
   }
  ]
 }
