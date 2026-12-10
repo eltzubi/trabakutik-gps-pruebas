@@ -123,7 +123,14 @@ function borraAprendizajeLocal(){
  const m=aprendizajeLocal(),puente=puenteObservacionCruces();
  return !!m&&(!puente||puente.borraObservacionCruces())&&m.borrar();
 }
-function observaRamalLocal(cruce,confirmado,sentido,precision,t,real,simulado){
- try{if(cruce&&confirmado&&!puenteObservacionCruces())aprendizajeLocal()?.observa({maniobra:cruce,ramales:cruce.ramales,entrada:cruce.ramales?.entrada,confirmado,sentido,precision,t,real,simulado})}catch(e){}
-}
+// NO HAY OBSERVACION DESDE LA PAGINA, Y NO ES UN OLVIDO. Hubo aqui un
+// observaRamalLocal() que no registraba nada nunca: corria solo si NO habia
+// puente nativo -«if(...&&!puenteObservacionCruces())»- y aprendizajeLocal()
+// devuelve null justo en ese caso, asi que las dos condiciones no podian ser
+// ciertas a la vez. Quedo muerto al separar el aprendizaje privado de la APK
+// publica (5 dic 2026), que es cuando el aprendizaje paso a depender del
+// puente. Se quita porque aparentaba funcionar. Si alguna vez se quiere
+// observar tambien desde la pagina, no basta con quitar ese «!»: hay que
+// decidir que hace aprendizajeLocal() sin puente, y eso es justo lo que la
+// separacion del 5 de diciembre dejo cerrado a proposito.
 if(typeof module==='object'&&module.exports)module.exports={creaMemoriaCruces,opinionRamalLocal,comparaRamalLocal,importaObservacionesCruces};

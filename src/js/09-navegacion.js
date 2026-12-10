@@ -1166,10 +1166,6 @@ function onFix(pos){
   if(!guiaIniciada())pintaEstadoTrack(d,false,false);
   if(guiaIniciada()){
    const ramal=compruebaRamalWeb(p,pos.coords.accuracy,progreso,Number.isFinite(pos.timestamp)?pos.timestamp:Date.now());
-   if(typeof observaRamalLocal==='function'&&typeof confirmaRamalWeb!=='undefined'){
-    const real=window.TrabakutikAndroid?pos.aprendizajeReal===true:Number.isFinite(pos.timestamp);
-    observaRamalLocal(confirmaRamalWeb.cruce,ramal,sentidoRuta,pos.coords.accuracy,pos.timestamp,real,simulandoNativo);
-   }
    updateOffRoute(d,pos.coords.accuracy,p,ramal<0);
    pintaEstadoTrack(d,alerted,true);
    junctionGuidance(p,pos.coords.accuracy,progreso);
