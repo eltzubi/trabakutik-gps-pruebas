@@ -288,6 +288,12 @@
   "exigente": {
    "anadir": [
     {
+     "km": 4.014,
+     "lado": "izquierda",
+     "grados": 47,
+     "fuente": "el autor, 10 dic 2026: «corrige ese cruce para todas las rutas que giran ahi», despues de marcarlo en barinagazuzen y de ensenarlo en una captura (su km 4,21, 475 m). Es la Y de 43.21678,-2.50871, un nodo de OSM que esta a 1-6 m del track de 14 rutas. Medido en las 14: las 5 que giran a la derecha ya dicen «sigue-curva derecha», barinagazuzen e ixuakalamua ya avisan, y estas 7 giran a la IZQUIERDA y no decian nada. El giro de esta es de 47 grados en 80 m; en la ventana de 12 m con la que se miden los angulos se queda muy por debajo de CRUCE_GIRO (45), que es por lo que callaba. Se corrige ruta por ruta y no en la regla: extender a los cruces CON ramas el recurso de la ventana de 30 m que ya tienen los «sinRamas» se probo y daba 1.198 cambios y 738 avisos de mas en las 80 rutas, con «curva cerrada» por todas partes."
+    },
+    {
      "km": 37.347,
      "lado": "izquierda",
      "grados": 30,
@@ -632,6 +638,66 @@
      "grados": 50,
      "fuente": "el autor, 9 dic 2026, captura de Wikiloc: en la curva bajan dos pistas a la izquierda y la ruta va por la de la derecha (la mas abierta); OSM solo tiene una de las dos y el cruce se quedaba sin aviso. Ver tests/referencia/cruces-revisados.json. Hito, el autor, 9 dic 2026: «Continúa por la de la derecha» (asuntzabira e iturreta bajan por la de la izquierda, la de las rodadas, y oyen el mismo «gira a la izquierda»)",
      "hito": "Continúa por la de la derecha"
+    }
+   ]
+  },
+  "artetaasuntza": {
+   "anadir": [
+    {
+     "km": 16.487,
+     "lado": "izquierda",
+     "grados": 91,
+     "fuente": "el autor, 10 dic 2026: «corrige ese cruce para todas las rutas que giran ahi», despues de marcarlo en barinagazuzen y de ensenarlo en una captura (su km 4,21, 475 m). Es la Y de 43.21678,-2.50871, un nodo de OSM que esta a 1-6 m del track de 14 rutas. Medido en las 14: las 5 que giran a la derecha ya dicen «sigue-curva derecha», barinagazuzen e ixuakalamua ya avisan, y estas 7 giran a la IZQUIERDA y no decian nada. El giro de esta es de 91 grados en 80 m; en la ventana de 12 m con la que se miden los angulos se queda muy por debajo de CRUCE_GIRO (45), que es por lo que callaba. Se corrige ruta por ruta y no en la regla: extender a los cruces CON ramas el recurso de la ventana de 30 m que ya tienen los «sinRamas» se probo y daba 1.198 cambios y 738 avisos de mas en las 80 rutas, con «curva cerrada» por todas partes."
+    }
+   ]
+  },
+  "hirutxikiak": {
+   "anadir": [
+    {
+     "km": 6.697,
+     "lado": "izquierda",
+     "grados": 88,
+     "fuente": "el autor, 10 dic 2026: «corrige ese cruce para todas las rutas que giran ahi», despues de marcarlo en barinagazuzen y de ensenarlo en una captura (su km 4,21, 475 m). Es la Y de 43.21678,-2.50871, un nodo de OSM que esta a 1-6 m del track de 14 rutas. Medido en las 14: las 5 que giran a la derecha ya dicen «sigue-curva derecha», barinagazuzen e ixuakalamua ya avisan, y estas 7 giran a la IZQUIERDA y no decian nada. El giro de esta es de 88 grados en 80 m; en la ventana de 12 m con la que se miden los angulos se queda muy por debajo de CRUCE_GIRO (45), que es por lo que callaba. Se corrige ruta por ruta y no en la regla: extender a los cruces CON ramas el recurso de la ventana de 30 m que ya tienen los «sinRamas» se probo y daba 1.198 cambios y 738 avisos de mas en las 80 rutas, con «curva cerrada» por todas partes."
+    }
+   ]
+  },
+  "iturreta": {
+   "anadir": [
+    {
+     "km": 3.978,
+     "lado": "izquierda",
+     "grados": 47,
+     "fuente": "el autor, 10 dic 2026: «corrige ese cruce para todas las rutas que giran ahi», despues de marcarlo en barinagazuzen y de ensenarlo en una captura (su km 4,21, 475 m). Es la Y de 43.21678,-2.50871, un nodo de OSM que esta a 1-6 m del track de 14 rutas. Medido en las 14: las 5 que giran a la derecha ya dicen «sigue-curva derecha», barinagazuzen e ixuakalamua ya avisan, y estas 7 giran a la IZQUIERDA y no decian nada. El giro de esta es de 47 grados en 80 m; en la ventana de 12 m con la que se miden los angulos se queda muy por debajo de CRUCE_GIRO (45), que es por lo que callaba. Se corrige ruta por ruta y no en la regla: extender a los cruces CON ramas el recurso de la ventana de 30 m que ya tienen los «sinRamas» se probo y daba 1.198 cambios y 738 avisos de mas en las 80 rutas, con «curva cerrada» por todas partes."
+    }
+   ]
+  },
+  "mundiokokoba": {
+   "anadir": [
+    {
+     "km": 7.479,
+     "lado": "izquierda",
+     "grados": 86,
+     "fuente": "el autor, 10 dic 2026: «corrige ese cruce para todas las rutas que giran ahi», despues de marcarlo en barinagazuzen y de ensenarlo en una captura (su km 4,21, 475 m). Es la Y de 43.21678,-2.50871, un nodo de OSM que esta a 1-6 m del track de 14 rutas. Medido en las 14: las 5 que giran a la derecha ya dicen «sigue-curva derecha», barinagazuzen e ixuakalamua ya avisan, y estas 7 giran a la IZQUIERDA y no decian nada. El giro de esta es de 86 grados en 80 m; en la ventana de 12 m con la que se miden los angulos se queda muy por debajo de CRUCE_GIRO (45), que es por lo que callaba. Se corrige ruta por ruta y no en la regla: extender a los cruces CON ramas el recurso de la ventana de 30 m que ya tienen los «sinRamas» se probo y daba 1.198 cambios y 738 avisos de mas en las 80 rutas, con «curva cerrada» por todas partes."
+    }
+   ]
+  },
+  "trabakua": {
+   "anadir": [
+    {
+     "km": 4.162,
+     "lado": "izquierda",
+     "grados": 48,
+     "fuente": "el autor, 10 dic 2026: «corrige ese cruce para todas las rutas que giran ahi», despues de marcarlo en barinagazuzen y de ensenarlo en una captura (su km 4,21, 475 m). Es la Y de 43.21678,-2.50871, un nodo de OSM que esta a 1-6 m del track de 14 rutas. Medido en las 14: las 5 que giran a la derecha ya dicen «sigue-curva derecha», barinagazuzen e ixuakalamua ya avisan, y estas 7 giran a la IZQUIERDA y no decian nada. El giro de esta es de 48 grados en 80 m; en la ventana de 12 m con la que se miden los angulos se queda muy por debajo de CRUCE_GIRO (45), que es por lo que callaba. Se corrige ruta por ruta y no en la regla: extender a los cruces CON ramas el recurso de la ventana de 30 m que ya tienen los «sinRamas» se probo y daba 1.198 cambios y 738 avisos de mas en las 80 rutas, con «curva cerrada» por todas partes."
+    }
+   ]
+  },
+  "urko": {
+   "anadir": [
+    {
+     "km": 10.929,
+     "lado": "izquierda",
+     "grados": 97,
+     "fuente": "el autor, 10 dic 2026: «corrige ese cruce para todas las rutas que giran ahi», despues de marcarlo en barinagazuzen y de ensenarlo en una captura (su km 4,21, 475 m). Es la Y de 43.21678,-2.50871, un nodo de OSM que esta a 1-6 m del track de 14 rutas. Medido en las 14: las 5 que giran a la derecha ya dicen «sigue-curva derecha», barinagazuzen e ixuakalamua ya avisan, y estas 7 giran a la IZQUIERDA y no decian nada. El giro de esta es de 97 grados en 80 m; en la ventana de 12 m con la que se miden los angulos se queda muy por debajo de CRUCE_GIRO (45), que es por lo que callaba. Se corrige ruta por ruta y no en la regla: extender a los cruces CON ramas el recurso de la ventana de 30 m que ya tienen los «sinRamas» se probo y daba 1.198 cambios y 738 avisos de mas en las 80 rutas, con «curva cerrada» por todas partes."
     }
    ]
   }
