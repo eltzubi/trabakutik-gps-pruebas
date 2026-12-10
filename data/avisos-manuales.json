@@ -621,6 +621,12 @@
   "barinagazuzen": {
    "anadir": [
     {
+     "km": 3.925,
+     "lado": "izquierda",
+     "grados": 45,
+     "fuente": "el autor, 10 dic 2026, marca de la aplicacion en el km 3,92 («falto un aviso · no habia ninguno a menos de 120 m») y «faltaba solo un giro a la izquierda, muy importante». Medido sobre su trazado de la marca y sobre un GPX denso que pasa a 0 m del punto: izquierda de 43-45 grados en 80-120 m, que en la ventana de 12 m mide 20-24 y por eso no llega a CRUCE_GIRO (45). En OSM hay bifurcacion de grado 3 a 4 m, o sea cruce y no curva. Ver tests/referencia/marcas-campo.json."
+    },
+    {
      "km": 15.04,
      "lado": "izquierda",
      "grados": 50,

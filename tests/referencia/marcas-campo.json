@@ -598,6 +598,31 @@
    "nota": "Marca del autor desde la ficha de revisar avisos de la APK de aprendizaje (8 dic 2026), pegada tal cual. Sin coordenadas.",
    "cerca": null,
    "veces": 1
+  },
+  {
+   "ruta": "barinagazuzen",
+   "trazado": null,
+   "km": 3.92,
+   "que": "falto",
+   "cerca": null,
+   "veces": 1,
+   "lugar": null,
+   "sentido": 1,
+   "fecha": "2026-12-10 15:11",
+   "nota": "Marca del autor, pegada tal cual: «Trabakua – Bajada directa a Barinaga – Iturreta – Carretera vieja · km 3,92 · falto un aviso · no habia ninguno a menos de 120 m · 2026-12-10 15:11» (su APK aun llevaba el titulo con «Carretera vieja», quitado ese mismo dia). El autor, 10 dic 2026: «faltaba solo un giro a la izquierda, muy importante; todo lo demas me ha indicado super bien». Se guarda por el slug y no por el titulo, que el titulo cambio hoy. El punto lo dio el autor y no se sube. Medido sobre su propio trazado de la marca y sobre un GPX denso que paso a 0 m de ese punto: el giro es una IZQUIERDA de 43-45 grados repartida en 80-120 m (rumbo 65-69 antes, 22-26 despues), y en la ventana de 12 m con la que se miden los angulos mide solo 20-24, debajo de CRUCE_GIRO (45) y lejisimos de CURVA_SOLA (130). En OSM hay una bifurcacion de grado 3 a 4 m del punto, asi que es un cruce de verdad y no una curva."
+  },
+  {
+   "ruta": "barandiku",
+   "trazado": null,
+   "km": 25.404,
+   "que": "sobraba",
+   "aviso": "Curva a la izquierda",
+   "cerca": null,
+   "veces": 1,
+   "lugar": null,
+   "sentido": 1,
+   "fecha": "2026-12-10 16:48",
+   "nota": "Marca del autor, pegada tal cual: «barandiku · km 25,40 · «Curva a la izquierda» sobraba · 2026-12-10 16:48». «barandiku» NO es ninguna de las 80 publicadas ni hay ninguna cuyo titulo la nombre: es un trazado guardado del autor, asi que no tiene GPX aqui y no se puede corregir con data/avisos-manuales.json, que va por el href de la ruta. En su propio trazado de la marca ese vertice es una izquierda real de 77 grados, y 90 m despues hay una horquilla (tres vertices de -73, -61 y -36). Para poder tocarlo hace falta su GPX en tests/referencia/trazados/."
   }
  ]
 }
