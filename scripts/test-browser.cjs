@@ -137,6 +137,10 @@ async function setup(context, aprendizaje = false) {
         },
       });
     }
+    if(location.search==='?sosManual'){
+      window.peticionesSos=0;
+      window.TrabakutikAndroid.shareSos=()=>{window.peticionesSos++};
+    }
     Object.defineProperty(navigator, "geolocation", {
       value: {
         watchPosition: () => 1,
@@ -1400,8 +1404,13 @@ async function setup(context, aprendizaje = false) {
       const ctxSos = await browser.newContext();
       await setup(ctxSos);
       const ps = await ctxSos.newPage();
-      await ps.goto(base + 'nuevo.html');
-      await ps.evaluate(() => { document.getElementById('sos').hidden = false; });
+      await ps.goto(base + 'nuevo.html?sosManual');
+      await ps.locator('#sos').waitFor({state:'visible'});
+      assert.equal(await ps.evaluate(()=>window.peticionesSos),0);
+      await ps.getByRole('button',{name:'SOS · Compartir mi ubicación'}).click();
+      assert.equal(await ps.evaluate(()=>window.peticionesSos),1);
+      const etiqueta=await ps.locator('#sos span').boundingBox();
+      assert(etiqueta.width<=42&&etiqueta.height<=32,'SOS compacto');
       for (const tam of [{ width: 568, height: 320 }, { width: 568, height: 320, mapa: 60 }, { width: 640, height: 360 }, { width: 360, height: 480 }, { width: 320, height: 568 }, { width: 390, height: 844 }]) {
         await ps.setViewportSize({ width: tam.width, height: tam.height });
         await ps.evaluate((h) => { const m = document.getElementById('map'); m.style.height = h ? h + 'px' : ''; m.style.flex = h ? 'none' : ''; }, tam.mapa || 0);
@@ -1410,6 +1419,7 @@ async function setup(context, aprendizaje = false) {
           return { sos: g('#sos'), mapa: g('#map'), columnas: [g('#mandosCapas'),g('#mandosMapa')] };
         });
         const dentro = (a, b) => a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.w <= b.x + b.w + 1 && a.y + a.h <= b.y + b.h + 1;
+        assert(m.sos.w>=48&&m.sos.h>=48,'área táctil del SOS');
         assert(dentro(m.sos, { x: 0, y: 0, w: tam.width, h: tam.height }), 'el SOS cabe en la pantalla a ' + tam.width + 'x' + tam.height + ': ' + JSON.stringify(m.sos));
         assert(dentro(m.sos, m.mapa), 'y dentro del mapa (si no, se recorta) a ' + tam.width + 'x' + tam.height + ': ' + JSON.stringify([m.sos, m.mapa]));
         const pisa = m.columnas.some(col => !(m.sos.x + m.sos.w <= col.x || col.x + col.w <= m.sos.x || m.sos.y + m.sos.h <= col.y || col.y + col.h <= m.sos.y));

@@ -1464,7 +1464,7 @@ function startGPS(forRecording=false){
  // entra el siguiente punto.
  if(e&&e.code===1){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null}
 },{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
-// El boton abre la hoja del SOS (abreSos, pieza 10): pedir ayuda y el aviso de caida.
+// SOS manual disponible solo con el puente nativo.
 if(window.TrabakutikAndroid?.shareSos){$('sos').hidden=false;$('sos').onclick=()=>abreSos()}
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.

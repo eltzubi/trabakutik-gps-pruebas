@@ -96,9 +96,17 @@ public class MainActivity extends Activity {
   handleExternalRoute(getIntent());
   gpxIntentHecho=b!=null&&b.getBoolean("gpx_hecho",false);
   if(!gpxIntentHecho)recibeGpx(getIntent());
-  if(getIntent()!=null&&getIntent().getBooleanExtra("caida",false))caidaUi.post(this::muestraCaida);
-  if(getPreferences(MODE_PRIVATE).getBoolean("initial_permissions_guided_v1",false))showBatteryReminderIfNeeded();
-  else beginPermissionSetup();
+  // Solo al actualizar desde una versión con aviso de caída configurado.
+  SharedPreferences anterior=getSharedPreferences("sos",MODE_PRIVATE);
+  if(!anterior.getBoolean("sos_manual_informado",false)
+    &&anterior.getBoolean("caidas_activo",true)&&!anterior.getString("contactos","").isEmpty()){
+   new AlertDialog.Builder(this).setTitle("El SOS ahora es manual")
+    .setMessage("Esta versión ya no detecta caídas ni envía SMS automáticos. Para pedir ayuda pulsa SOS y comparte tu ubicación.")
+    .setPositiveButton("Entendido",(dialog,which)->{
+     anterior.edit().putBoolean("sos_manual_informado",true).apply();
+     beginPermissionSetup();
+    }).show();
+  }else beginPermissionSetup();
  }
  @Override protected void onSaveInstanceState(Bundle out){
   super.onSaveInstanceState(out);
@@ -186,7 +194,6 @@ public class MainActivity extends Activity {
   handleExternalRoute(incoming);
   gpxIntentHecho=false;
   recibeGpx(incoming);
-  if(incoming!=null&&incoming.getBooleanExtra("caida",false))muestraCaida();
  }
  void restoreGpsWeb(){
   if(web==null)return;
@@ -200,7 +207,6 @@ public class MainActivity extends Activity {
  long sosPendienteDesde=0;
  @Override protected void onResume(){
   super.onResume();
-  if(TrackingService.CAIDA_FIN!=0)caidaUi.post(this::muestraCaida);
   appEnSegundoPlano=false;
   cicloSegundoPlano++;
   if(sosPendienteDesde>0){
@@ -533,52 +539,10 @@ public class MainActivity extends Activity {
    try{return Grabaciones.borra(new File(getFilesDir(),"grabaciones"),nombre,TrackingService.ACTIVO?TrackingService.GRABANDO:null);}
    catch(Exception e){return false;}
   }
-  // EL AVISO DE CAIDA, desde la hoja del boton SOS. Lo que se guarda y lo
-  // que se puede borrar lo decide ContactosSos; la pagina solo lo enseña.
-  @JavascriptInterface public String getSosConfig(){
-   SharedPreferences p=getSharedPreferences("sos",MODE_PRIVATE);
-   boolean sms=checkSelfPermission(Manifest.permission.SEND_SMS)==PackageManager.PERMISSION_GRANTED;
-   return "{\"activo\":"+p.getBoolean("caidas_activo",true)
-    +",\"contactos\":"+ContactosSos.json(ContactosSos.lee(p.getString("contactos","")))
-    +",\"usuario\":"+org.json.JSONObject.quote(p.getString("usuario",""))
-    +",\"datoMedico\":"+org.json.JSONObject.quote(p.getString("datoMedico",""))
-    +",\"max\":"+ContactosSos.MAX+",\"permisoSms\":"+sms
-    +",\"notificaciones\":"+TrackingService.avisosCaidaVisibles(MainActivity.this)+",\"golpes\":"+p.getInt("golpes",0)+",\"caidas\":"+p.getInt("caidas",0)+"}";
-  }
-  @JavascriptInterface public void setSosProfile(String usuario,String datoMedico){
-   getSharedPreferences("sos",MODE_PRIVATE).edit().putString("usuario",ContactosSos.compacto(usuario,40))
-    .putString("datoMedico",ContactosSos.compacto(datoMedico,90)).apply();
-  }
-  @JavascriptInterface public void setFallDetection(boolean activo){
-   getSharedPreferences("sos",MODE_PRIVATE).edit().putBoolean("caidas_activo",activo).apply();
-   avisaAjustesCaida();
-  }
-  @JavascriptInterface public boolean addSosContact(String nombre,String telefono){
-   SharedPreferences p=getSharedPreferences("sos",MODE_PRIVATE);
-   String nuevo=ContactosSos.anade(p.getString("contactos",""),nombre,telefono);
-   if(nuevo==null)return false;
-   p.edit().putString("contactos",nuevo).apply();
-   avisaAjustesCaida();
-   runOnUiThread(MainActivity.this::pidePermisoSms);
-   return true;
-  }
-  @JavascriptInterface public void removeSosContact(String telefono){
-   SharedPreferences p=getSharedPreferences("sos",MODE_PRIVATE);
-   p.edit().putString("contactos",ContactosSos.quita(p.getString("contactos",""),telefono)).apply();
-   avisaAjustesCaida();
-  }
-  @JavascriptInterface public void pickSosContact(){runOnUiThread(()->{
-   try{startActivityForResult(new Intent(Intent.ACTION_PICK,android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI),303);}
-   catch(ActivityNotFoundException e){Toast.makeText(MainActivity.this,"No hay agenda de contactos: escribe el número a mano.",Toast.LENGTH_LONG).show();}
-  });}
-  // UN SMS DE PRUEBA DE VERDAD, para saber que el permiso funciona antes de
-  // necesitarlo: la prueba de la alarma, a proposito, no envia nada.
-  @JavascriptInterface public void sendTestSms(){runOnUiThread(MainActivity.this::smsDePrueba);}
-  @JavascriptInterface public void requestSmsPermission(){runOnUiThread(MainActivity.this::pidePermisoSms);}
   // QUE ANDROID NO CORTE LA NAVEGACION PARA AHORRAR BATERIA. Samsung es de los
   // que mas cortan las apps en segundo plano (dontkillmyapp.com), y AllTrails
   // pide expresamente quitar esa restriccion. Si se corta el servicio, con la
-  // pantalla apagada no hay avisos de giro ni aviso de caida. La pagina lo
+  // pantalla apagada no hay avisos de giro. La pagina lo
   // pregunta al empezar (compruebaBateria). Buscado el 15 de noviembre de 2026.
   @JavascriptInterface public boolean bateriaSinRestriccion(){
    try{PowerManager pm=(PowerManager)getSystemService(POWER_SERVICE);return pm==null||pm.isIgnoringBatteryOptimizations(getPackageName());}
@@ -590,10 +554,6 @@ public class MainActivity extends Activity {
     try{startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));}
     catch(Exception e2){Toast.makeText(MainActivity.this,"Abre Ajustes > Aplicaciones > Trabakutik GPS > Batería y elige «Sin restricciones».",Toast.LENGTH_LONG).show();}
    }
-  });}
-  @JavascriptInterface public void testFall(){runOnUiThread(()->{
-   try{startService(new Intent(MainActivity.this,TrackingService.class).setAction("CAIDA_PRUEBA"));}
-   catch(Exception e){Toast.makeText(MainActivity.this,"No se pudo probar el aviso de caída.",Toast.LENGTH_LONG).show();}
   });}
   @JavascriptInterface public void clearLiveTrack(){new File(getFilesDir(),"trazado-vivo.tsv").delete();}
   /** Solo la posicion, sin el trazado. El snapshot entero devuelve los puntos
@@ -988,7 +948,7 @@ public class MainActivity extends Activity {
  void beginPermissionSetup(){
   if(getPreferences(MODE_PRIVATE).getBoolean("initial_permissions_guided_v1",false))return;
   new AlertDialog.Builder(this).setTitle("Preparar Trabakutik GPS")
-   .setMessage("Para navegar y grabar con la pantalla bloqueada, permite la ubicación precisa y las notificaciones. Después podrás revisar la batería para evitar que Samsung suspenda el GPS.")
+   .setMessage("Para navegar y grabar con la pantalla bloqueada, permite la ubicación precisa y las notificaciones.")
    .setPositiveButton("Configurar", (d,w)->requestStartupLocation())
    .setNegativeButton("Más tarde",(d,w)->getPreferences(MODE_PRIVATE).edit().putBoolean("initial_permissions_guided_v1",true).apply())
    .show();
@@ -1003,30 +963,10 @@ public class MainActivity extends Activity {
   if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},101);return;
   }
-  showBatterySetup();
+  terminaConfiguracion();
  }
- void showBatteryReminderIfNeeded(){
-  if(getPreferences(MODE_PRIVATE).getBoolean("battery_reminder_v13",false))return;
-  getPreferences(MODE_PRIVATE).edit().putBoolean("battery_reminder_v13",true).apply();
-  new AlertDialog.Builder(this).setTitle("GPS con pantalla bloqueada")
-   .setMessage("Para que Samsung no suspenda el seguimiento cuando se apaga la pantalla, configura Trabakutik GPS en Batería > No restringido. Debes elegirlo tú; la aplicación no puede cambiarlo automáticamente. Puede aumentar el consumo de batería.")
-   .setPositiveButton("Abrir ajustes", (d,w)->openBatteryAppSettings())
-   .setNegativeButton("Ahora no",null).show();
- }
- void openBatteryAppSettings(){
-  try{
-   Intent intent=new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:"+getPackageName()));
-   startActivity(intent);
-  }catch(Exception e){Toast.makeText(this,"Ajustes > Aplicaciones > Trabakutik GPS > Batería",Toast.LENGTH_LONG).show();}
- }
- void showBatterySetup(){
-  getPreferences(MODE_PRIVATE).edit().putBoolean("initial_permissions_guided_v1",true).putBoolean("battery_reminder_v13",true).apply();
-  new AlertDialog.Builder(this).setTitle("Grabación con pantalla apagada")
-   .setMessage("Para reducir cortes del track, en Ajustes de Trabakutik GPS revisa Batería y selecciona Sin restricciones si tu Samsung lo permite. Android no deja que la aplicación active esta opción por sí sola.")
-   .setPositiveButton("Abrir ajustes", (d,w)->{
-    openBatteryAppSettings();
-   })
-   .setNegativeButton("Ahora no",null).show();
+ void terminaConfiguracion(){
+  getPreferences(MODE_PRIVATE).edit().putBoolean("initial_permissions_guided_v1",true).apply();
  }
  void startTrack(){ensureGpsPermissions("START");}
  void ensureGpsPermissions(String action){
@@ -1077,7 +1017,7 @@ public class MainActivity extends Activity {
    return;
   }
   LocationManager manager=(LocationManager)getSystemService(LOCATION_SERVICE);
-  if(manager==null)return;
+  if(manager==null){Toast.makeText(this,"Ubicación no disponible.",Toast.LENGTH_LONG).show();return;}
   String[] providers={LocationManager.GPS_PROVIDER,LocationManager.NETWORK_PROVIDER};
   try{
    Location latest=null;
@@ -1088,7 +1028,7 @@ public class MainActivity extends Activity {
     Location fix=manager.getLastKnownLocation(provider);
     if(usableSosLocation(fix)&&(latest==null||fix.getElapsedRealtimeNanos()>latest.getElapsedRealtimeNanos()))latest=fix;
    }
-   if(latest!=null){confirmSosLocation(manager,latest);return;}
+   if(latest!=null){confirmSosLocation(latest);return;}
    if(!enabled){
     Toast.makeText(this,"Activa la ubicación del teléfono para compartir las coordenadas.",Toast.LENGTH_LONG).show();
     return;
@@ -1097,7 +1037,7 @@ public class MainActivity extends Activity {
     @Override public void onLocationChanged(Location location){
      if(sosListener!=this||!usableSosLocation(location))return;
      stopSosLocation();
-     if(!appEnSegundoPlano&&!isFinishing()&&!isDestroyed())confirmSosLocation(manager,location);
+     if(!appEnSegundoPlano&&!isFinishing()&&!isDestroyed())confirmSosLocation(location);
     }
     @Override public void onStatusChanged(String provider,int status,Bundle extras){}
     @Override public void onProviderEnabled(String provider){}
@@ -1112,184 +1052,37 @@ public class MainActivity extends Activity {
    Toast.makeText(this,"SOS: revisa la ubicación y sus permisos.",Toast.LENGTH_LONG).show();
   }
  }
- private void confirmSosLocation(LocationManager manager,Location location){
-  // La vista previa y el texto compartido describen la misma alerta manual.
-  long hora=System.currentTimeMillis();
-  long age=Math.max(0,(SystemClock.elapsedRealtimeNanos()-location.getElapsedRealtimeNanos())/1_000_000_000L);
-  String message=TrackingService.mensajeSos(this,location,true,age,false,hora);
-  sosDialog=new AlertDialog.Builder(this).setTitle("Pedir ayuda")
-   .setMessage(message+"\n\nEl envío depende del medio que elijas.")
-   .setNegativeButton("Cancelar",null).setPositiveButton("Elegir destinatario",(dialog,which)->{
-    long seg=Math.max(0,(SystemClock.elapsedRealtimeNanos()-location.getElapsedRealtimeNanos())/1_000_000_000L);
-    Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain")
-      .putExtra(Intent.EXTRA_TEXT,TrackingService.mensajeSos(this,location,true,seg,false,hora));
+ private void confirmSosLocation(Location location){
+  String punto=SosManual.coordenadas(location.getLatitude(),location.getLongitude());
+  String message=SosManual.mensaje(location.getLatitude(),location.getLongitude(),location.getAccuracy(),location.getTime());
+  sosDialog=new AlertDialog.Builder(this).setTitle("SOS · Mi ubicación")
+   .setMessage(message+"\n\nElige a quién enviarlo y confirma en la otra app. No avisa al 112.")
+   .setNegativeButton("Cancelar",null)
+   .setNeutralButton("Copiar",(dialog,which)->{
+    try{
+     ClipboardManager clipboard=getSystemService(ClipboardManager.class);
+     ClipData clip=ClipData.newPlainText("Coordenadas",punto);
+     if(Build.VERSION.SDK_INT>=33){
+      PersistableBundle extras=new PersistableBundle();
+      extras.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE,true);
+      clip.getDescription().setExtras(extras);
+     }
+     clipboard.setPrimaryClip(clip);
+     if(Build.VERSION.SDK_INT<33)Toast.makeText(this,"Coordenadas copiadas",Toast.LENGTH_SHORT).show();
+    }catch(RuntimeException e){Toast.makeText(this,"No se pudieron copiar las coordenadas.",Toast.LENGTH_LONG).show();}
+   })
+   .setPositiveButton("Compartir",(dialog,which)->{
+    Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,message);
     try{startActivity(Intent.createChooser(share,"Compartir coordenadas SOS"));}
-    catch(ActivityNotFoundException e){
-     Toast.makeText(this,"No hay ninguna aplicación para compartir las coordenadas.",Toast.LENGTH_LONG).show();
+    catch(ActivityNotFoundException|SecurityException e){
+     Toast.makeText(this,"No se pudo abrir la aplicación para compartir.",Toast.LENGTH_LONG).show();
     }
    }).create();
   sosDialog.setOnDismissListener(dialog->sosDialog=null);
   sosDialog.show();
  }
- private static final int SMS_PERMISSION=104;
- void pidePermisoSms(){
-  if(checkSelfPermission(Manifest.permission.SEND_SMS)==PackageManager.PERMISSION_GRANTED)return;
-  requestPermissions(new String[]{Manifest.permission.SEND_SMS},SMS_PERMISSION);
- }
- // El servicio solo relee los ajustes si esta vivo; si no, los lee al arrancar.
- void avisaAjustesCaida(){
-  if(!TrackingService.ACTIVO)return;
-  try{startService(new Intent(this,TrackingService.class).setAction("CAIDAS_AJUSTES"));}catch(Exception ignored){}
- }
- void smsDePrueba(){
-  java.util.List<ContactosSos.Contacto> l=ContactosSos.lee(getSharedPreferences("sos",MODE_PRIVATE).getString("contactos",""));
-  if(l.isEmpty()){Toast.makeText(this,"Añade antes un contacto.",Toast.LENGTH_LONG).show();return;}
-  if(checkSelfPermission(Manifest.permission.SEND_SMS)!=PackageManager.PERMISSION_GRANTED){pidePermisoSms();return;}
-  StringBuilder quien=new StringBuilder();
-  for(ContactosSos.Contacto c:l){if(quien.length()>0)quien.append(", ");quien.append(c.nombre());}
-  new AlertDialog.Builder(this).setTitle("SMS de prueba")
-   .setMessage("Se enviará un SMS a "+quien+" diciendo que es una PRUEBA y no una emergencia. ¿Enviar?")
-   .setNegativeButton("Cancelar",null).setPositiveButton("Enviar",(d,w)->{
-    Location p=null;
-    try{p=((LocationManager)getSystemService(LOCATION_SERVICE)).getLastKnownLocation(LocationManager.GPS_PROVIDER);}catch(Exception ignored){}
-    long seg=p==null?0:Math.max(0,(SystemClock.elapsedRealtimeNanos()-p.getElapsedRealtimeNanos())/1_000_000_000L);
-    boolean hay=p!=null&&seg<=15*60;
-    String msg=ContactosSos.mensajePrueba(hay,hay?p.getLatitude():0,hay?p.getLongitude():0,hay&&p.hasAccuracy()?p.getAccuracy():0,seg);
-    Toast.makeText(this,"Enviando el SMS de prueba…",Toast.LENGTH_SHORT).show();
-    EnvioSms.envia(this,l,msg,res->Toast.makeText(this,res.startsWith("Enviado")?"SMS de prueba: "+res+" Pregúntales si les ha llegado.":"SMS de prueba: "+res,Toast.LENGTH_LONG).show());
-   }).show();
- }
- void sosActualizado(){
-  if(web!=null)web.evaluateJavascript("window.trabakutikSosActualizado&&window.trabakutikSosActualizado()",null);
- }
- // LA PANTALLA DE LA CUENTA ATRAS, encima de todo y del bloqueo. La cuenta
- // la lleva el servicio (TrackingService.CAIDA_FIN): esto solo la enseña y
- // manda los dos botones. Si el sistema no deja abrir la app, queda la
- // notificacion con los mismos dos botones.
- // La caida de verdad va a pantalla entera, roja, con el numero enorme y un
- // boton gigante (el autor, 2 dic 2026: «la B para la caida»); la PRUEBA es
- // una tarjeta oscura con un anillo que se vacia («la A para la prueba»). Los
- // dos mandan exactamente lo de antes: «Estoy bien» -> CAIDA_BIEN y el otro
- // boton -> CAIDA_ENVIA. No se cierran con atras ni tocando fuera.
- android.app.Dialog caidaDialog;
- final Handler caidaUi=new Handler(Looper.getMainLooper());
- // Anillo que se vacia alrededor del numero (solo la prueba).
- static class AnilloCaida extends View{
-  final android.graphics.Paint fondo=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG),arco=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-  float fraccion=1;
-  AnilloCaida(Context c,int trazo){
-   super(c);
-   for(android.graphics.Paint p:new android.graphics.Paint[]{fondo,arco}){p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(trazo);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);}
-   fondo.setColor(0xFF1D3345);arco.setColor(0xFFFF5A6E);
-  }
-  void pon(float f){fraccion=Math.max(0,Math.min(1,f));invalidate();}
-  @Override protected void onDraw(android.graphics.Canvas c){
-   float m=fondo.getStrokeWidth()/2+1;
-   android.graphics.RectF r=new android.graphics.RectF(m,m,getWidth()-m,getHeight()-m);
-   c.drawArc(r,0,360,false,fondo);c.drawArc(r,-90,360*fraccion,false,arco);
-  }
- }
- TextView textoCaida(String t,float sp,int color,boolean negrita){
-  TextView v=new TextView(this);v.setText(t);v.setTextSize(sp);v.setTextColor(color);v.setGravity(android.view.Gravity.CENTER);
-  if(negrita)v.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-  return v;
- }
- TextView botonCaida(String t,float sp,boolean verde,int colorBorde,int colorTexto,int alto,Runnable alPulsar){
-  TextView b=textoCaida(t,sp,verde?0xFF032010:colorTexto,true);
-  GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,verde?new int[]{0xFF8CF5A0,0xFF35C76A}:new int[]{0x00000000,0x00000000});
-  g.setCornerRadius(dp(18));if(!verde)g.setStroke(dp(1),colorBorde);
-  b.setBackground(g);b.setMinHeight(dp(alto));b.setFocusable(true);b.setClickable(true);
-  b.setOnClickListener(v->alPulsar.run());
-  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
-  lp.topMargin=dp(10);b.setLayoutParams(lp);
-  return b;
- }
- void muestraCaida(){
-  if(TrackingService.CAIDA_FIN==0||caidaDialog!=null||isFinishing()||isDestroyed())return;
-  if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(true);setTurnScreenOn(true);}
-  final boolean prueba=TrackingService.CAIDA_PRUEBA;
-  // El anillo se vacia sobre la cuenta REAL del servicio (CUENTA_MS), no sobre lo que
-  // quede al abrir la pantalla: si se abre con 24 s, no empieza lleno.
-  final long total=Math.max(1000,TrackingService.CUENTA_MS);
-  final LinearLayout col=new LinearLayout(this);col.setOrientation(LinearLayout.VERTICAL);col.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-  final TextView cuenta;final AnilloCaida anillo;
-  final Runnable bien=()->{mandaCaida("CAIDA_BIEN");if(caidaDialog!=null)caidaDialog.dismiss();};
-  final Runnable otro=()->{mandaCaida("CAIDA_ENVIA");if(caidaDialog!=null)caidaDialog.dismiss();};
-  if(prueba){
-   // A: tarjeta oscura con anillo.
-   anillo=new AnilloCaida(this,dp(8));cuenta=textoCaida("",52,0xFFEAF4FA,true);
-   GradientDrawable fondo=new GradientDrawable();fondo.setColor(0xFF0A1520);fondo.setCornerRadius(dp(26));fondo.setStroke(dp(1),0xFF2A4357);
-   col.setBackground(fondo);col.setPadding(dp(22),dp(22),dp(22),dp(18));
-   TextView tag=textoCaida("PRUEBA",10,0xFFFFB35C,true);tag.setLetterSpacing(.14f);tag.setPadding(dp(8),dp(3),dp(8),dp(3));
-   GradientDrawable ft=new GradientDrawable();ft.setColor(0xFF3A2A0E);ft.setCornerRadius(dp(8));tag.setBackground(ft);
-   col.addView(tag);
-   TextView titulo=textoCaida("¿Te has caído?",21,0xFFEAF4FA,true);titulo.setPadding(0,dp(10),0,dp(6));col.addView(titulo);
-   col.addView(textoCaida("Es una prueba: al terminar no se enviará nada.",13,0xFF9FB8C6,false));
-   FrameLayout aro=new FrameLayout(this);
-   aro.addView(anillo,new FrameLayout.LayoutParams(dp(150),dp(150)));
-   FrameLayout.LayoutParams lc=new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(150));cuenta.setGravity(android.view.Gravity.CENTER);
-   aro.addView(cuenta,lc);
-   LinearLayout.LayoutParams la=new LinearLayout.LayoutParams(dp(150),dp(150));la.topMargin=dp(14);la.bottomMargin=dp(10);col.addView(aro,la);
-   col.addView(botonCaida("Estoy bien",16,true,0,0,52,bien));
-   col.addView(botonCaida("Terminar prueba",14,false,0xFF3B556A,0xFFCFE3EE,44,otro));
-   caidaDialog=new android.app.Dialog(this);
-   caidaDialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
-   final ScrollView desplaza=new ScrollView(this);
-   desplaza.addView(col,new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-   caidaDialog.setContentView(desplaza);
-   caidaDialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
-  }else{
-   // B: pantalla entera roja, numero enorme y boton gigante.
-   // El numero enorme solo si cabe: en un movil bajito o apaisado se encoge, y el boton
-   // nunca queda fuera de pantalla (ademas, todo va en un ScrollView).
-   final float altoDp=getResources().getDisplayMetrics().heightPixels/getResources().getDisplayMetrics().density;
-   anillo=null;cuenta=textoCaida("",altoDp<640?(altoDp<420?64:100):150,0xFFEAF4FA,true);cuenta.setIncludeFontPadding(false);
-   GradientDrawable fondo=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xFF8A1020,0xFF3A0610});
-   col.setBackground(fondo);col.setPadding(dp(24),dp(56),dp(24),dp(28));
-   col.addView(textoCaida("¿Te has caído?",26,0xFFFFFFFF,true));
-   LinearLayout.LayoutParams ln=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT);ln.topMargin=dp(22);col.addView(cuenta,ln);
-   col.addView(textoCaida("Si no respondes, al acabar se envía a tus contactos un SOS por SMS con tu posición, los datos disponibles de la ruta y la batería.",14,0xFFFFC7CD,false));
-   View hueco=new View(this);col.addView(hueco,new LinearLayout.LayoutParams(1,0,1f));
-   col.addView(botonCaida("ESTOY BIEN",22,true,0,0,80,bien));
-   col.addView(botonCaida("Enviar S.O.S. ya",15,false,0x88FFFFFF,0xFFFFD0D4,52,otro));
-   caidaDialog=new android.app.Dialog(this,android.R.style.Theme_Black_NoTitleBar_Fullscreen);
-   final ScrollView desplaza=new ScrollView(this);desplaza.setFillViewport(true);desplaza.setBackgroundColor(0xFF3A0610);
-   desplaza.addView(col,new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
-   caidaDialog.setContentView(desplaza);
-  }
-  caidaDialog.setCancelable(false);caidaDialog.setCanceledOnTouchOutside(false);
-  caidaDialog.setOnDismissListener(d->{caidaDialog=null;caidaUi.removeCallbacksAndMessages(null);
-   if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(false);setTurnScreenOn(false);}});
-  caidaDialog.show();
-  if(prueba)caidaDialog.getWindow().setLayout(Math.min(dp(340),getResources().getDisplayMetrics().widthPixels-dp(32)),ViewGroup.LayoutParams.WRAP_CONTENT);
-  caidaUi.post(new Runnable(){@Override public void run(){
-   long fin=TrackingService.CAIDA_FIN;
-   if(fin==0){if(caidaDialog!=null)caidaDialog.dismiss();return;}
-   long resta=Math.max(0,fin-SystemClock.elapsedRealtime());
-   cuenta.setText(String.valueOf((resta+999)/1000));
-   if(anillo!=null)anillo.pon(resta/(float)total);
-   caidaUi.postDelayed(this,250);
-  }});
- }
- void mandaCaida(String accion){
-  try{startService(new Intent(this,TrackingService.class).setAction(accion));}catch(Exception ignored){}
- }
- void contactoElegido(Intent data){
-  if(data==null||data.getData()==null)return;
-  String[] cols={android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER};
-  try(android.database.Cursor c=getContentResolver().query(data.getData(),cols,null,null,null)){
-   if(c==null||!c.moveToFirst())return;
-   String nombre=c.getString(0),tel=c.getString(1);
-   SharedPreferences p=getSharedPreferences("sos",MODE_PRIVATE);
-   String nuevo=ContactosSos.anade(p.getString("contactos",""),nombre,tel);
-   if(nuevo==null){Toast.makeText(this,ContactosSos.normaliza(tel)==null?"Ese contacto no tiene un número válido.":"Ya hay "+ContactosSos.MAX+" contactos: quita uno antes.",Toast.LENGTH_LONG).show();return;}
-   p.edit().putString("contactos",nuevo).apply();
-   avisaAjustesCaida();sosActualizado();pidePermisoSms();
-  }catch(Exception e){Toast.makeText(this,"No se pudo leer el contacto.",Toast.LENGTH_LONG).show();}
- }
  @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
   super.onRequestPermissionsResult(code,permissions,results);
-  if(code==SMS_PERMISSION){sosActualizado();return;}
   if(code==SOS_LOCATION_PERMISSION){
    // En algunos moviles la pantalla del permiso manda la app a segundo
    // plano, y la respuesta llega ANTES de que vuelva al frente. Ahi
@@ -1306,22 +1099,16 @@ public class MainActivity extends Activity {
   }
   if(code!=100&&code!=101)return;
   if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED){
-   // Hay que mirar si veniamos de una accion ANTES de borrarla: decia
-   // «if(pendingGpsAction==null)» despues de ponerla a null, o sea que
-   // entraba siempre y el aviso de la bateria saltaba tambien a quien
-   // acababa de denegar la ubicacion, donde no pinta nada. El dialogo de
-   // la bateria solo es el siguiente paso de la configuracion inicial.
-   boolean veniaDeUnaAccion=pendingGpsAction!=null;
+   if(pendingGpsAction==null)terminaConfiguracion();
    pendingGpsAction=null;
    Toast.makeText(this,"Para navegar necesitas permitir la ubicación precisa.",Toast.LENGTH_LONG).show();
-   if(!veniaDeUnaAccion)showBatterySetup();
    return;
   }
   if(pendingGpsAction!=null){
    if(code==101){launchGps();return;}
    ensureGpsPermissions(pendingGpsAction);
   }else if(code==100)requestStartupNotifications();
-  else if(code==101)showBatterySetup();
+  else if(code==101)terminaConfiguracion();
  }
  void saveTrack(){File dir=new File(getFilesDir(),"grabaciones");File[] all=dir.listFiles((d,n)->n.endsWith(".gpx"));if(all==null||all.length==0){Toast.makeText(this,"Primero graba y para una ruta",Toast.LENGTH_SHORT).show();return;}File latest=null;for(File f:all)if(f.length()>0&&(latest==null||f.lastModified()>latest.lastModified()))latest=f;
  if(latest==null){Toast.makeText(this,"Primero graba y para una ruta",Toast.LENGTH_SHORT).show();return;}
@@ -1348,6 +1135,6 @@ public class MainActivity extends Activity {
   }catch(Exception ignored){}
   return nombre;
  }
- @Override public void onActivityResult(int code,int result,Intent data){super.onActivityResult(code,result,data);if(code==303){if(result==RESULT_OK)contactoElegido(data);return;}if(code==302){if(pendingFileChooser!=null){android.net.Uri[] selection=result==RESULT_OK&&data!=null&&data.getData()!=null?new android.net.Uri[]{data.getData()}:null;pendingFileChooser.onReceiveValue(selection);pendingFileChooser=null;}return;}if(code==201&&result==RESULT_OK&&data!=null&&pendingGpx!=null){try(java.io.OutputStream out=getContentResolver().openOutputStream(data.getData())){out.write(pendingGpx.getBytes(java.nio.charset.StandardCharsets.UTF_8));}catch(Exception e){Toast.makeText(this,"No se pudo guardar el GPX",Toast.LENGTH_SHORT).show();pendingGpx=null;return;}try{String fin=aseguraExtensionGpx(data.getData());Toast.makeText(this,"Guardado como "+fin,Toast.LENGTH_LONG).show();}catch(Exception e){Toast.makeText(this,"GPX guardado",Toast.LENGTH_SHORT).show();}pendingGpx=null;}if(code==200&&result==RESULT_OK&&data!=null&&exportFile!=null){boolean copiado=true;try(java.io.InputStream in=new java.io.FileInputStream(exportFile);java.io.OutputStream out=getContentResolver().openOutputStream(data.getData())){byte[] buf=new byte[8192];int n;while((n=in.read(buf))>0)out.write(buf,0,n);}catch(Exception e){copiado=false;Toast.makeText(this,"No se pudo guardar",Toast.LENGTH_SHORT).show();}if(copiado){String fin;try{fin=aseguraExtensionGpx(data.getData());}catch(Exception e){fin="GPX";}Toast.makeText(this,"Guardado como "+fin,Toast.LENGTH_LONG).show();new File(getFilesDir(),"trazado-vivo.tsv").delete();web.evaluateJavascript("window.trabakutikNativeGpxSaved&&window.trabakutikNativeGpxSaved()",null);}}}
+ @Override public void onActivityResult(int code,int result,Intent data){super.onActivityResult(code,result,data);if(code==302){if(pendingFileChooser!=null){android.net.Uri[] selection=result==RESULT_OK&&data!=null&&data.getData()!=null?new android.net.Uri[]{data.getData()}:null;pendingFileChooser.onReceiveValue(selection);pendingFileChooser=null;}return;}if(code==201&&result==RESULT_OK&&data!=null&&pendingGpx!=null){try(java.io.OutputStream out=getContentResolver().openOutputStream(data.getData())){out.write(pendingGpx.getBytes(java.nio.charset.StandardCharsets.UTF_8));}catch(Exception e){Toast.makeText(this,"No se pudo guardar el GPX",Toast.LENGTH_SHORT).show();pendingGpx=null;return;}try{String fin=aseguraExtensionGpx(data.getData());Toast.makeText(this,"Guardado como "+fin,Toast.LENGTH_LONG).show();}catch(Exception e){Toast.makeText(this,"GPX guardado",Toast.LENGTH_SHORT).show();}pendingGpx=null;}if(code==200&&result==RESULT_OK&&data!=null&&exportFile!=null){boolean copiado=true;try(java.io.InputStream in=new java.io.FileInputStream(exportFile);java.io.OutputStream out=getContentResolver().openOutputStream(data.getData())){byte[] buf=new byte[8192];int n;while((n=in.read(buf))>0)out.write(buf,0,n);}catch(Exception e){copiado=false;Toast.makeText(this,"No se pudo guardar",Toast.LENGTH_SHORT).show();}if(copiado){String fin;try{fin=aseguraExtensionGpx(data.getData());}catch(Exception e){fin="GPX";}Toast.makeText(this,"Guardado como "+fin,Toast.LENGTH_LONG).show();new File(getFilesDir(),"trazado-vivo.tsv").delete();web.evaluateJavascript("window.trabakutikNativeGpxSaved&&window.trabakutikNativeGpxSaved()",null);}}}
  @Override public void onBackPressed(){WebView current=showingGps?web:webRoutes;if(current.canGoBack())current.goBack();else if(!showingGps)showScreen(true);else super.onBackPressed();}
 }

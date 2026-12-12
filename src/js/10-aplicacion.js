@@ -312,8 +312,7 @@ function recordingControls(state){estadoBotonera=state;setTimeout(actualizaDespe
 // on the phone screen»). Lo pidio el autor el 15 de noviembre de 2026. Una
 // capa por encima de todo se traga los toques; se quita MANTENIENDO pulsado
 // su boton QUITA_MS, que un roce o una gota no hacen. El mapa, la ficha del
-// giro y la voz siguen; el aviso de caida es un dialogo de Android, por
-// encima de la pagina, y no lo tapa. Al dejar de guiar se quita sola.
+// giro y la voz siguen. Al dejar de guiar se quita sola.
 function bloquea(){
  const c=$('candado');if(!c)return;
  bloqueada=true;c.classList.remove('hidden');document.body.classList.add('bloqueada');
@@ -338,11 +337,6 @@ function cancelaQuita(){
 // queria mas grandes). Van a 28 px, pero «46,18 km» al track o «1331 m» de
 // altitud no caben a ese tamaño en su columna: entonces se encogen lo justo,
 // de px en px, solo esa cifra. Se vuelve a medir cada vez que cambia el texto.
-// El registro de la hoja SOS, con el numero concordado («1 golpe», no «1 golpes»).
-function textoRegistroCaidas(golpes,caidas){
- return 'Registro: '+golpes+(golpes===1?' golpe fuerte':' golpes fuertes')+' en marcha · '
-  +(caidas===0?'ninguno contó':caidas+(caidas===1?' contó':' contaron'))+' como caída';
-}
 const CIFRAS_FICHA=['compassText','ffProx','ffTrack','ffAlt'];
 // La unidad pequeña: el numero se queda grande y « m», «km» o « min» van en
 // <small>. El texto no cambia (textContent igual). Idempotente: si ya esta
@@ -397,7 +391,7 @@ if($('candado')&&typeof $('candado').addEventListener==='function'){
 if($('tripPausa')){$('tripPausa').onclick=()=>$('recordPause').click();$('tripSigue').onclick=()=>$('recordResume').click();$('tripParar').onclick=()=>$('recordStop').click()}
 // QUE EL MOVIL NO CORTE LA NAVEGACION PARA AHORRAR BATERIA. Samsung corta
 // las apps en segundo plano, y con la pantalla apagada se quedarian sin sonar
-// los giros y el aviso de caida. Al empezar, si la app tiene la bateria
+// los giros. Al empezar, si la app tiene la bateria
 // restringida, se ofrece quitarlo; como mucho una vez cada BATERIA_CADA_MS,
 // para no dar la lata a quien dice que no. Una APK vieja no lo sabe decir y
 // no se pregunta nada.
@@ -410,7 +404,7 @@ function compruebaBateria(ahora=Date.now()){
  let ultima=0;try{ultima=Number(localStorage.getItem('trabakutik-bateria-preguntada'))||0}catch(e){}
  if(ahora-ultima<BATERIA_CADA_MS)return false;
  try{localStorage.setItem('trabakutik-bateria-preguntada',String(ahora))}catch(e){}
- if(confirm('Tu móvil puede cortar la navegación con la pantalla apagada para ahorrar batería: se quedarían sin sonar los giros y el aviso de caída.\n\n¿Dejar que Trabakutik funcione sin esa restricción?')){
+ if(confirm('Tu móvil puede cortar la navegación con la pantalla apagada para ahorrar batería: se quedarían sin sonar los giros.\n\n¿Dejar que Trabakutik funcione sin esa restricción?')){
   try{app.pideBateriaSinRestriccion()}catch(e){}
   return true;
  }
@@ -814,99 +808,32 @@ mapaGuardadoInfo().then(info=>{
  if(hayMapaGuardado)changeBase($('basemap').value);
 });
 pintaBotonMapa();
-// LA HOJA DEL BOTON SOS: pedir ayuda ahora (lo de siempre) y el AVISO DE
-// CAIDA. Lo pidio el autor el 15 de noviembre de 2026, con la idea de Garmin:
-// si te caes con fuerza mientras grabas o navegas y te quedas quieto, suena
-// una alarma. El servicio de Android gestiona la cuenta atrás y el SOS
-// (DetectorCaidas, ContactosSos): aqui solo se ven y se cambian los ajustes.
-// En una APK que no lo sabe hacer, el boton hace lo de antes.
+// Las APK nuevas abren directamente la vista previa nativa, incluso sin ruta.
 function abreSos(){
  const app=window.TrabakutikAndroid;
- // Sin la hoja (un HTML viejo en la cache) o una APK que no la sabe hacer, lo
- // de siempre: pedir ayuda no puede depender de esto.
- if(!app||typeof app.getSosConfig!=='function'||!$('sosDialog')||!$('sosCuerpo')){app?.shareSos?.();return}
- $('sosDialog').classList.remove('hidden');pintaSos();
+ if(!app?.shareSos)return;
+ // Una APK antigua puede cargar esta página desde la web mientras su
+ // servicio aún envía SMS. Mantener la opción de apagarlo hasta actualizar.
+ if(app.getSosConfig&&app.setFallDetection){
+  try{
+   const anterior=JSON.parse(app.getSosConfig());
+   const panel=$('sosAnterior');
+   if(anterior.activo&&anterior.contactos?.length&&panel){
+    const cierra=()=>{panel.classList.add('hidden');$('sos').focus()};
+    $('sosContinuar').onclick=()=>{cierra();app.shareSos()};
+    $('sosDesactivar').onclick=()=>{app.setFallDetection(false);cierra()};
+    $('sosCerrar').onclick=cierra;
+    panel.classList.remove('hidden');
+    $('sosContinuar').focus();
+    return;
+   }
+  }catch(e){/* Un ajuste antiguo no debe impedir pedir ayuda. */}
+ }
+ app.shareSos();
 }
-// Repintar rehace toda la hoja, y con ella el control que tenia el foco: con
-// teclado o TalkBack el foco caia al cuerpo de la pagina. Se recuerda cual era
-// (por su etiqueta o su texto) y se devuelve al nuevo.
-function pintaSos(){
- const caja=$('sosCuerpo');
- const activo=caja&&typeof document!=='undefined'&&document.activeElement&&caja.contains&&caja.contains(document.activeElement)?document.activeElement:null;
- const marca=activo?(activo.getAttribute('aria-label')||activo.textContent||''):'';
- pintaSosHoja();
- if(marca&&caja.querySelectorAll)for(const n of caja.querySelectorAll('button,input'))
-  if((n.getAttribute('aria-label')||n.textContent||'')===marca){n.focus();break}
-}
-function pintaSosHoja(){
- const app=window.TrabakutikAndroid,caja=$('sosCuerpo');if(!caja||!app?.getSosConfig)return;
- let c;try{c=JSON.parse(app.getSosConfig())}catch(e){return}
- const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
- caja.replaceChildren();
- const ahora=el('button','sos-ahora','Pedir ayuda ahora');ahora.type='button';
- ahora.onclick=()=>{$('sosDialog').classList.add('hidden');app.shareSos()};
- caja.append(ahora);
- const sec=el('div','sos-caida');
- const cab=el('div','sos-cab'),tit=el('div');
- const falta=!(c.contactos&&c.contactos.length)?'falta un contacto':!c.permisoSms?'falta el permiso de SMS':c.notificaciones===false?'faltan las notificaciones':'';
- tit.append(el('h3',null,'Aviso de caída'),el('small',null,c.activo?(falta?'No funciona: '+falta:'Activado'):'Apagado'));
- const sw=el('label','sos-interruptor'),chk=document.createElement('input');
- chk.type='checkbox';chk.checked=!!c.activo;chk.setAttribute('role','switch');chk.setAttribute('aria-label','Aviso de caída');
- chk.onchange=()=>{app.setFallDetection(chk.checked);pintaSos()};
- sw.append(chk,el('span'));cab.append(tit,sw);sec.append(cab);
- sec.append(el('p',null,'Si te caes con fuerza mientras grabas o navegas y te quedas quieto, suena una alarma. '+(c.envioManual===true?'La alarma se cierra tras 30 s. Para enviar tu posición a tus contactos, pulsa «Enviar S.O.S. ya».':'Si no respondes en 30 s, se envía un SMS con tu posición a tus contactos. Para cancelarlo, pulsa «Estoy bien».')+' Es una ayuda: no avisa al 112 y no detecta todas las caídas.'));
- if(typeof app.setSosProfile==='function'){
-  const perfil=el('button','sos-boton ancho','Datos opcionales del SOS');perfil.type='button';
-  perfil.onclick=()=>{
-   const nombre=prompt('Nombre que se incluirá en el SOS (opcional)',c.usuario||'');if(nombre===null)return;
-   const dato=prompt('Dato médico o contacto secundario que recibirán tus contactos (opcional)',c.datoMedico||'');if(dato===null)return;
-   app.setSosProfile(nombre,dato);pintaSos();
-  };
-  sec.append(perfil);
- }
- const lista=c.contactos||[];
- sec.append(el('div','sos-titulo','Contactos ('+lista.length+' de '+(c.max||3)+')'));
- if(!lista.length)sec.append(el('p','sos-aviso','Sin ningún contacto no se puede avisar a nadie: añade uno.'));
- for(const k of lista){
-  const fila=el('div','sos-contacto'),dato=el('div','sos-dato');
-  dato.append(el('b',null,k.nombre),el('small',null,k.telefono));
-  const q=el('button','sos-quitar','Quitar');q.type='button';q.setAttribute('aria-label','Quitar a '+k.nombre);
-  q.onclick=()=>{if(confirm('¿Quitar a '+k.nombre+' de los contactos del SOS?')){app.removeSosContact(k.telefono);pintaSos()}};
-  fila.append(el('div','sos-inicial',(k.nombre||'?').trim().charAt(0).toUpperCase()),dato,q);sec.append(fila);
- }
- if(lista.length<(c.max||3)){
-  const bot=el('div','sos-botones');
-  const agenda=el('button','sos-boton','Elegir de la agenda');agenda.type='button';agenda.onclick=()=>app.pickSosContact();
-  const mano=el('button','sos-boton','Escribir número');mano.type='button';
-  mano.onclick=()=>{
-   const nombre=prompt('Nombre del contacto','');if(nombre===null)return;
-   const tel=prompt('Teléfono de '+(nombre||'el contacto')+' (con prefijo si es de fuera)','');if(tel===null)return;
-   if(!app.addSosContact(nombre||'Contacto',tel))alert('Ese número no vale. Escribe solo cifras, con + delante si lleva prefijo.');
-   pintaSos();
-  };
-  bot.append(agenda,mano);sec.append(bot);
- }
- if(lista.length&&c.notificaciones===false)sec.append(el('p','sos-aviso','Las notificaciones de la app están desactivadas: sin ellas no salen los botones para cancelar la alarma y el aviso no se activa. Actívalas en Ajustes › Aplicaciones › Trabakutik GPS › Notificaciones.'));
- sec.append(el('p','sos-aviso','El SOS automático usa SMS y depende de la cobertura móvil y los permisos de Android en el momento del envío.'));
- if(lista.length&&!c.permisoSms){
-  sec.append(el('p','sos-aviso','Falta el permiso para mandar SMS: sin él no se puede enviar el aviso. Si Android no te deja darlo, ve a Ajustes › Aplicaciones › Trabakutik GPS › ⋮ › Permitir ajustes restringidos.'));
-  const per=el('button','sos-boton ancho','Dar permiso de SMS');per.type='button';per.onclick=()=>app.requestSmsPermission();sec.append(per);
- }
- // Un SMS de prueba de verdad, para saber que el permiso funciona.
- if(lista.length&&c.permisoSms&&typeof app.sendTestSms==='function'){
-  const sms=el('button','sos-boton ancho','Enviar un SMS de prueba');sms.type='button';sms.onclick=()=>app.sendTestSms();sec.append(sms);
- }
- const probar=el('button','sos-boton prueba','Probar la alarma (no envía nada)');probar.type='button';
- probar.onclick=()=>{$('sosDialog').classList.add('hidden');app.testFall()};
- sec.append(probar);
- sec.append(el('p','sos-registro',textoRegistroCaidas(c.golpes|0,c.caidas|0)));
- caja.append(sec);
-}
-window.trabakutikSosActualizado=()=>{if(!$('sosDialog').classList.contains('hidden'))pintaSos()};
-if($('closeSos'))$('closeSos').onclick=()=>$('sosDialog').classList.add('hidden');
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={indiceDeRuta,rutaNuevaSinCopia,textoRegistroCaidas,muestraMas,ajustaCifras,compruebaBateria,pintaDespeja,actualizaDespeje,pintaBotonNavegar,reconciliaBotonera,recordingControls,pausaGrabacion,avisoDeCortes,confirmaParar,pideGasto,apagaGps,teselasDelMapa,urlTesela,cacheDeMapas,mapaGuardadoInfo,borraMapaGuardado,guardaMapaRuta,puntosDelMapa,pintaBotonMapa,pintaDialogoMapa,abreDialogoMapa,abreSos,pintaSos,bloquea,desbloquea,empiezaQuita,cancelaQuita};
+ module.exports={indiceDeRuta,rutaNuevaSinCopia,muestraMas,ajustaCifras,compruebaBateria,pintaDespeja,actualizaDespeje,pintaBotonNavegar,reconciliaBotonera,recordingControls,pausaGrabacion,avisoDeCortes,confirmaParar,pideGasto,apagaGps,teselasDelMapa,urlTesela,cacheDeMapas,mapaGuardadoInfo,borraMapaGuardado,guardaMapaRuta,puntosDelMapa,pintaBotonMapa,pintaDialogoMapa,abreDialogoMapa,abreSos,bloquea,desbloquea,empiezaQuita,cancelaQuita};
  Object.defineProperties(module.exports,{MAPA_Z_MIN:{get:()=>MAPA_Z_MIN,enumerable:true},MAPA_Z_MAX:{get:()=>MAPA_Z_MAX,enumerable:true},MAPA_MARGEN:{get:()=>MAPA_MARGEN,enumerable:true},CAPAS_GUARDABLES:{get:()=>CAPAS_GUARDABLES,enumerable:true},guiandoAntes:{get:()=>guiandoAntes,set:v=>{guiandoAntes=v},enumerable:true},pausado:{get:()=>pausado,set:v=>{pausado=v},enumerable:true},bajadaMapa:{get:()=>bajadaMapa,set:v=>{bajadaMapa=v},enumerable:true},bloqueada:{get:()=>bloqueada,enumerable:true}});
 }
