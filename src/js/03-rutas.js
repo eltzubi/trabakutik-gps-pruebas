@@ -487,7 +487,7 @@ function showRoutes(){
   :routeListScope==='current'?[chosen]:tracks.map((t,i)=>i).filter(i=>coincideActividad(tracks[i],actividadRutas));
  indices.forEach(i=>{
   const t=tracks[i];
-  if(!sinTildes(toName(t)).includes(sinTildes(q)))return;
+  if(!coincideRuta(t,q))return;
   n++;const b=document.createElement('button');b.className='routeitem';
   // Titulo arriba y, debajo, los kilometros y el desnivel: eligiendo ruta en
   // el monte es lo primero que uno mira. Salen de rutas.json, el mismo sitio

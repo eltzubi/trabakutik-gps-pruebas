@@ -48,44 +48,9 @@
   $('exDatos').innerHTML=[[km(total),'Distancia'],[completo?duracion:'—','A pie · est.'],[completo?metros(sube):'—','Subida'],[completo?metros(baja):'—','Bajada']].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('');
   const esfuerzo=minPie<120?'Fácil':minPie<300?'Moderada':'Exigente';
   $('exResumen').textContent=completo?'Altitud '+metros(min)+' – '+metros(max)+' · Dificultad física a pie estimada: '+esfuerzo+'.':'Alturas incompletas.';
-  $('exTipos').textContent='';$('exClasifica').hidden=false;
   $('exPerfil').hidden=!Number.isFinite(min);
   rango.max=perfil.pts.length-1;
  }
- // Muestras equidistantes, sin enviar la posición a ningún servicio.
- $('exClasifica').onclick=async()=>{
-  const origen=perfil,el=$('exTipos');
-  $('exClasifica').hidden=true;el.textContent='Consultando caminos de la zona…';
-  const red=await cargaCaminosOsm();
-  if(perfil!==origen)return;
-  if(!red){el.textContent='Cartografía de caminos no disponible.';$('exClasifica').hidden=false;return}
-  const {pts,d,total}=origen,n=Math.min(500,Math.ceil(total/30));
-  const nombres=['Sendero','Pista','Calle','Carretera','Bidegorri','Nacional','Privado','Sin clasificar'];
-  const colores=['#548d19','#e4ab0c','#557eba','#854c93','#128e85','#b94341','#69401d','#b6c0c6'];
-  const cuenta=nombres.map(()=>0);
-  let i=1;
-  for(let k=0;k<n;k++){
-   const x=(k+.5)*total/n;
-   while(d[i]<x)i++;
-   const f=(x-d[i-1])/(d[i]-d[i-1]),q=[0,1].map(j=>pts[i-1][j]+f*(pts[i][j]-pts[i-1][j]));
-   const a=enganchaOsm(red,q[0],q[1]);
-   const clase=a&&dist(q,a.p)<=15?red.clase[a.tr]:7;
-   cuenta[clase<7?clase:7]++;
-   if(k%30===29){await new Promise(r=>setTimeout(r,0));if(perfil!==origen)return}
-  }
-  el.textContent='Tipo de camino · estimación OSM';
-  const barra=document.createElement('div');
-  barra.style.cssText='display:flex;height:10px;border-radius:6px;overflow:hidden;margin:5px 0';
-  el.append(barra);
-  cuenta.forEach((v,j)=>{
-   if(!v)return;
-   const tramo=document.createElement('span');
-   tramo.style.flex=v;tramo.style.background=colores[j];barra.append(tramo);
-   const etiqueta=document.createElement('span');
-   etiqueta.style.cssText='display:inline-block;margin:0 10px 6px 0;padding-left:4px;border-left:5px solid '+colores[j];
-   etiqueta.textContent=nombres[j]+' '+Math.round(v*100/n)+' %';el.append(etiqueta);
-  });
- };
  function grafica(){
   const {total,d,h,min,max}=perfil,c=$('exPerfil').getContext('2d');
   const x=i=>12+696*d[i]/total,y=z=>182-151*(z-min)/Math.max(1,max-min);

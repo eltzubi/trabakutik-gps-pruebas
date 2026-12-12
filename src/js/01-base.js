@@ -14,6 +14,26 @@ let nombresDeRuta={},datosDeRuta={};
 // «los dolmenes» y «Arandono» no encontraba «Arandono».
 const sinTildes=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 
+const titulosRuta=new Map();
+function claveRuta(texto){
+ return sinTildes(texto).replace(/[-‐‑–—]+/g,' ').replace(/\s+/g,' ').trim()
+  .replace(/\b(?:ur ?j?auzi(?:ak?|tik)?|cascadas?)\b/g,'urjauzi');
+}
+function indexaRutas({es={},eu={}}){
+ titulosRuta.clear();
+ for(const [id,ruta] of Object.entries(es)){
+  if(!ruta?.h)continue;
+  const nombres=[ruta.n,eu[id]?.n].filter(Boolean).map(claveRuta);
+  titulosRuta.set(ruta.h,nombres);
+  if(eu[id]?.h)titulosRuta.set(eu[id].h,nombres);
+ }
+}
+function coincideRuta(t,consulta){
+ const nombres=titulosRuta.get(t.href);
+ const textos=nombres?.length?nombres:[claveRuta(toName(t))];
+ return claveRuta(consulta).split(' ').every(p=>textos.some(nombre=>nombre.includes(p)));
+}
+
 if(window.TrabakutikAndroid)document.documentElement.classList.add('android-app');
 const enLaApp=!!window.TrabakutikAndroid;
 // Un «intent://» de Android: si la app esta instalada, la abre con la ruta
@@ -47,7 +67,7 @@ const partesCifra=t=>{const m=/^([^\d]*?)(\d[\d.,:]*)(.*)$/.exec(typeof t==='str
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. El
 // estado se exporta con accesores, que leen y escriben la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={enlaceApp,sinTildes,toName,fmt,enLaApp,partesCifra};
+ module.exports={indexaRutas,coincideRuta,enlaceApp,sinTildes,toName,fmt,enLaApp,partesCifra};
  Object.defineProperties(module.exports,{
   nombresDeRuta:{get:()=>nombresDeRuta,set:v=>{nombresDeRuta=v},enumerable:true},
   datosDeRuta:{get:()=>datosDeRuta,set:v=>{datosDeRuta=v},enumerable:true}});

@@ -142,7 +142,7 @@
   if(filtro===0&&!origen){crear('p',lista,'','Buscando tu posición…');return}
   const indices=[];
   tracks.forEach((t,i)=>{
-   if(!sinTildes(toName(t)).includes(q)||!coincideActividad(t,filtro===1?'pie':filtro===2?'bici':'all'))return;
+   if(!coincideRuta(t,q)||!coincideActividad(t,filtro===1?'pie':filtro===2?'bici':'all'))return;
    const cerca=filtro===0?closestMeters(origen,t.points):0;
    if(filtro!==0||cerca<=1500||dist(origen,t.points[0])<=4000)indices.push({i,cerca});
   });

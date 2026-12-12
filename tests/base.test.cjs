@@ -60,3 +60,16 @@ test('partesCifra separa signo, número y unidad sin perder ni cambiar el texto'
  assert.equal(p('—'),null);assert.equal(p(''),null);assert.equal(p(null),null);
  for(const t of ['178 m','≈456 m','46,18 km','1:05']){const x=p(t);assert.equal(x.pre+x.num+x.uni,t)}
 });
+test('Búsqueda bilingüe con las rutas del catálogo',()=>{
+ const {c}=carga(),datos=require('../data/rutas.json');
+ c.indexaRutas(datos);
+ const busca=q=>Object.keys(datos.es).filter(id=>c.coincideRuta({href:datos.es[id].h},q));
+ const cascadas=busca('cascadas');
+ for(const id of ['longaurjauziak','markinaurjauziak'])assert.ok(cascadas.includes(id));
+ for(const q of ['Ur jauziak','UR-JAUZIAK','urjauziak','Ur auziak','cascada'])
+  assert.deepEqual(busca(q),cascadas);
+ assert.ok(busca('Gereako cascadas').includes('longaurjauziak'));
+ assert.ok(c.coincideRuta({href:datos.eu.longaurjauziak.h},'las cascadas'));
+ assert.equal(busca('').length,Object.keys(datos.es).length);
+ assert.deepEqual(busca('zzzzzz'),[]);
+});
