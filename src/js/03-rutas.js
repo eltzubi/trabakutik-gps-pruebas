@@ -532,6 +532,7 @@ function changeMode(m){
  if(m!=='create'){cancelaMapaGps();$('saveCreated').disabled=drawPoints.length<2}
 
  const creating=m==='create';
+ $('modeNav').textContent=creating?'← Salir':'⌖ Navegar';
  const actions=$('createActions'),profile=$('elevationPanel'),modes=document.querySelector('.modes');
  if(creating){$('map').appendChild(actions);$('creadorBarra').prepend(modes)}else{document.querySelector('footer.bottom').prepend(modes);modes.after(actions)}
  if(creating)$('map').appendChild(profile);else document.querySelector('footer.bottom').before(profile);

@@ -116,7 +116,37 @@
   perfil.pts.forEach((q,i)=>{const m=dist(p,q);if(m<mejor){mejor=m;j=i}});
   return j;
  }
+ const album=$('exAlbum'),publica=$('exPublica');
+ let listaFotos=[],indice=0;
+ function actualizarLista(locales){
+  listaFotos=locales.concat(perfil.web);
+  $('exGaleria').textContent='Ver fotos ('+listaFotos.length+')';
+ }
+ function mostrarPagina(n){
+  indice=n;
+  const f=listaFotos[n];
+  $('exAnterior').disabled=n===0;
+  $('exSiguiente').disabled=n>=listaFotos.length-1;
+  $('exQuitar').hidden=!f?.id;
+  publica.hidden=!f;
+  $('exNumero').textContent=f?(n+1)+' de '+listaFotos.length+(f.id?' · Mi foto':' · Trabakutik'):'Sin fotos';
+  $('exError').textContent=f?'Cargando foto…':'Esta ruta aún no tiene fotos. Vuelve al mapa y pulsa + Añadir foto.';
+  if(!f)return;
+  publica.onload=()=>{$('exError').textContent=f.p?'Mi foto · '+km(perfil.d[cercano(f.p)]):''};
+  publica.onerror=()=>{publica.hidden=true;$('exError').textContent='No se pudo cargar la foto. Comprueba la conexión o prueba otra.'};
+  publica.removeAttribute('src');
+  publica.src=f.src;
+  if(f.p)mapa.panTo(f.p);
+ }
+ $('exGaleria').onclick=()=>{
+  ampliar(false);album.hidden=false;mostrarPagina(0);
+ };
+ $('exAnterior').onclick=()=>mostrarPagina(indice-1);
+ $('exSiguiente').onclick=()=>mostrarPagina(indice+1);
+ $('exCerrarAlbum').onclick=()=>ampliar(false);
+ $('exQuitar').onclick=()=>{imagen=listaFotos[indice];$('exBorrar').click()};
  function ampliar(si){
+  album.hidden=true;publica.onload=publica.onerror=null;publica.removeAttribute('src');
   foto.hidden=true;ficha.hidden=!si;
   $('exTira').setAttribute('aria-expanded',String(si));
   $('exTira').textContent='Detalles de la ruta '+(si?'⌄':'⌃');
@@ -136,6 +166,8 @@
   try{
    const lista=await fotos(s=>s.index('ruta').getAll(origen.id));
    if(perfil!==origen)return;
+   actualizarLista(lista);
+   if(!album.hidden)mostrarPagina(0);
    marcas.clearLayers();
    for(const f of lista){
     const img=document.createElement('img');img.src=f.src;img.alt='Foto de la ruta';
@@ -144,14 +176,20 @@
    }
   }catch{aviso('No se pudieron leer las fotos locales.')}
  }
- $('exAdd').onclick=()=>$('exFile').click();
+ $('exAdd').onclick=()=>{
+  if(ficha.hidden){ampliar(true);enfoca(actual)}
+  aviso('La foto se guardará en el punto verde ('+km(perfil.d[actual])+'). Para cambiarlo, toca la ruta.');
+  $('exFile').click();
+ };
  $('exFile').onchange=async e=>{
   const file=e.target.files[0],origen=perfil,p=perfil.pts[actual].slice(0,2);
   e.target.value='';if(!file)return;
   try{
-   const img=await createImageBitmap(file),c=document.createElement('canvas'),escala=Math.min(1,1280/Math.max(img.width,img.height));
+   const img=new Image(),url=URL.createObjectURL(file);
+   try{img.src=url;await img.decode()}finally{URL.revokeObjectURL(url)}
+   const c=document.createElement('canvas'),escala=Math.min(1,1280/Math.max(img.width,img.height));
    c.width=Math.max(1,Math.round(img.width*escala));c.height=Math.max(1,Math.round(img.height*escala));
-   c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
    const f={ruta:origen.id,p,src:c.toDataURL('image/jpeg',.83)};
    f.id=await fotos(s=>s.add(f));
    if(origen!==perfil)return;
@@ -160,7 +198,7 @@
   }catch{aviso('No se pudo guardar la foto. Comprueba el formato y el espacio disponible.')}
  };
  $('exBorrar').onclick=async()=>{
-  if(!confirm('¿Eliminar esta foto de la ruta?'))return;
+  if(!imagen?.id||!confirm('¿Eliminar esta foto de la ruta?'))return;
   try{await fotos(s=>s.delete(imagen.id));ampliar(false);dibujaFotos()}catch{aviso('No se pudo eliminar la foto.')}
  };
  $('exCerrarFoto').onclick=()=>ampliar(false);
@@ -168,6 +206,7 @@
   const mostrar=!mapa.hasLayer(marcas);
   if(mostrar)marcas.addTo(mapa);else marcas.remove();
   $('exShow').setAttribute('aria-pressed',String(mostrar));
+  $('exShow').textContent=mostrar?'Ocultar mis fotos del mapa':'Mostrar mis fotos en el mapa';
  };
  rango.oninput=()=>enfoca(+rango.value);
  function desliza(e){
@@ -183,10 +222,18 @@
  $('exTira').onclick=e=>{if(!arrastre||!e.detail)ampliar(ficha.hidden)};
  function cerrar(){
   if(!dialogo.open)return;
-  dialogo.close();observador.disconnect();mapa.remove();mapa=null;perfil=null;imagen=null;
+  ampliar(false);listaFotos=[];dialogo.close();observador.disconnect();mapa.remove();mapa=null;perfil=null;imagen=null;
   foto.querySelector('img').removeAttribute('src');
  }
  $('exVolver').onclick=cerrar;
+ window.volverExplorar=()=>{
+  if(dialogo.open){
+   if(!album.hidden||!foto.hidden||!ficha.hidden)ampliar(false);else cerrar();
+   return true;
+  }
+  if(mode==='create'&&!document.querySelector('dialog[open]')){$('modeNav').click();return true}
+  return false;
+ };
  dialogo.oncancel=e=>{e.preventDefault();cerrar()};
  $('exEdit').onclick=()=>{cerrar();$('crearDesdeRuta').click()};
  $('exStart').onclick=()=>{cerrar();if(!recording&&!guiaIniciada()&&!$('recordStart').disabled)$('recordStart').click()};
@@ -197,6 +244,9 @@
   if(!Number.isFinite(perfil.total)||perfil.total<=0){notice('No hay distancia suficiente para explorar esta ruta.');return}
   const nombre=$('mapTitle').textContent;
   perfil.id=tracks[chosen]?.href||activeSavedId||nombre+'|'+pts[0].slice(0,2).join(',');
+  perfil.web=(galeriasTrabakutik[tracks[chosen]?.href||$('mapTitle').dataset.href]||[]).map(path=>({src:'https://trabakutik.com/'+path}));
+  actualizarLista([]);
+  $('exShow').textContent='Ocultar mis fotos del mapa';
   $('exNombre').textContent=nombre;
   $('exEdit').hidden=recording||guiaIniciada()||anclasGps.length>0;
   $('exStart').hidden=recording||guiaIniciada()||!$('recordStart').getClientRects().length;
