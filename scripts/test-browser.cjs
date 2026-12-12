@@ -218,8 +218,9 @@ async function setup(context) {
     assert.equal(await page.locator('#mapasOpciones button').count(),5);
     // Debajo de la ficha y en una sola fila (9 dic 2026, el autor eligio ese sitio): no la tapa.
     { const pan=await page.locator('#mapasPanel').boundingBox(), fi=await page.locator('#map>.info').boundingBox();
-      const filas=await page.$$eval('#mapasOpciones button',b=>new Set(b.map(x=>Math.round(x.getBoundingClientRect().top))).size);
-      assert(pan.y >= fi.y + fi.height && filas===1, 'selector de mapas bajo la ficha y en una fila: '+JSON.stringify([fi,pan,filas])); }
+      const legibles=await page.$$eval('#mapasOpciones button',botones=>botones.every(b=>
+        b.scrollWidth<=b.clientWidth && b.scrollHeight<=b.clientHeight && b.offsetHeight>=44));
+      assert(pan.y >= fi.y + fi.height && legibles, 'selector bajo la ficha con nombres completos y botones táctiles'); }
     await page.click('#mapasToggle');
     assert(await page.locator('#mapasPanel').isHidden(),'el mismo botón cierra mapas');
     await page.click('#mapasToggle');

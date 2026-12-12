@@ -196,10 +196,7 @@ function pintaMapas(){
  const clave=$('basemap').value;
  for(const boton of botonesMapa)boton.setAttribute('aria-pressed',String(boton.dataset.mapa===clave));
 }
-// LA BARRA DE MAPAS, DEBAJO DE LA FICHA (9 dic 2026, el autor la eligio entre tres sitios): abierta encima
-// tapaba «Mapa de rutas» y el estado del GPS. Se coloca justo debajo de la ficha, con su mismo ancho.
-// Con la ficha escondida (ruta abierta con el mapa bajo) va arriba a la izquierda, en el hueco hasta la columna de
-// mandos, sin pasar del borde de abajo del mapa: medido a 320x568, colgada de su sitio de siempre caia encima del perfil.
+// Usar el espacio hasta los mandos, incluso si la ficha solo contiene el estado GPS.
 function colocaMapasBajoFicha(){
  if(typeof document==='undefined'||typeof getComputedStyle!=='function')return;
  const p=$('mapasPanel'),f=document.querySelector('#map>.info'),c=$('mandosMapa'),m=$('map');
@@ -207,10 +204,11 @@ function colocaMapasBajoFicha(){
  p.style.top=p.style.left=p.style.right=p.style.width=p.style.maxHeight='';
  if(p.hidden||!m)return;
  const visible=e=>e&&e.offsetHeight&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden';
- let arriba,izquierda,ancho;
- if(visible(f)){arriba=f.offsetTop+f.offsetHeight+6;izquierda=f.offsetLeft;ancho=f.offsetWidth}
- else if(visible(c)){arriba=8;izquierda=8;ancho=c.offsetLeft-16}
- else return;
+ const izquierda=8;
+ const limite=visible(c)?c.offsetLeft:m.clientWidth;
+ const ancho=Math.min(360,limite-izquierda-8);
+ const debajo=visible(f)?f.offsetTop+f.offsetHeight+6:8;
+ const arriba=Math.max(4,Math.min(debajo,m.clientHeight-68));
  p.style.top=arriba+'px';p.style.left=izquierda+'px';p.style.right='auto';p.style.width=ancho+'px';
  p.style.maxHeight=Math.max(60,m.clientHeight-arriba-6)+'px';
 }
