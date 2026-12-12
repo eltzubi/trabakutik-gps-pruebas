@@ -1250,6 +1250,83 @@ body.creating-route #map>#mandosMapa>.tool-stack>button:is(#eye,#orient,#audioMo
 #exAviso{font-size:12px;margin:6px 0}
 #explora .leaflet-control{margin-bottom:17px}
 @media(orientation:landscape) and (max-height:520px){#explora[open]{display:grid;grid-template-columns:1fr 44%;grid-template-rows:50px 1fr}#explora .barra{grid-column:span 2}#explora .hoja{max-height:100%;margin:0;border-radius:0}#exDatos{grid-template-columns:1fr 1fr}}
+/* Navegación de Aprendizaje */
+#tbNav,#tbPanel,#tbBuscar{font:15px system-ui;color:#102031;box-sizing:border-box}
+#tbNav button,#tbPanel button,#tbBuscar{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;font:700 14px system-ui;border:0;box-shadow:none;padding:8px;color:inherit;background:white;border-radius:14px;cursor:pointer}
+#tbNav svg,#tbPanel svg,#tbBuscar svg{width:22px;height:22px;flex:none}
+#tbNav{display:flex;flex:none;background:#0b1c2b;color:white;padding:2px 3px max(3px,env(safe-area-inset-bottom));border-top:1px solid #264254;z-index:1012}
+#tbNav button{flex:1;flex-direction:column;background:transparent;font-size:clamp(10px,2.9vw,13px);padding:6px 0;gap:3px;border-radius:0;color:#e1ebf1;white-space:nowrap;position:relative}
+#tbNav button[aria-current=page]{color:#bdff48}
+#tbNav button[aria-current=page]:before{content:'';position:absolute;top:-2px;height:3px;width:52%;border-radius:8px;background:#bdff48}
+body.tbApp:not(.is-recording):not(.con-panel) #navActions,body.tbApp #appVersion,body.tbApp.creating-route #tbBuscar,body.tbApp:is(.despejado,.is-recording,.con-panel) :is(#tbBuscar,#tbNav),body.tbApp:has(#simBanda:not(.hidden)) :is(#tbBuscar,#tbNav),body.tbApp:has(#candado:not(.hidden)) #tbNav{display:none!important}
+body.tbApp #map>#tbBuscar{position:absolute;top:10px;left:10px;right:76px;z-index:650;justify-content:flex-start;padding:8px 14px;border-radius:25px;background:white;color:#24374a;font-weight:550;box-shadow:0 2px 9px #10203145}
+body.tbApp #map:has(#clearActiveRoute:not(.hidden)) #tbBuscar,body.tbApp #map:has(#vistaRuta:not([hidden])) #tbBuscar,body.tbApp #map:has(#mapasPanel:not([hidden])) #tbBuscar{display:none}
+body.tbApp:not(.creating-route):not(.is-recording) #map>.info:has(#clearActiveRoute.hidden):has(#simBanda.hidden){top:60px!important;background:#102031ed;border:none;max-width:fit-content!important;padding:4px 10px;border-radius:12px}
+body.tbApp #map>.info:has(#clearActiveRoute.hidden) :is(.info-top,#routeInfo){display:none}
+body.tbApp #recordStart{background:#bdff48!important;color:#071827!important;border-radius:16px!important;border:none!important;box-shadow:none!important}
+body.tbApp:not(.creating-route):not(.is-recording):not(.con-panel) footer.bottom{background:white;color:#102031;padding:6px 10px}
+body.tbApp:not(.creating-route):not(.is-recording):not(.con-panel) #status{color:#415566}
+#tbPanel{position:absolute;bottom:var(--tbFoot);top:0;left:0;right:0;background:#f6f7f8;z-index:1011;display:flex;flex-direction:column;padding:10px 14px 0;overflow:hidden}
+#tbPanel[hidden],#tbPanel [hidden]{display:none!important}
+#tbPanel.catalogo{top:auto;height:min(60%,calc(100% - var(--tbFoot)));border-radius:24px 24px 0 0;background:white;box-shadow:0 -4px 20px #0a233340;padding-top:0}
+#tbPanel.catalogo.grande{height:calc(100% - var(--tbFoot))}
+#tbPanel .tbFila{display:flex;gap:8px;align-items:center}
+#tbPanel h2{flex:1;font-size:25px;letter-spacing:-.7px;margin:6px 0}
+#tbPanel h3{margin:18px 0 9px;font-size:19px}
+#tbPanel #tbTira{background:white;color:#365169;touch-action:none;gap:4px;font-size:12px;min-height:35px;padding:4px}
+#tbPanel #tbCerrar{background:#e8eef1;border-radius:24px;min-height:37px;width:37px;font-size:22px}
+#tbPanel #tbCampo{border:1px solid #b9c9d2;background:white;box-shadow:0 2px 5px #11233612;border-radius:25px;margin:8px 0;padding:0 12px}
+#tbPanel input{min-width:0;flex:1;background:white;color:#102031;border:0;font:16px system-ui;height:44px;padding:0;box-shadow:none}
+#tbPanel input::placeholder{color:#516170}
+#tbPanel #tbLista{overflow:auto;overscroll-behavior:contain;flex:1;padding:2px 1px 18px}
+#tbPanel #tbFiltros button{background:#edf1f3;border-radius:24px;font-size:13px;flex:auto;min-height:39px;padding:6px}
+#tbPanel #tbFiltros button[aria-pressed=true]{background:#d6ff8b}
+#tbPanel .tbGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+#tbPanel .tbGrid button{flex-direction:column;min-height:96px;font-size:15px}
+#tbPanel .tbGrid svg{width:30px;height:30px}
+#tbPanel :is(.tbGrid button,.tbRuta){box-shadow:0 2px 6px #10203114;border:1px solid #e0e6ea}
+#tbPanel .tbRuta{width:100%;margin:8px 0;text-align:left;justify-content:flex-start;gap:12px;padding:9px;font-size:16px;min-height:58px}
+#tbPanel .tbRuta span{flex:1;overflow-wrap:anywhere;line-height:1.25}
+#tbPanel .tbRuta small{display:block;font:13px system-ui;color:#445868;margin-top:4px}
+#tbPanel .tbRuta img{width:24%;height:64px;object-fit:cover;border-radius:10px}
+#tbPanel .tbRuta:after{content:'›';font-size:23px}
+#tbPanel button:active,#tbNav button:active{background:#cee998;color:#102031}
+#tbPanel p{color:#415668;font-size:14px}
+body.tbAbierto :is(#tbBuscar,#mandosMapa,#elevationPanel,footer.bottom,#map>.info){visibility:hidden!important}
+body.tbAbierto #map{pointer-events:none}
+
+body.tbAbierto :is(#elevationPanel,footer.bottom){display:none!important}
+body.tbApp #explora .hoja{max-height:68%;scrollbar-width:thin}
+body.tbApp #explora .hoja.amplia{height:88%;max-height:88%}
+#tbPanel #tbCampo{overflow:hidden;padding-right:15px}
+#tbPanel #tbTira:before{content:'';width:10px;height:10px;border:solid #142636;border-width:2px 2px 0 0;transform:rotate(-45deg);margin:5px 5px 0 0}
+#tbPanel.grande #tbTira:before{display:none}
+#tbRutaActiva{display:none}
+body.tbApp:not(.creating-route):not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile.collapsed:not(.hidden){height:82px;background:white;border:0;border-radius:20px 20px 0 0;padding:8px 10px 0}
+body.tbApp:not(.creating-route):not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile.collapsed #tbRutaActiva{display:block;color:#102031;width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:white;font-size:17px;font-weight:800;border:none;box-shadow:none;padding:0 6px;min-height:32px}
+body.tbApp:not(.con-panel) #elevationPanel.navigation-profile.collapsed :is(#elevationSlope,#elevationTitle){color:#193749}
+body.tbApp:not(.con-panel) #elevationPanel.navigation-profile.collapsed #fotosRuta{background:#e8eef1}
+body.tbApp:not(.con-panel) #elevationPanel.navigation-profile.collapsed #explorarRuta{background:#102031;color:white}
+body.tbApp:not(.creating-route):not(.con-panel) #map>.info:has(#clearActiveRoute:not(.hidden)) :is(#mapTitle,#distance){display:none}
+body.tbApp:not(.creating-route):not(.con-panel) #map>.info:has(#clearActiveRoute:not(.hidden)) .info-top{float:right;margin-left:10px}
+body.tbApp:not(.creating-route):not(.con-panel) #map>.info:has(#clearActiveRoute:not(.hidden)){max-width:fit-content!important}
+body.tbApp #map>#tbBuscar{overflow:hidden}
+body.tbApp #tbPanel .tbRuta img{background:#deeacd}
+body.tbApp #tbPanel .tbGrid button:nth-child(2) svg{color:#bb2739}
+body.tbApp #tbPanel .tbGrid button:nth-child(2) svg path{fill:none}
+body.tbApp #tbPanel #tbLista{scrollbar-width:thin}
+body.tbApp #explora .hoja.amplia #exDetalle{padding-bottom:20px}
+body.tbApp #explora #exTira{position:sticky;top:0;z-index:2;box-shadow:0 3px 4px #1020310a}
+body.tbApp #explora .hoja>.acciones:last-child{position:sticky;bottom:0;background:white;padding:6px 0;z-index:1}
+body.tbApp #explora #exTira[aria-expanded=true]:after{content:'⇈  Desliza para ver más';display:block;font-size:12px;color:#516477;padding:3px}
+body.tbApp #explora .hoja.amplia #exTira[aria-expanded=true]:after{content:'Desliza hacia abajo para reducir'}
+@media(max-height:500px){
+ #tbNav button{flex-direction:row;font-size:11px}
+ #tbNav svg{width:16px;height:16px}
+ #tbPanel.catalogo{height:calc(100% - var(--tbFoot))}
+ body.tbApp #map>.info:has(#clearActiveRoute.hidden){display:none}
+ body.tbApp #map>#tbBuscar{right:145px;font-size:12px}
+}
 </style></head><body><div id="app">
 <header class="top"><div><strong>TRABAKUTIK <span style="color:#70eaff">GPS</span></strong><small id="title">Elige una ruta</small></div><a href="https://trabakutik.com/">← Volver a la web</a></header>
 <dialog id="explora" aria-label="Explorar la ruta">
@@ -1832,7 +1909,7 @@ if($('tripRuta')){
  $('tripRuta').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abre()}};
 }
 function haloRutaActiva(base){
- return base==='pnoa'?'#ffffff':'#071822';
+ return base==='pnoa'||(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))?'#ffffff':'#071822';
 }
 function verdeSenderismo(base){
  return base==='pnoa'?'#76ff03':'#2ecc71';
@@ -1841,7 +1918,7 @@ function trazoRutaActiva(puntos){
  const estilo={pane:'rutaActiva',opacity:1,interactive:false,lineCap:'round',lineJoin:'round'};
  return L.featureGroup([
   L.polyline(puntos,{...estilo,color:haloRutaActiva($('basemap')?.value),weight:9}),
-  L.polyline(puntos,{...estilo,color:'#00e5ff',weight:6})
+  L.polyline(puntos,{...estilo,color:(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))?'#0063da':'#00e5ff',weight:6})
  ]);
 }
 function actividadVisible(t){
@@ -1972,10 +2049,11 @@ function drawAll(){
  layers.forEach(l=>{if(l)map.removeLayer(l)});layers=[];
  refreshRouteLayers();
  if(chosen>=0){
-  map.fitBounds(layers[chosen].getBounds(),{padding:[35,35]});
+  if(typeof window!=='undefined'&&window.encuadraRutaTb)window.encuadraRutaTb(layers[chosen].getBounds());
+ else map.fitBounds(layers[chosen].getBounds(),{padding:[35,35]});
   $('title').textContent=toName(tracks[chosen]);
   setRouteTitle(toName(tracks[chosen]),tracks[chosen].href);
-  $('distance').textContent='Ruta activa en cian';
+  $('distance').textContent=(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))?(datosDeRuta[tracks[chosen].href]||fmt(routeLength(chosen))):'Ruta activa en cian';
  }
  if(savedLine) savedLine.bringToFront();
  syncScopeMap();
@@ -2091,7 +2169,7 @@ function selectRoute(i){
  resetOffRoute(guiaIniciada()&&routePoints.length>1);resetJunctionView();junctionWarned.clear();junctionZoom=null;
  if(savedLine){map.removeLayer(savedLine);savedLine=null}
  chosen=i;
- navProfileCollapsed=false;
+ navProfileCollapsed=!!window.TrabakutikAndroid?.esAprendizajePrueba?.();
  profileHeightsError=false;
  updateNativeLaunchLink();
 
@@ -4621,7 +4699,8 @@ function loadSaved(item){
  if(savedLine)map.removeLayer(savedLine);
  savedLine=trazoRutaActiva(routePoints).addTo(map).bringToFront();
  updateDirectionArrows();
- map.fitBounds(savedLine.getBounds(),{padding:[35,35]});
+ if(typeof window!=='undefined'&&window.encuadraRutaTb)window.encuadraRutaTb(savedLine.getBounds());
+ else map.fitBounds(savedLine.getBounds(),{padding:[35,35]});
  $('title').textContent=item.name;setRouteTitle(item.name,null);
  $('distance').textContent='Ruta propia'+elevationText(item.points);
  // Preparar ruta y giros antes de permitir que arranque la grabación.
@@ -4979,7 +5058,7 @@ function pintaVersion(){
  try{v=window.TrabakutikAndroid.getAppVersion?window.TrabakutikAndroid.getAppVersion():''}catch(e){}
  b.textContent=v?'Trabakutik GPS '+v:'Trabakutik GPS · versión anterior a la 4.9.3';
  b.classList.remove('hidden');
- miraActualizacion(v);
+ if(!window.TrabakutikAndroid.esAprendizajePrueba?.())miraActualizacion(v);
 }
 // HAY UNA VERSION NUEVA DE LA APP. Lo pregunto el autor: «cuando entre en el
 // navegador, ¿le avisara de una actualizacion?». No avisaba nadie: la pagina
@@ -9997,7 +10076,7 @@ fetchRouteJson('data/trailhead.json',{cache:'no-cache'}).then(data=>{
   if(n>=0)selectRoute(n);
   else{drawAll();notice('Elige una ruta o pulsa Iniciar grabación')}
  }else refreshRouteLayers();
- rutasListas=true;showRoutesIfOpen();
+ rutasListas=true;showRoutesIfOpen();window.refrescaCatalogo?.();
 }).catch(e=>notice('No se han podido cargar las rutas: '+e.message));
 // Guardar la pagina en el movil para poder abrirla SIN COBERTURA. Ver sw.js.
 // La aplicacion de Android no lleva la pagina dentro: la carga de GitHub
@@ -12565,7 +12644,8 @@ const galeriasTrabakutik={
  $('exSiguiente').onclick=()=>mostrarPagina(indice+1);
  $('exCerrarAlbum').onclick=()=>ampliar(false);
  $('exQuitar').onclick=()=>{imagen=listaFotos[indice];$('exBorrar').click()};
- function ampliar(si){
+ function ampliar(si,grande=false){
+  dialogo.querySelector('.hoja').classList.toggle('amplia',si&&grande);
   album.hidden=true;publica.onload=publica.onerror=null;publica.removeAttribute('src');
   foto.hidden=true;ficha.hidden=!si;
   $('exTira').setAttribute('aria-expanded',String(si));
@@ -12632,7 +12712,8 @@ const galeriasTrabakutik={
  $('exPerfil').onpointermove=e=>{if(e.target.hasPointerCapture(e.pointerId))desliza(e)};
  let y0,arrastre=false;
  $('exTira').onpointerdown=e=>{y0=e.clientY;arrastre=false;e.target.setPointerCapture(e.pointerId)};
- $('exTira').onpointerup=e=>{if(Math.abs(e.clientY-y0)>15){arrastre=true;ampliar(e.clientY<y0)}};
+ $('exTira').onpointerup=e=>{if(Math.abs(e.clientY-y0)>15){arrastre=true;const subir=e.clientY<y0;
+  ampliar(subir||dialogo.querySelector('.hoja').classList.contains('amplia'),subir&&!ficha.hidden)}};
  $('exTira').onclick=e=>{if(!arrastre||!e.detail)ampliar(ficha.hidden)};
  function cerrar(){
   if(!dialogo.open)return;
@@ -12641,6 +12722,7 @@ const galeriasTrabakutik={
  }
  $('exVolver').onclick=cerrar;
  window.volverExplorar=()=>{
+  if(window.cierraMenuTrabakutik?.())return true;
   if(dialogo.open){
    if(!album.hidden||!foto.hidden||!ficha.hidden)ampliar(false);else cerrar();
    return true;
@@ -12722,6 +12804,206 @@ const galeriasTrabakutik={
   observador.observe($('exMapa'));
   centrar();enfoca(0,false);dibujaFotos();
  };
+})();
+
+// El APK de Aprendizaje conserva los controles originales durante la marcha.
+(()=>{
+ if(!window.TrabakutikAndroid?.esAprendizajePrueba?.())return;
+ const app=$('app'),body=document.body;
+ const dibujos={
+  mapa:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17',
+  buscar:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6',
+  crear:'M12 3v18 M3 12h18',
+  rutas:'M7 18h10a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h10 M7 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0 M22 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+  ajustes:'M3 6h4m4 0h10M3 18h10m4 0h4M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  guarda:'M5 3h14v18l-7-5-7 5z',graba:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  importa:'M12 2v13m-5-5 5 5 5-5 M3 16v5h18v-5',capas:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5'
+ };
+ const icono=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+dibujos[k]+'"/></svg>';
+ const crear=(tag,padre,clase='',texto='')=>{
+  const e=document.createElement(tag);e.className=clase;e.textContent=texto;padre.append(e);return e;
+ };
+ function boton(padre,k,nombre,accion){
+  const b=crear('button',padre);b.type='button';b.innerHTML=icono(k);b.append(nombre);b.onclick=accion;return b;
+ }
+ const nav=crear('nav',app);nav.id='tbNav';nav.setAttribute('aria-label','Principal');
+ const panel=crear('section',app);panel.id='tbPanel';panel.hidden=true;
+ panel.innerHTML=`<button id="tbTira" type="button">︽ Desliza para ver más</button>
+ <div class="tbFila"><h2 id="tbTitulo"></h2><button id="tbCerrar" aria-label="Volver al mapa">×</button></div>
+ <form id="tbCampo" class="tbFila">${icono('buscar')}<input type="search" id="tbConsulta" autocomplete="off" aria-label="Buscar" enterkeyhint="search"></form>
+ <div class="tbFila" id="tbFiltros"><button>Cerca de mí</button><button>A pie</button><button>BTT</button></div>
+ <div id="tbLista"></div>`;
+ const consulta=$('tbConsulta'),lista=$('tbLista'),filtros=$('tbFiltros'),tira=$('tbTira');
+ const buscar=boton($('map'),'buscar','Buscar rutas o lugares',()=>{abrir(1);consulta.focus()});
+ buscar.id='tbBuscar';L.DomEvent.disableClickPropagation(buscar);
+ const titulos=['Mapa','Explorar','Crear','Mis rutas','Ajustes'];
+ let vista=0,filtro=-1,origen=null,peticion=null,pin=null;
+ const tabs=titulos.map((t,i)=>boton(nav,['mapa','buscar','crear','rutas','ajustes'][i],t,()=>abrir(i)));
+ function activo(i){tabs.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'))}
+ function cerrar(){
+  peticion?.abort();peticion=null;panel.hidden=true;body.classList.remove('tbAbierto');vista=0;
+  activo(mode==='create'?2:0);map.invalidateSize();
+ }
+ function volver(){cerrar();if(mode==='create')changeMode('nav')}
+ function alto(grande){
+  panel.classList.toggle('grande',grande);
+  tira.textContent=grande?'⌄  Reducir panel':'Desliza para ver más';
+  tira.setAttribute('aria-expanded',String(grande));
+ }
+ let y,arrastre;
+ tira.onpointerdown=e=>{y=e.clientY;arrastre=false;tira.setPointerCapture(e.pointerId)};
+ tira.onpointerup=e=>{if(Math.abs(e.clientY-y)>16){arrastre=true;alto(e.clientY<y)}};
+ tira.onclick=e=>{if(!arrastre||!e.detail)alto(!panel.classList.contains('grande'))};
+ $('tbCerrar').onclick=volver;
+ function abrir(i){
+  if(i===0){volver();return}
+  if(i===2){cerrar();if(mode!=='create')$('crearDesdeRuta').click();return}
+  if(i===vista){volver();return}
+  volver();cierraVistaRuta();abreMapas(false);vista=i;activo(i);panel.hidden=false;body.classList.add('tbAbierto');
+  panel.classList.toggle('catalogo',i===1);alto(false);
+  $('tbTitulo').textContent=titulos[i];tira.hidden=filtros.hidden=i!==1;
+  $('tbCampo').hidden=i===4;consulta.value='';consulta.placeholder=i===1?'Buscar rutas o lugares':'Buscar en mis rutas';
+  filtro=-1;lista.scrollTop=0;render();map.invalidateSize();
+ }
+ window.cierraMenuTrabakutik=()=>{if(panel.hidden)return false;volver();return true};
+ const accion=id=>()=>{volver();$(id).click()};
+ function fila(nombre,detalle,fn,href){
+  const b=crear('button',lista,'tbRuta');b.onclick=fn;
+  const img=galeriasTrabakutik[href]?.[0];
+  if(img){
+   const f=crear('img',b);f.alt='';f.loading='lazy';f.referrerPolicy='no-referrer';f.onerror=()=>f.remove();f.src='https://trabakutik.com/'+img;
+  }
+  const span=crear('span',b,'',nombre);if(detalle)crear('small',span,'',detalle);
+  return b;
+ }
+ const clave='tb-recientes-v1';
+ function recientes(){try{return JSON.parse(localStorage.getItem(clave)||'[]')}catch{return []}}
+ // El mapa de Leaflet es un cuadrado que gira detrás del rectángulo visible.
+ window.encuadraRutaTb=bounds=>{
+  dimensionaMapa();
+  const tam=map.getSize(),m=$('map');
+  const x=Math.max(0,(tam.x-m.clientWidth)/2),y=Math.max(0,(tam.y-m.clientHeight)/2);
+  map.fitBounds(bounds,{animate:false,reset:true,maxZoom:17,
+   paddingTopLeft:[x+18,y+Math.min(68,m.clientHeight/4)],
+   paddingBottomRight:[x+75,y+30]});
+ };
+ function recordar(){
+  const id=tracks[chosen]?.href||activeSavedId;
+  resumen.textContent=$('mapTitle').textContent;
+  if(id)try{localStorage.setItem(clave,JSON.stringify([id,...recientes().filter(x=>x!==id)].slice(0,12)))}catch{}
+ }
+ const resumen=crear('button',$('elevationPanel'),'',$('mapTitle').textContent);
+ resumen.id='tbRutaActiva';resumen.onclick=()=>$('mapTitle').disabled?$('explorarRuta').click():$('mapTitle').click();
+ $('elevationPanel').prepend(resumen);
+ new MutationObserver(recordar).observe($('mapTitle'),{childList:true});
+ function catalogo(i){
+  const t=tracks[i];
+  fila(toName(t),datosDeRuta[t.href]||fmt(routeLength(i)),()=>{volver();selectRoute(i)},t.href);
+ }
+ function propia(item){
+  fila(item.name,fmt(largoDeRuta(item.points))+(item.imported?' · Importada':''),()=>{volver();loadSaved(item)});
+ }
+ function misRutas(q){
+  const guardadas=savedList();
+  if(q){
+   guardadas.filter(r=>sinTildes(r.name).includes(q)).forEach(propia);
+   if(!lista.childElementCount)crear('p',lista,'','No hay rutas guardadas con ese nombre.');
+   return;
+  }
+  const grid=crear('div',lista,'tbGrid');
+  boton(grid,'guarda','Guardadas',accion('savedRoutes'));
+  boton(grid,'graba','Grabaciones',()=>{
+   accion('savedRoutes')();
+   const caja=$('savedItems').querySelector('.grabaciones');
+   if(caja)caja.scrollIntoView({block:'start'});
+  });
+  boton(grid,'importa','Importar GPX',accion('importGpxBtn'));
+  boton(grid,'capas','Mapas sin conexión',()=>{volver();abreDialogoMapa()});
+  crear('h3',lista,'','Recientes');
+  const ids=new Set([...recientes(),...guardadas.map(r=>r.created)]);
+  let n=0;
+  for(const id of ids){
+   const i=tracks.findIndex(t=>t.href===id),item=guardadas.find(r=>r.created===id);
+   if(i>=0)catalogo(i);else if(item)propia(item);else continue;
+   if(++n===6)break;
+  }
+  if(!n)fila('Explorar rutas','Encuentra tu primera ruta',()=>abrir(1));
+ }
+ function ajustes(){
+  fila('Mapa base',$('basemap').selectedOptions[0]?.textContent,accion('mapasToggle'));
+  fila('Orientación',cursoArriba?'Rumbo arriba':'Norte arriba',()=>{$('orient').click();render()});
+  fila('Sonido',audioModo+' · Toca para cambiar',()=>{$('audioMode').click();render()});
+  fila('Rutas de fondo',otherTracksVisible?'Visibles':'Ocultas',()=>{$('eye').click();render()});
+  fila('Avisos y aprendizaje','Revisar avisos del recorrido',accion('avisosMarcados'));
+  fila('Mapas sin conexión','Descargar o gestionar mapas',()=>{volver();abreDialogoMapa()});
+  crear('p',lista,'',$('appVersion').textContent);
+ }
+ function render(){
+  peticion?.abort();peticion=null;lista.replaceChildren();
+  const q=sinTildes(consulta.value.trim());
+  if(vista===4)return ajustes();
+  if(vista===3)return misRutas(q);
+  if(vista!==1)return;
+  [...filtros.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===filtro)));
+  if(q.length>=2)fila('Buscar lugar en el mapa',consulta.value,localizar);
+  if(filtro===0&&!origen){crear('p',lista,'','Buscando tu posición…');return}
+  const indices=[];
+  tracks.forEach((t,i)=>{
+   if(!sinTildes(toName(t)).includes(q)||!coincideActividad(t,filtro===1?'pie':filtro===2?'bici':'all'))return;
+   const cerca=filtro===0?closestMeters(origen,t.points):0;
+   if(filtro!==0||cerca<=1500||dist(origen,t.points[0])<=4000)indices.push({i,cerca});
+  });
+  indices.sort((a,b)=>a.cerca-b.cerca).slice(0,filtro===0?20:undefined).forEach(({i})=>catalogo(i));
+  if(!indices.length)crear('p',lista,'',rutasListas?'Sin rutas para esta búsqueda. Prueba otro filtro.':'Cargando rutas…');
+ }
+ [...filtros.children].forEach((b,i)=>b.onclick=()=>{
+  filtro=filtro===i?-1:i;
+  if(filtro===0){
+   origen=quickNativePosition()||(fixVisualGps&&Date.now()-fixVisualGps.time<120000?position:null);
+   if(!origen){
+    const fallo=()=>{if(vista===1&&filtro===0){filtro=-1;render();lista.prepend('Activa la ubicación para buscar cerca de ti.')}};
+    if(!navigator.geolocation){fallo();return}
+    navigator.geolocation.getCurrentPosition(p=>{
+     if(vista!==1||filtro!==0)return;
+     if(p.coords.accuracy>150){fallo();return}
+     origen=[p.coords.latitude,p.coords.longitude];render();
+    },fallo,{timeout:10000,enableHighAccuracy:true});
+   }
+  }
+  render();
+ });
+ async function localizar(lugar){
+  const q=consulta.value.trim();if(q.length<2)return;
+  consulta.blur();peticion?.abort();
+  const ctl=new AbortController();peticion=ctl;
+  const timeout=setTimeout(()=>ctl.abort(),9000);
+  lista.textContent='Buscando lugares…';
+  try{
+   if(lugar?.address){
+    const p=puntoCartoCiudad(lugar)||puntoCartoCiudad(await consultaCartoCiudad('find',{id:lugar.id,q:lugar.address,type:lugar.type},ctl.signal));
+    if(!p)throw Error();
+    if(ctl!==peticion||ctl.signal.aborted)return;
+    volver();pin?.remove();map.setView(p,15);
+    const texto=document.createElement('span');texto.textContent=lugar.address;
+    pin=L.marker(p).addTo(map).bindPopup(texto).openPopup();pin.on('popupclose',()=>pin.remove());return;
+   }
+   const locales=destinosTrabakutik(q);
+   const lugares=locales.length?locales:await consultaCartoCiudad('candidates',{q,limit:'7'},ctl.signal);
+   if(ctl!==peticion||ctl.signal.aborted)return;
+   lista.replaceChildren();
+   for(const l of lugares)if(l.address)fila(l.address,l.province,()=>localizar(l));
+   if(!lista.childElementCount)lista.textContent='No se encontraron lugares.';
+  }catch{if(ctl===peticion&&vista===1)lista.textContent='No se pudo localizar el lugar. Comprueba la conexión.'}
+  finally{clearTimeout(timeout)}
+ }
+ consulta.oninput=render;consulta.onfocus=()=>{if(vista===1)alto(true)};
+ $('tbCampo').onsubmit=e=>{e.preventDefault();consulta.blur();if(vista===1&&consulta.value.trim().length>=2)localizar()};
+ body.classList.add('tbApp');activo(0);
+ if(!routePoints.length)$('distance').textContent='';
+ map.on('modoCreadorCambiado',()=>activo(mode==='create'?2:0));
+ new ResizeObserver(()=>{app.style.setProperty('--tbFoot',nav.offsetHeight+'px');map.invalidateSize()}).observe(nav);
+ new MutationObserver(()=>{if(!panel.hidden&&(recording||guiaIniciada()))cerrar()}).observe(body,{attributes:true,attributeFilter:['class']});
+ window.refrescaCatalogo=()=>{if(vista===1)render()};
 })();
 })();
 </script></body></html>

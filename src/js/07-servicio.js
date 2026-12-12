@@ -11,7 +11,7 @@ function pintaVersion(){
  try{v=window.TrabakutikAndroid.getAppVersion?window.TrabakutikAndroid.getAppVersion():''}catch(e){}
  b.textContent=v?'Trabakutik GPS '+v:'Trabakutik GPS · versión anterior a la 4.9.3';
  b.classList.remove('hidden');
- miraActualizacion(v);
+ if(!window.TrabakutikAndroid.esAprendizajePrueba?.())miraActualizacion(v);
 }
 // HAY UNA VERSION NUEVA DE LA APP. Lo pregunto el autor: «cuando entre en el
 // navegador, ¿le avisara de una actualizacion?». No avisaba nadie: la pagina

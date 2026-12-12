@@ -590,7 +590,7 @@ fetchRouteJson('data/trailhead.json',{cache:'no-cache'}).then(data=>{
   if(n>=0)selectRoute(n);
   else{drawAll();notice('Elige una ruta o pulsa Iniciar grabación')}
  }else refreshRouteLayers();
- rutasListas=true;showRoutesIfOpen();
+ rutasListas=true;showRoutesIfOpen();window.refrescaCatalogo?.();
 }).catch(e=>notice('No se han podido cargar las rutas: '+e.message));
 // Guardar la pagina en el movil para poder abrirla SIN COBERTURA. Ver sw.js.
 // La aplicacion de Android no lleva la pagina dentro: la carga de GitHub

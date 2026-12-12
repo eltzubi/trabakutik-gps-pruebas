@@ -177,7 +177,7 @@ if($('tripRuta')){
  $('tripRuta').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abre()}};
 }
 function haloRutaActiva(base){
- return base==='pnoa'?'#ffffff':'#071822';
+ return base==='pnoa'||(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))?'#ffffff':'#071822';
 }
 function verdeSenderismo(base){
  return base==='pnoa'?'#76ff03':'#2ecc71';
@@ -186,7 +186,7 @@ function trazoRutaActiva(puntos){
  const estilo={pane:'rutaActiva',opacity:1,interactive:false,lineCap:'round',lineJoin:'round'};
  return L.featureGroup([
   L.polyline(puntos,{...estilo,color:haloRutaActiva($('basemap')?.value),weight:9}),
-  L.polyline(puntos,{...estilo,color:'#00e5ff',weight:6})
+  L.polyline(puntos,{...estilo,color:(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))?'#0063da':'#00e5ff',weight:6})
  ]);
 }
 function actividadVisible(t){
@@ -317,10 +317,11 @@ function drawAll(){
  layers.forEach(l=>{if(l)map.removeLayer(l)});layers=[];
  refreshRouteLayers();
  if(chosen>=0){
-  map.fitBounds(layers[chosen].getBounds(),{padding:[35,35]});
+  if(typeof window!=='undefined'&&window.encuadraRutaTb)window.encuadraRutaTb(layers[chosen].getBounds());
+ else map.fitBounds(layers[chosen].getBounds(),{padding:[35,35]});
   $('title').textContent=toName(tracks[chosen]);
   setRouteTitle(toName(tracks[chosen]),tracks[chosen].href);
-  $('distance').textContent='Ruta activa en cian';
+  $('distance').textContent=(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))?(datosDeRuta[tracks[chosen].href]||fmt(routeLength(chosen))):'Ruta activa en cian';
  }
  if(savedLine) savedLine.bringToFront();
  syncScopeMap();
@@ -436,7 +437,7 @@ function selectRoute(i){
  resetOffRoute(guiaIniciada()&&routePoints.length>1);resetJunctionView();junctionWarned.clear();junctionZoom=null;
  if(savedLine){map.removeLayer(savedLine);savedLine=null}
  chosen=i;
- navProfileCollapsed=false;
+ navProfileCollapsed=!!window.TrabakutikAndroid?.esAprendizajePrueba?.();
  profileHeightsError=false;
  updateNativeLaunchLink();
 

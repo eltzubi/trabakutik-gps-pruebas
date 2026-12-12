@@ -474,7 +474,8 @@ function loadSaved(item){
  if(savedLine)map.removeLayer(savedLine);
  savedLine=trazoRutaActiva(routePoints).addTo(map).bringToFront();
  updateDirectionArrows();
- map.fitBounds(savedLine.getBounds(),{padding:[35,35]});
+ if(typeof window!=='undefined'&&window.encuadraRutaTb)window.encuadraRutaTb(savedLine.getBounds());
+ else map.fitBounds(savedLine.getBounds(),{padding:[35,35]});
  $('title').textContent=item.name;setRouteTitle(item.name,null);
  $('distance').textContent='Ruta propia'+elevationText(item.points);
  // Preparar ruta y giros antes de permitir que arranque la grabación.

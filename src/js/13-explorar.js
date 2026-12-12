@@ -144,7 +144,8 @@
  $('exSiguiente').onclick=()=>mostrarPagina(indice+1);
  $('exCerrarAlbum').onclick=()=>ampliar(false);
  $('exQuitar').onclick=()=>{imagen=listaFotos[indice];$('exBorrar').click()};
- function ampliar(si){
+ function ampliar(si,grande=false){
+  dialogo.querySelector('.hoja').classList.toggle('amplia',si&&grande);
   album.hidden=true;publica.onload=publica.onerror=null;publica.removeAttribute('src');
   foto.hidden=true;ficha.hidden=!si;
   $('exTira').setAttribute('aria-expanded',String(si));
@@ -211,7 +212,8 @@
  $('exPerfil').onpointermove=e=>{if(e.target.hasPointerCapture(e.pointerId))desliza(e)};
  let y0,arrastre=false;
  $('exTira').onpointerdown=e=>{y0=e.clientY;arrastre=false;e.target.setPointerCapture(e.pointerId)};
- $('exTira').onpointerup=e=>{if(Math.abs(e.clientY-y0)>15){arrastre=true;ampliar(e.clientY<y0)}};
+ $('exTira').onpointerup=e=>{if(Math.abs(e.clientY-y0)>15){arrastre=true;const subir=e.clientY<y0;
+  ampliar(subir||dialogo.querySelector('.hoja').classList.contains('amplia'),subir&&!ficha.hidden)}};
  $('exTira').onclick=e=>{if(!arrastre||!e.detail)ampliar(ficha.hidden)};
  function cerrar(){
   if(!dialogo.open)return;
@@ -220,6 +222,7 @@
  }
  $('exVolver').onclick=cerrar;
  window.volverExplorar=()=>{
+  if(window.cierraMenuTrabakutik?.())return true;
   if(dialogo.open){
    if(!album.hidden||!foto.hidden||!ficha.hidden)ampliar(false);else cerrar();
    return true;
