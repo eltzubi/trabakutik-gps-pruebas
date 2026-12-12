@@ -61,7 +61,7 @@ function aplicaGiroMapa(deGolpe){
  if(Math.abs(d)<GIRO_MINIMO&&!deGolpe)return;
  anguloMapa+=d;
  if(deGolpe)rotEl.classList.add('sin-giro');
- rotEl.style.transform='rotate('+anguloMapa.toFixed(1)+'deg)';
+ rotEl.style.transform='rotate('+anguloMapa.toFixed(1)+'deg)';giraBrujula();
  if(deGolpe){void rotEl.offsetWidth;rotEl.classList.remove('sin-giro')}
 }
 const map=L.map('mapRot',{zoomControl:false,preferCanvas:true,attributionControl:false}).setView([43.19,-2.55],12);
@@ -99,10 +99,30 @@ function pintaOrient(){
  $('orient').setAttribute('aria-pressed',on?'true':'false');
  $('orient').setAttribute('aria-label',on?'Mapa orientado al rumbo: pasar a norte arriba':'Norte arriba: pasar a mapa orientado al rumbo');
  $('orient').title=on?'Orientado al rumbo':'Norte arriba';
- // El dibujo cambia tambien, no solo el color: flecha = rumbo, N = norte.
- $('orient').innerHTML=on
-  ?'<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L16 20 L12 17 L8 20 Z"/></svg>'
-  :'<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18V6l8 12V6"/></svg>';
+ // BRUJULA COMO LA DE WIKILOC (9 dic 2026, el autor: «que funcionara tipo como el de Wikiloc, tipo brujula y
+ // tocando que cambiara el tipo de navegacion»). Una rosa con su N y la aguja roja que GIRA CON EL MAPA, asi
+ // que la N apunta siempre al norte de verdad; tocarla cambia norte arriba / rumbo arriba, como antes. Que modo
+ // va puesto se sigue viendo por el color del boton (aria-pressed), no solo por el dibujo.
+ if(!$('brujulaGiro')){
+  const marcas=Array.from({length:24},(_,i)=>i%6 ? `<path transform="rotate(${i*15} 12 12)" d="M12 0.6v${i%3?1:2}" stroke="#ddd" stroke-width=".55"/>` : '').join('');
+  $('orient').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">
+   <g id="brujulaGiro" stroke="none">${marcas}
+    <g fill="#fff" font-size="5" font-weight="800" text-anchor="middle">
+     <text x="12" y="4.3">N</text><text x="21.5" y="14">E</text>
+     <text x="12" y="23.6">S</text><text x="2.5" y="14">O</text>
+    </g>
+    <path d="M12 5 14.6 12H9.4Z" fill="#ff3434"/>
+    <path d="M12 19 9.4 12h5.2Z" fill="#fff"/>
+    <circle cx="12" cy="12" r="1.1" fill="#a5aab1"/>
+   </g></svg>`;
+ }
+ if(!$('orientEtq'))$('orient').insertAdjacentHTML('beforeend','<small id="orientEtq"></small>');
+ $('orientEtq').textContent=on?'Rumbo':'Norte';
+ giraBrujula();
+}
+function giraBrujula(){
+ const g=document.getElementById('brujulaGiro');
+ if(g)g.setAttribute('transform','rotate('+(typeof anguloMapa==='number'?anguloMapa:0).toFixed(1)+' 12 12)');
 }
 let centrarEditorAlLocalizar=false;
 map.on('dragstart',()=>{manualMapUntil=Date.now()+8000;aplicaGiroMapa(true);pintaMandos()});

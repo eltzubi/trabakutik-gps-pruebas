@@ -201,10 +201,26 @@ function pintaMapas(){
  const clave=$('basemap').value;
  for(const boton of botonesMapa)boton.setAttribute('aria-pressed',String(boton.dataset.mapa===clave));
 }
+function colocaMapasBajoFicha(){
+ if(typeof document==='undefined'||typeof getComputedStyle!=='function')return;
+ const p=$('mapasPanel'),f=document.querySelector('#map>.info'),c=$('mandosMapa'),m=$('map');
+ if(!p||!p.style)return;
+ p.style.top=p.style.left=p.style.right=p.style.width=p.style.maxHeight='';
+ if(p.hidden||!m)return;
+ const visible=e=>e&&e.offsetHeight&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden';
+ let arriba,izquierda,ancho;
+ if(visible(f)){arriba=f.offsetTop+f.offsetHeight+6;izquierda=f.offsetLeft;ancho=f.offsetWidth}
+ else if(visible(c)){arriba=8;izquierda=8;ancho=c.offsetLeft-16}
+ else return;
+ p.style.top=arriba+'px';p.style.left=izquierda+'px';p.style.right='auto';p.style.width=ancho+'px';
+ p.style.maxHeight=Math.max(60,m.clientHeight-arriba-6)+'px';
+}
 function abreMapas(abierto){
  $('mapasPanel').hidden=!abierto;$('mapasToggle').setAttribute('aria-expanded',String(abierto));
  if(abierto){if(!$('masPanel').hidden)muestraMas(false);pintaMapas()}
+ colocaMapasBajoFicha();
 }
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',colocaMapasBajoFicha);
 function cierraMapasAlTocar(){
  if(!$('mapasPanel').hidden)abreMapas(false);
 }
