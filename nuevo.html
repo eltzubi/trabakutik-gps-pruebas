@@ -1095,7 +1095,7 @@ body.creating-route #creadorBarra .modes button{flex:1 1 0!important;min-width:0
 }
 #map>#mandosMapa.tools,#map>#mandosMapa.tools>.tool-stack{background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;padding:0!important}
 #map>.tools:not(.mas-panel):not(.sos-aparte)#mandosMapa>.tool-stack>button:is(#locate,#eye,#mapasToggle,#audioMode,#orient){
- border-radius:50%!important;background:#0b141ef5!important;color:white!important;border:0!important;box-shadow:0 2px 6px #0006!important
+ border-radius:50%!important;background:#18191af7!important;color:white!important;border:0!important;box-shadow:0 2px 6px #0006!important
 }
 #map #mandosMapa.tools>.tool-stack>button:is(#eye,#mapasToggle,#audioMode,#orient,#locate) :is(small,.audio-label){color:inherit!important}
 #map #mandosMapa.tools>.tool-stack>button:is(#audioMode[data-modo=voz],#eye[aria-pressed=true],#mapasToggle[aria-expanded=true]):enabled{background:#b4ff44!important;color:#071019!important}
@@ -1120,11 +1120,11 @@ body.creating-route #creadorBarra .modes button{flex:1 1 0!important;min-width:0
  #map>#mandosMapa>.tool-stack{display:grid!important;grid-template-columns:repeat(2,40px)!important;gap:3px!important}
  #map>.info{top:5px!important;left:5px!important;right:102px!important;width:auto!important;max-width:none!important}
 }
-#map>#mapasPanel{box-sizing:border-box;padding:8px;border-radius:16px;background:#0b1c2b;overscroll-behavior:contain}
+#map>#mapasPanel{box-sizing:border-box;padding:8px;border-radius:16px;background:#222325;overscroll-behavior:contain}
 #mapasPanel #mapasOpciones{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #mapasPanel #mapasOpciones button,#mapasPanel #relieveFondos button{
  min-width:0;height:auto;min-height:44px;padding:6px 3px;border-radius:10px;
- background:#20394b;color:white;font:700 15px/1.2 system-ui;white-space:normal;overflow-wrap:anywhere
+ background:#373839;border-color:#626365;color:white;font:700 15px/1.2 system-ui;white-space:normal;overflow-wrap:anywhere
 }
 #mapasPanel #mapasOpciones button:last-child{grid-column:1/-1}
 #mapasPanel #mapasOpciones button[aria-pressed=true],#mapasPanel #relieveFondos button[aria-pressed=true]{background:#bdff48;color:#0b1c2b;border-color:#bdff48}
@@ -1258,21 +1258,33 @@ body.creating-route #map>#mandosMapa>.tool-stack>button:is(#eye,#orient,#audioMo
 #explora .leaflet-control{margin-bottom:17px}
 @media(orientation:landscape) and (max-height:520px){#explora[open]{display:grid;grid-template-columns:1fr 44%;grid-template-rows:50px 1fr}#explora .barra{grid-column:span 2}#explora .hoja{max-height:100%;margin:0;border-radius:0}#exDatos{grid-template-columns:1fr 1fr}}
 /* Navegación de Aprendizaje */
+/* Grafito Outdoor: el perfil y la acción principal comparten fondo. */
+body.tbApp{--grafito:#232426;background:#161719}
+body.tbApp :is(#elevationPanel.navigation-profile,footer.bottom){background:var(--grafito);border-color:#393a3c;box-shadow:none}
+body.tbApp #elevationPanel .elevation-head #fotosRuta{background:#535557;color:white;border:1px solid #707274}
+body.tbApp #toggleProfile,body.tbApp #clearActiveRoute{background:#303133;color:white;border-color:#626365}
+body.tbApp #elevationPanel .cuesta{background:#242527!important;border-color:#414244!important}
+body.tbApp #elevationPanel :is(.cuesta span,.elevation-foot,#elevationTitle){color:#c9cacc}
+body.tbApp #elevationPanel.navigation-profile #elevationFill{fill:#b5ed4333}
+body.tbApp #elevationPanel.navigation-profile #elevationPath,
+body.tbApp #elevationPend :is([stroke="#7fd3e6"],[stroke="#5aa9ff"]){stroke:#c6f359}
+body.tbApp #map>.info,body.tbApp #tripBox{background:#202123f5;border-color:#494a4c}
+body.tbApp #map>.info:before{display:none}
 #tbNav,#tbPanel,#tbBuscar{font:15px system-ui;color:#102031;box-sizing:border-box}
 #tbNav button,#tbPanel button,#tbBuscar{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;font:700 14px system-ui;border:0;box-shadow:none;padding:8px;color:inherit;background:white;border-radius:14px;cursor:pointer}
 #tbNav svg,#tbPanel svg,#tbBuscar svg{width:22px;height:22px;flex:none}
-#tbNav{display:flex;flex:none;background:#0b1c2b;color:white;padding:2px 3px max(3px,env(safe-area-inset-bottom));border-top:1px solid #264254;z-index:1012}
-#tbNav button{flex:1;flex-direction:column;background:transparent;font-size:clamp(10px,2.9vw,13px);padding:6px 0;gap:3px;border-radius:0;color:#e1ebf1;white-space:nowrap;position:relative}
+#tbNav{display:flex;flex:none;background:#161719;color:white;padding:2px 3px max(3px,env(safe-area-inset-bottom));border-top:1px solid #393a3b;z-index:1012}
+#tbNav button{flex:1;flex-direction:column;background:transparent;font-size:clamp(10px,2.9vw,13px);padding:6px 0;gap:3px;border-radius:0;color:#ededed;white-space:nowrap;position:relative}
 #tbNav button[aria-current=page]{color:#bdff48}
 #tbNav button[aria-current=page]:before{content:'';position:absolute;top:-2px;height:3px;width:52%;border-radius:8px;background:#bdff48}
 body.tbApp:not(.is-recording):not(.con-panel) #navActions,body.tbApp #appVersion,body.tbApp.creating-route #tbBuscar,body.tbApp:is(.despejado,.is-recording,.con-panel) :is(#tbBuscar,#tbNav),body.tbApp:has(#simBanda:not(.hidden)) :is(#tbBuscar,#tbNav),body.tbApp:has(#candado:not(.hidden)) #tbNav{display:none!important}
 body.tbApp #map>#tbBuscar{position:absolute;top:10px;left:10px;right:76px;z-index:650;justify-content:flex-start;padding:8px 14px;border-radius:25px;background:white;color:#24374a;font-weight:550;box-shadow:0 2px 9px #10203145}
 body.tbApp #map:has(#clearActiveRoute:not(.hidden)) #tbBuscar,body.tbApp #map:has(#vistaRuta:not([hidden])) #tbBuscar,body.tbApp #map:has(#mapasPanel:not([hidden])) #tbBuscar{display:none}
-body.tbApp:not(.creating-route):not(.is-recording) #map>.info:has(#clearActiveRoute.hidden):has(#simBanda.hidden){top:60px!important;background:#102031ed;border:none;max-width:fit-content!important;padding:4px 10px;border-radius:12px}
+body.tbApp:not(.creating-route):not(.is-recording) #map>.info:has(#clearActiveRoute.hidden):has(#simBanda.hidden){top:60px!important;background:#202123f5;border:none;max-width:fit-content!important;padding:4px 10px;border-radius:12px}
 body.tbApp #map>.info:has(#clearActiveRoute.hidden) :is(.info-top,#routeInfo){display:none}
 body.tbApp #recordStart{background:#bdff48!important;color:#071827!important;border-radius:16px!important;border:none!important;box-shadow:none!important}
-body.tbApp:not(.creating-route):not(.is-recording):not(.con-panel) footer.bottom{background:white;color:#102031;padding:6px 10px}
-body.tbApp:not(.creating-route):not(.is-recording):not(.con-panel) #status{color:#415566}
+body.tbApp:not(.creating-route):not(.is-recording):not(.con-panel) footer.bottom{background:var(--grafito);color:#fafafa;padding:6px 10px}
+body.tbApp:not(.creating-route):not(.is-recording):not(.con-panel) #status{color:#d2d3d4}
 #tbPanel{position:absolute;bottom:var(--tbFoot);top:0;left:0;right:0;background:#f6f7f8;z-index:1011;display:flex;flex-direction:column;padding:10px 14px 0;overflow:hidden}
 #tbPanel[hidden],#tbPanel [hidden]{display:none!important}
 #tbPanel.catalogo{top:auto;height:min(60%,calc(100% - var(--tbFoot)));border-radius:24px 24px 0 0;background:white;box-shadow:0 -4px 20px #0a233340;padding-top:0}
@@ -1309,11 +1321,9 @@ body.tbApp #explora .hoja.amplia{height:88%;max-height:88%}
 #tbPanel #tbTira:before{content:'';width:10px;height:10px;border:solid #142636;border-width:2px 2px 0 0;transform:rotate(-45deg);margin:5px 5px 0 0}
 #tbPanel.grande #tbTira:before{display:none}
 #tbRutaActiva{display:none}
-body.tbApp:not(.creating-route):not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile.collapsed:not(.hidden){height:82px;background:white;border:0;border-radius:20px 20px 0 0;padding:8px 10px 0}
-body.tbApp:not(.creating-route):not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile.collapsed #tbRutaActiva{display:block;color:#102031;width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:white;font-size:17px;font-weight:800;border:none;box-shadow:none;padding:0 6px;min-height:32px}
-body.tbApp:not(.con-panel) #elevationPanel.navigation-profile.collapsed :is(#elevationSlope,#elevationTitle){color:#193749}
-body.tbApp:not(.con-panel) #elevationPanel.navigation-profile.collapsed #fotosRuta{background:#e8eef1}
-body.tbApp:not(.con-panel) #elevationPanel.navigation-profile.collapsed #explorarRuta{background:#102031;color:white}
+body.tbApp:not(.creating-route):not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile.collapsed:not(.hidden){height:82px;background:var(--grafito);border:0;border-radius:20px 20px 0 0;padding:8px 10px 0}
+body.tbApp:not(.creating-route):not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile.collapsed #tbRutaActiva{display:block;color:#fafafa;width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--grafito);font-size:17px;font-weight:800;border:none;box-shadow:none;padding:0 6px;min-height:32px}
+body.tbApp:not(.con-panel) #elevationPanel.navigation-profile.collapsed :is(#elevationSlope,#elevationTitle){color:#eeeeee}
 body.tbApp:not(.creating-route):not(.con-panel) #map>.info:has(#clearActiveRoute:not(.hidden)) :is(#mapTitle,#distance){display:none}
 body.tbApp:not(.creating-route):not(.con-panel) #map>.info:has(#clearActiveRoute:not(.hidden)) .info-top{float:right;margin-left:10px}
 body.tbApp:not(.creating-route):not(.con-panel) #map>.info:has(#clearActiveRoute:not(.hidden)){max-width:fit-content!important}

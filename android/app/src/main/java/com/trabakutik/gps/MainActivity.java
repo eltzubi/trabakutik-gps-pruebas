@@ -35,25 +35,25 @@ public class MainActivity extends Activity {
      ?"Se ha cerrado una grabación que quedó a medias"
      :"Se han cerrado "+cerrados+" grabaciones que quedaron a medias",Toast.LENGTH_LONG).show();
   }
-  getWindow().setStatusBarColor(0xff07131d);
-  getWindow().setNavigationBarColor(0xff07131d);
-  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff07131d);
+  getWindow().setStatusBarColor(0xff161719);
+  getWindow().setNavigationBarColor(0xff161719);
+  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff161719);
   LinearLayout bar=new LinearLayout(this);
   bar.setGravity(android.view.Gravity.CENTER_VERTICAL);
   bar.setPadding(dp(12),dp(1),dp(9),dp(1));
-  bar.setBackgroundColor(0xff0b1e28);
+  bar.setBackgroundColor(0xff161719);
   TextView title=new TextView(this);
-  title.setText("Trabakutik");title.setTextColor(0xffd9edec);title.setTextSize(12);
+  title.setText("Trabakutik");title.setTextColor(0xfffafafa);title.setTextSize(12);
   title.setTypeface(null,android.graphics.Typeface.BOLD);title.setGravity(android.view.Gravity.CENTER_VERTICAL);
   title.setOnLongClickListener(v->{CrashReport.show(MainActivity.this);return true;});
   bar.addView(title,new LinearLayout.LayoutParams(0,dp(30),1));
 
   switchPage=new TextView(this);switchPage.setText("Web");
-  switchPage.setTextColor(0xffb9eaf1);switchPage.setTextSize(10);
+  switchPage.setTextColor(0xffeeeeee);switchPage.setTextSize(10);
   switchPage.setGravity(android.view.Gravity.CENTER);
   GradientDrawable outline=new GradientDrawable();
-  outline.setColor(0xff122936);outline.setCornerRadius(dp(10));
-  outline.setStroke(dp(1),0xff375767);
+  outline.setColor(0xff262729);outline.setCornerRadius(dp(10));
+  outline.setStroke(dp(1),0xff626365);
   switchPage.setBackground(outline);
   switchPage.setPadding(dp(9),0,dp(9),0);
   switchPage.setSingleLine(true);
@@ -322,7 +322,7 @@ public class MainActivity extends Activity {
   try{return c.moveToFirst()?c.getString(0):null;}finally{c.close();}
  }
  void configureWebView(WebView w,boolean navigator){
-  w.setBackgroundColor(0xff07131d);
+  w.setBackgroundColor(0xff161719);
   w.getSettings().setJavaScriptEnabled(true);
   w.getSettings().setDomStorageEnabled(true);
    if(navigator)w.getSettings().setCacheMode(android.webkit.WebSettings.LOAD_NO_CACHE);
