@@ -103,7 +103,19 @@ function pintaOrient(){
  // tocando que cambiara el tipo de navegacion»). Una rosa con su N y la aguja roja que GIRA CON EL MAPA, asi
  // que la N apunta siempre al norte de verdad; tocarla cambia norte arriba / rumbo arriba, como antes. Que modo
  // va puesto se sigue viendo por el color del boton (aria-pressed), no solo por el dibujo.
- if(!$('brujulaGiro'))$('orient').innerHTML='<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0b1d29" stroke="currentColor" stroke-width="1.2"/><g id="brujulaGiro"><path d="M12 5.6 14.6 12H9.4Z" fill="#ff4d4f"/><path d="M12 18.4 9.4 12h5.2Z" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="#0b1d29"/><text x="12" y="5" text-anchor="middle" font-size="5.6" font-weight="900" fill="#ffffff" font-family="system-ui,sans-serif">N</text></g></svg>';
+ if(!$('brujulaGiro')){
+  const marcas=Array.from({length:24},(_,i)=>i%6 ? `<path transform="rotate(${i*15} 12 12)" d="M12 0.6v${i%3?1:2}" stroke="#ddd" stroke-width=".55"/>` : '').join('');
+  $('orient').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">
+   <g id="brujulaGiro" stroke="none">${marcas}
+    <g fill="#fff" font-size="5" font-weight="800" text-anchor="middle">
+     <text x="12" y="4.3">N</text><text x="21.5" y="14">E</text>
+     <text x="12" y="23.6">S</text><text x="2.5" y="14">O</text>
+    </g>
+    <path d="M12 5 14.6 12H9.4Z" fill="#ff3434"/>
+    <path d="M12 19 9.4 12h5.2Z" fill="#fff"/>
+    <circle cx="12" cy="12" r="1.1" fill="#a5aab1"/>
+   </g></svg>`;
+ }
  if(!$('orientEtq'))$('orient').insertAdjacentHTML('beforeend','<small id="orientEtq"></small>');
  $('orientEtq').textContent=on?'Rumbo':'Norte';
  giraBrujula();
