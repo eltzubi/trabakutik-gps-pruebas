@@ -10081,7 +10081,7 @@ fetch('data/rutas.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
  // Puede llegar despues de que se haya pintado algo: se repinta.
  if(chosen>=0&&tracks[chosen]){$('title').textContent=toName(tracks[chosen]);setRouteTitle(toName(tracks[chosen]),tracks[chosen].href)}
  updateElevation();
- showRoutesIfOpen();
+ showRoutesIfOpen();window.refrescaCatalogo?.();
 }).catch(e=>console.warn('No se han podido cargar los nombres de las rutas',e));
 // Correcciones por ruta de los avisos (ver aplicaAvisosManuales en 08-cruces.js). Si llegan con una ruta ya elegida,
 // se recalculan los avisos; si no llegan, todo sigue como siempre.
@@ -12946,7 +12946,6 @@ const galeriasTrabakutik={
   if(vista===3)return misRutas(q);
   if(vista!==1)return;
   [...filtros.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===filtro)));
-  if(q.length>=2)fila('Buscar lugar en el mapa',consulta.value,localizar);
   if(filtro===0&&!origen){crear('p',lista,'','Buscando tu posición…');return}
   const indices=[];
   tracks.forEach((t,i)=>{
@@ -12955,7 +12954,9 @@ const galeriasTrabakutik={
    if(filtro!==0||cerca<=1500||dist(origen,t.points[0])<=4000)indices.push({i,cerca});
   });
   indices.sort((a,b)=>a.cerca-b.cerca).slice(0,filtro===0?20:undefined).forEach(({i})=>catalogo(i));
+  if(q.length>=2)fila('Buscar lugar en el mapa',consulta.value,localizar);
   if(!indices.length)crear('p',lista,'',rutasListas?'Sin rutas para esta búsqueda. Prueba otro filtro.':'Cargando rutas…');
+  return indices.length;
  }
  [...filtros.children].forEach((b,i)=>b.onclick=()=>{
   filtro=filtro===i?-1:i;
@@ -12973,6 +12974,10 @@ const galeriasTrabakutik={
   }
   render();
  });
+ function sinLugares(mensaje){
+  render();
+  crear('p',lista,'',mensaje);
+ }
  async function localizar(lugar){
   const q=consulta.value.trim();if(q.length<2)return;
   consulta.blur();peticion?.abort();
@@ -12993,12 +12998,12 @@ const galeriasTrabakutik={
    if(ctl!==peticion||ctl.signal.aborted)return;
    lista.replaceChildren();
    for(const l of lugares)if(l.address)fila(l.address,l.province,()=>localizar(l));
-   if(!lista.childElementCount)lista.textContent='No se encontraron lugares.';
-  }catch{if(ctl===peticion&&vista===1)lista.textContent='No se pudo localizar el lugar. Comprueba la conexión.'}
+   if(!lista.childElementCount)sinLugares('No se encontraron lugares.');
+  }catch{if(ctl===peticion&&vista===1)sinLugares('No se pudo localizar el lugar. Comprueba la conexión.')}
   finally{clearTimeout(timeout)}
  }
  consulta.oninput=render;consulta.onfocus=()=>{if(vista===1)alto(true)};
- $('tbCampo').onsubmit=e=>{e.preventDefault();consulta.blur();if(vista===1&&consulta.value.trim().length>=2)localizar()};
+ $('tbCampo').onsubmit=e=>{e.preventDefault();consulta.blur();if(vista===1&&consulta.value.trim().length>=2&&render()===0&&rutasListas)localizar()};
  body.classList.add('tbApp');activo(0);
  if(!routePoints.length)$('distance').textContent='';
  map.on('modoCreadorCambiado',()=>activo(mode==='create'?2:0));
