@@ -167,7 +167,7 @@
    const lista=await fotos(s=>s.index('ruta').getAll(origen.id));
    if(perfil!==origen)return;
    actualizarLista(lista);
-   if(!album.hidden)mostrarPagina(0);
+   if(!album.hidden&&lista.length)mostrarPagina(0);
    marcas.clearLayers();
    for(const f of lista){
     const img=document.createElement('img');img.src=f.src;img.alt='Foto de la ruta';
@@ -237,6 +237,10 @@
  dialogo.oncancel=e=>{e.preventDefault();cerrar()};
  $('exEdit').onclick=()=>{cerrar();$('crearDesdeRuta').click()};
  $('exStart').onclick=()=>{cerrar();if(!recording&&!guiaIniciada()&&!$('recordStart').disabled)$('recordStart').click()};
+ $('fotosRuta').onclick=()=>{
+  $('explorarRuta').click();
+  if(dialogo.open)$('exGaleria').click();
+ };
  $('explorarRuta').onclick=()=>{
   const pts=navigationProfilePoints().filter(puntoValido);
   if(pts.length<2)return;
