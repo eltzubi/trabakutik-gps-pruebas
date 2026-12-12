@@ -6,24 +6,15 @@ src=(production/'TrackingService.java').read_text()
 metrics=(production/'NavigationMetrics.java').read_text()
 actividad=(production/'MainActivity.java').read_text()
 
-# EL SOS, REVISADO SOBRE EL FUENTE. Son flujos de pantalla y no se pueden
-# ejecutar aqui, pero si se puede exigir que no vuelvan los dos fallos que
-# dejaban la funcion de emergencia inservible.
-_boton=actividad[actividad.index('setPositiveButton("Elegir destinatario"'):]
-_boton=_boton[:_boton.index('}).create()')]
-assert 'usableSosLocation' not in _boton, (
-    'el boton de compartir NO puede volver a exigir que la posicion sea reciente: '
-    'la posicion ya no cambia, solo envejece mientras lees el aviso, y te dejaba '
-    'sin poder enviar nada')
-assert 'getElapsedRealtimeNanos()' in _boton and 'mensajeSos(this,location,true,seg' in _boton, 'lo que se envia tiene que decir de cuando es la posicion'
-
-# EL MENSAJE DEL SOS. Solo con las coordenadas, quien lo recibe no sabe si es
-# una emergencia; y con los numeros sueltos tiene que copiarlos a mano, que
-# con prisa no lo hace nadie.
+# La posición se valida al obtenerla. Leer la vista previa no la invalida.
 _aviso=actividad[actividad.index('private void confirmSosLocation'):]
 _aviso=_aviso[:_aviso.index('sosDialog.show();')]
-assert 'TrackingService.mensajeSos' in _aviso, 'el SOS manual y el automático comparten formato'
-print('OK: el SOS pide ayuda, lleva enlace al mapa y dice la precision')
+assert 'usableSosLocation' not in _aviso
+assert 'location.getTime()' in _aviso and 'SosManual.mensaje(' in _aviso
+assert 'setMessage(message+' in _aviso and 'putExtra(Intent.EXTRA_TEXT,message)' in _aviso
+assert 'setNeutralButton("Copiar"' in _aviso and 'setPrimaryClip(' in _aviso
+assert _aviso.index('setPositiveButton("Compartir"') < _aviso.index('Intent.createChooser(')
+assert 'Intent.ACTION_SEND' in _aviso and 'setNegativeButton("Cancelar",null)' in _aviso
 
 _permiso=actividad[actividad.index('if(code==SOS_LOCATION_PERMISSION){'):]
 _permiso=_permiso[:_permiso.index('return;')]
