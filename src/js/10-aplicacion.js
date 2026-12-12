@@ -588,7 +588,7 @@ fetchRouteJson('data/trailhead.json',{cache:'no-cache'}).then(data=>{
  const n=slug?tracks.findIndex(t=>t.href.replace(/\.html$/,'')===slug.replace(/\.html$/,'')):-1;
  if(mode==='nav'&&routePoints.length<2){
   if(n>=0)selectRoute(n);
-  else{drawAll();notice('Elige una ruta, o pulsa Empezar para solo grabar por donde vas')}
+  else{drawAll();notice('Elige una ruta o pulsa Iniciar grabación')}
  }else refreshRouteLayers();
  rutasListas=true;showRoutesIfOpen();
 }).catch(e=>notice('No se han podido cargar las rutas: '+e.message));

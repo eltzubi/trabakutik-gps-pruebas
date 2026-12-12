@@ -979,6 +979,9 @@ function pintaCuestas(samples){
  caja.innerHTML=lista.map(c=>'<button type="button" class="cuesta" data-d="'+c.desde+'"><i style="background:'+colorPendiente(c.pend)+'"></i><b>km '+km(c.desde)+' a '+km(c.hasta)+'</b><span>+'+c.gana+' m · '+String(c.pend).replace('.',',')+' %</span></button>').join('');
 }
 function updateElevation(){
+ const conRuta=routePoints.length>1;
+ if($('accionInicio'))$('accionInicio').textContent=conRuta?'Navegar ruta':'Iniciar grabación';
+ if($('ayudaInicio'))$('ayudaInicio').textContent=conRuta?'graba la ruta y avisa de los giros':'graba tu recorrido';
  const panel=$('elevationPanel');
  if(!panel)return;
  const creating=mode==='create',visible=creating||routePoints.length>1;
