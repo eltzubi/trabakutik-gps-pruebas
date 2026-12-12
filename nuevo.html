@@ -1260,19 +1260,18 @@ body.creating-route #map>#mandosMapa>.tool-stack>button:is(#eye,#orient,#audioMo
   <div id="exDatos"></div>
   <div class="fila acciones" id="exAccesos"><button id="exGaleria">Ver fotos</button><button id="exAdd">+ Añadir foto</button></div>
   <section id="exAlbum" hidden>
-   <div class="fila"><button id="exCerrarAlbum">← Mapa</button><b id="exNumero"></b></div>
+   <div class="fila"><button id="exCerrarAlbum">Cerrar fotos</button><b id="exNumero"></b></div>
    <img id="exPublica" alt="Foto de la ruta" referrerpolicy="no-referrer">
    <div id="exError" role="status"></div>
    <div class="fila acciones"><button id="exAnterior">‹ Anterior</button><button id="exSiguiente">Siguiente ›</button></div>
    <button id="exQuitar" hidden>Eliminar mi foto</button>
   </section>
-  <section id="exFoto" hidden><img alt="Foto del recorrido"><p></p><div class="fila"><button id="exCerrarFoto">Ver en mapa</button><button id="exBorrar">Eliminar foto</button></div></section>
+  <section id="exFoto" hidden><img alt="Foto del recorrido"><p></p><div class="fila"><button id="exCerrarFoto">Cerrar foto</button><button id="exBorrar">Eliminar foto</button></div></section>
   <section id="exDetalle" hidden>
    <b>Elevación</b> · <span id="exLectura"></span>
    <canvas id="exPerfil" width="720" height="230" aria-label="Perfil de elevación"></canvas>
    <input type="range" min="0" value="0" id="exKm" style="width:100%" aria-label="Punto del recorrido">
    <div id="exResumen"></div><div id="exTipos"></div><button id="exClasifica" style="margin:6px 0">Ver tipos de camino</button>
-   <button id="exShow" aria-pressed="true">Ocultar mis fotos del mapa</button>
    <input type="file" id="exFile" accept="image/*" hidden>
   </section>
   <div id="exAviso" role="status"></div>
@@ -1283,7 +1282,7 @@ body.creating-route #map>#mandosMapa>.tool-stack>button:is(#eye,#orient,#audioMo
 <section id="tripBox" class="hidden" aria-label="Lo que llevas" aria-live="off"><div class="trip-nombre" id="tripRuta"></div><div class="trip-tres"><div class="trip-col"><h3>Distancia</h3><div class="trip-g"><span id="tripHecho"></span><small id="tripHechoU">km</small></div><div class="trip-p"><span id="tripQuedaTxt">quedan </span><b id="tripQueda"></b></div><div class="trip-pista"><i id="tripBarra"></i></div></div><div class="trip-col"><h3>Desnivel</h3><div class="trip-g" id="tripDesnivel" role="text"><span class="par"><span class="sube" aria-hidden="true">▲</span><span id="tripSubido"></span></span> <span class="par"><span class="baja" aria-hidden="true">▼</span><span id="tripBajado"></span></span></div><div class="trip-p">falta <b id="tripFalta"></b></div></div><div class="trip-col"><h3>Tiempo</h3><div class="trip-g" id="tripTiempo">—</div><div class="trip-p">en marcha<b id="tripAltitud" class="hidden"></b></div></div></div><div class="trip-perfil-caja"><svg id="tripPerfil" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="tripHechoClip"><path id="tripHechoRect" d=""/></clipPath></defs><path id="tripPerfilArea" fill="#4fd8f0" fill-opacity=".14"/><path id="tripPerfilHecho" fill="#4fd8f0" fill-opacity=".38" clip-path="url(#tripHechoClip)"/><path id="tripPerfilLinea" fill="none" stroke="#4fd8f0" stroke-width="2" vector-effect="non-scaling-stroke"/><g id="tripPerfilPend"></g><circle id="tripPerfilPunto" r="0" fill="#1e7bf2" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div id="tripPerfilMarcas" aria-hidden="true"></div></div><div class="trip-botones"><button type="button" id="tripPausa" class="trip-proxy">❙❙ Pausa</button><button type="button" id="tripSigue" class="trip-proxy go hidden">▶ Seguir</button><button type="button" id="tripParar" class="trip-proxy red">■ Parar</button><button type="button" id="tripBloquea" class="trip-bloquea" aria-label="Bloquear la pantalla" title="Bloquear la pantalla: los toques no hacen nada hasta desbloquear">🔒</button><button id="despeja" class="despeja hidden" type="button" title="Mostrar u ocultar los mandos" aria-expanded="false">⌄ Ocultar</button></div></section>
 <div id="candado" class="hidden" role="dialog" aria-modal="true" aria-label="Pantalla bloqueada"><button type="button" id="candadoQuita"><span aria-hidden="true">🔒</span><span>Bloqueada · mantén pulsado para desbloquear</span></button></div>
 <section id="elevationPanel" class="elevation-panel hidden" aria-label="Perfil de elevación">
- <div class="elevation-head"><button id="explorarRuta" type="button">Explorar</button><button type="button" id="fotosRuta">Fotos</button><strong id="elevationTitle">PERFIL DE ALTURA</strong><span id="elevationSlope">Marca dos puntos</span><button id="toggleProfile" type="button" aria-label="Plegar perfil" aria-controls="elevationSvg" aria-expanded="true">⌄</button></div>
+ <div class="elevation-head"><button id="explorarRuta" type="button">Explorar</button><button type="button" id="fotosRuta">Ver fotos</button><strong id="elevationTitle">PERFIL DE ALTURA</strong><span id="elevationSlope">Marca dos puntos</span><button id="toggleProfile" type="button" aria-label="Plegar perfil" aria-controls="elevationSvg" aria-expanded="true">⌄</button></div>
  <div class="elevation-stats"><span id="profileDistance">0,00 km</span><span id="profileGain">↑ 0 m</span><span id="profileLoss">↓ 0 m</span></div>
  <svg id="elevationSvg" role="img" aria-label="Perfil de subidas y bajadas" viewBox="0 0 800 120" preserveAspectRatio="none"><path id="elevationFill" fill="#38bdf81c"/><path id="elevationPath" fill="none" stroke="#4de1ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><g id="elevationPend"></g><circle id="elevationEnd" r="5" fill="#a6f3ff" stroke="#0b1c29" stroke-width="2" cx="0" cy="99"/></svg>
  <div class="elevation-foot"><span id="profileLow">Altura pendiente</span><span id="profileHigh">—</span></div>
@@ -12542,7 +12541,6 @@ const galeriasTrabakutik={
  let listaFotos=[],indice=0;
  function actualizarLista(locales){
   listaFotos=locales.concat(perfil.web);
-  $('exGaleria').textContent='Ver fotos ('+listaFotos.length+')';
  }
  function mostrarPagina(n){
   indice=n;
@@ -12615,7 +12613,6 @@ const galeriasTrabakutik={
    const f={ruta:origen.id,p,src:c.toDataURL('image/jpeg',.83)};
    f.id=await fotos(s=>s.add(f));
    if(origen!==perfil)return;
-   if(!mapa.hasLayer(marcas))$('exShow').click();
    await dibujaFotos();verFoto(f);
   }catch{aviso('No se pudo guardar la foto. Comprueba el formato y el espacio disponible.')}
  };
@@ -12624,12 +12621,7 @@ const galeriasTrabakutik={
   try{await fotos(s=>s.delete(imagen.id));ampliar(false);dibujaFotos()}catch{aviso('No se pudo eliminar la foto.')}
  };
  $('exCerrarFoto').onclick=()=>ampliar(false);
- $('exShow').onclick=()=>{
-  const mostrar=!mapa.hasLayer(marcas);
-  if(mostrar)marcas.addTo(mapa);else marcas.remove();
-  $('exShow').setAttribute('aria-pressed',String(mostrar));
-  $('exShow').textContent=mostrar?'Ocultar mis fotos del mapa':'Mostrar mis fotos en el mapa';
- };
+
  rango.oninput=()=>enfoca(+rango.value);
  function desliza(e){
   const r=e.target.getBoundingClientRect(),m=(e.clientX-r.left)/r.width*perfil.total;
@@ -12672,7 +12664,6 @@ const galeriasTrabakutik={
   perfil.id=tracks[chosen]?.href||activeSavedId||nombre+'|'+pts[0].slice(0,2).join(',');
   perfil.web=(galeriasTrabakutik[tracks[chosen]?.href||$('mapTitle').dataset.href]||[]).map(path=>({src:'https://trabakutik.com/'+path}));
   actualizarLista([]);
-  $('exShow').textContent='Ocultar mis fotos del mapa';
   $('exNombre').textContent=nombre;
   $('exEdit').hidden=recording||guiaIniciada()||anclasGps.length>0;
   $('exStart').hidden=recording||guiaIniciada()||!$('recordStart').getClientRects().length;
@@ -12717,7 +12708,7 @@ const galeriasTrabakutik={
    const f=(perfil.total*k/7-perfil.d[i-1])/(perfil.d[i]-perfil.d[i-1]);
    L.marker(mapa.unproject(p.add(q.subtract(p).multiplyBy(f)),16),{icon,interactive:false}).addTo(mapa);
   }
-  marcas=L.layerGroup().addTo(mapa);$('exShow').setAttribute('aria-pressed','true');
+  marcas=L.layerGroup().addTo(mapa);
   seleccion=L.circleMarker(pts[0],{radius:6,color:'#143100',fillColor:'#bbff49',fillOpacity:1,interactive:false}).addTo(mapa);
   const centrar=()=>mapa.fitBounds(linea.getBounds(),{padding:[48,45],maxZoom:17,animate:false});
   const mando=L.control({position:'topright'});

@@ -120,7 +120,6 @@
  let listaFotos=[],indice=0;
  function actualizarLista(locales){
   listaFotos=locales.concat(perfil.web);
-  $('exGaleria').textContent='Ver fotos ('+listaFotos.length+')';
  }
  function mostrarPagina(n){
   indice=n;
@@ -193,7 +192,6 @@
    const f={ruta:origen.id,p,src:c.toDataURL('image/jpeg',.83)};
    f.id=await fotos(s=>s.add(f));
    if(origen!==perfil)return;
-   if(!mapa.hasLayer(marcas))$('exShow').click();
    await dibujaFotos();verFoto(f);
   }catch{aviso('No se pudo guardar la foto. Comprueba el formato y el espacio disponible.')}
  };
@@ -202,12 +200,7 @@
   try{await fotos(s=>s.delete(imagen.id));ampliar(false);dibujaFotos()}catch{aviso('No se pudo eliminar la foto.')}
  };
  $('exCerrarFoto').onclick=()=>ampliar(false);
- $('exShow').onclick=()=>{
-  const mostrar=!mapa.hasLayer(marcas);
-  if(mostrar)marcas.addTo(mapa);else marcas.remove();
-  $('exShow').setAttribute('aria-pressed',String(mostrar));
-  $('exShow').textContent=mostrar?'Ocultar mis fotos del mapa':'Mostrar mis fotos en el mapa';
- };
+
  rango.oninput=()=>enfoca(+rango.value);
  function desliza(e){
   const r=e.target.getBoundingClientRect(),m=(e.clientX-r.left)/r.width*perfil.total;
@@ -250,7 +243,6 @@
   perfil.id=tracks[chosen]?.href||activeSavedId||nombre+'|'+pts[0].slice(0,2).join(',');
   perfil.web=(galeriasTrabakutik[tracks[chosen]?.href||$('mapTitle').dataset.href]||[]).map(path=>({src:'https://trabakutik.com/'+path}));
   actualizarLista([]);
-  $('exShow').textContent='Ocultar mis fotos del mapa';
   $('exNombre').textContent=nombre;
   $('exEdit').hidden=recording||guiaIniciada()||anclasGps.length>0;
   $('exStart').hidden=recording||guiaIniciada()||!$('recordStart').getClientRects().length;
@@ -295,7 +287,7 @@
    const f=(perfil.total*k/7-perfil.d[i-1])/(perfil.d[i]-perfil.d[i-1]);
    L.marker(mapa.unproject(p.add(q.subtract(p).multiplyBy(f)),16),{icon,interactive:false}).addTo(mapa);
   }
-  marcas=L.layerGroup().addTo(mapa);$('exShow').setAttribute('aria-pressed','true');
+  marcas=L.layerGroup().addTo(mapa);
   seleccion=L.circleMarker(pts[0],{radius:6,color:'#143100',fillColor:'#bbff49',fillOpacity:1,interactive:false}).addTo(mapa);
   const centrar=()=>mapa.fitBounds(linea.getBounds(),{padding:[48,45],maxZoom:17,animate:false});
   const mando=L.control({position:'topright'});
