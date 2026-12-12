@@ -212,7 +212,7 @@ function colocaMapasBajoFicha(){
  if(visible(f)){arriba=f.offsetTop+f.offsetHeight+6;izquierda=f.offsetLeft;ancho=f.offsetWidth}
  else if(visible(c)){arriba=8;izquierda=8;ancho=c.offsetLeft-16}
  else return;
- p.style.top=arriba+'px';p.style.left=izquierda+'px';p.style.right='auto';p.style.width=ancho+'px';
+ p.style.top=arriba+'px';p.style.left=izquierda+'px';p.style.right='auto';p.style.width=Math.min(224,ancho)+'px';
  p.style.maxHeight=Math.max(60,m.clientHeight-arriba-6)+'px';
 }
 function abreMapas(abierto){
