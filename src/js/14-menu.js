@@ -16,13 +16,16 @@
  const crear=(tag,padre,clase='',texto='')=>{
   const e=document.createElement(tag);e.className=clase;e.textContent=texto;padre.append(e);return e;
  };
- function boton(padre,k,nombre,accion){
-  const b=crear('button',padre);b.type='button';b.innerHTML=icono(k);b.append(nombre);b.onclick=accion;return b;
+ function boton(padre,k,nombre,accion,cuantas){
+  const b=crear('button',padre);b.type='button';b.innerHTML=icono(k);b.append(nombre);b.onclick=accion;
+  if(Number.isFinite(cuantas))crear('small',b,'tbCuenta',String(cuantas)).setAttribute('aria-hidden','true');
+  return b;
  }
  const nav=crear('nav',app);nav.id='tbNav';nav.setAttribute('aria-label','Principal');
  const panel=crear('section',app);panel.id='tbPanel';panel.hidden=true;
  panel.innerHTML=`<button id="tbTira" type="button">︽ Desliza para ver más</button>
  <div class="tbFila"><h2 id="tbTitulo"></h2><button id="tbCerrar" aria-label="Volver al mapa">×</button></div>
+ <p id="tbSub"></p>
  <form id="tbCampo" class="tbFila">${icono('buscar')}<input type="search" id="tbConsulta" autocomplete="off" aria-label="Buscar" enterkeyhint="search"></form>
  <div class="tbFila" id="tbFiltros"><button>Cerca de mí</button><button>A pie</button><button>BTT</button></div>
  <div id="tbLista"></div>`;
@@ -54,9 +57,19 @@
   if(i===vista){volver();return}
   volver();cierraVistaRuta();abreMapas(false);vista=i;activo(i);panel.hidden=false;body.classList.add('tbAbierto');
   panel.classList.toggle('catalogo',i===1);alto(false);
-  $('tbTitulo').textContent=titulos[i];tira.hidden=filtros.hidden=i!==1;
+  $('tbTitulo').textContent=titulos[i];tira.hidden=filtros.hidden=i!==1;subtitulo();
   $('tbCampo').hidden=i===4;consulta.value='';consulta.placeholder=i===1?'Buscar rutas o lugares':'Buscar en mis rutas';
   filtro=-1;lista.scrollTop=0;render();map.invalidateSize();
+ }
+ // EXPLORAR Y MIS RUTAS, DICHO EN UNA LINEA (13 dic 2026). El autor no veia
+ // para que era cada una. Explorar es el catalogo de la web; Mis rutas, lo que
+ // el usuario guarda, graba o importa en el movil. Pensado para cuando la app
+ // sea publica: para quien la instale, las rutas de la web no son «suyas».
+ function subtitulo(){
+  const t=$('tbSub');
+  t.textContent=vista===1?(rutasListas&&tracks.length?'Las '+tracks.length+' rutas de Trabakutik':'Las rutas de Trabakutik')
+   :vista===3?'Lo que guardas, grabas o importas':'';
+  t.hidden=!t.textContent;
  }
  window.cierraMenuTrabakutik=()=>{if(panel.hidden)return false;volver();return true};
  const accion=id=>()=>{volver();$(id).click()};
@@ -149,23 +162,31 @@
    return;
   }
   const grid=crear('div',lista,'tbGrid');
-  boton(grid,'guarda','Guardadas',accion('savedRoutes'));
+  boton(grid,'guarda','Guardadas',accion('savedRoutes'),guardadas.length);
   boton(grid,'graba','Grabaciones',()=>{
    accion('savedRoutes')();
    const caja=$('savedItems').querySelector('.grabaciones');
    if(caja)caja.scrollIntoView({block:'start'});
-  });
+  },numeroGrabaciones());
   boton(grid,'importa','Importar GPX',accion('importGpxBtn'));
   boton(grid,'capas','Mapas sin conexión',()=>{volver();abreDialogoMapa()});
-  crear('h3',lista,'','Recientes');
-  const ids=new Set([...recientes(),...guardadas.map(r=>r.created)]);
-  let n=0;
-  for(const id of ids){
-   const i=tracks.findIndex(t=>t.href===id),item=guardadas.find(r=>r.created===id);
-   if(i>=0)catalogo(i);else if(item)propia(item);else continue;
-   if(++n===6)break;
-  }
-  if(!n)fila('Explorar rutas','Encuentra tu primera ruta',()=>abrir(1));
+  if(guardadas.length){
+   crear('h3',lista,'','Últimas guardadas');
+   guardadas.slice(0,6).forEach(propia);
+  }else if(!(numeroGrabaciones()>0))crear('p',lista,'tbVacio','Aún no has guardado, grabado ni importado ninguna ruta. Las de Trabakutik están en Explorar.');
+ }
+ function numeroGrabaciones(){
+  const a=window.TrabakutikAndroid;
+  if(typeof a?.listRecordings!=='function')return NaN;
+  try{return JSON.parse(a.listRecordings()||'[]').length}catch{return NaN}
+ }
+ // Las de la web que se han abierto hace poco, ahora arriba en Explorar.
+ function abiertasHacePoco(){
+  const is=recientes().map(id=>tracks.findIndex(t=>t.href===id)).filter(i=>i>=0).slice(0,4);
+  if(!is.length)return;
+  crear('h3',lista,'','Abiertas hace poco');
+  is.forEach(catalogo);
+  crear('h3',lista,'','Todas las rutas');
  }
  function ajustes(){
   fila('Mapa base',$('basemap').selectedOptions[0]?.textContent,accion('mapasToggle'));
@@ -190,6 +211,8 @@
    const cerca=filtro===0?closestMeters(origen,t.points):0;
    if(filtro!==0||cerca<=1500||dist(origen,t.points[0])<=4000)indices.push({i,cerca});
   });
+  subtitulo();
+  if(!q&&filtro===-1&&indices.length)abiertasHacePoco();
   indices.sort((a,b)=>a.cerca-b.cerca).slice(0,filtro===0?20:undefined).forEach(({i})=>catalogo(i));
   if(q.length>=2)fila('Buscar lugar en el mapa',consulta.value,localizar);
   if(!indices.length)crear('p',lista,'',rutasListas?'Sin rutas para esta búsqueda. Prueba otro filtro.':'Cargando rutas…');
