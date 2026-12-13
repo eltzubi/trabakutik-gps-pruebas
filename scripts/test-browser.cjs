@@ -1540,7 +1540,9 @@ async function setup(context) {
       if(aprendizaje){
         await p.goto(base+'nuevo.html?ruta='+slug);
         await p.waitForFunction(()=>document.querySelector('img.leaflet-tile-loaded[src^="blob:"]'),null,{timeout:30000});
-        await p.click('#savedRoutes');
+        // Desde la 1.0.58 el botón #savedRoutes está oculto: se llega por «Mis rutas» → «Guardadas».
+        await p.getByRole('button',{name:'Mis rutas',exact:true}).click();
+        await p.getByRole('button',{name:'Guardadas',exact:true}).click();
         await p.getByRole('button',{name:/Guardada sin datos/}).waitFor();
       }else{
       await p.click("#closeMapa");
@@ -1822,7 +1824,17 @@ async function setup(context) {
       await p3d.click('#relieveSat');
       assert.equal(await p3d.getAttribute('#relieveSat', 'aria-pressed'), 'true');
       assert.match(await p3d.locator('#relieveEstado').textContent(), /PNOA/);
-      await p3d.locator('#relieveMapa').click({position:{x:300,y:150}});
+      // Desde la 1.0.59 el selector es más ancho y puede tapar el centro del mapa: se toca un punto libre del relieve.
+      const libre = await p3d.evaluate(() => {
+        const r = document.getElementById('relieveMapa').getBoundingClientRect();
+        for (let fy = 0.9; fy > 0.05; fy -= 0.1) for (let fx = 0.05; fx < 0.96; fx += 0.1) {
+          const x = r.left + r.width * fx, y = r.top + r.height * fy, e = document.elementFromPoint(x, y);
+          if (e && document.getElementById('relieveMapa').contains(e)) return { x: x - r.left, y: y - r.top };
+        }
+        return null;
+      });
+      assert(libre, 'hay un punto del relieve que no tapa ningún panel');
+      await p3d.locator('#relieveMapa').click({position:libre});
       assert(await p3d.locator('#mapasPanel').isHidden(),'tocar el relieve cierra el selector');
       await p3d.click('#mapasToggle');
 
