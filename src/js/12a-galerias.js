@@ -930,6 +930,26 @@ const galeriasTrabakutik={
   "img/trabakua-10-800.jpg",
   "img/trabakua-11-800.jpg"
  ],
+ "trabakuaastarlokoatxa.html": [
+  "img/trabakuaastarlokoatxa-01-800.jpg",
+  "img/trabakuaastarlokoatxa-02-800.jpg",
+  "img/trabakuaastarlokoatxa-03-800.jpg",
+  "img/trabakuaastarlokoatxa-06-800.jpg",
+  "img/trabakuaastarlokoatxa-07-800.jpg",
+  "img/trabakuaastarlokoatxa-08-800.jpg",
+  "img/trabakuaastarlokoatxa-09-800.jpg",
+  "img/trabakuaastarlokoatxa-10-800.jpg",
+  "img/trabakuaastarlokoatxa-12-800.jpg",
+  "img/trabakuaastarlokoatxa-17-800.jpg",
+  "img/trabakuaastarlokoatxa-18-800.jpg",
+  "img/trabakuaastarlokoatxa-13-800.jpg",
+  "img/trabakuaastarlokoatxa-14-800.jpg",
+  "img/trabakuaastarlokoatxa-16-800.jpg",
+  "img/trabakuaastarlokoatxa-19-800.jpg",
+  "img/trabakuaastarlokoatxa-20-800.jpg",
+  "img/trabakuaastarlokoatxa-21-800.jpg",
+  "img/trabakuaastarlokoatxa-22-800.jpg"
+ ],
  "trabakuadeba.html": [
   "img/trabakuadeba-07-800.jpg",
   "img/trabakuadeba-02-800.jpg",
