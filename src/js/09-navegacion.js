@@ -417,9 +417,9 @@ function junctionGuidance(p,accuracy,progress){
      fase==='3'?siguienteManiobra(lista,turn,progress.along,sentidoRuta):'');
   }
   if(fase!=='v')notice(fase==='3'
-        ?(esCruce?'En el cruce · sigue la línea azul':'En el giro · sigue la línea cian')
+        ?(esCruce?'En el cruce · sigue la línea de la ruta':'En el giro · sigue la línea de la ruta')
         :(turn.deFrente?'Sigue de frente':turn.rotonda?'Rotonda':turn.mantente?(turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado:esCruce?'Gira a la '+lado:'Curva cerrada')
-         +' a '+Math.round(d1/5)*5+' m · sigue la línea azul');
+         +' a '+Math.round(d1/5)*5+' m · sigue la línea de la ruta');
  }
  if(ahead< -(d2+5))resetJunctionView();
 }
@@ -1172,7 +1172,7 @@ function onFix(pos){
   paintNavigationMetrics();
   // El que decidio updateOffRoute, no uno fijo: si no, el aviso bueno de
   // salida -«a 320 metros hacia el noreste esta la salida»- duraba un segundo.
-  if(alerted)notice(textoFuera||'Fuera del recorrido · vuelve a la línea cian')
+  if(alerted)notice(textoFuera||'Fuera del recorrido · vuelve a la línea de la ruta')
  }else if(mode==='nav')notice(recording?'Grabando · sin ruta activa para navegar':'Ubicación encontrada · selecciona una ruta')}
 // Recupera los puntos capturados por Android mientras la pantalla estuvo apagada.
 window.trabakutikSyncNative=()=>{

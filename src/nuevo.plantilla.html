@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#07131d"><title>Trabakutik · Navegador nuevo</title><link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#111213"><title>Trabakutik · Navegador nuevo</title><link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
-:root{font-family:system-ui,-apple-system,Arial,sans-serif;color:#e6f4ff;background:#07131d}*{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.4;cursor:default}#app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(7px + env(safe-area-inset-top)) 12px 8px;background:#0a1b27;border-bottom:1px solid #284456;min-height:62px}.top strong{font-size:13px;font-weight:760;letter-spacing:.05em}.top small{font-size:10px;color:#91b4c4;display:block}.top .sub{font-size:11px;color:#a6eefe;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}.top a{color:#9ed9e7;font-size:11px;text-decoration:none}#map{position:relative;flex:1;min-height:0;background:#172d33}#map{overflow:hidden}#mapRot{position:absolute;left:50%;top:50%;width:var(--lado,780px);height:var(--lado,780px);margin-left:calc(var(--lado,780px)/-2);margin-top:calc(var(--lado,780px)/-2);transform-origin:50% 50%;transition:transform .4s linear;will-change:transform}#mapRot.sin-giro{transition:none}/* PANTALLA DESPEJADA. Lo pidio el autor con la pantalla delante: «mucho cajon
+:root{font-family:system-ui,-apple-system,Arial,sans-serif;color:#f5ffe6;background:#111213}*{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.4;cursor:default}#app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(7px + env(safe-area-inset-top)) 12px 8px;background:#17181a;border-bottom:1px solid #3c3f42;min-height:62px}.top strong{font-size:13px;font-weight:760;letter-spacing:.05em}.top small{font-size:10px;color:#a6abaf;display:block}.top .sub{font-size:11px;color:#dbfea6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}.top a{color:#cae79e;font-size:11px;text-decoration:none}#map{position:relative;flex:1;min-height:0;background:#232527}#map{overflow:hidden}#mapRot{position:absolute;left:50%;top:50%;width:var(--lado,780px);height:var(--lado,780px);margin-left:calc(var(--lado,780px)/-2);margin-top:calc(var(--lado,780px)/-2);transform-origin:50% 50%;transition:transform .4s linear;will-change:transform}#mapRot.sin-giro{transition:none}/* PANTALLA DESPEJADA. Lo pidio el autor con la pantalla delante: «mucho cajon
    abajo, puedes hacer que desaparezca todo una vez que este grabando, que
    aparezca con otro boton». En marcha lo que importa es el mapa: se esconde
    el pie entero -modos, botones y leyenda- y del recuadro de arriba, la fila
@@ -33,40 +33,40 @@ body.despejado #gpsState{grid-column:1/3;grid-row:1;margin:0}
    10 mide el hueco que deja el propio texto y los grados se achican solos
    hasta 11 px, cada vez mas pequeños, porque la caja se encoge con ellos. */
 body.despejado #compass{grid-column:3;grid-row:1;margin:0;justify-self:stretch;display:grid;grid-template-columns:auto auto;column-gap:4px;align-items:center}
-body.despejado #compass::before{content:'Rumbo';text-transform:uppercase;color:#8fa6b2;font-weight:700;font-size:9px;letter-spacing:.1em}
+body.despejado #compass::before{content:'Rumbo';text-transform:uppercase;color:#9ca0a5;font-weight:700;font-size:9px;letter-spacing:.1em}
 /* El «al reves» ya no cabe arriba a la derecha: va a su propia linea, que es
    cuando sale y es justo lo que hay que leer. */
 body.despejado #reverseWarn{grid-column:1/-1;grid-row:3;justify-self:stretch;margin:0;white-space:normal}
 body.despejado #distance{display:none}
-body.despejado .info .ff{display:flex;margin:0;flex-direction:column;align-items:center;grid-row:2;border-left:1px solid #22323b;min-width:0}
+body.despejado .info .ff{display:flex;margin:0;flex-direction:column;align-items:center;grid-row:2;border-left:1px solid #2c2f31;min-width:0}
 body.despejado #ffProxBox{grid-column:1;border-left:0}
 body.despejado #ffTrackBox{grid-column:2}
 body.despejado #ffAltBox{grid-column:3}
-.info .ff-lab{display:block;margin:0;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#8fa6b2;font-weight:700}
-.info .ff b{display:block;margin:0;font-size:18px;font-weight:800;color:#a6f3ff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.info .ff-lab{display:block;margin:0;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#9ca0a5;font-weight:700}
+.info .ff b{display:block;margin:0;font-size:18px;font-weight:800;color:#dbffa6;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* El punto rojo de «grabando» va en el borde de la ficha, no delante de cada
    numero: en tres columnas eran tres puntos. */
 body.despejado .info b::before{content:none}
 body.despejado .info .ff-lab{white-space:nowrap}
 @media (max-width:389px){body.despejado #compass svg{width:20px;height:20px}body.despejado #compass b{font-size:13px}body.despejado .info .ff b{font-size:15px}body.despejado .info .ff-lab{font-size:8px;letter-spacing:.06em}}
-#mapCredit{position:absolute;z-index:620;right:0;bottom:var(--turn-alto,0px);font-size:9px;line-height:1.6;color:#9fb8c6;background:#07131db8;padding:0 5px;border-radius:5px 0 0 0;pointer-events:none}.app-update{display:flex;align-items:center;gap:6px;background:#3a2a0edb;border:1px solid #c98a1f;border-radius:12px;padding:4px 4px 4px 11px;margin-bottom:8px}.app-update.hidden{display:none}.app-update a{flex:1;color:#ffd58a;font-size:12px;font-weight:700;line-height:1.3;text-decoration:none;padding:8px 0;white-space:pre-line}.app-update button{flex:none;min-width:44px;min-height:44px;background:none;border:0;color:#ffd58a;font-size:16px}.solo-app{display:block;background:#15313fdb;border:1px solid #3b6579;border-radius:12px;padding:9px 11px;margin-bottom:8px}.solo-app b{display:block;font-size:12px;color:#bfefff;margin-bottom:3px}.solo-app span{display:block;font-size:10px;line-height:1.45;color:#9fc0d0}.solo-app-baja{display:block;text-align:center;margin-top:8px;background:#92fca8;color:#06271b;font-weight:800;font-size:12px;text-decoration:none;border-radius:10px;padding:9px}#orient[aria-pressed=true]{background:#66e5ff!important;color:#051824!important;border-color:#66e5ff!important}#audioMode[data-modo="voz"]{border-color:#66e5ff!important;color:#66e5ff!important}#audioMode[data-modo="pitidos"]{border-color:#ffa94d!important;color:#ffa94d!important}#audioMode[data-modo="silencio"]{color:#819ba8!important}.routeitem .btn-sub{padding:6px 7px;font-size:11px;border-radius:8px;background:#173747;border:1px solid #4a7186;color:#d4f7ff;white-space:nowrap}#eye[aria-pressed=true]{background:#ffa94d!important;color:#2b1603!important;border-color:#ffa94d!important}#locate.siguiendo{background:#187cff!important;color:#fff!important;border-color:#187cff!important}.leaflet-container{background:#172d33}.leaflet-control-attribution{font-size:9px!important}.tools{position:absolute;z-index:700;right:10px;top:12px;display:grid;gap:7px}.tools button{width:42px;height:42px;border:1px solid #5a889b7a;border-radius:13px;background:#0d2339ed;color:#d4f7ff;font-size:21px;box-shadow:0 2px 14px #0006}.info{position:absolute;z-index:700;left:10px;top:12px;max-width:calc(100% - 80px);background:#0a1f2edb;border:1px solid #31576a;border-radius:13px;padding:9px 12px;backdrop-filter:blur(12px);pointer-events:none}.info b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.info span{display:block;font-size:10px;color:#a5bece;margin-top:4px}.bottom{background:#091925;border-top:1px solid #315265;padding:8px 9px calc(9px + env(safe-area-inset-bottom));flex:none}.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:8px}.modes button{border:0;border-radius:15px;background:linear-gradient(180deg,#16384a,#0e2433);color:#a9cdda;padding:9px 4px;font-size:12px;font-weight:650;box-shadow:inset 0 1px 0 #ffffff12,0 3px 10px #00000055;transition:transform .08s ease,filter .08s ease}.modes button:active{transform:translateY(1px);filter:brightness(.92)}.modes button[aria-pressed=true]{color:#04202c;background:linear-gradient(180deg,#8bf0ff,#45d2f2);box-shadow:inset 0 1px 0 #ffffffaa,0 5px 18px #4ed7f54d}.actions{display:flex;gap:6px;align-items:center;justify-content:center;min-height:44px}.actions button{min-height:43px;flex:1;padding:9px 8px;border:0;border-radius:15px;background:linear-gradient(180deg,#1d4057,#122b3c);color:#eaf8ff;font-size:12px;font-weight:700;letter-spacing:.2px;box-shadow:inset 0 1px 0 #ffffff1a,inset 0 -1px 0 #00000055,0 3px 10px #00000066;transition:transform .08s ease,filter .08s ease}.actions button:active{transform:translateY(1px);filter:brightness(.92)}.actions button:disabled{box-shadow:none}.actions .go{background:linear-gradient(180deg,#a9ffbd,#62e283);color:#042616;box-shadow:inset 0 1px 0 #ffffff99,inset 0 -1px 0 #00000033,0 5px 18px #4ddc7a4d}.actions .red{background:linear-gradient(180deg,#f4697b,#d83a50);color:#fff;box-shadow:inset 0 1px 0 #ffffff5c,inset 0 -1px 0 #00000038,0 5px 18px #e951644d}.actions .blue{background:linear-gradient(180deg,#4a9cf2,#2176d7);color:#fff;box-shadow:inset 0 1px 0 #ffffff5c,inset 0 -1px 0 #00000038,0 5px 18px #338be94d}.actions .amber{background:linear-gradient(180deg,#ffd089,#f4a63c);color:#2d1804;box-shadow:inset 0 1px 0 #ffffff8a,inset 0 -1px 0 #00000030,0 5px 18px #ffbd694d}#recordStart{font-size:15px;line-height:1.15;padding:8px}#recordStart small{display:block;font-weight:600;font-size:10px;opacity:.72;margin-top:2px}@media (prefers-reduced-motion:reduce){.actions button,.modes button{transition:none}.actions button:active,.modes button:active{transform:none}}.hidden{display:none!important}.status{font-size:10px;color:#a7bfcb;margin-top:6px;text-align:center;min-height:13px}.version{font-size:9px;color:#6d8a98;text-align:center;margin-top:4px}.popup{position:absolute;z-index:900;inset:0;background:#07131dba;display:grid;place-items:end center}.sheet{width:100%;max-height:77%;overflow:auto;background:#102938;border:1px solid #365467;border-radius:19px 19px 0 0;padding:16px 14px 24px}.sheet h2{font-size:16px;margin:0 0 9px}.sheet input{width:100%;border-radius:10px;background:#173747;border:1px solid #638092;color:white;padding:12px;margin-bottom:9px}.sheet button{background:#163a4c;color:white;border:1px solid #4d7385;border-radius:10px;padding:10px}.routeitem{display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px;text-align:left;margin:5px 0;font-size:12px}.routeitem span{font-size:10px;color:#a4c3d2}
+#mapCredit{position:absolute;z-index:620;right:0;bottom:var(--turn-alto,0px);font-size:9px;line-height:1.6;color:#afb2b6;background:#111213b8;padding:0 5px;border-radius:5px 0 0 0;pointer-events:none}.app-update{display:flex;align-items:center;gap:6px;background:#3a2a0edb;border:1px solid #c98a1f;border-radius:12px;padding:4px 4px 4px 11px;margin-bottom:8px}.app-update.hidden{display:none}.app-update a{flex:1;color:#ffd58a;font-size:12px;font-weight:700;line-height:1.3;text-decoration:none;padding:8px 0;white-space:pre-line}.app-update button{flex:none;min-width:44px;min-height:44px;background:none;border:0;color:#ffd58a;font-size:16px}.solo-app{display:block;background:#282a2cdb;border:1px solid #565a5e;border-radius:12px;padding:9px 11px;margin-bottom:8px}.solo-app b{display:block;font-size:12px;color:#e5ffbf;margin-bottom:3px}.solo-app span{display:block;font-size:10px;line-height:1.45;color:#b4b8bb}.solo-app-baja{display:block;text-align:center;margin-top:8px;background:#92fca8;color:#06271b;font-weight:800;font-size:12px;text-decoration:none;border-radius:10px;padding:9px}#orient[aria-pressed=true]{background:#c2ff66!important;color:#131416!important;border-color:#c2ff66!important}#audioMode[data-modo="voz"]{border-color:#c2ff66!important;color:#c2ff66!important}#audioMode[data-modo="pitidos"]{border-color:#ffa94d!important;color:#ffa94d!important}#audioMode[data-modo="silencio"]{color:#8f949a!important}.routeitem .btn-sub{padding:6px 7px;font-size:11px;border-radius:8px;background:#2d2f31;border:1px solid #63686d;color:#eeffd4;white-space:nowrap}#eye[aria-pressed=true]{background:#ffa94d!important;color:#2b1603!important;border-color:#ffa94d!important}#locate.siguiendo{background:#187cff!important;color:#fff!important;border-color:#187cff!important}.leaflet-container{background:#232527}.leaflet-control-attribution{font-size:9px!important}.tools{position:absolute;z-index:700;right:10px;top:12px;display:grid;gap:7px}.tools button{width:42px;height:42px;border:1px solid #747a817a;border-radius:13px;background:#212325ed;color:#eeffd4;font-size:21px;box-shadow:0 2px 14px #0006}.info{position:absolute;z-index:700;left:10px;top:12px;max-width:calc(100% - 80px);background:#1b1c1ddb;border:1px solid #4a4e51;border-radius:13px;padding:9px 12px;backdrop-filter:blur(12px);pointer-events:none}.info b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.info span{display:block;font-size:10px;color:#b6babd;margin-top:4px}.bottom{background:#161718;border-top:1px solid #474b4f;padding:8px 9px calc(9px + env(safe-area-inset-bottom));flex:none}.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:8px}.modes button{border:0;border-radius:15px;background:linear-gradient(180deg,#2e3032,#1f2022);color:#bec2c5;padding:9px 4px;font-size:12px;font-weight:650;box-shadow:inset 0 1px 0 #ffffff12,0 3px 10px #00000055;transition:transform .08s ease,filter .08s ease}.modes button:active{transform:translateY(1px);filter:brightness(.92)}.modes button[aria-pressed=true]{color:#171819;background:linear-gradient(180deg,#d1ff8b,#adf245);box-shadow:inset 0 1px 0 #ffffffaa,0 5px 18px #b2f54e4d}.actions{display:flex;gap:6px;align-items:center;justify-content:center;min-height:44px}.actions button{min-height:43px;flex:1;padding:9px 8px;border:0;border-radius:15px;background:linear-gradient(180deg,#373a3d,#252729);color:#f7ffea;font-size:12px;font-weight:700;letter-spacing:.2px;box-shadow:inset 0 1px 0 #ffffff1a,inset 0 -1px 0 #00000055,0 3px 10px #00000066;transition:transform .08s ease,filter .08s ease}.actions button:active{transform:translateY(1px);filter:brightness(.92)}.actions button:disabled{box-shadow:none}.actions .go{background:linear-gradient(180deg,#a9ffbd,#62e283);color:#042616;box-shadow:inset 0 1px 0 #ffffff99,inset 0 -1px 0 #00000033,0 5px 18px #4ddc7a4d}.actions .red{background:linear-gradient(180deg,#f4697b,#d83a50);color:#fff;box-shadow:inset 0 1px 0 #ffffff5c,inset 0 -1px 0 #00000038,0 5px 18px #e951644d}.actions .blue{background:linear-gradient(180deg,#34383c,#2a2c2e);color:#fff;box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -1px 0 #00000038}.actions .amber{background:linear-gradient(180deg,#ffd089,#f4a63c);color:#2d1804;box-shadow:inset 0 1px 0 #ffffff8a,inset 0 -1px 0 #00000030,0 5px 18px #ffbd694d}#recordStart{font-size:15px;line-height:1.15;padding:8px}#recordStart small{display:block;font-weight:600;font-size:10px;opacity:.72;margin-top:2px}@media (prefers-reduced-motion:reduce){.actions button,.modes button{transition:none}.actions button:active,.modes button:active{transform:none}}.hidden{display:none!important}.status{font-size:10px;color:#b5b9bc;margin-top:6px;text-align:center;min-height:13px}.version{font-size:9px;color:#7c8289;text-align:center;margin-top:4px}.popup{position:absolute;z-index:900;inset:0;background:#111213ba;display:grid;place-items:end center}.sheet{width:100%;max-height:77%;overflow:auto;background:#222426;border:1px solid #4b4e52;border-radius:19px 19px 0 0;padding:16px 14px 24px}.sheet h2{font-size:16px;margin:0 0 9px}.sheet input{width:100%;border-radius:10px;background:#2d2f31;border:1px solid #747a81;color:white;padding:12px;margin-bottom:9px}.sheet button{background:#2f3133;color:white;border:1px solid #64696e;border-radius:10px;padding:10px}.routeitem{display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px;text-align:left;margin:5px 0;font-size:12px}.routeitem span{font-size:10px;color:#b8bbbe}
 .grab-item .btn-abrir{margin-right:6px;border-color:#3f8f7a;color:#c9fff0;background:#123a33}
-.grabaciones{margin-top:14px;border-top:1px solid #23394a;padding-top:8px}.grabaciones h3{font-size:13px;margin:4px 0 6px;color:#cfe3ee}.grab-vacio{font-size:12px;color:#8fb3c4;margin:4px 0}.grab-txt{font-size:12px;font-variant-numeric:tabular-nums}.grab-ahora{font-size:11px;color:#ff8a8a!important;white-space:nowrap;font-weight:600}.btn-borrar{background:#2a1620!important;border-color:#6d3346!important;color:#f0c8d2!important}
+.grabaciones{margin-top:14px;border-top:1px solid #343739;padding-top:8px}.grabaciones h3{font-size:13px;margin:4px 0 6px;color:#e2eecf}.grab-vacio{font-size:12px;color:#a5aaae;margin:4px 0}.grab-txt{font-size:12px;font-variant-numeric:tabular-nums}.grab-ahora{font-size:11px;color:#ff8a8a!important;white-space:nowrap;font-weight:600}.btn-borrar{background:#2a1620!important;border-color:#6d3346!important;color:#f0c8d2!important}
 .routeitem .ri-txt{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:12px;color:inherit}
 .routeitem .ri-name{font-size:12px;color:inherit}
 .flecha-sentido{width:18px;height:22px;display:grid;place-items:center;pointer-events:none}
 .leaflet-rutasDeFondo-pane{opacity:.78}
 body.con-panel .leaflet-rutasDeFondo-pane{opacity:.4}
-#backgroundRouteLegend{display:block;font-size:11px;line-height:1.3;color:#c7dbe3} #backgroundRouteLegend.hidden{display:none}
+#backgroundRouteLegend{display:block;font-size:11px;line-height:1.3;color:#d3d5d7} #backgroundRouteLegend.hidden{display:none}
 #senderosOficialesLeyenda,#senderosImportadosLeyenda,#bttDurangoLeyenda{font-size:11px;line-height:1.35;margin-top:4px;color:#e1d5ee}
 #senderosOficialesLeyenda summary,#bttDurangoLeyenda summary{cursor:pointer}
 #senderosOficialesLeyenda summary::before,#senderosImportadosLeyenda::before,#bttDurangoLeyenda summary::before{content:'';display:inline-block;width:12px;margin-right:5px;vertical-align:middle;border-top:2px dashed #c4a2e3}
 #senderosImportadosLeyenda::before{border-color:#e6b18e}
-#bttDurangoLeyenda summary::before{border-color:#9cb3c2}
+#bttDurangoLeyenda summary::before{border-color:#abafb3}
 #bttDurangoLeyenda ul{margin:4px 0;padding-left:18px;max-height:88px;overflow:auto}
 #senderosOficialesLeyenda a,#bttDurangoLeyenda a{color:inherit;text-underline-offset:2px}
 body.con-panel .leaflet-senderosOficiales-pane{opacity:.55}
-.routeitem .ri-km{font-size:10px;color:#8fb3c4;font-variant-numeric:tabular-nums}.sheet .close{float:right}.on-map{position:absolute;bottom:10px;left:10px;z-index:700;border-radius:99px;padding:7px 11px;font-size:11px;background:#0b293bdd;color:#a5e3f3;border:1px solid #3d7485;pointer-events:none}@media(min-width:800px){#app{max-width:900px;margin:auto;border-left:1px solid #1e4453;border-right:1px solid #1e4453}.top{padding-top:12px}}
+.routeitem .ri-km{font-size:10px;color:#a5aaae;font-variant-numeric:tabular-nums}.sheet .close{float:right}.on-map{position:absolute;bottom:10px;left:10px;z-index:700;border-radius:99px;padding:7px 11px;font-size:11px;background:#212325dd;color:#d4f3a5;border:1px solid #5c6166;pointer-events:none}@media(min-width:800px){#app{max-width:900px;margin:auto;border-left:1px solid #36383b;border-right:1px solid #36383b}.top{padding-top:12px}}
 
 .android-app .top{display:none}
 .android-app #app{height:100vh;height:100dvh}
@@ -80,7 +80,7 @@ button{min-width:0}
 .top{gap:8px}
 .top>div{min-width:0;flex:1}
 .top a{flex:none;white-space:nowrap}
-.bottom{box-shadow:0 -4px 18px #04101990}
+.bottom{box-shadow:0 -4px 18px #0e0e0f90}
 .is-recording #recordStop{background:#c52640;border-color:#ff5a6e;color:#fff}
 .is-recording .status{color:#ffb2bd;font-weight:700}
 .recorded-red{filter:drop-shadow(0 0 2px #500e20)}
@@ -103,18 +103,18 @@ button{min-width:0}
  .status{margin-top:4px}
 }
 
-.elevation-panel{background:#0b202e;border-top:1px solid #376077;padding:7px 11px 6px;flex:none;min-height:141px}
+.elevation-panel{background:#1b1c1e;border-top:1px solid #53575b;padding:7px 11px 6px;flex:none;min-height:141px}
 .elevation-head,.elevation-stats,.elevation-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.elevation-head strong{font-size:10px;letter-spacing:.1em;color:#a9cfdf}
+.elevation-head strong{font-size:10px;letter-spacing:.1em;color:#c9dfa9}
 .elevation-head span{font-size:11px;font-weight:750;color:#a2f6b0;text-align:right}
-.elevation-head .up{color:#ffbe74}.elevation-head .down{color:#81e4ff}
+.elevation-head .up{color:#ffbe74}.elevation-head .down{color:#cdff81}
 .elevation-stats{justify-content:flex-start;gap:17px;font-size:12px;font-weight:750;margin-top:3px}
-.elevation-stats span:nth-child(2){color:#ffbd75}.elevation-stats span:nth-child(3){color:#85dffd}
+.elevation-stats span:nth-child(2){color:#ffbd75}.elevation-stats span:nth-child(3){color:#cdfd85}
 #elevationSvg{display:block;width:100%;height:86px;margin-top:1px;overflow:visible}
-.elevation-foot{font-size:10px;color:#95b5c5;margin-top:-2px}
+.elevation-foot{font-size:10px;color:#a9adb1;margin-top:-2px}
 @media(max-height:650px){.elevation-panel{min-height:113px;padding-top:4px}#elevationSvg{height:62px}}
 
-.clear-active{border:1px solid #506b79;background:#173544;color:#e5f4fa;border-radius:8px;width:25px;height:26px;display:grid;place-items:center;font-size:20px;line-height:1;flex:none;padding:0}
+.clear-active{border:1px solid #5f646a;background:#2b2e30;color:#f2fae5;border-radius:8px;width:25px;height:26px;display:grid;place-items:center;font-size:20px;line-height:1;flex:none;padding:0}
 .clear-active.hidden{display:none}
 .info-top .basemap-control{flex-shrink:0}
 .info:has(.clear-active:not(.hidden)) .basemap-control{max-width:92px}
@@ -125,10 +125,10 @@ button{min-width:0}
 .info{max-width:calc(100% - 79px);width:min(315px,calc(100% - 79px));pointer-events:auto}
 .info-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
 .info-top b{min-width:0;flex:1}
-.basemap-control{display:flex;align-items:center;gap:4px;padding:2px 5px;border:1px solid #446679;border-radius:9px;background:#102b3be8;flex:none}
-.basemap-control span{color:#a2b9c9;font-size:9px}
-.basemap-control select{width:64px;font-size:11px;color:#d9faff;background:transparent;border:0;outline:none;padding:3px 0}
-.basemap-control option{color:#0b2130;background:#e3f1f6}
+.basemap-control{display:flex;align-items:center;gap:4px;padding:2px 5px;border:1px solid #5a5e63;border-radius:9px;background:#242627e8;flex:none}
+.basemap-control span{color:#b2b5b9;font-size:9px}
+.basemap-control select{width:64px;font-size:11px;color:#f0ffd9;background:transparent;border:0;outline:none;padding:3px 0}
+.basemap-control option{color:#1c1e1f;background:#eef6e3}
 /* El boton de guardar el mapa es uno mas de la columna de mandos. Estuvo
    unas horas al lado del selector de mapa, que es el unico sitio donde no
    hay ningun otro mando: ahi no lo encuentra nadie. */
@@ -139,14 +139,14 @@ button{min-width:0}
 #guardaMapa b{display:block;font-size:17px;font-weight:400;line-height:1;margin-top:1px}
 #guardaMapa.tiene{border-color:#49d08a!important;color:#8ff0bd!important}
 .mapa-cuerpo{padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px}
-.mapa-cuerpo p{margin:0;font-size:13px;line-height:1.45;color:#d7ecf4}
-.mapa-ya{color:#9fc0d0;font-size:12px}
-.mapa-nota{color:#8fa9b8;font-size:11px;line-height:1.4}
-.mapa-barra{height:8px;border-radius:6px;background:#10303f;overflow:hidden}
-.mapa-barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2aa7d8,#58e6c8);transition:width .2s}
+.mapa-cuerpo p{margin:0;font-size:13px;line-height:1.45;color:#e8f4d7}
+.mapa-ya{color:#b4b8bb;font-size:12px}
+.mapa-nota{color:#9fa3a8;font-size:11px;line-height:1.4}
+.mapa-barra{height:8px;border-radius:6px;background:#262829;overflow:hidden}
+.mapa-barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#92d82a,#58e6c8);transition:width .2s}
 .mapa-botones{display:flex;gap:8px;flex-wrap:wrap}
-.mapa-botones button{flex:1 1 auto;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #3d6478;
- background:#143c50;color:#e8f8ff;font-size:13px;font-weight:600;cursor:pointer}
+.mapa-botones button{flex:1 1 auto;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #565a5f;
+ background:#2f3235;color:#f6ffe8;font-size:13px;font-weight:600;cursor:pointer}
 .mapa-botones .mapa-borrar{background:#2a1620;border-color:#6d3346;color:#f0c8d2}
 .mapa-botones button:active{transform:translateY(1px);filter:brightness(.92)}
 #navActions{grid-template-columns:1fr 1fr;display:grid}
@@ -154,11 +154,11 @@ button{min-width:0}
 #navActions button{width:100%}
 @media(max-width:390px){.info{max-width:calc(100% - 65px);width:min(315px,calc(100% - 65px))}.basemap-control span{display:none}.basemap-control select{width:58px}}
 
-.map-turn-sign{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;border:2px solid #dcfbff;background:#07586c;color:#e8ffff;font-size:31px;font-weight:700;box-shadow:0 2px 12px #001a2699}
-.turn-hint{position:absolute;z-index:1100;left:10px;right:10px;bottom:12px;padding:13px 15px;border-radius:20px;background:linear-gradient(160deg,#0b2b3bf2,#071d29f7);border:1px solid #3d8ea4;box-shadow:0 0 0 1px #4de1ff22,0 10px 34px #000b,inset 0 1px 0 #ffffff14;color:#f0fcff;pointer-events:none}
+.map-turn-sign{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;border:2px solid #f1ffdc;background:#373a3c;color:#f6ffe8;font-size:31px;font-weight:700;box-shadow:0 2px 12px #12131499}
+.turn-hint{position:absolute;z-index:1100;left:10px;right:10px;bottom:12px;padding:13px 15px;border-radius:20px;background:linear-gradient(160deg,#212325f2,#171819f7);border:1px solid #6b7176;box-shadow:0 0 0 1px #b8ff4d22,0 10px 34px #000b,inset 0 1px 0 #ffffff14;color:#f9fff0;pointer-events:none}
 #map.con-giro .leaflet-bottom{bottom:var(--turn-alto,0px)}
 /* «✋ Sobraba»: despues de pasar un aviso, para apuntarlo si estaba de mas. */
-.aviso-mal{position:absolute;z-index:1050;left:50%;transform:translateX(-50%);bottom:30px;width:max-content;max-width:calc(100% - 24px);margin:0;padding:9px 14px;border-radius:18px;background:#0f1a20eb;color:#e6edf0;border:1px solid #3d8ea4;font-size:13px;font-weight:700;text-align:center;line-height:1.3;box-shadow:0 2px 10px #0008}
+.aviso-mal{position:absolute;z-index:1050;left:50%;transform:translateX(-50%);bottom:30px;width:max-content;max-width:calc(100% - 24px);margin:0;padding:9px 14px;border-radius:18px;background:#161819eb;color:#eaebec;border:1px solid #6b7176;font-size:13px;font-weight:700;text-align:center;line-height:1.3;box-shadow:0 2px 10px #0008}
 .aviso-mal.hidden{display:none}#map.con-giro .aviso-mal{bottom:calc(26px + var(--turn-alto,0px))}
 .aviso-falta{left:12px;transform:none;font-size:12px;padding:7px 11px;border-color:#7a6a2f;opacity:.9}
 /* LOS DOS A LA VEZ, APILADOS. «Faltó aquí» abajo, que mide siempre lo mismo
@@ -169,49 +169,49 @@ button{min-width:0}
 #avisoMal{bottom:70px}#map.con-giro #avisoMal{bottom:calc(66px + var(--turn-alto,0px))}
 #appVersion.con-mano::after{content:" ✋"}
 /* REVISAR LOS AVISOS UNO A UNO (7 dic 2026): ficha fija abajo con anterior/siguiente y ✋ sobra / falta aqui, y una mira en el centro del mapa. */
-.visor-aviso{position:absolute;z-index:1500;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:#0b1d29f2;border:1px solid #3d6b82;border-radius:16px;padding:10px 12px;box-shadow:0 6px 24px #000a;color:#e8f6ff}
-.visor-cab{display:flex;align-items:center;gap:8px}.visor-cab b{font-size:15px}.visor-cab span{flex:1;font-size:12px;color:#9fc0d0}
-.visor-cab button{flex:none;min-width:44px;min-height:44px;border:0;border-radius:12px;background:#163a4c;color:#fff;font-size:18px}
+.visor-aviso{position:absolute;z-index:1500;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:#191a1bf2;border:1px solid #5b6064;border-radius:16px;padding:10px 12px;box-shadow:0 6px 24px #000a;color:#f6ffe8}
+.visor-cab{display:flex;align-items:center;gap:8px}.visor-cab b{font-size:15px}.visor-cab span{flex:1;font-size:12px;color:#b4b8bb}
+.visor-cab button{flex:none;min-width:44px;min-height:44px;border:0;border-radius:12px;background:#2f3133;color:#fff;font-size:18px}
 .visor-aviso p{margin:6px 0 0;font-size:14px;line-height:1.35}.visor-aviso #visorEstado{font-size:12px;color:#9fe6b4;min-height:16px}
 .visor-fila{display:flex;gap:8px;margin-top:8px}
-.visor-fila button{flex:1;min-height:46px;border-radius:12px;border:1px solid #4d7385;background:#163a4c;color:#fff;font-size:14px;font-weight:700}
+.visor-fila button{flex:1;min-height:46px;border-radius:12px;border:1px solid #64696e;background:#2f3133;color:#fff;font-size:14px;font-weight:700}
 .visor-fila button:disabled{opacity:.4}.visor-fila .visor-mal{background:linear-gradient(180deg,#ffd089,#f4a63c);color:#2d1804;border-color:#f4a63c}
 .visor-mira{position:absolute;z-index:650;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px solid #ffd34e;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px #000a}
 .visor-mira::before,.visor-mira::after{content:"";position:absolute;background:#ffd34e;left:50%;top:50%}.visor-mira::before{width:2px;height:12px;margin:-6px 0 0 -1px}.visor-mira::after{width:12px;height:2px;margin:-1px 0 0 -6px}
 /* LOS GIROS DE LA RUTA, en una lista. Filas tocables: cada una lleva el
    kilometro, la frase que se va a decir y los grados. */
 .giros-sentido{display:flex;gap:6px;margin:0 0 8px}
-.giros-sentido button{flex:1;padding:7px 10px;border-radius:10px;border:1px solid #2a3d4b;background:#0b1820;color:#9fb3c0;font-size:13px;font-weight:700}
-.giros-sentido button.activo{background:#15323f;color:#cfe3ec;border-color:#3d8ea4}
-.giros-lista{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;border:1px solid #2a3d4b;border-radius:10px;padding:6px;background:#0b1820}
-.giros-lista .giro-fila{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;padding:7px 9px;border-radius:8px;border:1px solid #1d2d38;background:#0f1a20;color:#e6edf0;font-size:13px;line-height:1.3}
-.giros-lista .giro-km{flex:0 0 auto;font-variant-numeric:tabular-nums;font-weight:700;color:#8fd3e4;min-width:62px}
+.giros-sentido button{flex:1;padding:7px 10px;border-radius:10px;border:1px solid #383b3d;background:#141617;color:#acb0b3;font-size:13px;font-weight:700}
+.giros-sentido button.activo{background:#282a2c;color:#dcdedf;border-color:#6b7176}
+.giros-lista{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;border:1px solid #383b3d;border-radius:10px;padding:6px;background:#141617}
+.giros-lista .giro-fila{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;padding:7px 9px;border-radius:8px;border:1px solid #282a2d;background:#161819;color:#eaebec;font-size:13px;line-height:1.3}
+.giros-lista .giro-km{flex:0 0 auto;font-variant-numeric:tabular-nums;font-weight:700;color:#c2e48f;min-width:62px}
 .giros-lista .giro-que{flex:1 1 auto;min-width:0}
-.giros-lista .giro-grados{flex:0 0 auto;font-variant-numeric:tabular-nums;color:#8fa6b2;font-size:12px}
-.giros-lista .giro-vacio{padding:10px;color:#8fa6b2;font-size:13px}
+.giros-lista .giro-grados{flex:0 0 auto;font-variant-numeric:tabular-nums;color:#9ca0a5;font-size:12px}
+.giros-lista .giro-vacio{padding:10px;color:#9ca0a5;font-size:13px}
 /* EL SIMULADOR: el ▶ de cada giro empieza la ruta 250 m antes de ese giro,
    y la banda roja de abajo la para. */
-.giros-simula{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:12px;color:#9fb3c0}
+.giros-simula{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:12px;color:#acb0b3}
 .giros-simula.hidden{display:none}
-.giros-simula select{flex:0 1 auto;background:#0b1820;color:#e6edf0;border:1px solid #2a3d4b;border-radius:9px;padding:6px 8px;font-size:12px}
-.giros-simula button{flex:1 1 auto;background:#15323f;color:#cfe3ec;border:1px solid #3d8ea4;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700}
+.giros-simula select{flex:0 1 auto;background:#141617;color:#eaebec;border:1px solid #383b3d;border-radius:9px;padding:6px 8px;font-size:12px}
+.giros-simula button{flex:1 1 auto;background:#282a2c;color:#dcdedf;border:1px solid #6b7176;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700}
 .giros-lista .giro-fila{padding:0;border:0;background:none;gap:0}
-.giros-lista .giro-ver{flex:1 1 auto;display:flex;align-items:baseline;gap:10px;min-width:0;text-align:left;padding:7px 9px;border-radius:8px 0 0 8px;border:1px solid #1d2d38;border-right:0;background:#0f1a20;color:#e6edf0;font-size:13px;line-height:1.3}
-.giros-lista .giro-fila:not(:has(.giro-play)) .giro-ver{border-radius:8px;border-right:1px solid #1d2d38}
-.giros-lista .giro-play{flex:0 0 auto;width:44px;align-self:stretch;border-radius:0 8px 8px 0;border:1px solid #1d2d38;background:#15323f;color:#8fd3e4;font-size:14px}
+.giros-lista .giro-ver{flex:1 1 auto;display:flex;align-items:baseline;gap:10px;min-width:0;text-align:left;padding:7px 9px;border-radius:8px 0 0 8px;border:1px solid #282a2d;border-right:0;background:#161819;color:#eaebec;font-size:13px;line-height:1.3}
+.giros-lista .giro-fila:not(:has(.giro-play)) .giro-ver{border-radius:8px;border-right:1px solid #282a2d}
+.giros-lista .giro-play{flex:0 0 auto;width:44px;align-self:stretch;border-radius:0 8px 8px 0;border:1px solid #282a2d;background:#282a2c;color:#c2e48f;font-size:14px}
 /* LA BANDA DE «SIMULANDO» VA EN EL PANEL DE ARRIBA, con el aviso de «al
    revés»: ahí nunca tapa a los botones del ✋, que hacen falta justo
    mientras se simula (es cuando se cazan los avisos malos). Abajo se
    solapaba con el de «Sobraba» en cuanto su frase ocupaba dos líneas. */
 .sim-banda{display:block;width:100%;margin-top:5px;padding:4px 7px;border-radius:7px;background:#4a0d16e6;border:1px solid #c9405a;color:#ffd1d9;font-size:10px;font-weight:700;letter-spacing:.03em;line-height:1.25;text-align:center}
 .sim-banda.hidden{display:none}
-#avisosTexto{width:100%;box-sizing:border-box;min-height:140px;font:12px/1.4 ui-monospace,monospace;background:#0b1820;color:#e6edf0;border:1px solid #2a3d4b;border-radius:10px;padding:8px;resize:vertical}
+#avisosTexto{width:100%;box-sizing:border-box;min-height:140px;font:12px/1.4 ui-monospace,monospace;background:#141617;color:#eaebec;border:1px solid #383b3d;border-radius:10px;padding:8px;resize:vertical}
 #map.giro-al-lado .turn-hint{right:var(--giro-derecha,70px)}
 /* Por id y no por clase: «.info span» y «.info b» ponen display:block y
    ganan por especificidad a una clase, asi que la brujula y los kilometros
    se apilaban en cuatro lineas en vez de ir en fila. */
 #compass{display:flex;align-items:center;gap:8px;margin-top:5px}
-#compass b{display:inline;font-size:14px;font-weight:800;color:#a6f3ff;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:visible;margin:0}
+#compass b{display:inline;font-size:14px;font-weight:800;color:#dbffa6;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:visible;margin:0}
 #compass svg{flex:0 0 auto}
 #routeProgress{display:none!important}
 /* EL PANEL DE ABAJO (15 de noviembre de 2026). El autor eligio el panel
@@ -219,26 +219,26 @@ button{min-width:0}
    columnas, el perfil ancho y los botones. Va EN EL FLUJO, debajo del mapa,
    no flotando encima: flotando, el boton de mandos tapaba las tarjetas. Y
    mientras se ve ocupa el sitio del perfil, que lleva dentro. */
-#tripBox{flex:none;background:#0f1a20;color:#e6edf0;border-top:1px solid #2a3d4b;padding:8px 10px 8px;display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums}
+#tripBox{flex:none;background:#161819;color:#eaebec;border-top:1px solid #383b3d;padding:8px 10px 8px;display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums}
 #tripBox.hidden{display:none}
 body.con-panel #elevationPanel{display:none!important}
-#tripBox .trip-nombre{font-size:13px;font-weight:700;color:#cfe3ec;background:#1a2a33;border-radius:10px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tripBox .trip-nombre{font-size:13px;font-weight:700;color:#dcdedf;background:#252728;border-radius:10px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tripBox .trip-tres{display:grid;grid-template-columns:1fr 1.25fr .85fr;text-align:center}
 #tripBox .trip-col{min-width:0}
-#tripBox .trip-col + .trip-col{border-left:1px solid #22323b}
-#tripBox h3{margin:0;font-size:10px;font-weight:700;letter-spacing:.12em;color:#8fa6b2;text-transform:uppercase}
+#tripBox .trip-col + .trip-col{border-left:1px solid #2c2f31}
+#tripBox h3{margin:0;font-size:10px;font-weight:700;letter-spacing:.12em;color:#9ca0a5;text-transform:uppercase}
 #tripBox .trip-g{font-size:22px;font-weight:800;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
-#tripBox .trip-g small{font-size:12px;font-weight:600;color:#8fa6b2;margin-left:2px}
+#tripBox .trip-g small{font-size:12px;font-weight:600;color:#9ca0a5;margin-left:2px}
 /* Con cifras grandes (▲~1234 ▼~1234) no cabe en un movil: subido y bajado
    pasan a dos lineas, sin partir ninguna cifra (revision con GPT). */
 #tripBox #tripDesnivel{white-space:normal}
 #tripBox #tripDesnivel .par{white-space:nowrap;display:inline-block}
 #tripBox .trip-g .sube{color:#ffb35c;font-size:15px}
 #tripBox .trip-g .baja{color:#74c8ff;font-size:15px}
-#tripBox .trip-p{font-size:12px;color:#9fb3c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tripBox .trip-p b{color:#e6edf0}
-#tripBox .trip-pista{height:4px;background:#22323b;border-radius:2px;margin:4px 12px 0;overflow:hidden}
-#tripBox .trip-pista i{display:block;height:100%;background:#4fd8f0;border-radius:2px}
+#tripBox .trip-p{font-size:12px;color:#acb0b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tripBox .trip-p b{color:#eaebec}
+#tripBox .trip-pista{height:4px;background:#2c2f31;border-radius:2px;margin:4px 12px 0;overflow:hidden}
+#tripBox .trip-pista i{display:block;height:100%;background:#b0f04f;border-radius:2px}
 #tripPerfil{display:block;width:100%;height:48px}
 #tripBox.sin-alturas #tripPerfil{display:none}
 /* LO QUE FALTA, EN EL PERFIL (22 nov 2026, opcion A que eligio el autor): una
@@ -246,13 +246,13 @@ body.con-panel #elevationPanel{display:none!important}
    en verde y «faltan …» sobre tu punto. Van por encima del dibujo como texto:
    el perfil se estira para llenar el ancho y un texto dentro saldria torcido. */
 .trip-perfil-caja{position:relative}
-#tripPerfilMarcas{position:absolute;inset:0;pointer-events:none;font:600 10px/1 system-ui,Roboto,sans-serif;color:#dbe8ee}
+#tripPerfilMarcas{position:absolute;inset:0;pointer-events:none;font:600 10px/1 system-ui,Roboto,sans-serif;color:#e3e4e6}
 #tripBox.sin-alturas #tripPerfilMarcas{display:none}
 #tripPerfilMarcas .tm-raya{position:absolute;top:0;bottom:12px;border-left:1px dashed #ffffff59}
 #tripPerfilMarcas .tm-meta{position:absolute;right:0;top:0;bottom:12px;border-left:2px solid #8be35a}
-#tripPerfilMarcas .tm-km{position:absolute;bottom:0;transform:translateX(-50%);white-space:nowrap;text-shadow:0 0 3px #071016,0 0 3px #071016}
+#tripPerfilMarcas .tm-km{position:absolute;bottom:0;transform:translateX(-50%);white-space:nowrap;text-shadow:0 0 3px #0e0e0f,0 0 3px #0e0e0f}
 #tripPerfilMarcas .tm-km.meta{transform:none;right:0;left:auto!important;color:#8be35a;font-weight:800}
-#tripPerfilMarcas .tm-faltan{position:absolute;top:-2px;left:clamp(78px,var(--avance-perfil),calc(100% - 78px));transform:translateX(-50%);padding:3px 8px;border-radius:9px;background:#0f1a20;border:1px solid #65aaff;color:#fff;font-size:16px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tripPerfilMarcas .tm-faltan{position:absolute;top:-2px;left:clamp(78px,var(--avance-perfil),calc(100% - 78px));transform:translateX(-50%);padding:3px 8px;border-radius:9px;background:#161819;border:1px solid #65aaff;color:#fff;font-size:16px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 #tripBox .trip-botones{display:flex;gap:6px}
 #tripBox .trip-botones > button{flex:1 1 0}
 #tripBox .trip-botones > .trip-bloquea{flex:0 0 48px;font-size:17px;padding:6px 0}
@@ -260,11 +260,11 @@ body.con-panel #elevationPanel{display:none!important}
    ficha del giro y la voz siguen; solo deja de responder la pantalla. */
 #candado{position:fixed;inset:0;z-index:3000;background:rgba(4,10,14,.12);touch-action:none;-webkit-user-select:none;user-select:none}
 #candado.hidden{display:none}
-#candadoQuita{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 88px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:12px 18px;border-radius:18px;background:#0f1a20f2;color:#e6edf0;border:1px solid #3d8ea4;font-size:14px;font-weight:700;text-align:center;overflow:hidden;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-#candadoQuita::before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:#4fd8f040}
+#candadoQuita{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 88px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:12px 18px;border-radius:18px;background:#161819f2;color:#eaebec;border:1px solid #6b7176;font-size:14px;font-weight:700;text-align:center;overflow:hidden;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#candadoQuita::before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:#b0f04f40}
 #candadoQuita.pulsando::before{width:100%;transition:width 1s linear}
 #candadoQuita > span{position:relative}
-#tripBox .trip-botones button{min-width:0;margin:0;padding:9px 4px;border-radius:12px;font-size:13px;font-weight:700;background:#1a2a33;color:#e6edf0;border:1px solid #2a3d4b;white-space:nowrap}
+#tripBox .trip-botones button{min-width:0;margin:0;padding:9px 4px;border-radius:12px;font-size:13px;font-weight:700;background:#252728;color:#eaebec;border:1px solid #383b3d;white-space:nowrap}
 #tripBox .trip-botones button.red{background:#c62828;border-color:#c62828;color:#fff}
 #tripBox .trip-botones button.go{background:#2e7d32;border-color:#2e7d32;color:#fff}
 #tripBox .trip-botones .hidden{display:none!important}
@@ -272,23 +272,23 @@ body:not(.despejado) #tripBox .trip-proxy{display:none!important}
 body:not(.despejado) #tripBox .trip-botones{grid-template-columns:1fr}
 @media (max-width:359px){#tripBox .trip-g{font-size:18px}#tripBox .trip-g .sube,#tripBox .trip-g .baja{font-size:12px}#tripBox h3{font-size:9px;letter-spacing:.06em}#tripBox .trip-p{font-size:11px}}
 @media (max-height:650px){#tripPerfil{height:34px}#tripPerfilMarcas .tm-faltan{padding-block:2px}#tripBox .trip-nombre{display:none}}
-#routeProgress b{display:inline;font-size:11px;color:#8ef0ff;font-weight:800;white-space:nowrap;overflow:visible;margin:0}
+#routeProgress b{display:inline;font-size:11px;color:#d2ff8e;font-weight:800;white-space:nowrap;overflow:visible;margin:0}
 .reverse-warn{display:block;margin-top:5px;padding:3px 7px;border-radius:7px;background:#4a2f07e6;border:1px solid #c98a2b;color:#ffd99a;font-size:10px;font-weight:700;letter-spacing:.03em;line-height:1.25}
 .reverse-warn.breve{display:inline-block;padding:1px 6px;background:transparent;border-color:#c98a2b80;font-size:9px}
 .turn-fila{display:flex;align-items:center;gap:13px}
-.turn-arrow{flex:0 0 auto;width:78px;height:78px;border-radius:18px;background:radial-gradient(70% 70% at 50% 35%,#10536399,#07222ecc);border:1px solid #4ba7bc;display:grid;place-items:center;box-shadow:inset 0 0 22px #4de1ff26,0 0 18px #4de1ff1f}
+.turn-arrow{flex:0 0 auto;width:78px;height:78px;border-radius:18px;background:radial-gradient(70% 70% at 50% 35%,#373a3c99,#191a1ccc);border:1px solid #8fbc4b;display:grid;place-items:center;box-shadow:inset 0 0 22px #b8ff4d26,0 0 18px #b8ff4d1f}
 .turn-copy{display:flex;flex-direction:column;min-width:0;flex:1}
 .turn-copy b{font-size:18px;font-weight:700;line-height:1.15}
-.turn-copy small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#79c6da;margin-top:3px}
+.turn-copy small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b3da79;margin-top:3px}
 .turn-dist{display:flex;align-items:baseline;gap:5px;margin-top:5px}
-.turn-dist em{font-style:normal;font-size:42px;font-weight:800;line-height:.9;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#a6f3ff;text-shadow:0 0 20px #4de1ff5c}
-.turn-dist i{font-style:normal;font-size:15px;font-weight:600;color:#8fd3e4}
+.turn-dist em{font-style:normal;font-size:42px;font-weight:800;line-height:.9;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#dbffa6;text-shadow:0 0 20px #b8ff4d5c}
+.turn-dist i{font-style:normal;font-size:15px;font-weight:600;color:#c2e48f}
 .turn-fases{display:flex;gap:6px;margin-top:12px}
-.turn-fases i{flex:1;height:5px;border-radius:3px;background:#17404f}
-.turn-fases i.on{background:linear-gradient(90deg,#4de1ff,#a6f3ff);box-shadow:0 0 10px #4de1ff80}
-.turn-rot{display:flex;gap:6px;margin-top:5px;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:#5d8fa2;font-variant-numeric:tabular-nums}
+.turn-fases i{flex:1;height:5px;border-radius:3px;background:#303336}
+.turn-fases i.on{background:linear-gradient(90deg,#b8ff4d,#dbffa6);box-shadow:0 0 10px #b8ff4d80}
+.turn-rot{display:flex;gap:6px;margin-top:5px;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:#798086;font-variant-numeric:tabular-nums}
 .turn-rot span{flex:1}
-.turn-rot span.on{color:#4de1ff}
+.turn-rot span.on{color:#b8ff4d}
 @media(max-width:390px){.turn-hint{left:7px;right:7px;bottom:8px;padding:11px 12px;border-radius:17px}.turn-arrow{width:66px;height:66px;border-radius:15px}.turn-copy b{font-size:16px}.turn-dist em{font-size:36px}}
 
 /* Creador compacto: el mapa tiene prioridad. */
@@ -327,7 +327,7 @@ body.creating-route #createActions{
 }
 body.creating-route #createActions button{
  min-width:58px;width:58px;height:48px;min-height:48px;max-height:48px;
- padding:0;border-radius:11px;font-size:0;flex:none;box-shadow:0 2px 10px #03172380;
+ padding:0;border-radius:11px;font-size:0;flex:none;box-shadow:0 2px 10px #12131480;
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
 }
 body.creating-route #createActions button::before{line-height:1}
@@ -359,32 +359,32 @@ body.creating-route #createActions button:disabled{opacity:.48}
 body.creating-route #createActions{display:none!important}
 .crea-mandos,.crea-resumen,.crea-botones{display:none}
 body.creating-route .crea-mandos{display:flex;position:relative;gap:4px;align-items:center}
-.crea-pildora{display:flex;background:#0d2339ed;border:1px solid #5a889b7a;border-radius:13px;overflow:hidden;box-shadow:0 2px 10px #03172380}
-.crea-pildora button{width:48px;height:44px;border:0;background:none;color:#d4f7ff;font-size:24px;line-height:1}
-.crea-pildora button+button{border-left:1px solid #2a4a5c}
+.crea-pildora{display:flex;background:#212325ed;border:1px solid #747a817a;border-radius:13px;overflow:hidden;box-shadow:0 2px 10px #12131480}
+.crea-pildora button{width:48px;height:44px;border:0;background:none;color:#eeffd4;font-size:24px;line-height:1}
+.crea-pildora button+button{border-left:1px solid #404346}
 .crea-pildora button:disabled{opacity:.35}
-.crea-mas{width:44px;height:44px;border:1px solid #5a889b7a;border-radius:13px;background:#0d2339ed;color:#d4f7ff;font-size:24px;line-height:1;box-shadow:0 2px 10px #03172380}
-.crea-mas[aria-expanded="true"]{background:#66e5ff;color:#051824;border-color:#66e5ff}
-.crea-menu{position:absolute;z-index:1;right:0;bottom:calc(100% + 8px);display:grid;gap:3px;min-width:190px;background:#102938;border:1px solid #365467;border-radius:13px;padding:5px;box-shadow:0 8px 24px #0009}
+.crea-mas{width:44px;height:44px;border:1px solid #747a817a;border-radius:13px;background:#212325ed;color:#eeffd4;font-size:24px;line-height:1;box-shadow:0 2px 10px #12131480}
+.crea-mas[aria-expanded="true"]{background:#c2ff66;color:#131416;border-color:#c2ff66}
+.crea-menu{position:absolute;z-index:1;right:0;bottom:calc(100% + 8px);display:grid;gap:3px;min-width:190px;background:#222426;border:1px solid #4b4e52;border-radius:13px;padding:5px;box-shadow:0 8px 24px #0009}
 .crea-menu.hidden{display:none}
-.crea-menu button{text-align:left;padding:11px 12px;border:0;border-radius:9px;background:none;color:#eaf8ff;font-size:14px;font-weight:600}
+.crea-menu button{text-align:left;padding:11px 12px;border:0;border-radius:9px;background:none;color:#f7ffea;font-size:14px;font-weight:600}
 .crea-menu button:disabled,.crea-menu button.hidden{display:none}
 .crea-menu .crea-borrar{color:#ff9aa8}
-body.creating-route .crea-resumen{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:5px;font-size:13px;font-weight:700;color:#eaf8ff}
-#creaTiempo small,#creaEsfuerzo small{font-weight:500;color:#9fb3c0;font-size:11px}
+body.creating-route .crea-resumen{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:5px;font-size:13px;font-weight:700;color:#f7ffea}
+#creaTiempo small,#creaEsfuerzo small{font-weight:500;color:#acb0b3;font-size:11px}
 #creaEsfuerzo{font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px;border:1px solid #ffbd6980;background:#ffbd6926;color:#ffbd69;white-space:nowrap}
 #creaEsfuerzo:empty{display:none}
 @media(max-width:359px){#creaEsfuerzo{font-size:10px;padding:2px 6px}#creaTiempo small{font-size:10px}body.creating-route .crea-resumen{gap:6px}}
 body.creating-route .crea-botones{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
-.crea-botones button{min-height:42px;border:0;border-radius:13px;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(180deg,#4a9cf2,#2176d7)}
+.crea-botones button{min-height:42px;border:0;border-radius:13px;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(180deg,#34383c,#2a2c2e);box-shadow:inset 0 0 0 1px #bbff49}
 .crea-botones .crea-abrir{background:linear-gradient(180deg,#a9ffbd,#62e283);color:#042616}
 .crea-botones button:disabled{opacity:.45}
 .crea-botones .hidden{display:none}
 .crea-botones:has(.crea-abrir.hidden){grid-template-columns:1fr}
 body.creating-route #elevationPanel{
  position:absolute;z-index:730;bottom:8px;left:8px;right:8px;
- min-height:0;border:1px solid #38677d;
- border-radius:12px;background:#081e2bec;box-shadow:0 3px 16px #00152188;pointer-events:auto;
+ min-height:0;border:1px solid #565a5f;
+ border-radius:12px;background:#181a1bec;box-shadow:0 3px 16px #10101188;pointer-events:auto;
 }
 body.creating-route #elevationPanel.profile-empty .elevation-foot,
 body.creating-route #elevationPanel.profile-empty #elevationSvg{display:none}
@@ -398,11 +398,11 @@ body.creating-route .info .info-top b{font-size:11px}
 body.creating-route #drawTip{display:none}
 body.creating-route .tools{top:8px;gap:6px}
 body.creating-route .tools button{width:38px;height:38px;font-size:19px;border-radius:11px}
-body.creating-route #createActions button:focus-visible{outline:2px solid #a4ecff;outline-offset:2px}
+body.creating-route #createActions button:focus-visible{outline:2px solid #dbffa4;outline-offset:2px}
 /* La senal sobre el mapa: cuadradito pequeno con la flecha dibujada. */
 .map-turn-sign{
- width:34px;height:34px;border-radius:10px;border:1px solid #85d5e5;
- background:#10394bdf;display:grid;place-items:center;box-shadow:0 2px 9px #00151e80
+ width:34px;height:34px;border-radius:10px;border:1px solid #bfe585;
+ background:#2b2e30df;display:grid;place-items:center;box-shadow:0 2px 9px #0e0f1080
 }
 @media(max-height:670px){
  body.creating-route #createActions{top:86px}
@@ -415,17 +415,17 @@ body.creating-route .modes{
  position:absolute;z-index:740;left:50%;transform:translateX(-50%);
  display:flex;align-items:center;justify-content:center;gap:3px;
  width:max-content;max-width:calc(100% - 22px);margin:0;padding:4px;
- border:1px solid #5c8a9b88;border-radius:14px;
- background:#0a1e2dee;box-shadow:0 4px 20px #00131e99;
+ border:1px solid #757b8288;border-radius:14px;
+ background:#1a1c1dee;box-shadow:0 4px 20px #0e0f1099;
  backdrop-filter:blur(13px);
 }
 body.creating-route .modes button{
  flex:none;min-width:70px;min-height:36px;height:36px;
  padding:5px 9px;border-radius:10px;border:0;
- background:transparent;color:#a8c4d2;font-size:11px;font-weight:650;
+ background:transparent;color:#babdc0;font-size:11px;font-weight:650;
 }
 body.creating-route .modes button[aria-pressed=true]{
- color:#041e2a;background:#69e0f2;border-radius:9px;
+ color:#161718;background:#bbf269;border-radius:9px;
 }
 body.creating-route{
  --crea-extra:78px;
@@ -441,7 +441,7 @@ body.creating-route #elevationPanel .elevation-stats{
  font-size:clamp(15px,4.5vw,21px);line-height:1.15;font-variant-numeric:tabular-nums;
 }
 body.creating-route #elevationPanel .elevation-stats span::before{
- display:block;font-size:10px;font-weight:650;line-height:1.2;margin-bottom:3px;color:#acd1df;
+ display:block;font-size:10px;font-weight:650;line-height:1.2;margin-bottom:3px;color:#c3c6c8;
 }
 body.creating-route #profileDistance::before{content:'Distancia'}
 body.creating-route #profileGain::before{content:'Subida'}
@@ -451,8 +451,8 @@ body.creating-route #elevationSvg{height:52px;margin-top:5px}
 .elevation-head span{flex:1;min-width:0;text-align:right}
 #toggleProfile{
  display:grid;place-items:center;width:25px;height:22px;min-height:22px;
- padding:0;border:1px solid #4d7586;border-radius:8px;
- background:#123849;color:#c9ecf5;font-size:18px;line-height:1;flex:none;
+ padding:0;border:1px solid #646a6f;border-radius:8px;
+ background:#2b2d30;color:#e3f5c9;font-size:18px;line-height:1;flex:none;
 }
 body.creating-route:has(#elevationPanel:is(.collapsed,.profile-distance-only)){--create-panel-height:var(--create-summary-height)}
 body.creating-route #elevationPanel.collapsed #elevationSvg,
@@ -463,10 +463,10 @@ body.creating-route #elevationPanel.profile-empty .elevation-head{min-height:22p
 body.creating-route #elevationPanel.profile-empty #toggleProfile{display:none}
 body.creating-route #elevationPanel.profile-empty:not(.profile-distance-only) :is(.crea-resumen,.crea-botones){display:none}
 #plannerCredit{display:none}
-body.creating-route #plannerCredit{display:block;position:absolute;bottom:0;right:0;z-index:745;font-size:8px;background:#07131dcc;color:#9fb8c6;padding:0 4px}
+body.creating-route #plannerCredit{display:block;position:absolute;bottom:0;right:0;z-index:745;font-size:8px;background:#111213cc;color:#afb2b6;padding:0 4px}
 #plannerCredit a{color:inherit}
 #plannerStatus{display:none}
-body.creating-route #plannerStatus:not(.hidden){display:block;position:absolute;z-index:725;top:55px;left:57px;right:55px;padding:5px 8px;border-radius:8px;background:#0a1e2dee;color:#c9eaf5;font-size:11px;line-height:1.35;pointer-events:none}
+body.creating-route #plannerStatus:not(.hidden){display:block;position:absolute;z-index:725;top:55px;left:57px;right:55px;padding:5px 8px;border-radius:8px;background:#1a1c1dee;color:#e3f5c9;font-size:11px;line-height:1.35;pointer-events:none}
 #plannerStatus .une-recta{display:block;margin:8px auto 1px;pointer-events:auto;background:#fbbf24;color:#2d1804;border:0;border-radius:10px;padding:8px 15px;font-size:12px;font-weight:800;box-shadow:0 3px 12px #0007}
 @media(max-width:365px){body.creating-route .modes button{min-width:63px;padding:4px 6px}}
 
@@ -476,48 +476,48 @@ body.creating-route #plannerStatus:not(.hidden){display:block;position:absolute;
 #navActions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #navActions.hidden{display:none!important}
 #navActions button{min-width:0;font-size:11px;padding:8px 3px;white-space:nowrap}
- .route-list-scope{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 12px}.route-list-scope button{font-size:11px;min-height:38px;padding:7px 2px;border:1px solid #47677a;border-radius:10px;color:#c1dbe6;background:#193646}.route-list-scope button[aria-pressed='true']{background:#48cce7;color:#092331;font-weight:750;border-color:#48cce7}
+ .route-list-scope{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 12px}.route-list-scope button{font-size:11px;min-height:38px;padding:7px 2px;border:1px solid #5c6065;border-radius:10px;color:#d1d3d6;background:#2d3032}.route-list-scope button[aria-pressed='true']{background:#a7e748;color:#1c1d1e;font-weight:750;border-color:#a7e748}
 
 .info-top .route-title-link{
  display:block;min-width:0;flex:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;
- background:transparent;border:0;padding:2px 1px;color:#e6f4ff;
+ background:transparent;border:0;padding:2px 1px;color:#f5ffe6;
  text-align:left;font:inherit;font-size:12px;font-weight:750;
  white-space:nowrap;cursor:pointer;
 }
-.info-top .route-title-link:not(:disabled){color:#c9f5ff;text-decoration:underline;text-decoration-color:#58b7cc70;text-underline-offset:3px}
-.info-top .route-title-link:not(:disabled)::after{content:' ↗';font-size:12px;color:#89dfe9}
+.info-top .route-title-link:not(:disabled){color:#e9ffc9;text-decoration:underline;text-decoration-color:#9ecc5870;text-underline-offset:3px}
+.info-top .route-title-link:not(:disabled)::after{content:' ↗';font-size:12px;color:#c3e989}
 .info-top .route-title-link:disabled{opacity:1;cursor:default}
-.info-top .route-title-link:focus-visible{outline:2px solid #69e2f3;border-radius:3px}
-.tools button{background:#0d2339ed!important;color:#d4f7ff!important;border:1px solid #5a889b7a!important}
+.info-top .route-title-link:focus-visible{outline:2px solid #bcf369;border-radius:3px}
+.tools button{background:#212325ed!important;color:#eeffd4!important;border:1px solid #747a817a!important}
 .tools button svg{display:block;margin:auto}
 .tools #sos{font-size:12px;font-weight:800}
 .tools #sos[hidden]{display:none}
-.tools #eye[aria-pressed="true"]{border-color:#8bcbd9!important}
+.tools #eye[aria-pressed="true"]{border-color:#bad98b!important}
 .rutas-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
 .rutas-tabs button{min-height:44px;font-weight:650}
-.rutas-tabs button[aria-selected=true]{background:#23576b;border-color:#76dce1;color:#effdff}
-.rutas-tabs button:focus-visible{outline:2px solid #78e1e6;outline-offset:2px}
+.rutas-tabs button[aria-selected=true]{background:#43474b;border-color:#b6e176;color:#f9ffef}
+.rutas-tabs button:focus-visible{outline:2px solid #bae678;outline-offset:2px}
 
 .popup{z-index:2000}
 .sheet{position:relative;isolation:isolate}
-.sheet-header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-16px;margin:-16px -14px 10px;padding:14px 14px 10px;background:#102938;z-index:2;border-radius:19px 19px 0 0}
+.sheet-header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-16px;margin:-16px -14px 10px;padding:14px 14px 10px;background:#222426;z-index:2;border-radius:19px 19px 0 0}
 .sheet-header h2{margin:0;min-width:0;flex:1}
 .sheet .sheet-header .close{float:none;position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;font-size:22px;line-height:1;z-index:3}
 #navActions .nav-route-tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}
 #navActions .nav-route-tools:not(:has(>:not(.hidden))){display:none}
 #navActions .nav-route-tools button{flex:1 0 auto;width:auto}
-#navActions .open-native{flex:1 0 100%;display:block;text-align:center;text-decoration:none;padding:11px 8px;min-height:42px;border-radius:12px;background:#124a4a;color:#d9fff6;border:1px solid #3e9291;font-size:12px;font-weight:700}
+#navActions .open-native{flex:1 0 100%;display:block;text-align:center;text-decoration:none;padding:11px 8px;min-height:42px;border-radius:12px;background:#2c2e30;color:#d9fff6;border:1px solid #3e9291;font-size:12px;font-weight:700}
 /* La bola de un punto del trazado. Era un circleMarker, que en Leaflet no se
    puede arrastrar; ahora es un marcador con icono propio. Mide 16 px y con el
    dedo eso no se agarra, asi que el area sensible se estira a 32 con un
    pseudoelemento transparente, sin tocar como se ve. */
-.gps-dot{width:24px;height:24px;border-radius:50%;background:#103e53;
+.gps-dot{width:24px;height:24px;border-radius:50%;background:#2f3234;
  border:2px solid #fff;box-sizing:border-box;cursor:grab;display:grid;place-items:center;
  color:#fff;font-size:11px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.gps-dot.es-primera{background:#0b1e28;border-color:#69e0f2}
+.gps-dot.es-primera{background:#181a1b;border-color:#bbf269}
 .gps-course{width:40px;height:40px;display:grid;place-items:center;transition:transform .4s linear}
 #compassNeedle{transform-origin:20px 20px;transition:transform .4s linear}
-.gps-dot.es-destino{background:#ffcb86;border-color:#fff;color:#172b38}
+.gps-dot.es-destino{background:#ffcb86;border-color:#fff;color:#262829}
 .gps-dot::after{content:'';position:absolute;inset:-6px;border-radius:50%}
 .leaflet-dragging .gps-dot{cursor:grabbing}
 /* Con «Cerrar círculo» e «Ida y vuelta» la fila de crear pasa de tres botones
@@ -525,13 +525,13 @@ body.creating-route #plannerStatus:not(.hidden){display:block;position:absolute;
    fila cada uno, o sea que caen juntos en su propio renglón. */
 #createActions{flex-wrap:wrap}
 #createActions #cerrarCirculo,#createActions #idaVuelta{flex:1 0 calc(50% - 3px)}
-.save-choices{display:grid;gap:7px;margin-top:12px}.save-choices button{width:100%;text-align:left}.save-summary{font-size:12px;line-height:1.45;color:#b6d0dc;margin:8px 0}.save-status{font-size:11px;line-height:1.4;color:#a5c5d3;margin:10px 0 0}
+.save-choices{display:grid;gap:7px;margin-top:12px}.save-choices button{width:100%;text-align:left}.save-summary{font-size:12px;line-height:1.45;color:#c6c9cc;margin:8px 0}.save-status{font-size:11px;line-height:1.4;color:#b9bcbf;margin:10px 0 0}
 /* Perfil de la ruta elegida: barra plegable, sin cubrir los mandos del mapa. */
 #elevationPanel.navigation-profile{height:132px;min-height:0;padding:4px 10px 6px}
 #elevationPanel.navigation-profile .elevation-head{min-height:36px;cursor:pointer}
 #elevationPanel.navigation-profile .elevation-head strong{font-size:10px;letter-spacing:.06em}
 #elevationPanel.navigation-profile #toggleProfile{width:44px;height:36px;min-height:36px;font-size:20px}
-#toggleProfile:focus-visible{outline:2px solid #a4ecff;outline-offset:2px}
+#toggleProfile:focus-visible{outline:2px solid #dbffa4;outline-offset:2px}
 #elevationPanel.navigation-profile #elevationSvg{height:57px}
 #elevationPanel.navigation-profile .elevation-stats{font-size:11px;margin-top:0}
 #elevationPanel.navigation-profile .elevation-foot{font-size:10px;margin-top:1px}
@@ -549,7 +549,7 @@ body.creating-route #plannerStatus:not(.hidden){display:block;position:absolute;
 #elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats b{font-size:19px;font-weight:800;letter-spacing:-.01em}
 #elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats small{font-size:10px;font-weight:600;opacity:.85}
 #elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats span{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;min-width:0}
-#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats span::before{display:block;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7fa3b6;margin-bottom:1px}
+#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats span::before{display:block;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#959ba0;margin-bottom:1px}
 #elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats span:nth-child(1)::before{content:"Distancia"}
 #elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats span:nth-child(2)::before{content:"Subida"}
 #elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-stats span:nth-child(3)::before{content:"Bajada"}
@@ -564,8 +564,8 @@ body.creating-route #plannerStatus:not(.hidden){display:block;position:absolute;
 .sheet .sheet-header .close{flex-basis:48px;width:48px;height:48px;min-height:48px}
 .sheet button,.actions button,.modes button{min-height:48px}
 /* Estado visible también con los mandos ocultos; no añade una cabecera. */
-#gpsState{display:flex;align-items:center;gap:6px;margin-top:5px;color:#cfe0e8;font-size:13px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
-#gpsState::before{content:'';width:9px;height:9px;border-radius:50%;background:#819ba8;flex:none}
+#gpsState{display:flex;align-items:center;gap:6px;margin-top:5px;color:#dadcdd;font-size:13px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
+#gpsState::before{content:'';width:9px;height:9px;border-radius:50%;background:#8f949a;flex:none}
 #gpsState[data-estado="recibiendo"]::before{background:#92fca8}
 #gpsState[data-estado="buscando"]::before,#gpsState[data-estado="impreciso"]::before{background:#ffd089}
 #gpsState[data-estado="sin-senal"]::before,#gpsState[data-estado="apagada"]::before,#gpsState[data-estado="permiso"]::before{background:#ff7b8e}
@@ -581,25 +581,25 @@ body.creating-route #plannerStatus:not(.hidden){display:block;position:absolute;
    activos conservan su relleno de color, que es lo que mejor se ve al sol.
    Va todo aqui, encima de lo anterior: quitar este bloque devuelve el aspecto
    de antes. */
-:root{--neon:#ff9c3b;--neon-suave:#ff9c3b33;--verde:#a6ff4d;--blanco:#f8fafc;--caja:#020617f2;--caja-opaca:#020617;--filo:#1e293b;--filo-tenue:#152033}
+:root{--neon:#ff9c3b;--neon-suave:#ff9c3b33;--verde:#a6ff4d;--blanco:#fafafa;--caja:#0c0c0df2;--caja-opaca:#0c0c0d;--filo:#2a2c2f;--filo-tenue:#222426}
 .top{position:relative;background:var(--caja-opaca);border-bottom:1px solid var(--filo-tenue)}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#ff9c3b99,transparent);pointer-events:none}
 .info{background:var(--caja);border:1px solid var(--filo);border-radius:12px;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 8px 24px #0007}
 .info::before,.turn-hint::before,#tripBox::before,body.creating-route #elevationPanel::before{content:"";position:absolute;left:14px;right:14px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--neon),transparent);box-shadow:0 0 10px var(--neon);pointer-events:none}
-.tools button{background:var(--caja)!important;border:1px solid var(--filo)!important;color:#c6f3fb!important;border-radius:12px}
+.tools button{background:var(--caja)!important;border:1px solid var(--filo)!important;color:#e6fbc6!important;border-radius:12px}
 .tools button:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
-#orient[aria-pressed=true]{background:var(--neon)!important;color:#021a20!important;border-color:var(--neon)!important;box-shadow:0 0 14px #ff9c3b88}
+#orient[aria-pressed=true]{background:var(--neon)!important;color:#101112!important;border-color:var(--neon)!important;box-shadow:0 0 14px #ff9c3b88}
 #locate.siguiendo{box-shadow:0 0 14px #187cffaa}
 .bottom{position:relative;background:var(--caja-opaca);border-top:1px solid var(--filo-tenue)}
 .bottom::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#ff9c3baa,transparent);pointer-events:none}
-.modes button{background:#0a1318;border:1px solid var(--filo);box-shadow:none;color:#a9cdda}
-.modes button[aria-pressed=true]{background:#ff9c3b1f;border-color:var(--neon);color:#bffaff;box-shadow:0 0 12px #ff9c3b40,inset 0 0 10px #ff9c3b22}
-.actions button{background:#0b1419;border:1px solid var(--filo);box-shadow:none}
+.modes button{background:#101112;border:1px solid var(--filo);box-shadow:none;color:#bec2c5}
+.modes button[aria-pressed=true]{background:#ff9c3b1f;border-color:var(--neon);color:#e5ffbf;box-shadow:0 0 12px #ff9c3b40,inset 0 0 10px #ff9c3b22}
+.actions button{background:#111213;border:1px solid var(--filo);box-shadow:none}
 /* El boton principal (Empezar, Reanudar, Abrir ruta) en el cian del tema, no
    en verde: «ese verde no me gusta» (el autor). Ademas el verde es «a pie». */
-.actions .go,#tripBox .trip-botones button.go,.crea-botones .crea-abrir{background:linear-gradient(180deg,#7ff8ff,#22d6ea);color:#02181d;border-color:#9ffaff;box-shadow:0 0 16px #ff9c3b66,inset 0 1px 0 #ffffffaa}
-.actions .go small{color:#044552}
-.elevation-head span{color:#f8fafc}
+.actions .go,#tripBox .trip-botones button.go,.crea-botones .crea-abrir{background:linear-gradient(180deg,#ccff7f,#9aea22);color:#0f1010;border-color:#d9ff9f;box-shadow:0 0 16px #ff9c3b66,inset 0 1px 0 #ffffffaa}
+.actions .go small{color:#292b2d}
+.elevation-head span{color:#fafafa}
 /* LA FICHA EN MARCHA, CIFRAS MAS GRANDES (16 nov 2026, el autor: «se podrian
    ver mas grandes, aprovechar mejor el recuadro»). En el mismo alto: menos
    relleno y menos hueco entre filas, y las cifras crecen. El rumbo ya no es
@@ -616,8 +616,8 @@ body.despejado .info .ff b{font-size:36px;line-height:1.05}
    pequeña, «Al track» con su color y el cruce apagado cuando no hay. */
 .info .ff b .n,.info .ff b small{display:inline}
 body .info .ff b .n{font-size:1em;font-weight:inherit;color:inherit;letter-spacing:inherit}
-body .info .ff b small{font-size:.45em;font-weight:600;color:#9fb8c6;margin-left:2px}
-.info .ff.sin-dato b{color:#4f6879;font-weight:700}
+body .info .ff b small{font-size:.45em;font-weight:600;color:#afb2b6;margin-left:2px}
+.info .ff.sin-dato b{color:#5f6469;font-weight:700}
 #ffAltBox[data-tendencia="sube"] .ff-lab::after{content:' ▲';color:#ffb35c}
 #ffAltBox[data-tendencia="baja"] .ff-lab::after{content:' ▼';color:#74c8ff}
 #ffTrackBox[data-estado="cerca"] .n{color:#7fe08a}
@@ -641,43 +641,43 @@ body .info .ff b small{font-size:.45em;font-weight:600;color:#9fb8c6;margin-left
 #map{overflow:clip!important}
 #eye{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
 #eye small{font-size:8.5px;font-weight:700;line-height:1;letter-spacing:.02em}
-#masMandos.abierto{background:#16303f!important;border-color:var(--neon,#8bcbd9)!important}
+#masMandos.abierto{background:#282b2d!important;border-color:var(--neon,#bad98b)!important}
 /* Perfil recorrible con el dedo y cuestas con su kilometro (2 dic 2026). */
 #elevationPanel{position:relative}
 #elevationPanel.navigation-profile #elevationSvg{touch-action:none;cursor:ew-resize}
 .elev-lectura{display:none;position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:5}
 .elev-lectura #elevLinea{position:absolute;width:2px;margin-left:-1px;background:#fff;opacity:.9}
 .elev-lectura #elevPunto{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#1e7bf2;border:2.5px solid #fff;box-shadow:0 0 8px #000a}
-.elev-lectura #elevEtiqueta{position:absolute;transform:translateX(-50%);background:#0a1520f2;border:1px solid #2a4357;border-radius:10px;padding:3px 9px;text-align:center;white-space:nowrap;line-height:1.2}
+.elev-lectura #elevEtiqueta{position:absolute;transform:translateX(-50%);background:#141516f2;border:1px solid #3d4044;border-radius:10px;padding:3px 9px;text-align:center;white-space:nowrap;line-height:1.2}
 .elev-lectura #elevEtiqueta b{display:block;font-size:12px;color:#fff}
 .elev-lectura #elevEtiqueta span{font-size:10.5px;font-weight:700}
-.elev-lectura #elevEtiqueta .subida{color:#ffb35c}.elev-lectura #elevEtiqueta .bajada{color:#74c8ff}.elev-lectura #elevEtiqueta .llano{color:#9fb8c6}
+.elev-lectura #elevEtiqueta .subida{color:#ffb35c}.elev-lectura #elevEtiqueta .bajada{color:#74c8ff}.elev-lectura #elevEtiqueta .llano{color:#afb2b6}
 .elevation-cuestas{display:none}
 #elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty) .elevation-cuestas:not(:empty){display:flex;gap:6px;overflow-x:auto;margin-top:6px;scrollbar-width:none;touch-action:pan-x}
-.elevation-cuestas .cuesta{flex:none;display:grid;grid-template-columns:5px auto;gap:0 8px;align-items:center;text-align:left;background:#0f2231!important;border:1px solid #1d3345!important;border-radius:10px!important;padding:5px 9px;min-height:36px;color:#cfe3ee;font-size:11px}
+.elevation-cuestas .cuesta{flex:none;display:grid;grid-template-columns:5px auto;gap:0 8px;align-items:center;text-align:left;background:#1e2022!important;border:1px solid #2f3133!important;border-radius:10px!important;padding:5px 9px;min-height:36px;color:#e2eecf;font-size:11px}
 .elevation-cuestas .cuesta i{grid-row:span 2;width:4px;height:26px;border-radius:2px}
-.elevation-cuestas .cuesta b{font-size:11.5px;color:#fff}.elevation-cuestas .cuesta span{color:#9fb8c6;font-weight:600}
+.elevation-cuestas .cuesta b{font-size:11.5px;color:#fff}.elevation-cuestas .cuesta span{color:#afb2b6;font-weight:600}
 #elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty):has(.cuesta){height:204px}
 @media(max-height:650px){#elevationPanel.navigation-profile:not(.collapsed):not(.profile-empty):has(.cuesta){height:184px}}
 .actions .red{background:linear-gradient(180deg,#e2475d,#b52a3f);border-color:#ff6a7f;box-shadow:none}
 .actions .amber{border-color:#ffd089;box-shadow:none}
-.actions .blue{border-color:#5aa9ff}
+.actions .blue{border-color:#bbff49}
 #tripBox{position:relative;background:var(--caja-opaca);border-top:1px solid var(--filo-tenue)}
 #tripBox .trip-col + .trip-col{border-left-color:var(--filo-tenue)}
-#tripBox .trip-nombre{background:#0b1419;border:1px solid var(--filo-tenue)}
-#tripBox .trip-botones button{background:#0b1419;border-color:var(--filo)}
+#tripBox .trip-nombre{background:#111213;border:1px solid var(--filo-tenue)}
+#tripBox .trip-botones button{background:#111213;border-color:var(--filo)}
 #tripBox .trip-pista{background:var(--filo-tenue)}
 #tripBox .trip-pista i{background:var(--neon);box-shadow:0 0 8px var(--neon)}
-.turn-hint{background:#05090cf7;border:1px solid var(--filo);border-radius:16px;box-shadow:0 10px 30px #000b}
-.turn-arrow{background:#071216;border:1px solid #ff9c3b66;box-shadow:inset 0 0 16px #ff9c3b1f,0 0 14px #ff9c3b26}
+.turn-hint{background:#080809f7;border:1px solid var(--filo);border-radius:16px;box-shadow:0 10px 30px #000b}
+.turn-arrow{background:#0e0e0f;border:1px solid #ff9c3b66;box-shadow:inset 0 0 16px #ff9c3b1f,0 0 14px #ff9c3b26}
 .turn-fases i{background:var(--filo-tenue)}
 .turn-fases i.on{background:var(--neon);box-shadow:0 0 10px #ff9c3b99}
 body.creating-route #elevationPanel{background:var(--caja);border:1px solid var(--filo);border-radius:14px}
 .crea-pildora,.crea-mas{background:var(--caja);border-color:var(--filo)}
 .crea-pildora button+button{border-left-color:var(--filo-tenue)}
-.crea-mas[aria-expanded="true"]{background:#ff9c3b1f;color:#bffaff;border-color:var(--neon);box-shadow:0 0 12px #ff9c3b40}
-.crea-menu{background:#070d11;border-color:var(--filo)}
-.crea-botones .crea-guardar{background:linear-gradient(180deg,#3d93f0,#1f6fd0);box-shadow:0 0 14px #3d93f040}
+.crea-mas[aria-expanded="true"]{background:#ff9c3b1f;color:#e5ffbf;border-color:var(--neon);box-shadow:0 0 12px #ff9c3b40}
+.crea-menu{background:#0b0c0d;border-color:var(--filo)}
+.crea-botones .crea-guardar{background:linear-gradient(180deg,#d4ff8a,#bbff49);color:#143100;box-shadow:0 0 14px #bbff4940}
 /* SEGUNDA PASADA, que se note: el autor miro la primera en su movil y dijo
    «no veo cambios». Lo era, pero tan discreta que no se veia. Ahora: cifras
    en cian con brillo, botones con filo de luz, la raya de arriba mas gruesa
@@ -689,10 +689,10 @@ body.creating-route #elevationPanel{background:var(--caja);border:1px solid var(
 .info .ff{border-left-color:#ff9c3b33}
 .tools button{border-color:#ff9c3b73!important;box-shadow:0 0 10px #ff9c3b2e,inset 0 0 8px #ff9c3b14}
 #tripBox{border-top-color:#ff9c3b59}
-#tripBox .trip-g{color:#eafdff;text-shadow:0 0 12px #ff9c3b59}
+#tripBox .trip-g{color:#f7ffea;text-shadow:0 0 12px #ff9c3b59}
 #tripBox #tripTiempo{color:var(--neon);text-shadow:0 0 12px #ff9c3b80}
 #tripBox .trip-col + .trip-col{border-left-color:#ff9c3b2e}
-#tripBox .trip-nombre{border-color:#ff9c3b40;color:#dffaff}
+#tripBox .trip-nombre{border-color:#ff9c3b40;color:#f2ffdf}
 #tripBox .trip-botones button{border-color:#ff9c3b4d}
 .top{border-bottom-color:#ff9c3b40}
 .top strong{text-shadow:0 0 10px #ff9c3b66}
@@ -701,7 +701,7 @@ body.creating-route #elevationPanel{background:var(--caja);border:1px solid var(
 .modes button,.actions button{border-color:#ff9c3b40}
 /* COLORES DE LA WEB (16 nov 2026). El autor: «los colores del navegador,
    como la web: entre verde, naranja y blanco». Los de la web en oscuro:
-   naranja #FF9C3B, verde lima #A6FF4D, blanco #F8FAFC y fondo #020617. Las
+   naranja #FF9C3B, verde lima #A6FF4D, blanco #fafafa y fondo #0c0c0d. Las
    rayas de luz van de naranja a verde, las cifras en blanco, los rotulos en
    verde, lo activo en naranja y el boton principal en verde lima con letra
    oscura. El punto azul de la posicion y el trazado de la ruta no se tocan:
@@ -716,7 +716,7 @@ body.creating-route #elevationPanel{background:var(--caja);border:1px solid var(
 .crea-botones .crea-guardar{background:linear-gradient(180deg,#ffb066,#ff9c3b);color:#2a1300;box-shadow:0 0 14px #ff9c3b55}
 .modes button[aria-pressed=true]{background:#a6ff4d1f;border-color:var(--verde);color:#e6ffcc;box-shadow:0 0 12px #a6ff4d40,inset 0 0 10px #a6ff4d22}
 #orient[aria-pressed=true]{color:#2a1300!important}
-.map-turn-sign{width:44px;height:44px;border-radius:12px;background:#071216;border:1.5px solid var(--neon);box-shadow:0 0 0 2px #02061766,0 3px 10px #0008}
+.map-turn-sign{width:44px;height:44px;border-radius:12px;background:#0e0e0f;border:1.5px solid var(--neon);box-shadow:0 0 0 2px #0c0c0d66,0 3px 10px #0008}
 #tripBox .trip-nombre.con-ficha{cursor:pointer;text-decoration:underline;text-decoration-color:#ff9c3b80;text-underline-offset:3px}
 #tripBox .trip-nombre.con-ficha::after{content:' ↗';color:var(--neon)}
 #audioMode[data-modo="voz"]{border-color:var(--verde)!important;color:var(--verde)!important}
@@ -733,25 +733,25 @@ body.despejado #compass::before{grid-column:2;grid-row:1;justify-self:start}
 body.despejado #compass b{grid-column:2;grid-row:2;justify-self:start}
 body.despejado #compass svg{width:40px;height:40px}
 body.despejado #compass b{font-size:22px}
-#compass b small{font-size:.5em;font-weight:700;color:#94a3b8;margin-left:4px;letter-spacing:0}
+#compass b small{font-size:.5em;font-weight:700;color:#a2a6aa;margin-left:4px;letter-spacing:0}
 @media (max-width:389px){body.despejado #compass svg{width:32px;height:32px}body.despejado #compass b{font-size:18px}}
-#creadorModo{display:none}body.creating-route #creadorModo{display:flex;gap:4px;position:absolute;z-index:1001;bottom:calc(var(--create-profile-height,145px) + 72px);left:50%;transform:translateX(-50%);background:#102632;padding:4px;border-radius:12px;white-space:nowrap}#creadorModo button{font-size:12px;min-height:44px;padding:6px 10px;border-radius:9px}#creadorModo button[aria-pressed=true]{background:#7ce4e6;color:#102632}#alternativasPanel{position:absolute;z-index:1002;left:10px;right:10px;bottom:12px;max-height:48%;overflow:auto;background:#102632f5;border:1px solid #4a7580;border-radius:18px;padding:12px;color:#f1f8fa;box-shadow:0 5px 24px #0008}#alternativasPanel.hidden,#alternativasLista.hidden{display:none}#alternativasPanel header{display:flex;align-items:center;justify-content:space-between;gap:8px}#alternativasLista{display:grid;gap:7px;margin-top:8px}.alternativa{display:grid;text-align:left;gap:4px;border-left:5px solid;background:#183642;border-radius:12px;padding:10px;color:#f1f8fa}.alternativa small{font-size:12px;color:#c5e5eb}body:not(.creating-route) #alternativasPanel{display:none}
-#creadorDock{display:none}body.creating-route #creadorDock{display:flex;flex-direction:column;gap:6px;position:absolute;z-index:1002;left:10px;right:10px;bottom:calc(var(--create-panel-height) + 15px);padding:7px;background:#102632f5;border:1px solid #4a7580;border-radius:16px;box-shadow:0 5px 20px #0006;color:#f1f8fa}body.creating-route #creadorModo{position:static;transform:none;display:flex;gap:6px;padding:0;background:none;white-space:normal}#creadorModo button{flex:1;min-width:0;background:#162e3b;color:#d6eef2;border:1px solid #41616e;font-weight:650}#creadorModo button[aria-pressed=true]{background:#173c46;color:#8cecef;border-color:#75dce0;box-shadow:inset 0 -2px #75dce0}#alternativasPanel{position:static;max-height:32vh;padding:4px 5px 2px;border:0;border-radius:0;box-shadow:none;background:none}#alternativasPanel header{font-size:14px;margin:0 0 5px}#alternativasCerrar{min-width:44px;min-height:44px;color:#d6eef2;background:#183642;border:1px solid #41616e;border-radius:10px}#alternativasPanel label{display:flex;align-items:center;gap:8px;font-size:13px}#alternativasEstado{font-size:14px;margin:7px 0 2px;color:#bde5e8}#alternativasLista{margin-top:5px;gap:5px}.alternativa{padding:7px 10px;min-height:44px}#alternativasPanel{max-height:none;overflow:visible;min-height:0}#creadorDock{box-sizing:border-box}
+#creadorModo{display:none}body.creating-route #creadorModo{display:flex;gap:4px;position:absolute;z-index:1001;bottom:calc(var(--create-profile-height,145px) + 72px);left:50%;transform:translateX(-50%);background:#1f2123;padding:4px;border-radius:12px;white-space:nowrap}#creadorModo button{font-size:12px;min-height:44px;padding:6px 10px;border-radius:9px}#creadorModo button[aria-pressed=true]{background:#bce67c;color:#1f2123}#alternativasPanel{position:absolute;z-index:1002;left:10px;right:10px;bottom:12px;max-height:48%;overflow:auto;background:#1f2123f5;border:1px solid #60656a;border-radius:18px;padding:12px;color:#f6faf1;box-shadow:0 5px 24px #0008}#alternativasPanel.hidden,#alternativasLista.hidden{display:none}#alternativasPanel header{display:flex;align-items:center;justify-content:space-between;gap:8px}#alternativasLista{display:grid;gap:7px;margin-top:8px}.alternativa{display:grid;text-align:left;gap:4px;border-left:5px solid;background:#2b2d2f;border-radius:12px;padding:10px;color:#f6faf1}.alternativa small{font-size:12px;color:#dcebc5}body:not(.creating-route) #alternativasPanel{display:none}
+#creadorDock{display:none}body.creating-route #creadorDock{display:flex;flex-direction:column;gap:6px;position:absolute;z-index:1002;left:10px;right:10px;bottom:calc(var(--create-panel-height) + 15px);padding:7px;background:#1f2123f5;border:1px solid #60656a;border-radius:16px;box-shadow:0 5px 20px #0006;color:#f6faf1}body.creating-route #creadorModo{position:static;transform:none;display:flex;gap:6px;padding:0;background:none;white-space:normal}#creadorModo button{flex:1;min-width:0;background:#26282b;color:#e7f2d6;border:1px solid #53585c;font-weight:650}#creadorModo button[aria-pressed=true]{background:#2c2f31;color:#c7ef8c;border-color:#b5e075;box-shadow:inset 0 -2px #b5e075}#alternativasPanel{position:static;max-height:32vh;padding:4px 5px 2px;border:0;border-radius:0;box-shadow:none;background:none}#alternativasPanel header{font-size:14px;margin:0 0 5px}#alternativasCerrar{min-width:44px;min-height:44px;color:#e7f2d6;background:#2b2d2f;border:1px solid #53585c;border-radius:10px}#alternativasPanel label{display:flex;align-items:center;gap:8px;font-size:13px}#alternativasEstado{font-size:14px;margin:7px 0 2px;color:#d7e8bd}#alternativasLista{margin-top:5px;gap:5px}.alternativa{padding:7px 10px;min-height:44px}#alternativasPanel{max-height:none;overflow:visible;min-height:0}#creadorDock{box-sizing:border-box}
 #alternativasLista.compact-preview{display:grid;gap:6px}
 .alternativaOpciones,.alternativaAcciones{display:grid;gap:6px}
 .alternativaOpciones{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .alternativaAcciones{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .alternativaOpciones .alternativa{
- text-align:center;border:1px solid #41616e;border-top:4px solid var(--alt-color,#75dce0);
+ text-align:center;border:1px solid #53585c;border-top:4px solid var(--alt-color,#b5e075);
  padding:6px 3px;gap:2px;font-size:12px;line-height:1.2;
 }
-.alternativaOpciones .alternativa[aria-pressed=true]{background:#28505c;box-shadow:inset 0 0 0 1px #a9e5e8}
+.alternativaOpciones .alternativa[aria-pressed=true]{background:#3f4245;box-shadow:inset 0 0 0 1px #cfe8a9}
 .alternativaOpciones small{font-size:11px}
 .alternativaAcciones button{
  min-height:44px;padding:5px 8px;border-radius:9px;font-size:13px;line-height:1.2;
 }
-.alternativaConfirmar{background:#75dce0;color:#102632;font-weight:700}
-.alternativaCancelar{background:#183642;color:#e7f6f8;border:1px solid #41616e;font-weight:650}
+.alternativaConfirmar{background:#b5e075;color:#1f2123;font-weight:700}
+.alternativaCancelar{background:#2b2d2f;color:#f1f8e7;border:1px solid #53585c;font-weight:650}
 #creadorDock:has(.compact-preview) :is(#creadorBarra,#creadorModo,#alternativasCerrar){
  display:none;
 }
@@ -765,32 +765,32 @@ body.creating-route:has(.compact-preview) :is(#elevationPanel,.modes){visibility
 #navActions>button{
  display:flex;align-items:center;justify-content:center;gap:6px;
  min-height:48px;padding:7px 4px;font-size:clamp(11px,3vw,14px);
- background:#111f29;border:1px solid #36515e;border-radius:12px;
- color:#e1f0f5;box-shadow:none;
+ background:#1c1d1e;border:1px solid #464a4e;border-radius:12px;
+ color:#edf5e1;box-shadow:none;
 }
-#navActions>button svg{flex:none;color:#8cbdcb}
+#navActions>button svg{flex:none;color:#a7acb0}
 #navActions>#crearDesdeRuta{background:#202f24;border-color:#6e984e;color:#e3fccf}
 #navActions>#crearDesdeRuta svg{color:#a6f86d}
 @media(max-width:375px){#navActions>button{flex-direction:column;gap:3px}}
 
 .tools{gap:7px;padding:2px;scrollbar-width:none}
 .tool-stack{
- display:grid;gap:2px;padding:2px;border:1px solid #52707d;
- border-radius:14px;background:#09151e;box-shadow:0 2px 8px #05131d66;
+ display:grid;gap:2px;padding:2px;border:1px solid #62686d;
+ border-radius:14px;background:#131414;box-shadow:0 2px 8px #10111266;
 }
 .tools button{
- background:#111f2b!important;border-color:transparent!important;
+ background:#1c1e20!important;border-color:transparent!important;
  box-shadow:none;border-radius:10px;flex-shrink:0;
 }
 
 body.creating-route #creadorDock{
  width:min(calc(100% - 20px),600px);margin-inline:auto;
- background:#0d1a24;border-color:#4c6875;
+ background:#17181a;border-color:#5c6065;
 }
 #creadorBarra{display:flex;align-items:center;justify-content:space-between;gap:4px}
 body.creating-route #creadorBarra .modes{
  position:static;transform:none;margin:0;padding:2px;gap:2px;
- background:#09151e;border:1px solid #36515e;box-shadow:none;
+ background:#131414;border:1px solid #464a4e;box-shadow:none;
 }
 body.creating-route #creadorBarra .modes button{min-width:44px;min-height:44px;padding:4px 5px}
 .crea-pildora button,.crea-mas{width:44px}
@@ -808,22 +808,22 @@ body.creating-route #alternativasPanel:has(.compact-preview){max-height:none;ove
 }
 
 #savedDialog .sheet{
- max-width:600px;background:#0e1b25;border:1px solid #456673;border-top-color:#8bbfc9;
+ max-width:600px;background:#181a1b;border:1px solid #575c61;border-top-color:#a6aaae;
 }
-#savedDialog .sheet-header{background:#0e1b25}
+#savedDialog .sheet-header{background:#181a1b}
 #savedDialog .rutas-tabs{
- padding:3px;gap:3px;background:#09151e;border:1px solid #36515e;border-radius:13px;
+ padding:3px;gap:3px;background:#131414;border:1px solid #464a4e;border-radius:13px;
 }
-#savedDialog .rutas-tabs button{border:1px solid transparent;background:transparent;color:#bfdae2}
+#savedDialog .rutas-tabs button{border:1px solid transparent;background:transparent;color:#ced0d3}
 #savedDialog .rutas-tabs button[aria-selected=true]{
- background:#203d49;border-color:#537782;color:#edfaff;
+ background:#323437;border-color:#656a70;color:#f8ffed;
 }
 #routeDialog #search{
  margin:0;width:100%;min-height:46px;padding-inline:13px;
- border:1px solid #5c8491;border-radius:11px;background:#122732;color:#f2fbfd;
+ border:1px solid #71767c;border-radius:11px;background:#202224;color:#f9fdf2;
 }
-#routeDialog #search::placeholder{color:#a5c5cf}
-#routeDialog #search:focus-visible{outline:2px solid #8be3e8;outline-offset:2px}
+#routeDialog #search::placeholder{color:#b7babd}
+#routeDialog #search:focus-visible{outline:2px solid #c3e88b;outline-offset:2px}
 #routeDialog .route-list-scope{margin:7px 0}
 #routeDialog .route-list-scope button{min-height:44px}
 /* Guía de los puntos y vista previa de las alternativas. */
@@ -833,15 +833,15 @@ body.creating-route #alternativasPanel:has(.compact-preview){max-height:none;ove
 #alternativasPanel #alternativasEstado{flex:1;margin:0;font-weight:650}
 #alternativasPaso:not([hidden]){
  display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;
- background:#75dce0;color:#102632;font-weight:750;
+ background:#b5e075;color:#1f2123;font-weight:750;
 }
 #alternativasEntrada button,.destinoBusqueda input,.alternativaRampa{
- min-height:44px;border:1px solid #41616e;border-radius:9px;
- background:#183642;color:#e7f6f8;padding:6px 10px;font-size:13px;
+ min-height:44px;border:1px solid #53585c;border-radius:9px;
+ background:#2b2d2f;color:#f1f8e7;padding:6px 10px;font-size:13px;
 }
 #alternativasEntrada>button{width:100%}
 #destinoForm{display:grid;gap:6px;margin-top:6px}
-#destinoForm a{color:#bde5e8;font-size:11px}
+#destinoForm a{color:#d7e8bd;font-size:11px}
 .destinoBusqueda{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
 .destinoBusqueda input{width:100%;font-size:16px}
 #destinoResultados{display:grid;gap:3px}
@@ -871,14 +871,14 @@ body.creating-route:has(#creaFuente:not([hidden])){--crea-extra:98px}
 
 /* Botonera flotante: naranja de Trabakutik, cápsulas y controles táctiles. */
 .tools:not(.mas-panel):not(.sos-aparte){overflow:visible}
-#masMandos{background:linear-gradient(145deg,#ffbd69,#ff9130)!important;color:#17232b!important;border:1px solid #ffc886!important;border-radius:16px!important;box-shadow:0 3px 12px #ff9c3b50!important}
-#masMandos.abierto{background:#ff9c3b!important;color:#17232b!important;border-color:#ffe0b6!important}
+#masMandos{background:linear-gradient(145deg,#ffbd69,#ff9130)!important;color:#1f2123!important;border:1px solid #ffc886!important;border-radius:16px!important;box-shadow:0 3px 12px #ff9c3b50!important}
+#masMandos.abierto{background:#ff9c3b!important;color:#1f2123!important;border-color:#ffe0b6!important}
 #masMandos svg{transition:transform .16s ease}
 #masMandos.abierto svg{transform:rotate(90deg)}
 .tools.mas-panel{gap:7px;align-items:flex-end;max-width:calc(100vw - 80px);filter:drop-shadow(0 3px 8px #0008)}
-.mas-panel .tool-stack{display:flex;flex-direction:row;align-items:center;gap:3px;padding:4px;border:1px solid #ff9c3b99;border-radius:30px;background:#10232df5;box-shadow:none}
-.mas-panel .tool-stack button{min-width:44px;width:48px;height:48px;border-radius:50%!important;background:#142e3b!important;color:#d4f7ff!important}
-.mas-panel .tool-stack button:active{background:#ff9c3b!important;color:#10232d!important}
+.mas-panel .tool-stack{display:flex;flex-direction:row;align-items:center;gap:3px;padding:4px;border:1px solid #ff9c3b99;border-radius:30px;background:#1d1e20f5;box-shadow:none}
+.mas-panel .tool-stack button{min-width:44px;width:48px;height:48px;border-radius:50%!important;background:#262829!important;color:#eeffd4!important}
+.mas-panel .tool-stack button:active{background:#ff9c3b!important;color:#1d1e20!important}
 .mas-panel #plus,.mas-panel #minus{font-size:27px;font-weight:600}
 .mas-panel #guardaMapa{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0}
 .mas-panel #guardaMapa small{font-size:9px}
@@ -888,19 +888,19 @@ body.creating-route:has(#creaFuente:not([hidden])){--crea-extra:98px}
 
 /* Barra horizontal de los mandos existentes, sin duplicar funciones. */
 #map>.tools:not(.mas-panel):not(.sos-aparte){top:6px;left:auto;right:8px;width:210px;padding:0;max-height:none;overflow:visible}
-#map>.tools:not(.mas-panel):not(.sos-aparte)>.tool-stack{display:flex;align-items:center;justify-content:space-between;gap:1px;padding:1px 5px;border-radius:14px;background:#10232df5;border-color:#41616e;box-shadow:none}
+#map>.tools:not(.mas-panel):not(.sos-aparte)>.tool-stack{display:flex;align-items:center;justify-content:space-between;gap:1px;padding:1px 5px;border-radius:14px;background:#1d1e20f5;border-color:#53585c;box-shadow:none}
 #map>.tools:not(.mas-panel):not(.sos-aparte)>.tool-stack>button{flex:1;width:auto;min-width:48px;height:48px;border-radius:11px!important;display:flex;align-items:center;justify-content:center;box-shadow:none!important}
 #map>.tools:not(.mas-panel):not(.sos-aparte)>.tool-stack>button svg{width:20px;height:20px;margin:0}
 #map>.tools:not(.mas-panel):not(.sos-aparte) #eye{flex-direction:column;gap:2px}
 #map>.tools:not(.mas-panel):not(.sos-aparte) #orient[aria-pressed=true]{background:#ff9c3b!important;border-color:#ffb65c!important;color:#251606!important}
-#map>.tools:not(.mas-panel):not(.sos-aparte) #masMandos{background:#142c39!important;color:#c6f3fb!important;border-color:transparent!important}
-#map>.tools:not(.mas-panel):not(.sos-aparte) #masMandos.abierto{border-color:#77dce6!important;background:#234350!important}
+#map>.tools:not(.mas-panel):not(.sos-aparte) #masMandos{background:#252728!important;color:#e6fbc6!important;border-color:transparent!important}
+#map>.tools:not(.mas-panel):not(.sos-aparte) #masMandos.abierto{border-color:#bae677!important;background:#373a3c!important}
 #map>.info{top:68px;left:8px;max-width:calc(100% - 16px);width:min(360px,calc(100% - 16px))}
-.tools.mas-panel{gap:4px;max-width:calc(100vw - 16px);flex-direction:row;align-items:center;border:1px solid #41616e;background:#10232df5;padding:3px;border-radius:16px;filter:none;box-shadow:0 3px 10px #0007}
+.tools.mas-panel{gap:4px;max-width:calc(100vw - 16px);flex-direction:row;align-items:center;border:1px solid #53585c;background:#1d1e20f5;padding:3px;border-radius:16px;filter:none;box-shadow:0 3px 10px #0007}
 .mas-panel .tool-stack{border:0;background:none;padding:0;gap:3px}
 .mas-panel .tool-stack button{width:48px;min-width:48px;height:48px;border-radius:10px!important}
-#elevationPath{stroke:#53d8df}
-#elevationFill{fill:#35b8c52b}
+#elevationPath{stroke:#a7df53}
+#elevationFill{fill:#8bc5352b}
 @media(max-height:440px) and (min-width:540px){#map>.info{top:6px;max-width:calc(100% - 245px);width:315px}#map>.tools:not(.mas-panel):not(.sos-aparte){left:auto;right:8px;width:220px}}
 
 /* SOS en la esquina libre del mapa. El área táctil es mayor que la etiqueta. */
@@ -916,18 +916,18 @@ body.creating-route:has(#creaFuente:not([hidden])){--crea-extra:98px}
 #map>.tools:not(.mas-panel):not(.sos-aparte){width:258px}
 body.mapa-completo .top,body.mapa-completo .bottom,body.mapa-completo #tripBox,body.mapa-completo #elevationPanel{display:none!important}
 body.mapa-completo #app{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body.mapa-completo #pantallaCompleta{background:#234350!important;border-color:#77dce6!important;color:#c6f3fb!important}
+body.mapa-completo #pantallaCompleta{background:#373a3c!important;border-color:#bae677!important;color:#e6fbc6!important}
 @media(max-height:440px) and (min-width:540px){#map>.tools:not(.mas-panel):not(.sos-aparte){width:258px}#map>.info{max-width:calc(100% - 283px)}}
 
-#relieveMapa{position:absolute;inset:0;z-index:500;background:#172d33}#relieveMapa[hidden],#relieveMandos[hidden]{display:none!important}#relieveMandos{position:absolute;z-index:695;left:8px;bottom:calc(22px + var(--turn-alto,0px));max-width:calc(100% - 80px);width:230px;padding:8px 10px;background:#10232df5;border:1px solid #456673;border-radius:12px;color:#d4eef4}#relieveMandos label{display:flex;align-items:center;gap:7px;font-size:12px}#relievePitch{min-width:40px;flex:1;accent-color:#ff9c3b}#relieveGrados{font-size:12px;min-width:30px}#relieveEstado{font-size:10px;color:#a6c8d3}body.creating-route #relieveMandos{display:none!important}
+#relieveMapa{position:absolute;inset:0;z-index:500;background:#232527}#relieveMapa[hidden],#relieveMandos[hidden]{display:none!important}#relieveMandos{position:absolute;z-index:695;left:8px;bottom:calc(22px + var(--turn-alto,0px));max-width:calc(100% - 80px);width:230px;padding:8px 10px;background:#1d1e20f5;border:1px solid #575c61;border-radius:12px;color:#e7f4d4}#relieveMandos label{display:flex;align-items:center;gap:7px;font-size:12px}#relievePitch{min-width:40px;flex:1;accent-color:#ff9c3b}#relieveGrados{font-size:12px;min-width:30px}#relieveEstado{font-size:10px;color:#b9bcc0}body.creating-route #relieveMandos{display:none!important}
 
 /* Una sola barra, con sonido visible y ancho completo. */
 #map>.tools:not(.mas-panel):not(.sos-aparte){left:8px;right:8px;width:auto}
 #map>.tools:not(.mas-panel):not(.sos-aparte)>.tool-stack{padding:1px 2px;gap:0}
 #map>.tools:not(.mas-panel):not(.sos-aparte)>.tool-stack>button{flex:1 1 0;min-width:48px;height:48px}
-#map>.tools:not(.mas-panel):not(.sos-aparte) #audioMode[data-modo="voz"]{color:#66e5ff!important}
+#map>.tools:not(.mas-panel):not(.sos-aparte) #audioMode[data-modo="voz"]{color:#c2ff66!important}
 #map>.tools:not(.mas-panel):not(.sos-aparte) #audioMode[data-modo="pitidos"]{color:#ffa94d!important}
-#map>.tools:not(.mas-panel):not(.sos-aparte) #audioMode[data-modo="silencio"]{color:#819ba8!important}
+#map>.tools:not(.mas-panel):not(.sos-aparte) #audioMode[data-modo="silencio"]{color:#8f949a!important}
 @media(max-height:440px) and (min-width:540px){#map>.tools:not(.mas-panel):not(.sos-aparte){left:auto;right:8px;width:300px}#map>.info{max-width:calc(100% - 325px)}}
 
 /* Mandos compactos, con el fondo 3D en el mismo recuadro. */
@@ -937,9 +937,9 @@ body.mapa-completo #pantallaCompleta{background:#234350!important;border-color:#
 #map>.tools:not(.mas-panel):not(.sos-aparte) #orient[aria-pressed=true]{background:#ff9c3b!important}
 #map>.info{top:60px}
 #relieveMandos{width:218px;padding:5px 8px;display:grid;gap:3px;bottom:calc(65px + var(--turn-alto,0px))}
-#relieveFondos{display:flex;gap:3px;background:#0b1c26;padding:2px;border-radius:8px}
-#relieveFondos button{flex:1;min-height:44px;background:transparent;color:#bfdde4;border:1px solid transparent;border-radius:6px;font-size:12px;font-weight:650}
-#relieveFondos button[aria-pressed=true]{background:#25424c;color:#ffe0b6;border-color:#c58b4c}
+#relieveFondos{display:flex;gap:3px;background:#17181a;padding:2px;border-radius:8px}
+#relieveFondos button{flex:1;min-height:44px;background:transparent;color:#cfd2d4;border:1px solid transparent;border-radius:6px;font-size:12px;font-weight:650}
+#relieveFondos button[aria-pressed=true]{background:#36383b;color:#ffe0b6;border-color:#c58b4c}
 @media(max-height:440px) and (min-width:540px){#map>.info{top:6px}}
 
 /* Prueba ultracompacta: conservar todos los mandos. */
@@ -954,7 +954,7 @@ body.mapa-completo #pantallaCompleta{background:#234350!important;border-color:#
 .basemap-control{padding:0 3px;border-radius:5px}.basemap-control select{height:20px;padding:0;font-size:11px}
 #gpsState{margin-top:1px;font-size:10px;line-height:14px;gap:4px}#gpsState::before{width:6px;height:6px}
 #relieveMandos{left:auto;right:6px;bottom:calc(9px + var(--turn-alto,0px));width:205px;max-width:calc(100% - 80px);padding:3px;border-radius:8px;z-index:695}
-#relieveMandos:not(.abierto){width:auto;background:#10232df5;padding:0}
+#relieveMandos:not(.abierto){width:auto;background:#1d1e20f5;padding:0}
 #relieveMandos:not(.abierto) #relieveContenido{display:none}
 #relieveToggle{display:block;width:100%;min-height:34px;padding:4px 9px;border:0;background:transparent;color:#ffb365;font-size:12px;font-weight:700;text-align:right}
 #relieveContenido{display:grid;gap:3px;padding:2px 4px 4px}#relieveFondos button{min-height:34px}
@@ -964,12 +964,12 @@ body.mapa-completo #pantallaCompleta{background:#234350!important;border-color:#
 #map>.info #relieveMandos{position:static;inset:auto;width:auto;max-width:none;padding:0;border:0;border-radius:0;background:none;display:flex;flex-direction:column;align-items:stretch;gap:0;box-shadow:none}
 #map>.info #relieveMandos[hidden]{display:none!important}
 #map>.info #relieveMandos:not(.abierto){width:auto;background:none;padding:0}
-#relieveToggle{align-self:flex-end;width:auto;min-height:23px;padding:1px 5px;line-height:20px;font-size:10px;border-radius:5px;background:#1a3442}
+#relieveToggle{align-self:flex-end;width:auto;min-height:23px;padding:1px 5px;line-height:20px;font-size:10px;border-radius:5px;background:#2c2e30}
 #relieveContenido{display:flex;align-items:center;gap:5px;padding:2px 0;flex-wrap:nowrap}
 #relieveMandos:not(.abierto) #relieveContenido{display:none}
 #relieveFondos{flex:none;padding:0;gap:2px;background:none}
 #relieveFondos button{min-height:25px;height:25px;padding:1px 6px;font-size:10px;border-radius:5px;white-space:nowrap}
-#relieveFondos button[aria-pressed=true]{background:#ff9c3b;color:#17232d;border-color:#ff9c3b}
+#relieveFondos button[aria-pressed=true]{background:#ff9c3b;color:#202224;border-color:#ff9c3b}
 #relieveMandos label{flex:1;min-width:0;gap:4px;font-size:10px}
 #relievePitch{width:0;min-width:25px;height:18px;margin:0}
 #relieveGrados{font-size:10px;min-width:24px;color:#ffb365}
@@ -982,14 +982,14 @@ body.despejado #map>.info #relieveMandos{grid-column:1/-1}
 #map>.tools:not(.mas-panel):not(.sos-aparte)>.tool-stack>button{min-width:40px}
 #map>.tools:not(.mas-panel):not(.sos-aparte) #mapasToggle{flex-direction:column;gap:0;min-height:32px}
 #mapasToggle small{font-size:9px;line-height:10px}
-#mapasToggle[aria-expanded=true]{background:#ff9c3b!important;color:#17232d!important}
+#mapasToggle[aria-expanded=true]{background:#ff9c3b!important;color:#202224!important}
 #map>.info{top:40px}
-#mapasPanel{position:absolute;z-index:740;top:40px;right:5px;width:min(340px,calc(100% - 10px));max-height:calc(100% - 45px);overflow:auto;background:#10232df7;border:1px solid #456673;border-radius:10px;padding:7px;box-shadow:0 4px 14px #0006;pointer-events:auto}
+#mapasPanel{position:absolute;z-index:740;top:40px;right:5px;width:min(340px,calc(100% - 10px));max-height:calc(100% - 45px);overflow:auto;background:#1d1e20f7;border:1px solid #575c61;border-radius:10px;padding:7px;box-shadow:0 4px 14px #0006;pointer-events:auto}
 #mapasPanel[hidden]{display:none!important}
 #mapasOpciones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-#mapasOpciones button,#mapasPanel #relieveFondos button{height:44px;min-height:44px;padding:3px 4px;background:#193440;color:#d4eef4;border:1px solid #456673;border-radius:7px;font-size:13px;font-weight:650}
-#mapasOpciones button[aria-pressed=true],#mapasPanel #relieveFondos button[aria-pressed=true]{background:#ff9c3b;color:#17232d;border-color:#ff9c3b}
-#mapasPanel #relieveMandos{position:static;inset:auto;width:auto;max-width:none;padding:6px 0 0;margin-top:6px;border:0;border-top:1px solid #456673;border-radius:0;background:none;display:block}
+#mapasOpciones button,#mapasPanel #relieveFondos button{height:44px;min-height:44px;padding:3px 4px;background:#2a2c2f;color:#e7f4d4;border:1px solid #575c61;border-radius:7px;font-size:13px;font-weight:650}
+#mapasOpciones button[aria-pressed=true],#mapasPanel #relieveFondos button[aria-pressed=true]{background:#ff9c3b;color:#202224;border-color:#ff9c3b}
+#mapasPanel #relieveMandos{position:static;inset:auto;width:auto;max-width:none;padding:6px 0 0;margin-top:6px;border:0;border-top:1px solid #575c61;border-radius:0;background:none;display:block}
 #mapasPanel #relieveMandos[hidden]{display:none!important}
 #mapasPanel #relieveToggle{display:none}
 #mapasPanel #relieveContenido{display:grid;gap:5px;padding:0}
@@ -1003,9 +1003,9 @@ body.despejado #map>.info #relieveMandos{grid-column:1/-1}
 
 /* El icono permanece visible en ambos estados; solo cambia el color. */
 #map>.tools:not(.mas-panel):not(.sos-aparte) #eye[aria-pressed=true],
-#map>.tools:not(.mas-panel):not(.sos-aparte) #mapasToggle[aria-expanded=true]{background:#ff9c3b!important;color:#17232d!important;border-color:#ffb365!important}
+#map>.tools:not(.mas-panel):not(.sos-aparte) #mapasToggle[aria-expanded=true]{background:#ff9c3b!important;color:#202224!important;border-color:#ffb365!important}
 #map>.tools:not(.mas-panel):not(.sos-aparte) #eye[aria-pressed=false],
-#map>.tools:not(.mas-panel):not(.sos-aparte) #mapasToggle[aria-expanded=false]{background:transparent!important;color:#c6e8ed!important}
+#map>.tools:not(.mas-panel):not(.sos-aparte) #mapasToggle[aria-expanded=false]{background:transparent!important;color:#ddedc6!important}
 #map>.tools #eye svg,#map>.tools #mapasToggle svg{display:block!important;visibility:visible!important;opacity:1!important;stroke:currentColor!important;flex-shrink:0}
 #map>.tools #eye small,#map>.tools #mapasToggle small{color:inherit!important;opacity:1!important}
 
@@ -1025,7 +1025,7 @@ body.despejado #map>.info #relieveMandos{grid-column:1/-1}
 #map>.tools:not(.mas-panel):not(.sos-aparte) #mapasToggle[aria-expanded=true],
 #map>.tools:not(.mas-panel):not(.sos-aparte) #pantallaCompleta[aria-pressed=true],
 #map>.tools:not(.mas-panel):not(.sos-aparte) #masMandos[aria-expanded=true]{
- background:#254b50!important;color:#a2e8dd!important;border-color:#629d98!important;
+ background:#383b3d!important;color:#a2e8dd!important;border-color:#629d98!important;
 }
 
 /* Descarga directa solo con ruta abierta; el zoom se hace con los dedos. */
@@ -1039,7 +1039,7 @@ body:not(.despejado):not(.mapa-completo):not(.con-panel):has(#elevationPanel.nav
  visibility:hidden;pointer-events:none;background:none;border-color:transparent;box-shadow:none;
 }
 body:not(.despejado):not(.mapa-completo):not(.con-panel):has(#elevationPanel.navigation-profile:not(.hidden):not(.collapsed):not(.profile-empty)):not(:has(#simBanda:not(.hidden))) #map>.info #clearActiveRoute:not(.hidden){
- visibility:visible;pointer-events:auto;position:absolute;right:0;top:0;background:#173544;
+ visibility:visible;pointer-events:auto;position:absolute;right:0;top:0;background:#2b2e30;
 }
 
 /* Mandos del mapa en el borde derecho. */
@@ -1098,7 +1098,7 @@ body.creating-route #creadorBarra .modes button{flex:1 1 0!important;min-width:0
  border-radius:50%!important;background:#18191af7!important;color:white!important;border:0!important;box-shadow:0 2px 6px #0006!important
 }
 #map #mandosMapa.tools>.tool-stack>button:is(#eye,#mapasToggle,#audioMode,#orient,#locate) :is(small,.audio-label){color:inherit!important}
-#map #mandosMapa.tools>.tool-stack>button:is(#audioMode[data-modo=voz],#eye[aria-pressed=true],#mapasToggle[aria-expanded=true]):enabled{background:#b4ff44!important;color:#071019!important}
+#map #mandosMapa.tools>.tool-stack>button:is(#audioMode[data-modo=voz],#eye[aria-pressed=true],#mapasToggle[aria-expanded=true]):enabled{background:#b4ff44!important;color:#0f1011!important}
 #map #mandosMapa.tools>.tool-stack>button#orient[aria-pressed=true]:enabled{box-shadow:inset 0 0 0 2px #b4ff44,0 2px 6px #0006!important}
 #map #mandosMapa.tools>.tool-stack>button#audioMode[data-modo=pitidos]:enabled{color:#ffba60!important}
 @container mapa (min-height: 311px){#map>.info{left:8px!important;right:74px!important;width:auto!important;max-width:none!important}}
@@ -1127,7 +1127,7 @@ body.creating-route #creadorBarra .modes button{flex:1 1 0!important;min-width:0
  background:#373839;border-color:#626365;color:white;font:700 15px/1.2 system-ui;white-space:normal;overflow-wrap:anywhere
 }
 #mapasPanel #mapasOpciones button:last-child{grid-column:1/-1}
-#mapasPanel #mapasOpciones button[aria-pressed=true],#mapasPanel #relieveFondos button[aria-pressed=true]{background:#bdff48;color:#0b1c2b;border-color:#bdff48}
+#mapasPanel #mapasOpciones button[aria-pressed=true],#mapasPanel #relieveFondos button[aria-pressed=true]{background:#bdff48;color:#1a1b1c;border-color:#bdff48}
 #mapasPanel #relieveFondos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #map.giro-al-lado .turn-hint{left:var(--giro-izquierda,10px)}
 @container mapa (min-height: 311px){
@@ -1142,8 +1142,8 @@ body.creating-route #creadorBarra .modes button{flex:1 1 0!important;min-width:0
 #simMandosToggle{display:none}
 #map:has(#simBanda:not(.hidden))>#simMandosToggle{
  display:block;position:absolute;z-index:742;top:5px;right:5px;min-height:34px;
- padding:3px 9px;border:1px solid #6d8b98;border-radius:8px;
- background:#10232dbd;color:#e6f4ff;font-size:11px;font-weight:650;
+ padding:3px 9px;border:1px solid #7c8289;border-radius:8px;
+ background:#1d1e20bd;color:#f5ffe6;font-size:11px;font-weight:650;
 }
 #map:has(#simBanda:not(.hidden)):has(#simMandosToggle[aria-expanded=false])>:is(#mandosCapas,#mandosMapa,#mapasPanel,#masPanel){
  display:none!important;
@@ -1171,14 +1171,14 @@ body:has(#simBanda:not(.hidden)) #recordStart{min-height:38px;padding:4px 10px;f
 #vistaRuta{
  position:absolute;z-index:730;top:5px;left:56px;right:56px;
  display:grid;gap:6px;max-width:380px;margin-inline:auto;padding:7px;
- border:1px solid #e888b5;border-radius:10px;background:#10232df5;color:#e6f4ff;
+ border:1px solid #e888b5;border-radius:10px;background:#1d1e20f5;color:#f5ffe6;
 }
 #map:has(#vistaRuta:not([hidden])) .leaflet-rutasDeFondo-pane{opacity:.42}
 #vistaRutaNombre{font-size:13px;line-height:1.25}
 .vista-ruta-acciones{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .vista-ruta-acciones :is(button,a){
  min-height:32px;display:inline-flex;align-items:center;justify-content:center;padding:3px 7px;
- border:1px solid #52707d;border-radius:6px;background:#193440;color:#e6f4ff;font-size:12px;
+ border:1px solid #62686d;border-radius:6px;background:#2a2c2f;color:#f5ffe6;font-size:12px;
 }
 .vista-ruta-acciones a[hidden]{display:none}
 #vistaRutaElegir{background:#ff99ce;color:#211225;font-weight:700}
@@ -1188,7 +1188,7 @@ body:has(#simBanda:not(.hidden)) #recordStart{min-height:38px;padding:4px 10px;f
 /* Marcador del punto que se está leyendo en el perfil. */
 .perfil-marca-mapa{
  display:grid;place-items:center;box-sizing:border-box;border:3px solid #fff;
- border-radius:50%;background:#111827;box-shadow:0 0 0 2px #111827,0 2px 6px #000b;
+ border-radius:50%;background:#1b1c1d;box-shadow:0 0 0 2px #1b1c1d,0 2px 6px #000b;
 }
 .perfil-marca-mapa::before{content:'';width:14px;height:14px;border-radius:50%;background:#ffb341}
 /* PIE COMPACTO (9 dic 2026). El autor: «esta parte de abajo ocupa demasiado».
@@ -1199,60 +1199,60 @@ body:has(#simBanda:not(.hidden)) #recordStart{min-height:38px;padding:4px 10px;f
 #navActions .nav-route-tools .hidden{display:none!important}
 #navActions .open-native{grid-column:1/-1}
 #navActions>button,#navActions #avisosMarcados{flex-direction:column!important;gap:2px!important;min-height:46px;padding:5px 2px!important;font-size:11.5px!important;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
-#navActions #avisosMarcados{background:#111f29;border:1px solid #36515e;border-radius:12px;color:#e1f0f5;box-shadow:none;font-weight:600}
+#navActions #avisosMarcados{background:#1c1d1e;border:1px solid #464a4e;border-radius:12px;color:#edf5e1;box-shadow:none;font-weight:600}
 #navActions>button svg{width:17px;height:17px}
 #recordStart small{display:none}
 #recordStart{min-height:48px;padding-block:6px}
 .bottom .status{font-size:11px;margin-top:3px;line-height:1.3}
 #appVersion{font-size:10px;margin-top:0;line-height:1.3}
-#elevationPanel .elevation-head :is(#explorarRuta,#fotosRuta){background:#bbff49;color:#091929;font:bold 13px system-ui;border-radius:12px;padding:0 10px;flex:none;min-height:38px;border:none}
+#elevationPanel .elevation-head :is(#explorarRuta,#fotosRuta){background:#bbff49;color:#18191a;font:bold 13px system-ui;border-radius:12px;padding:0 10px;flex:none;min-height:38px;border:none}
 #elevationPanel .elevation-head #fotosRuta{background:white}
 #elevationPanel:not(.navigation-profile) :is(#explorarRuta,#fotosRuta){display:none}
 #elevationPanel.navigation-profile .elevation-head{gap:5px}
 #elevationPanel.navigation-profile #elevationSlope{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:450px){#elevationPanel.navigation-profile #elevationTitle{display:none}}
-#explora{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:#0a1c2a;color:white;font:14px system-ui}
+#explora{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:#191a1b;color:white;font:14px system-ui}
 #explora[open]{display:flex;flex-direction:column}
 #explora [hidden]{display:none!important}
-#explora button{font:700 14px system-ui;border:none;border-radius:15px;min-height:40px;padding:0 12px;color:inherit;background:#e8eef1;color:#102031;cursor:pointer}
-#explora .lima,#explora button[aria-pressed=true]{background:#baff45;color:#081720}
+#explora button{font:700 14px system-ui;border:none;border-radius:15px;min-height:40px;padding:0 12px;color:inherit;background:#ececed;color:#1f2022;cursor:pointer}
+#explora .lima,#explora button[aria-pressed=true]{background:#baff45;color:#131415}
 #explora .fila{display:flex;align-items:center;gap:8px}
 #explora .barra{padding:9px 12px}
 #exNombre{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
-#explora .barra button,#exMapa button{background:#0b1c2b;color:white;border-radius:50%;width:42px;height:42px;padding:0;font-size:23px}
-#explora #exVolver{width:auto;border-radius:12px;padding:0 12px;font-size:16px;background:#fff;color:#102031}
+#explora .barra button,#exMapa button{background:#1a1b1c;color:white;border-radius:50%;width:42px;height:42px;padding:0;font-size:23px}
+#explora #exVolver{width:auto;border-radius:12px;padding:0 12px;font-size:16px;background:#fff;color:#1f2022}
 #explora #exAccesos{margin-bottom:8px}
-#explora #exGaleria{background:#102031;color:white}
+#explora #exGaleria{background:#1f2022;color:white}
 #explora #exAlbum{padding-bottom:8px}
-#exPublica{width:100%;height:26vh;object-fit:contain;background:#102031;border-radius:14px;margin:6px 0}
+#exPublica{width:100%;height:26vh;object-fit:contain;background:#1f2022;border-radius:14px;margin:6px 0}
 #exNumero,#exError{font-size:13px}
 #exError{padding:3px 0}
 #explora .hoja:has(#exAlbum:not([hidden])) :is(#exDatos,#exTira,#exAccesos,.acciones:has(#exEdit)){display:none}
 #explora .hoja:has(#exAlbum:not([hidden])){padding-top:10px}
-body.creating-route #creadorBarra #modeNav{background:#bbff49!important;color:#081720!important;opacity:1!important;font-size:15px!important}
+body.creating-route #creadorBarra #modeNav{background:#bbff49!important;color:#131415!important;opacity:1!important;font-size:15px!important}
 body.creating-route #map:has(#simBanda.hidden)>#mandosMapa.tools{top:6px!important;transform:none!important}
 body.creating-route #map>#mandosMapa>.tool-stack>button:is(#eye,#orient,#audioMode,#guardaMapa){display:none!important}
 #explora .barra small{color:#bbff49;font-weight:700}
-#exMapa{flex:1;min-height:0;background:#d6e4cc;color:#102031}
-#exMapa .leaflet-control-layers-toggle{background:#102031;color:white;font:700 13px/40px system-ui;text-align:center;width:68px;height:40px;border-radius:12px}
+#exMapa{flex:1;min-height:0;background:#d6e4cc;color:#1f2022}
+#exMapa .leaflet-control-layers-toggle{background:#1f2022;color:white;font:700 13px/40px system-ui;text-align:center;width:68px;height:40px;border-radius:12px}
 #exMapa .leaflet-control-layers{border:0;border-radius:12px}
 #exKm{accent-color:#518600}
 #exMapa .leaflet-control-zoom{border:0;box-shadow:none}
-#exMapa .leaflet-control-zoom a{background:#0b1c2b;color:white;border-radius:50%;margin-bottom:5px;width:42px;height:42px;line-height:42px}
+#exMapa .leaflet-control-zoom a{background:#1a1b1c;color:white;border-radius:50%;margin-bottom:5px;width:42px;height:42px;line-height:42px}
 #exMapa .leaflet-control-attribution{font-size:9px}
 #exMapa .exPin{display:grid;place-items:center;background:#308338;border:2px solid white;color:white;border-radius:50%;font:bold 14px system-ui}
 #exMapa .fin{background:#bb5100}
 #exMapa .fotoRuta img{width:44px;height:44px;border:3px solid white;border-radius:13px;object-fit:cover;box-shadow:0 2px 6px #0006}
-#explora .hoja{padding:0 14px max(12px,env(safe-area-inset-bottom));background:white;color:#112336;border-radius:22px 22px 0 0;margin-top:-12px;z-index:1010;position:relative;max-height:58%;overflow:auto}
+#explora .hoja{padding:0 14px max(12px,env(safe-area-inset-bottom));background:white;color:#222425;border-radius:22px 22px 0 0;margin-top:-12px;z-index:1010;position:relative;max-height:58%;overflow:auto}
 #explora #exTira{background:white;width:100%;touch-action:none;font-size:16px}
-#exTira:before{content:'';display:block;margin:6px auto;width:46px;height:4px;background:#b8c2c7;border-radius:9px}
+#exTira:before{content:'';display:block;margin:6px auto;width:46px;height:4px;background:#bcc0c3;border-radius:9px}
 #exDatos{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:10px 0 14px;font-size:clamp(11px,3.4vw,16px)}
-#exDatos small{display:block;color:#546373;font-size:11px}
+#exDatos small{display:block;color:#5f6468;font-size:11px}
 #explora .acciones button{flex:1;padding:0 4px;min-height:46px}
 #exPerfil{width:100%;height:115px;touch-action:none}
 #exDetalle{line-height:1.55;padding-bottom:10px}
 #exLectura{font-weight:bold;color:#326204}
-#explora #exFoto{background:#0b1c2b;color:white;padding:12px;border-radius:16px;margin:6px 0}
+#explora #exFoto{background:#1a1b1c;color:white;padding:12px;border-radius:16px;margin:6px 0}
 #exFoto img{display:block;width:100%;height:24vh;object-fit:contain}
 #exAviso{font-size:12px;margin:6px 0}
 #explora .leaflet-control{margin-bottom:17px}
@@ -1267,10 +1267,10 @@ body.tbApp #elevationPanel .cuesta{background:#242527!important;border-color:#41
 body.tbApp #elevationPanel :is(.cuesta span,.elevation-foot,#elevationTitle){color:#c9cacc}
 body.tbApp #elevationPanel.navigation-profile #elevationFill{fill:#b5ed4333}
 body.tbApp #elevationPanel.navigation-profile #elevationPath,
-body.tbApp #elevationPend :is([stroke="#7fd3e6"],[stroke="#5aa9ff"]){stroke:#c6f359}
+body.tbApp #elevationPend :is([stroke="#bde67f"],[stroke="#5aa9ff"]){stroke:#c6f359}
 body.tbApp #map>.info,body.tbApp #tripBox{background:#202123f5;border-color:#494a4c}
 body.tbApp #map>.info:before{display:none}
-#tbNav,#tbPanel,#tbBuscar{font:15px system-ui;color:#102031;box-sizing:border-box}
+#tbNav,#tbPanel,#tbBuscar{font:15px system-ui;color:#1f2022;box-sizing:border-box}
 #tbNav button,#tbPanel button,#tbBuscar{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;font:700 14px system-ui;border:0;box-shadow:none;padding:8px;color:inherit;background:white;border-radius:14px;cursor:pointer}
 #tbNav svg,#tbPanel svg,#tbBuscar svg{width:22px;height:22px;flex:none}
 #tbNav{display:flex;flex:none;background:#161719;color:white;padding:2px 3px max(3px,env(safe-area-inset-bottom));border-top:1px solid #393a3b;z-index:1012}
@@ -1278,39 +1278,39 @@ body.tbApp #map>.info:before{display:none}
 #tbNav button[aria-current=page]{color:#bdff48}
 #tbNav button[aria-current=page]:before{content:'';position:absolute;top:-2px;height:3px;width:52%;border-radius:8px;background:#bdff48}
 body.tbApp:not(.is-recording):not(.con-panel) #navActions,body.tbApp #appVersion,body.tbApp.creating-route #tbBuscar,body.tbApp:is(.despejado,.is-recording,.con-panel) :is(#tbBuscar,#tbNav),body.tbApp:has(#simBanda:not(.hidden)) :is(#tbBuscar,#tbNav),body.tbApp:has(#candado:not(.hidden)) #tbNav{display:none!important}
-body.tbApp #map>#tbBuscar{position:absolute;top:10px;left:10px;right:76px;z-index:650;justify-content:flex-start;padding:8px 14px;border-radius:25px;background:white;color:#24374a;font-weight:550;box-shadow:0 2px 9px #10203145}
+body.tbApp #map>#tbBuscar{position:absolute;top:10px;left:10px;right:76px;z-index:650;justify-content:flex-start;padding:8px 14px;border-radius:25px;background:white;color:#34373a;font-weight:550;box-shadow:0 2px 9px #1f202245}
 body.tbApp #map:has(#clearActiveRoute:not(.hidden)) #tbBuscar,body.tbApp #map:has(#vistaRuta:not([hidden])) #tbBuscar,body.tbApp #map:has(#mapasPanel:not([hidden])) #tbBuscar{display:none}
 body.tbApp:not(.creating-route):not(.is-recording) #map>.info:has(#clearActiveRoute.hidden):has(#simBanda.hidden){top:60px!important;background:#202123f5;border:none;max-width:fit-content!important;padding:4px 10px;border-radius:12px}
 body.tbApp #map>.info:has(#clearActiveRoute.hidden) :is(.info-top,#routeInfo){display:none}
-body.tbApp #recordStart{background:#bdff48!important;color:#071827!important;border-radius:16px!important;border:none!important;box-shadow:none!important}
+body.tbApp #recordStart{background:#bdff48!important;color:#161718!important;border-radius:16px!important;border:none!important;box-shadow:none!important}
 body.tbApp:not(.creating-route):not(.is-recording):not(.con-panel) footer.bottom{background:var(--grafito);color:#fafafa;padding:6px 10px}
 body.tbApp:not(.creating-route):not(.is-recording):not(.con-panel) #status{color:#d2d3d4}
-#tbPanel{position:absolute;bottom:var(--tbFoot);top:0;left:0;right:0;background:#f6f7f8;z-index:1011;display:flex;flex-direction:column;padding:10px 14px 0;overflow:hidden}
+#tbPanel{position:absolute;bottom:var(--tbFoot);top:0;left:0;right:0;background:#f7f7f7;z-index:1011;display:flex;flex-direction:column;padding:10px 14px 0;overflow:hidden}
 #tbPanel[hidden],#tbPanel [hidden]{display:none!important}
-#tbPanel.catalogo{top:auto;height:min(60%,calc(100% - var(--tbFoot)));border-radius:24px 24px 0 0;background:white;box-shadow:0 -4px 20px #0a233340;padding-top:0}
+#tbPanel.catalogo{top:auto;height:min(60%,calc(100% - var(--tbFoot)));border-radius:24px 24px 0 0;background:white;box-shadow:0 -4px 20px #1d1e2040;padding-top:0}
 #tbPanel.catalogo.grande{height:calc(100% - var(--tbFoot))}
 #tbPanel .tbFila{display:flex;gap:8px;align-items:center}
 #tbPanel h2{flex:1;font-size:25px;letter-spacing:-.7px;margin:6px 0}
 #tbPanel h3{margin:18px 0 9px;font-size:19px}
-#tbPanel #tbTira{background:white;color:#365169;touch-action:none;gap:4px;font-size:12px;min-height:35px;padding:4px}
-#tbPanel #tbCerrar{background:#e8eef1;border-radius:24px;min-height:37px;width:37px;font-size:22px}
-#tbPanel #tbCampo{border:1px solid #b9c9d2;background:white;box-shadow:0 2px 5px #11233612;border-radius:25px;margin:8px 0;padding:0 12px}
-#tbPanel input{min-width:0;flex:1;background:white;color:#102031;border:0;font:16px system-ui;height:44px;padding:0;box-shadow:none}
-#tbPanel input::placeholder{color:#516170}
+#tbPanel #tbTira{background:white;color:#4c5053;touch-action:none;gap:4px;font-size:12px;min-height:35px;padding:4px}
+#tbPanel #tbCerrar{background:#ececed;border-radius:24px;min-height:37px;width:37px;font-size:22px}
+#tbPanel #tbCampo{border:1px solid #c3c5c8;background:white;box-shadow:0 2px 5px #22242512;border-radius:25px;margin:8px 0;padding:0 12px}
+#tbPanel input{min-width:0;flex:1;background:white;color:#1f2022;border:0;font:16px system-ui;height:44px;padding:0;box-shadow:none}
+#tbPanel input::placeholder{color:#5c6065}
 #tbPanel #tbLista{overflow:auto;overscroll-behavior:contain;flex:1;padding:2px 1px 18px}
-#tbPanel #tbFiltros button{background:#edf1f3;border-radius:24px;font-size:13px;flex:auto;min-height:39px;padding:6px}
+#tbPanel #tbFiltros button{background:#eff0f1;border-radius:24px;font-size:13px;flex:auto;min-height:39px;padding:6px}
 #tbPanel #tbFiltros button[aria-pressed=true]{background:#d6ff8b}
 #tbPanel .tbGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
 #tbPanel .tbGrid button{flex-direction:column;min-height:96px;font-size:15px}
 #tbPanel .tbGrid svg{width:30px;height:30px}
-#tbPanel :is(.tbGrid button,.tbRuta){box-shadow:0 2px 6px #10203114;border:1px solid #e0e6ea}
+#tbPanel :is(.tbGrid button,.tbRuta){box-shadow:0 2px 6px #1f202214;border:1px solid #e4e5e6}
 #tbPanel .tbRuta{width:100%;margin:8px 0;text-align:left;justify-content:flex-start;gap:12px;padding:9px;font-size:16px;min-height:58px}
 #tbPanel .tbRuta span{flex:1;overflow-wrap:anywhere;line-height:1.25}
-#tbPanel .tbRuta small{display:block;font:13px system-ui;color:#445868;margin-top:4px}
+#tbPanel .tbRuta small{display:block;font:13px system-ui;color:#52565a;margin-top:4px}
 #tbPanel .tbRuta img{width:24%;height:64px;object-fit:cover;border-radius:10px}
 #tbPanel .tbRuta:after{content:'›';font-size:23px}
-#tbPanel button:active,#tbNav button:active{background:#cee998;color:#102031}
-#tbPanel p{color:#415668;font-size:14px}
+#tbPanel button:active,#tbNav button:active{background:#cee998;color:#1f2022}
+#tbPanel p{color:#505459;font-size:14px}
 body.tbAbierto :is(#tbBuscar,#mandosMapa,#elevationPanel,footer.bottom,#map>.info){visibility:hidden!important}
 body.tbAbierto #map{pointer-events:none}
 
@@ -1318,7 +1318,7 @@ body.tbAbierto :is(#elevationPanel,footer.bottom){display:none!important}
 body.tbApp #explora .hoja{max-height:68%;scrollbar-width:thin}
 body.tbApp #explora .hoja.amplia{height:88%;max-height:88%}
 #tbPanel #tbCampo{overflow:hidden;padding-right:15px}
-#tbPanel #tbTira:before{content:'';width:10px;height:10px;border:solid #142636;border-width:2px 2px 0 0;transform:rotate(-45deg);margin:5px 5px 0 0}
+#tbPanel #tbTira:before{content:'';width:10px;height:10px;border:solid #232527;border-width:2px 2px 0 0;transform:rotate(-45deg);margin:5px 5px 0 0}
 #tbPanel.grande #tbTira:before{display:none}
 #tbRutaActiva{display:none}
 body.tbApp:not(.creating-route):not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile.collapsed:not(.hidden){height:82px;background:var(--grafito);border:0;border-radius:20px 20px 0 0;padding:8px 10px 0}
@@ -1333,9 +1333,9 @@ body.tbApp #tbPanel .tbGrid button:nth-child(2) svg{color:#bb2739}
 body.tbApp #tbPanel .tbGrid button:nth-child(2) svg path{fill:none}
 body.tbApp #tbPanel #tbLista{scrollbar-width:thin}
 body.tbApp #explora .hoja.amplia #exDetalle{padding-bottom:20px}
-body.tbApp #explora #exTira{position:sticky;top:0;z-index:2;box-shadow:0 3px 4px #1020310a}
+body.tbApp #explora #exTira{position:sticky;top:0;z-index:2;box-shadow:0 3px 4px #1f20220a}
 body.tbApp #explora .hoja>.acciones:last-child{position:sticky;bottom:0;background:white;padding:6px 0;z-index:1}
-body.tbApp #explora #exTira[aria-expanded=true]:after{content:'⇈  Desliza para ver más';display:block;font-size:12px;color:#516477;padding:3px}
+body.tbApp #explora #exTira[aria-expanded=true]:after{content:'⇈  Desliza para ver más';display:block;font-size:12px;color:#5f6469;padding:3px}
 body.tbApp #explora .hoja.amplia #exTira[aria-expanded=true]:after{content:'Desliza hacia abajo para reducir'}
 @media(max-height:500px){
  #tbNav button{flex-direction:row;font-size:11px}
@@ -1355,25 +1355,25 @@ body.tbApp #explora .hoja.amplia #exTira[aria-expanded=true]:after{content:'Desl
 #tripPerfilPunto{fill:#1870ed;stroke:white;stroke-width:2.5px}
 #explora .hoja:has(#exAlbum:not([hidden])) #exRelato,
 #explora .hoja:has(#exFoto:not([hidden])) #exRelato{display:none}
-#exRelato{margin:4px 0 12px;border-bottom:1px solid #dfe6e9;padding-bottom:12px}
+#exRelato{margin:4px 0 12px;border-bottom:1px solid #e3e4e5;padding-bottom:12px}
 #exRelato .exLecturaBarra{display:flex;align-items:center;gap:4px;background:white}
 #exRotulo{flex:1;font-size:15px;letter-spacing:-.25px}
 #explora #exIdioma,#explora #exLeer{background:transparent;font-size:13px;border-radius:10px;padding:0 6px;min-height:42px}
-#explora #exIdioma{color:#4a6070;text-decoration:underline;text-underline-offset:3px}
+#explora #exIdioma{color:#585d62;text-decoration:underline;text-underline-offset:3px}
 #explora #exLeer{color:#365812;padding-right:2px}
 #explora #exLeer:after{content:' ›';font-size:18px;vertical-align:-1px}
 #explora #exLeer[aria-expanded=true]:after{content:''}
-#exTexto{color:#334655;font:400 15px/1.48 system-ui;overflow-wrap:anywhere}
+#exTexto{color:#414447;font:400 15px/1.48 system-ui;overflow-wrap:anywhere}
 #exTexto p{margin:0}
 #explora .hoja:not(.leyendo) #exTexto{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 body.tbApp #explora .hoja.leyendo{height:88%;max-height:88%;overscroll-behavior:contain}
 #explora .hoja.leyendo :is(#exTira,#exDatos,#exAccesos,#exDetalle,#exAviso){display:none}
 #explora .hoja.leyendo #exRelato{margin:0;border:0;padding:0 2px}
-#explora .leyendo .exLecturaBarra{position:sticky;top:0;z-index:2;border-bottom:1px solid #dfe6e9;padding:5px 0}
-#explora .leyendo #exTexto{max-width:62ch;margin:0 auto;font-size:17px;line-height:1.6;color:#203647}
+#explora .leyendo .exLecturaBarra{position:sticky;top:0;z-index:2;border-bottom:1px solid #e3e4e5;padding:5px 0}
+#explora .leyendo #exTexto{max-width:62ch;margin:0 auto;font-size:17px;line-height:1.6;color:#313436}
 #explora .leyendo #exTexto p{margin:1em 0}
-#explora .leyendo #exTexto h2{font-size:21px;line-height:1.25;color:#102031;margin:18px 0}
-#explora .hoja.leyendo>.acciones:last-child{border-top:1px solid #e4e9ec}
+#explora .leyendo #exTexto h2{font-size:21px;line-height:1.25;color:#1f2022;margin:18px 0}
+#explora .hoja.leyendo>.acciones:last-child{border-top:1px solid #e7e8e9}
 @media(max-width:350px){#exRotulo{font-size:13px}#explora #exIdioma,#explora #exLeer{font-size:12px;padding:0 4px}}
 #tbPanel .tbRuta small[data-ficha]{display:flex;align-items:center;gap:4px 7px;flex-wrap:wrap}
 #tbPanel .tbRuta .tbNivel,#exEsfuerzo{font:bold 12px/1.4 system-ui;padding:3px 8px;border-radius:8px;white-space:nowrap}
@@ -1388,7 +1388,7 @@ body.tbApp #explora .hoja>.acciones:last-child{bottom:calc(-1 * max(12px,env(saf
 #tbPanel .tbNivel[data-nivel="Media"]:before{clip-path:polygon(0 100%,0 65%,25% 65%,25% 100%,37% 100%,37% 32%,62% 32%,62% 100%)}
 #explora .hoja.leyendo .acciones:last-child:before{content:'';position:absolute;inset:-16px 0 auto;height:16px;background:linear-gradient(transparent,white);pointer-events:none}
 </style></head><body><div id="app">
-<header class="top"><div><strong>TRABAKUTIK <span style="color:#70eaff">GPS</span></strong><small id="title">Elige una ruta</small></div><a href="https://trabakutik.com/">← Volver a la web</a></header>
+<header class="top"><div><strong>TRABAKUTIK <span style="color:#c6ff70">GPS</span></strong><small id="title">Elige una ruta</small></div><a href="https://trabakutik.com/">← Volver a la web</a></header>
 <dialog id="explora" aria-label="Explorar la ruta">
  <div class="barra fila"><button id="exVolver" aria-label="Cerrar y volver al mapa">← Salir</button><b id="exNombre"></b><small>Aprendizaje</small></div>
  <div id="exMapa"></div>
@@ -1424,13 +1424,13 @@ body.tbApp #explora .hoja>.acciones:last-child{bottom:calc(-1 * max(12px,env(saf
   <div class="fila acciones"><button id="exEdit">Editar copia</button><button id="exStart" class="lima">Navegar ruta</button></div>
  </div>
 </dialog>
-<div id="map" aria-label="Mapa de todas las rutas"><div id="mapRot"></div><div id="visorMira" class="visor-mira hidden" aria-hidden="true"></div><div id="relieveMapa" hidden></div><div id="creadorDock"><div id="creadorBarra"><div class="crea-mandos"><div class="crea-pildora"><button type="button" id="creaDeshacer" aria-label="Deshacer el último tramo" title="Deshacer" disabled>&#8630;</button><button type="button" id="creaRehacer" aria-label="Rehacer" title="Rehacer" disabled>&#8631;</button></div><button type="button" id="creaMas" class="crea-mas" aria-label="Más opciones del trazado" aria-haspopup="menu" aria-expanded="false" aria-controls="creaMenu">&#8942;</button><div id="creaMenu" class="crea-menu hidden" role="menu"><button type="button" role="menuitem" id="creaCirculo">&#10227; Cerrar el círculo</button><button type="button" role="menuitem" id="creaIdaVuelta">&#8596; Ida y vuelta</button><button type="button" role="menuitem" id="creaBorrar" class="crea-borrar">&#10005; Borrar todo</button></div></div></div><div id="creadorModo"><button type="button" id="modoManual" aria-pressed="true">Punto a punto</button><button type="button" id="modoDosPuntos" aria-pressed="false">Ir de A a B</button><button type="button" id="creaAnadirRuta" aria-label="Añadir una ruta mía al final del trazado" title="Añadir una de tus rutas al final">＋ Ruta mía</button></div><section id="alternativasPanel" class="hidden"><header><span id="alternativasPaso" aria-hidden="true" hidden></span><p id="alternativasEstado" role="status"></p><button type="button" id="alternativasCerrar" aria-label="Volver a punto a punto">✕</button></header><div id="alternativasEntrada" class="hidden"><button id="altMiPosicion" type="button">Mi posición</button><button id="altBuscarDestino" type="button" class="hidden">Buscar destino</button><form id="destinoForm" class="hidden"><div class="destinoBusqueda"><input id="destinoNombre" type="search" aria-label="Nombre del destino" placeholder="Pueblo, calle o lugar" required minlength="2" maxlength="120"><button type="submit">Buscar</button></div><div id="destinoResultados" aria-live="polite"></div><div id="destinoEstado" role="status"></div><a href="https://www.cartociudad.es/" target="_blank" rel="noopener">CartoCiudad · CC BY 4.0 SCNE</a></form></div><div id="alternativasLista" class="hidden"></div></section></div><button id="simMandosToggle" type="button" aria-controls="mandosCapas mandosMapa" aria-expanded="false">Mandos</button><div class="tools" id="mandosMapa"><div class="tool-stack"><button id="locate" title="Mi posición" aria-label="Centrar en mi posición"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><small>Centrar</small></button><button id="mapasToggle" type="button" aria-label="Mapas" title="Elegir mapa" aria-expanded="false" aria-controls="mapasPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15"/></svg><small>Mapas</small></button><button id="eye" title="Mostrar rutas de fondo" aria-label="Mostrar rutas de fondo" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-6 6-4 6-9s-5-3-5-5M13 19c4 0 6-2 6-5"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="14" r="1.6"/></svg><small>Rutas</small></button><button id="orient" type="button" aria-pressed="true" title="Orientar el mapa" aria-label="Orientar el mapa: rumbo arriba o norte arriba"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L16 20 L12 17 L8 20 Z"/></svg></button><button id="audioMode" type="button" data-modo="voz" aria-label="Avisos por voz y pitidos" title="Cambiar avisos sonoros"><svg id="audioIcon" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></button><button id="guardaMapa" hidden type="button" title="Guardar el mapa de esta ruta para andar sin cobertura" aria-label="Descargar mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><small>Mapa</small></button><button id="masMandos" hidden type="button" aria-expanded="false" aria-controls="masPanel" aria-label="Más mandos: mapa sin cobertura y zoom" title="Más mandos"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div><div id="mapasPanel" hidden><select hidden id="basemap" aria-label="Elegir fondo de mapa"><option value="osm">OSM</option><option value="ign">IGN</option><option value="pnoa">Sat.</option><option value="topo">Topo</option><option value="3d">3D</option></select><div id="mapasOpciones" role="group" aria-label="Fondos del mapa"><button type="button" data-mapa="osm" aria-pressed="false">OSM</button><button type="button" data-mapa="ign" aria-pressed="false">IGN</button><button type="button" data-mapa="pnoa" aria-pressed="false">Satélite</button><button type="button" data-mapa="topo" aria-pressed="false">Topo</button><button type="button" data-mapa="3d" aria-pressed="false">Relieve 3D</button></div><div id="relieveMandos" hidden><button type="button" id="relieveToggle" aria-expanded="false" aria-controls="relieveContenido">3D ⚙</button><div id="relieveContenido"><div id="relieveFondos" role="group" aria-label="Fondo del relieve 3D"><button type="button" id="relieveIgn" aria-pressed="true">IGN</button><button type="button" id="relieveSat" aria-pressed="false">Sat.</button><button type="button" id="relieveTopo" aria-pressed="false">Topo</button></div><label for="relievePitch">Inclinación <input id="relievePitch" type="range" min="0" max="75" value="60"><output id="relieveGrados">60°</output></label><small id="relieveEstado" role="status">3D · necesita conexión</small></div></div></div><div id="masPanel" class="tools mas-panel" hidden></div><div class="tools sos-aparte"><div class="tool-stack"><button id="sos" type="button" aria-label="SOS · Compartir mi ubicación" hidden><span>SOS</span></button></div></div><button type="button" id="avisoMal" class="aviso-mal hidden"></button><button type="button" id="avisoFalta" class="aviso-mal aviso-falta hidden">✋ Faltó aquí</button><div id="turnHint" class="turn-hint hidden" role="status" aria-live="polite"><div class="turn-fila"><span id="turnArrow" class="turn-arrow"></span><span class="turn-copy"><b id="turnDirection">Gira a la derecha</b><small id="turnAngle">Giro de 78&deg;</small><span class="turn-dist"><em id="turnDistance">50</em><i>m</i></span></span></div><div class="turn-fases"><i></i><i></i></div><div class="turn-rot"><span id="turnRot1">50 m</span><span>en el cruce</span></div></div><section id="vistaRuta" hidden aria-label="Vista previa de ruta"><strong id="vistaRutaNombre" aria-live="polite"></strong><div class="vista-ruta-acciones"><button id="vistaRutaElegir" type="button">Elegir ruta</button><a id="vistaRutaFicha" hidden>Ver ficha</a><button id="vistaRutaCerrar" type="button" aria-label="Cerrar vista previa">×</button></div></section><div class="info"><div class="info-top"><button id="mapTitle" class="route-title-link" type="button" disabled title="Ficha de la ruta">Mapa de rutas</button><button id="clearActiveRoute" class="clear-active hidden" type="button" aria-label="Quitar ruta activa del mapa" title="Quitar ruta activa">×</button></div><div id="gpsState" data-estado="inactivo">GPS sin iniciar</div><span id="compass" class="compass hidden"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#07202dcc" stroke="#4ba7bc" stroke-width="1.4"/><text x="20" y="9.4" text-anchor="middle" font-size="7.5" font-weight="800" fill="#8fd3e4">N</text><text x="20" y="36" text-anchor="middle" font-size="6.5" fill="#54818f">S</text><text x="35.2" y="22.6" text-anchor="middle" font-size="6.5" fill="#54818f">E</text><text x="4.8" y="22.6" text-anchor="middle" font-size="6.5" fill="#54818f">O</text><g id="compassNeedle" transform="rotate(0 20 20)"><path d="M20 3.5 L26 25 L20 21 L14 25 Z" fill="#ff9c3b" stroke="#020617" stroke-width="1.2" stroke-linejoin="round"/><circle cx="20" cy="20" r="2.1" fill="#07202d" stroke="#8ef0ff" stroke-width="1.1"/></g></svg><b id="compassText">—</b></span><span id="routeProgress" class="route-progress hidden"></span><span id="distance">Ruta destacada en cian</span><span id="backgroundRouteLegend" class="hidden">Naranja continua · e-bike / Verde discontinua · senderismo / Dos colores · mixta</span><details id="senderosOficialesLeyenda" hidden><summary>Senderos oficiales</summary><a href="https://www.opendatabizkaia.eus/es/catalogo/senderos-pr" target="_blank" rel="noopener">Diputación Foral de Bizkaia</a> · <a href="https://opendata.euskadi.eus/catalogo/-/red-senderos-urdaibai/" target="_blank" rel="noopener">Eusko Jaurlaritza / Gobierno Vasco</a> · CC BY 4.0</details><div id="senderosImportadosLeyenda" hidden>Tracks importados</div><details id="bttDurangoLeyenda" hidden><summary>BTT · Turismo de Durango</summary><span>Colección histórica de la Oficina de Turismo de Durango (2011). Consulta el estado y el acceso actuales.</span><ul id="bttDurangoFichas"></ul></details><span id="ffProxBox" class="ff"><span class="ff-lab">Próx. cruce</span><b id="ffProx">—</b></span><span id="ffTrackBox" class="ff"><span class="ff-lab">Al track</span><b id="ffTrack">—</b></span><span id="ffAltBox" class="ff"><span class="ff-lab">Altitud</span><b id="ffAlt">—</b></span><button type="button" id="simBanda" class="sim-banda hidden">■ Parar simulación</button><span id="reverseWarn" class="reverse-warn hidden">&#8646; La est&aacute;s haciendo AL REV&Eacute;S &middot; los giros van corregidos</span></div><div id="plannerStatus" class="hidden" role="status" aria-live="polite"></div><span class="on-map" id="drawTip" hidden>Toca las líneas para marcar puntos azules</span><div id="mapCredit"></div><div id="plannerCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · cálculo FOSSGIS · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corregir mapa</a></div></div>
-<section id="tripBox" class="hidden" aria-label="Lo que llevas" aria-live="off"><div class="trip-nombre" id="tripRuta"></div><div class="trip-tres"><div class="trip-col"><h3>Distancia</h3><div class="trip-g"><span id="tripHecho"></span><small id="tripHechoU">km</small></div><div class="trip-p"><span id="tripQuedaTxt">quedan </span><b id="tripQueda"></b></div><div class="trip-pista"><i id="tripBarra"></i></div></div><div class="trip-col"><h3>Desnivel</h3><div class="trip-g" id="tripDesnivel" role="text"><span class="par"><span class="sube" aria-hidden="true">▲</span><span id="tripSubido"></span></span> <span class="par"><span class="baja" aria-hidden="true">▼</span><span id="tripBajado"></span></span></div><div class="trip-p">falta <b id="tripFalta"></b></div></div><div class="trip-col"><h3>Tiempo</h3><div class="trip-g" id="tripTiempo">—</div><div class="trip-p">en marcha<b id="tripAltitud" class="hidden"></b></div></div></div><div class="trip-perfil-caja"><svg id="tripPerfil" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="tripHechoClip"><path id="tripHechoRect" d=""/></clipPath></defs><path id="tripPerfilArea" fill="#4fd8f0" fill-opacity=".14"/><path id="tripPerfilHecho" fill="#4fd8f0" fill-opacity=".38" clip-path="url(#tripHechoClip)"/><path id="tripPerfilLinea" fill="none" stroke="#4fd8f0" stroke-width="2" vector-effect="non-scaling-stroke"/><g id="tripPerfilPend"></g><circle id="tripPerfilPunto" r="0" fill="#1e7bf2" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div id="tripPerfilMarcas" aria-hidden="true"></div></div><div class="trip-botones"><button type="button" id="tripPausa" class="trip-proxy">❙❙ Pausa</button><button type="button" id="tripSigue" class="trip-proxy go hidden">▶ Seguir</button><button type="button" id="tripParar" class="trip-proxy red">■ Parar</button><button type="button" id="tripBloquea" class="trip-bloquea" aria-label="Bloquear la pantalla" title="Bloquear la pantalla: los toques no hacen nada hasta desbloquear">🔒</button><button id="despeja" class="despeja hidden" type="button" title="Mostrar u ocultar los mandos" aria-expanded="false">⌄ Ocultar</button></div></section>
+<div id="map" aria-label="Mapa de todas las rutas"><div id="mapRot"></div><div id="visorMira" class="visor-mira hidden" aria-hidden="true"></div><div id="relieveMapa" hidden></div><div id="creadorDock"><div id="creadorBarra"><div class="crea-mandos"><div class="crea-pildora"><button type="button" id="creaDeshacer" aria-label="Deshacer el último tramo" title="Deshacer" disabled>&#8630;</button><button type="button" id="creaRehacer" aria-label="Rehacer" title="Rehacer" disabled>&#8631;</button></div><button type="button" id="creaMas" class="crea-mas" aria-label="Más opciones del trazado" aria-haspopup="menu" aria-expanded="false" aria-controls="creaMenu">&#8942;</button><div id="creaMenu" class="crea-menu hidden" role="menu"><button type="button" role="menuitem" id="creaCirculo">&#10227; Cerrar el círculo</button><button type="button" role="menuitem" id="creaIdaVuelta">&#8596; Ida y vuelta</button><button type="button" role="menuitem" id="creaBorrar" class="crea-borrar">&#10005; Borrar todo</button></div></div></div><div id="creadorModo"><button type="button" id="modoManual" aria-pressed="true">Punto a punto</button><button type="button" id="modoDosPuntos" aria-pressed="false">Ir de A a B</button><button type="button" id="creaAnadirRuta" aria-label="Añadir una ruta mía al final del trazado" title="Añadir una de tus rutas al final">＋ Ruta mía</button></div><section id="alternativasPanel" class="hidden"><header><span id="alternativasPaso" aria-hidden="true" hidden></span><p id="alternativasEstado" role="status"></p><button type="button" id="alternativasCerrar" aria-label="Volver a punto a punto">✕</button></header><div id="alternativasEntrada" class="hidden"><button id="altMiPosicion" type="button">Mi posición</button><button id="altBuscarDestino" type="button" class="hidden">Buscar destino</button><form id="destinoForm" class="hidden"><div class="destinoBusqueda"><input id="destinoNombre" type="search" aria-label="Nombre del destino" placeholder="Pueblo, calle o lugar" required minlength="2" maxlength="120"><button type="submit">Buscar</button></div><div id="destinoResultados" aria-live="polite"></div><div id="destinoEstado" role="status"></div><a href="https://www.cartociudad.es/" target="_blank" rel="noopener">CartoCiudad · CC BY 4.0 SCNE</a></form></div><div id="alternativasLista" class="hidden"></div></section></div><button id="simMandosToggle" type="button" aria-controls="mandosCapas mandosMapa" aria-expanded="false">Mandos</button><div class="tools" id="mandosMapa"><div class="tool-stack"><button id="locate" title="Mi posición" aria-label="Centrar en mi posición"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><small>Centrar</small></button><button id="mapasToggle" type="button" aria-label="Mapas" title="Elegir mapa" aria-expanded="false" aria-controls="mapasPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15"/></svg><small>Mapas</small></button><button id="eye" title="Mostrar rutas de fondo" aria-label="Mostrar rutas de fondo" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-6 6-4 6-9s-5-3-5-5M13 19c4 0 6-2 6-5"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="14" r="1.6"/></svg><small>Rutas</small></button><button id="orient" type="button" aria-pressed="true" title="Orientar el mapa" aria-label="Orientar el mapa: rumbo arriba o norte arriba"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L16 20 L12 17 L8 20 Z"/></svg></button><button id="audioMode" type="button" data-modo="voz" aria-label="Avisos por voz y pitidos" title="Cambiar avisos sonoros"><svg id="audioIcon" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></button><button id="guardaMapa" hidden type="button" title="Guardar el mapa de esta ruta para andar sin cobertura" aria-label="Descargar mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><small>Mapa</small></button><button id="masMandos" hidden type="button" aria-expanded="false" aria-controls="masPanel" aria-label="Más mandos: mapa sin cobertura y zoom" title="Más mandos"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div><div id="mapasPanel" hidden><select hidden id="basemap" aria-label="Elegir fondo de mapa"><option value="osm">OSM</option><option value="ign">IGN</option><option value="pnoa">Sat.</option><option value="topo">Topo</option><option value="3d">3D</option></select><div id="mapasOpciones" role="group" aria-label="Fondos del mapa"><button type="button" data-mapa="osm" aria-pressed="false">OSM</button><button type="button" data-mapa="ign" aria-pressed="false">IGN</button><button type="button" data-mapa="pnoa" aria-pressed="false">Satélite</button><button type="button" data-mapa="topo" aria-pressed="false">Topo</button><button type="button" data-mapa="3d" aria-pressed="false">Relieve 3D</button></div><div id="relieveMandos" hidden><button type="button" id="relieveToggle" aria-expanded="false" aria-controls="relieveContenido">3D ⚙</button><div id="relieveContenido"><div id="relieveFondos" role="group" aria-label="Fondo del relieve 3D"><button type="button" id="relieveIgn" aria-pressed="true">IGN</button><button type="button" id="relieveSat" aria-pressed="false">Sat.</button><button type="button" id="relieveTopo" aria-pressed="false">Topo</button></div><label for="relievePitch">Inclinación <input id="relievePitch" type="range" min="0" max="75" value="60"><output id="relieveGrados">60°</output></label><small id="relieveEstado" role="status">3D · necesita conexión</small></div></div></div><div id="masPanel" class="tools mas-panel" hidden></div><div class="tools sos-aparte"><div class="tool-stack"><button id="sos" type="button" aria-label="SOS · Compartir mi ubicación" hidden><span>SOS</span></button></div></div><button type="button" id="avisoMal" class="aviso-mal hidden"></button><button type="button" id="avisoFalta" class="aviso-mal aviso-falta hidden">✋ Faltó aquí</button><div id="turnHint" class="turn-hint hidden" role="status" aria-live="polite"><div class="turn-fila"><span id="turnArrow" class="turn-arrow"></span><span class="turn-copy"><b id="turnDirection">Gira a la derecha</b><small id="turnAngle">Giro de 78&deg;</small><span class="turn-dist"><em id="turnDistance">50</em><i>m</i></span></span></div><div class="turn-fases"><i></i><i></i></div><div class="turn-rot"><span id="turnRot1">50 m</span><span>en el cruce</span></div></div><section id="vistaRuta" hidden aria-label="Vista previa de ruta"><strong id="vistaRutaNombre" aria-live="polite"></strong><div class="vista-ruta-acciones"><button id="vistaRutaElegir" type="button">Elegir ruta</button><a id="vistaRutaFicha" hidden>Ver ficha</a><button id="vistaRutaCerrar" type="button" aria-label="Cerrar vista previa">×</button></div></section><div class="info"><div class="info-top"><button id="mapTitle" class="route-title-link" type="button" disabled title="Ficha de la ruta">Mapa de rutas</button><button id="clearActiveRoute" class="clear-active hidden" type="button" aria-label="Quitar ruta activa del mapa" title="Quitar ruta activa">×</button></div><div id="gpsState" data-estado="inactivo">GPS sin iniciar</div><span id="compass" class="compass hidden"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#191a1bcc" stroke="#8fbc4b" stroke-width="1.4"/><text x="20" y="9.4" text-anchor="middle" font-size="7.5" font-weight="800" fill="#c2e48f">N</text><text x="20" y="36" text-anchor="middle" font-size="6.5" fill="#6c7277">S</text><text x="35.2" y="22.6" text-anchor="middle" font-size="6.5" fill="#6c7277">E</text><text x="4.8" y="22.6" text-anchor="middle" font-size="6.5" fill="#6c7277">O</text><g id="compassNeedle" transform="rotate(0 20 20)"><path d="M20 3.5 L26 25 L20 21 L14 25 Z" fill="#ff9c3b" stroke="#0c0c0d" stroke-width="1.2" stroke-linejoin="round"/><circle cx="20" cy="20" r="2.1" fill="#191a1b" stroke="#d2ff8e" stroke-width="1.1"/></g></svg><b id="compassText">—</b></span><span id="routeProgress" class="route-progress hidden"></span><span id="distance">Ruta destacada</span><span id="backgroundRouteLegend" class="hidden">Naranja continua · e-bike / Verde discontinua · senderismo / Dos colores · mixta</span><details id="senderosOficialesLeyenda" hidden><summary>Senderos oficiales</summary><a href="https://www.opendatabizkaia.eus/es/catalogo/senderos-pr" target="_blank" rel="noopener">Diputación Foral de Bizkaia</a> · <a href="https://opendata.euskadi.eus/catalogo/-/red-senderos-urdaibai/" target="_blank" rel="noopener">Eusko Jaurlaritza / Gobierno Vasco</a> · CC BY 4.0</details><div id="senderosImportadosLeyenda" hidden>Tracks importados</div><details id="bttDurangoLeyenda" hidden><summary>BTT · Turismo de Durango</summary><span>Colección histórica de la Oficina de Turismo de Durango (2011). Consulta el estado y el acceso actuales.</span><ul id="bttDurangoFichas"></ul></details><span id="ffProxBox" class="ff"><span class="ff-lab">Próx. cruce</span><b id="ffProx">—</b></span><span id="ffTrackBox" class="ff"><span class="ff-lab">Al track</span><b id="ffTrack">—</b></span><span id="ffAltBox" class="ff"><span class="ff-lab">Altitud</span><b id="ffAlt">—</b></span><button type="button" id="simBanda" class="sim-banda hidden">■ Parar simulación</button><span id="reverseWarn" class="reverse-warn hidden">&#8646; La est&aacute;s haciendo AL REV&Eacute;S &middot; los giros van corregidos</span></div><div id="plannerStatus" class="hidden" role="status" aria-live="polite"></div><span class="on-map" id="drawTip" hidden>Toca las líneas para marcar puntos azules</span><div id="mapCredit"></div><div id="plannerCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · cálculo FOSSGIS · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corregir mapa</a></div></div>
+<section id="tripBox" class="hidden" aria-label="Lo que llevas" aria-live="off"><div class="trip-nombre" id="tripRuta"></div><div class="trip-tres"><div class="trip-col"><h3>Distancia</h3><div class="trip-g"><span id="tripHecho"></span><small id="tripHechoU">km</small></div><div class="trip-p"><span id="tripQuedaTxt">quedan </span><b id="tripQueda"></b></div><div class="trip-pista"><i id="tripBarra"></i></div></div><div class="trip-col"><h3>Desnivel</h3><div class="trip-g" id="tripDesnivel" role="text"><span class="par"><span class="sube" aria-hidden="true">▲</span><span id="tripSubido"></span></span> <span class="par"><span class="baja" aria-hidden="true">▼</span><span id="tripBajado"></span></span></div><div class="trip-p">falta <b id="tripFalta"></b></div></div><div class="trip-col"><h3>Tiempo</h3><div class="trip-g" id="tripTiempo">—</div><div class="trip-p">en marcha<b id="tripAltitud" class="hidden"></b></div></div></div><div class="trip-perfil-caja"><svg id="tripPerfil" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="tripHechoClip"><path id="tripHechoRect" d=""/></clipPath></defs><path id="tripPerfilArea" fill="#b0f04f" fill-opacity=".14"/><path id="tripPerfilHecho" fill="#b0f04f" fill-opacity=".38" clip-path="url(#tripHechoClip)"/><path id="tripPerfilLinea" fill="none" stroke="#b0f04f" stroke-width="2" vector-effect="non-scaling-stroke"/><g id="tripPerfilPend"></g><circle id="tripPerfilPunto" r="0" fill="#1e7bf2" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div id="tripPerfilMarcas" aria-hidden="true"></div></div><div class="trip-botones"><button type="button" id="tripPausa" class="trip-proxy">❙❙ Pausa</button><button type="button" id="tripSigue" class="trip-proxy go hidden">▶ Seguir</button><button type="button" id="tripParar" class="trip-proxy red">■ Parar</button><button type="button" id="tripBloquea" class="trip-bloquea" aria-label="Bloquear la pantalla" title="Bloquear la pantalla: los toques no hacen nada hasta desbloquear">🔒</button><button id="despeja" class="despeja hidden" type="button" title="Mostrar u ocultar los mandos" aria-expanded="false">⌄ Ocultar</button></div></section>
 <div id="candado" class="hidden" role="dialog" aria-modal="true" aria-label="Pantalla bloqueada"><button type="button" id="candadoQuita"><span aria-hidden="true">🔒</span><span>Bloqueada · mantén pulsado para desbloquear</span></button></div>
 <section id="elevationPanel" class="elevation-panel hidden" aria-label="Perfil de elevación">
  <div class="elevation-head"><button id="explorarRuta" type="button">Explorar</button><button type="button" id="fotosRuta">Ver fotos</button><strong id="elevationTitle">PERFIL DE ALTURA</strong><span id="elevationSlope">Marca dos puntos</span><button id="toggleProfile" type="button" aria-label="Plegar perfil" aria-controls="elevationSvg" aria-expanded="true">⌄</button></div>
  <div class="elevation-stats"><span id="profileDistance">0,00 km</span><span id="profileGain">↑ 0 m</span><span id="profileLoss">↓ 0 m</span></div>
- <svg id="elevationSvg" role="img" aria-label="Perfil de subidas y bajadas" viewBox="0 0 800 120" preserveAspectRatio="none"><path id="elevationFill" fill="#38bdf81c"/><path id="elevationPath" fill="none" stroke="#4de1ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><g id="elevationPend"></g><circle id="elevationEnd" r="5" fill="#a6f3ff" stroke="#0b1c29" stroke-width="2" cx="0" cy="99"/></svg>
+ <svg id="elevationSvg" role="img" aria-label="Perfil de subidas y bajadas" viewBox="0 0 800 120" preserveAspectRatio="none"><path id="elevationFill" fill="#abf8381c"/><path id="elevationPath" fill="none" stroke="#b8ff4d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><g id="elevationPend"></g><circle id="elevationEnd" r="5" fill="#dbffa6" stroke="#191a1b" stroke-width="2" cx="0" cy="99"/></svg>
  <div class="elevation-foot"><span id="profileLow">Altura pendiente</span><span id="profileHigh">—</span></div>
  <div id="elevationCuestas" class="elevation-cuestas" aria-label="Cuestas de la ruta"></div>
  <div id="elevLectura" class="elev-lectura" aria-live="polite"><div id="elevLinea"></div><div id="elevPunto"></div><div id="elevEtiqueta"></div></div>

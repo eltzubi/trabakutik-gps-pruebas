@@ -287,14 +287,14 @@ const fichasWeb=fetch('data/descripciones.json').then(r=>r.json()).catch(()=>nul
    rosa.innerHTML=document.querySelector('#orient svg')?.outerHTML||'N';
    rosa.querySelector('g')?.removeAttribute('transform');
    rosa.querySelector('[id]')?.removeAttribute('id');
-   rosa.style.cssText='background:#0b1c2b;color:white;border-radius:50%;padding:4px;width:42px;height:42px;box-sizing:border-box';
+   rosa.style.cssText='background:#17191b;color:white;border-radius:50%;padding:4px;width:42px;height:42px;box-sizing:border-box';
    return rosa;
   };
   norte.addTo(mapa);
   L.control.scale({imperial:false}).addTo(mapa);
   L.control.zoom({position:'topright'}).addTo(mapa);
-  const linea=L.polyline(pts,{weight:9,color:'white',interactive:false}).addTo(mapa);
-  L.polyline(pts,{weight:5,color:'#0062db',interactive:false}).addTo(mapa);
+  const linea=L.polyline(pts,{weight:9,color:'#143100',interactive:false}).addTo(mapa);
+  L.polyline(pts,{weight:5,color:'#bbff49',interactive:false}).addTo(mapa);
   for(const [i,t] of [[0,'A'],[pts.length-1,'B']]){
    const icon=L.divIcon({className:'exPin '+(i?'fin':''),html:t,iconSize:[26,26],iconAnchor:[i?0:26,13]});
    L.marker(pts[i],{icon,interactive:false}).addTo(mapa);
@@ -303,7 +303,7 @@ const fichasWeb=fetch('data/descripciones.json').then(r=>r.json()).catch(()=>nul
    const i=perfil.d.findIndex(x=>x>=perfil.total*k/7);
    const p=mapa.project(pts[i-1],16),q=mapa.project(pts[i],16);
    const a=Math.atan2(q.y-p.y,q.x-p.x);
-   const icon=L.divIcon({className:'',iconSize:[16,16],html:'<div style="transform:rotate('+a+'rad);font:bold 20px/14px system-ui;color:white;text-shadow:0 0 3px #0051bd">❯</div>'});
+   const icon=L.divIcon({className:'',iconSize:[16,16],html:'<div style="transform:rotate('+a+'rad);font:bold 20px/14px system-ui;color:white;text-shadow:0 0 3px #143100">❯</div>'});
    const f=(perfil.total*k/7-perfil.d[i-1])/(perfil.d[i]-perfil.d[i-1]);
    L.marker(mapa.unproject(p.add(q.subtract(p).multiplyBy(f)),16),{icon,interactive:false}).addTo(mapa);
   }

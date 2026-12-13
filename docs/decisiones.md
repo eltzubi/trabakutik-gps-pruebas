@@ -2781,3 +2781,31 @@ vuelve atrás) y la auditoría sin huecos nuevos. Para medir con este mapa:
 
 Si el cruces-zona.json de la web cambia, la prueba de `tests/aprendizaje.test.cjs` lo dice y hay que
 rehacer el de la APK. La línea de créditos del mapa cita a la Diputación, como pide su licencia.
+
+## Tinta y lima: una sola paleta y el trazo de la ruta en lima (13 de diciembre de 2026)
+
+«Ese azul no queda bien con el resto de colores claros.» Al mirar las capturas había dos
+familias a la vez: grafito con lima (barra, ficha, «Navegar ruta») y marino con cian («Mis
+rutas», filtros, botones del mapa, creador). Y el trazo azul (#0062db en Explorar, #0063da en
+el mapa) se confundía con los ríos del mapa claro. Se le enseñó una lámina con tres trazos
+(azul de hoy, lima con filo de tinta, magenta) y paneles marino frente a grafito; dijo
+«adelante» a la recomendación:
+
+- **Paneles en grafito.** En `src/nuevo.plantilla.html`, cada tono marino o pizarra (tono de
+  180 a 235°) pasa a un gris grafito de la misma luminosidad, y cada cian o celeste a una lima
+  de la misma luminosidad: 271 tonos. Los botones azules del creador y `.actions .blue` pasan a
+  grafito con filo de lima; «Guardar» del creador, a lima con letra de tinta.
+- **Se quedan azules, porque significan algo:** el punto GPS y «siguiendo» (#187cff), la
+  bajada (#74c8ff), la posición en el perfil (#1e7bf2, #1870ed, #65aaff) y el relleno del perfil
+  en marcha (#5aa9ff).
+- **El trazo de la ruta en la aplicación: lima #bbff49 con filo de tinta #143100**, en el mapa
+  (03), el relieve 3D (10) y Explorar (13). Contraste del filo con el mapa claro 11,6:1 y de la
+  lima con satélite 7,1:1; nada del mapa es lima. Fuera de la aplicación (la página en la web)
+  no cambia. Esto deja sin efecto lo del 16 de noviembre de que «el trazado de la ruta en el
+  mapa no cambia»: lo ha pedido él.
+- Los avisos que nombraban el color («sigue la línea azul», «vuelve a la línea cian», «Ruta
+  destacada en cian») dicen ahora «la línea de la ruta», que vale con cualquier color.
+
+`tests/colores-trazo.test.cjs` sujeta los tres sitios del trazo y que no vuelva el marino.
+La pieza 13 solo cambió dos colores y no se ha cerrado: queda para cuando se toque de verdad.
+Lo que falta mirar es el móvil al sol: si la lima del trazo compite con los botones lima.

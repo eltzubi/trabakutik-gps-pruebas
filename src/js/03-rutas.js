@@ -177,7 +177,9 @@ if($('tripRuta')){
  $('tripRuta').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abre()}};
 }
 function haloRutaActiva(base){
- return base==='pnoa'||(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))?'#ffffff':'#071822';
+ // En la aplicacion el trazo es lima con filo de tinta (13 dic 2026): se lee en mapa claro y en satelite.
+ if(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))return '#143100';
+ return base==='pnoa'?'#ffffff':'#071822';
 }
 function verdeSenderismo(base){
  return base==='pnoa'?'#76ff03':'#2ecc71';
@@ -185,8 +187,8 @@ function verdeSenderismo(base){
 function trazoRutaActiva(puntos){
  const estilo={pane:'rutaActiva',opacity:1,interactive:false,lineCap:'round',lineJoin:'round'};
  return L.featureGroup([
-  L.polyline(puntos,{...estilo,color:haloRutaActiva($('basemap')?.value),weight:9}),
-  L.polyline(puntos,{...estilo,color:(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))?'#0063da':'#00e5ff',weight:6})
+  L.polyline(puntos,{...estilo,color:haloRutaActiva($('basemap')?.value),weight:10}),
+  L.polyline(puntos,{...estilo,color:(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))?'#bbff49':'#00e5ff',weight:6})
  ]);
 }
 function actividadVisible(t){
@@ -321,7 +323,7 @@ function drawAll(){
  else map.fitBounds(layers[chosen].getBounds(),{padding:[35,35]});
   $('title').textContent=toName(tracks[chosen]);
   setRouteTitle(toName(tracks[chosen]),tracks[chosen].href);
-  $('distance').textContent=(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))?(datosDeRuta[tracks[chosen].href]||fmt(routeLength(chosen))):'Ruta activa en cian';
+  $('distance').textContent=(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))?(datosDeRuta[tracks[chosen].href]||fmt(routeLength(chosen))):'Ruta activa';
  }
  if(savedLine) savedLine.bringToFront();
  syncScopeMap();
