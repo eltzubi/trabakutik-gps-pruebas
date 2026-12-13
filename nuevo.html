@@ -1353,6 +1353,40 @@ body.tbApp #explora .hoja.amplia #exTira[aria-expanded=true]:after{content:'Desl
 #tripBox.perfil-grande:not(.sin-alturas) #tripPerfil{height:clamp(76px,16vh,145px)}
 #tripPerfilArea,#tripPerfilHecho{fill:#b5ed43}
 #tripPerfilPunto{fill:#1870ed;stroke:white;stroke-width:2.5px}
+#explora .hoja:has(#exAlbum:not([hidden])) #exRelato,
+#explora .hoja:has(#exFoto:not([hidden])) #exRelato{display:none}
+#exRelato{margin:4px 0 12px;border-bottom:1px solid #dfe6e9;padding-bottom:12px}
+#exRelato .exLecturaBarra{display:flex;align-items:center;gap:4px;background:white}
+#exRotulo{flex:1;font-size:15px;letter-spacing:-.25px}
+#explora #exIdioma,#explora #exLeer{background:transparent;font-size:13px;border-radius:10px;padding:0 6px;min-height:42px}
+#explora #exIdioma{color:#4a6070;text-decoration:underline;text-underline-offset:3px}
+#explora #exLeer{color:#365812;padding-right:2px}
+#explora #exLeer:after{content:' ›';font-size:18px;vertical-align:-1px}
+#explora #exLeer[aria-expanded=true]:after{content:''}
+#exTexto{color:#334655;font:400 15px/1.48 system-ui;overflow-wrap:anywhere}
+#exTexto p{margin:0}
+#explora .hoja:not(.leyendo) #exTexto{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body.tbApp #explora .hoja.leyendo{height:88%;max-height:88%;overscroll-behavior:contain}
+#explora .hoja.leyendo :is(#exTira,#exDatos,#exAccesos,#exDetalle,#exAviso){display:none}
+#explora .hoja.leyendo #exRelato{margin:0;border:0;padding:0 2px}
+#explora .leyendo .exLecturaBarra{position:sticky;top:0;z-index:2;border-bottom:1px solid #dfe6e9;padding:5px 0}
+#explora .leyendo #exTexto{max-width:62ch;margin:0 auto;font-size:17px;line-height:1.6;color:#203647}
+#explora .leyendo #exTexto p{margin:1em 0}
+#explora .leyendo #exTexto h2{font-size:21px;line-height:1.25;color:#102031;margin:18px 0}
+#explora .hoja.leyendo>.acciones:last-child{border-top:1px solid #e4e9ec}
+@media(max-width:350px){#exRotulo{font-size:13px}#explora #exIdioma,#explora #exLeer{font-size:12px;padding:0 4px}}
+#tbPanel .tbRuta small[data-ficha]{display:flex;align-items:center;gap:4px 7px;flex-wrap:wrap}
+#tbPanel .tbRuta .tbNivel,#exEsfuerzo{font:bold 12px/1.4 system-ui;padding:3px 8px;border-radius:8px;white-space:nowrap}
+[data-nivel="Fácil"]{color:#246035;background:#e2f5df}
+[data-nivel="Media"]{color:#804600;background:#fff0ca}
+[data-nivel="Difícil"]{color:#983529;background:#ffe5df}
+#exEsfuerzo:not([hidden]){display:table;margin:-4px auto 10px}
+#explora .hoja:has(#exAlbum:not([hidden])) #exEsfuerzo,#explora .hoja.leyendo #exEsfuerzo{display:none}
+body.tbApp #explora .hoja>.acciones:last-child{bottom:calc(-1 * max(12px,env(safe-area-inset-bottom)));padding-bottom:max(12px,env(safe-area-inset-bottom));margin-bottom:calc(-1 * max(12px,env(safe-area-inset-bottom)))}
+#tbPanel .tbNivel:before{content:'';display:inline-block;width:12px;height:10px;margin-right:4px;background:currentColor;clip-path:polygon(0 100%,0 65%,25% 65%,25% 100%,37% 100%,37% 32%,62% 32%,62% 100%,75% 100%,75% 0,100% 0,100% 100%)}
+#tbPanel .tbNivel[data-nivel="Fácil"]:before{clip-path:inset(65% 75% 0 0)}
+#tbPanel .tbNivel[data-nivel="Media"]:before{clip-path:polygon(0 100%,0 65%,25% 65%,25% 100%,37% 100%,37% 32%,62% 32%,62% 100%)}
+#explora .hoja.leyendo .acciones:last-child:before{content:'';position:absolute;inset:-16px 0 auto;height:16px;background:linear-gradient(transparent,white);pointer-events:none}
 </style></head><body><div id="app">
 <header class="top"><div><strong>TRABAKUTIK <span style="color:#70eaff">GPS</span></strong><small id="title">Elige una ruta</small></div><a href="https://trabakutik.com/">← Volver a la web</a></header>
 <dialog id="explora" aria-label="Explorar la ruta">
@@ -1361,7 +1395,16 @@ body.tbApp #explora .hoja.amplia #exTira[aria-expanded=true]:after{content:'Desl
  <div class="hoja">
   <button id="exTira" aria-expanded="false">Detalles de la ruta ⌃</button>
   <div id="exDatos"></div>
+  <div id="exEsfuerzo" hidden></div>
   <div class="fila acciones" id="exAccesos"><button id="exGaleria">Ver fotos</button><button id="exAdd">+ Añadir foto</button></div>
+  <section id="exRelato" hidden aria-labelledby="exRotulo">
+   <div class="exLecturaBarra">
+    <strong id="exRotulo">Descripción</strong>
+    <button id="exIdioma" type="button"></button>
+    <button id="exLeer" type="button" aria-expanded="false" aria-controls="exTexto"></button>
+   </div>
+   <div id="exTexto"></div>
+  </section>
   <section id="exAlbum" hidden>
    <div class="fila"><button id="exCerrarAlbum">Cerrar fotos</button><b id="exNumero"></b></div>
    <img id="exPublica" alt="Foto de la ruta" referrerpolicy="no-referrer">
@@ -12544,6 +12587,8 @@ const galeriasTrabakutik={
  ]
 };
 
+// Una sola lectura del catálogo local para la lista y la ficha.
+const fichasWeb=fetch('data/descripciones.json').then(r=>r.json()).catch(()=>null);
 // Vista de consulta independiente: no cambia el zoom ni la orientación de la guía.
 (()=>{
  const dialogo=$('explora'), ficha=$('exDetalle'), foto=$('exFoto'), rango=$('exKm');
@@ -12551,6 +12596,53 @@ const galeriasTrabakutik={
  const km=m=>(m/1000).toFixed(2).replace('.',',')+' km';
  const metros=h=>Number.isFinite(h)?Math.round(h)+' m':'—';
  let mapa,perfil,actual,seleccion,marcas,imagen,db,observador;
+ const hoja=dialogo.querySelector('.hoja'),relato=$('exRelato'),texto=$('exTexto');
+ let idioma=navigator.language?.startsWith('eu')?'eu':'es',versiones,scrollAnterior=0;
+ try{const guardado=localStorage.getItem('idiomaRelato');if(['es','eu'].includes(guardado))idioma=guardado}catch{}
+ function muestraTexto(){
+  const abierto=hoja.classList.contains('leyendo'),lang=versiones[idioma]?idioma:'es',eu=lang==='eu';
+  relato.lang=lang;
+  $('exRotulo').textContent=eu?'Ibilbidea':'Descripción';
+  $('exIdioma').hidden=!(versiones.es&&versiones.eu);
+  $('exIdioma').textContent=eu?'Castellano':'Euskara';
+  $('exLeer').textContent=abierto?(eu?'Itzuli':'Volver'):(eu?'Irakurri':'Leer más');
+  $('exLeer').setAttribute('aria-expanded',String(abierto));
+  texto.replaceChildren();
+  if(abierto){
+   const titulo=document.createElement('h2');
+   titulo.textContent=versiones.titulos?.[lang]||$('exNombre').textContent;
+   texto.append(titulo);
+  }
+  const parrafos=versiones[lang];
+  for(const frase of abierto?parrafos:[parrafos.join(' ')]){
+   const p=document.createElement('p');p.textContent=frase;texto.append(p);
+  }
+ }
+ function preparaTexto(href){
+  $('exEsfuerzo').hidden=true;relato.hidden=true;versiones=null;hoja.classList.remove('leyendo');
+  if(!href)return;
+  const inicio=perfil,actividad=actividadVisible(tracks[chosen]);
+  fichasWeb.then(datos=>{
+   if(inicio!==perfil||!datos?.[href]?.es?.length)return;
+   versiones=datos[href];muestraTexto();relato.hidden=false;
+   if(versiones.esfuerzo){
+    const nivel=$('exEsfuerzo');
+    nivel.textContent=actividad+' · Esfuerzo '+versiones.esfuerzo.toLowerCase().replace('media','medio');
+    nivel.dataset.nivel=versiones.esfuerzo;nivel.hidden=false;
+   }
+  });
+ }
+ function leer(si){
+  if(si)scrollAnterior=hoja.scrollTop;
+  hoja.classList.toggle('leyendo',si);muestraTexto();
+  hoja.scrollTop=si?0:scrollAnterior;
+ }
+ $('exLeer').onclick=()=>leer(!hoja.classList.contains('leyendo'));
+ $('exIdioma').onclick=()=>{
+  idioma=idioma==='es'?'eu':'es';
+  try{localStorage.setItem('idiomaRelato',idioma)}catch{}
+  muestraTexto();if(hoja.classList.contains('leyendo'))hoja.scrollTop=0;
+ };
  function almacen(){
   if(!db)db=new Promise((res,rej)=>{
    const r=indexedDB.open('trabakutik-fotos',1);
@@ -12655,6 +12747,7 @@ const galeriasTrabakutik={
  $('exCerrarAlbum').onclick=()=>ampliar(false);
  $('exQuitar').onclick=()=>{imagen=listaFotos[indice];$('exBorrar').click()};
  function ampliar(si,grande=false){
+  if(hoja.classList.contains('leyendo'))leer(false);
   dialogo.querySelector('.hoja').classList.toggle('amplia',si&&grande);
   album.hidden=true;publica.onload=publica.onerror=null;publica.removeAttribute('src');
   foto.hidden=true;ficha.hidden=!si;
@@ -12734,13 +12827,14 @@ const galeriasTrabakutik={
  window.volverExplorar=()=>{
   if(window.cierraMenuTrabakutik?.())return true;
   if(dialogo.open){
+   if(hoja.classList.contains('leyendo')){leer(false);return true}
    if(!album.hidden||!foto.hidden||!ficha.hidden)ampliar(false);else cerrar();
    return true;
   }
   if(mode==='create'&&!document.querySelector('dialog[open]')){$('modeNav').click();return true}
   return false;
  };
- dialogo.oncancel=e=>{e.preventDefault();cerrar()};
+ dialogo.oncancel=e=>{e.preventDefault();if(hoja.classList.contains('leyendo'))leer(false);else cerrar()};
  $('exEdit').onclick=()=>{cerrar();$('crearDesdeRuta').click()};
  $('exStart').onclick=()=>{cerrar();if(!recording&&!guiaIniciada()&&!$('recordStart').disabled)$('recordStart').click()};
  $('fotosRuta').onclick=()=>{
@@ -12757,6 +12851,7 @@ const galeriasTrabakutik={
   perfil.web=(galeriasTrabakutik[tracks[chosen]?.href||$('mapTitle').dataset.href]||[]).map(path=>({src:'https://trabakutik.com/'+path}));
   actualizarLista([]);
   $('exNombre').textContent=nombre;
+  preparaTexto(tracks[chosen]?.href);
   $('exEdit').hidden=recording||guiaIniciada()||anclasGps.length>0;
   $('exStart').hidden=recording||guiaIniciada()||!$('recordStart').getClientRects().length;
   ampliar(false);resumen();dialogo.showModal();
@@ -12877,13 +12972,28 @@ const galeriasTrabakutik={
  }
  window.cierraMenuTrabakutik=()=>{if(panel.hidden)return false;volver();return true};
  const accion=id=>()=>{volver();$(id).click()};
+ let fichasLista;
+ function esfuerzoEnFila(span,href){
+  const nivel=fichasLista?.[href]?.esfuerzo;
+  if(!nivel)return;
+  const etiqueta=crear('b',span,'tbNivel',nivel==='Media'?'Medio':nivel);
+  etiqueta.dataset.nivel=nivel;etiqueta.setAttribute('aria-label','Esfuerzo '+etiqueta.textContent);
+ }
+ fichasWeb.then(datos=>{
+  fichasLista=datos;
+  for(const span of lista.querySelectorAll('[data-ficha]'))esfuerzoEnFila(span,span.dataset.ficha);
+ });
  function fila(nombre,detalle,fn,href){
   const b=crear('button',lista,'tbRuta');b.onclick=fn;
   const img=galeriasTrabakutik[href]?.[0];
   if(img){
    const f=crear('img',b);f.alt='';f.loading='lazy';f.referrerPolicy='no-referrer';f.onerror=()=>f.remove();f.src='https://trabakutik.com/'+img;
   }
-  const span=crear('span',b,'',nombre);if(detalle)crear('small',span,'',detalle);
+  const span=crear('span',b,'',nombre);
+  if(detalle){
+   const meta=crear('small',span,'',detalle);
+   if(href){meta.dataset.ficha=href;esfuerzoEnFila(meta,href)}
+  }
   return b;
  }
  const clave='tb-recientes-v1';

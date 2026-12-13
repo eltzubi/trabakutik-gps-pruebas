@@ -4,7 +4,18 @@ plugins { id("com.android.application") }
 val aprendizajePrueba = providers.gradleProperty("aprendizajePrueba").orNull == "true"
 val archivosAprendizaje = layout.buildDirectory.dir("aprendizaje-assets")
 if (aprendizajePrueba) {
+ // Las compilaciones locales usan la copia incluida, incluso sin red.
+ val actualizaRelatos by tasks.registering(Exec::class) {
+  onlyIf { System.getenv("GITHUB_ACTIONS") == "true" }
+  workingDir(rootProject.projectDir.parentFile)
+  commandLine("python3", "scripts/descripciones.py")
+  isIgnoreExitValue = true
+  doLast {
+   if (executionResult.get().exitValue != 0) logger.warn("No se pudieron actualizar las descripciones. Se usa la copia incluida.")
+  }
+ }
  val empaquetaAprendizaje by tasks.registering(Sync::class) {
+  dependsOn(actualizaRelatos)
   from(rootProject.projectDir.parentFile) {
    include("nuevo.html", "vendor/leaflet/**", "vendor/trabakutik-navegacion-nucleo/*.js", "data/*.json")
   }
@@ -20,7 +31,7 @@ android {
  compileSdk = 35
  buildFeatures { buildConfig = true }
  defaultConfig {
-  applicationId = "com.trabakutik.gps"; minSdk = 26; targetSdk = 35; versionCode = 187; versionName = "1.0.63"
+  applicationId = "com.trabakutik.gps"; minSdk = 26; targetSdk = 35; versionCode = 188; versionName = "1.0.64"
   manifestPlaceholders["nombreApp"] = "Trabakutik GPS"
   buildConfigField("boolean", "APRENDIZAJE_PRUEBA", "false")
  }

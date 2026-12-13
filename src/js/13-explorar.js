@@ -1,4 +1,6 @@
 
+// Una sola lectura del catálogo local para la lista y la ficha.
+const fichasWeb=fetch('data/descripciones.json').then(r=>r.json()).catch(()=>null);
 // Vista de consulta independiente: no cambia el zoom ni la orientación de la guía.
 (()=>{
  const dialogo=$('explora'), ficha=$('exDetalle'), foto=$('exFoto'), rango=$('exKm');
@@ -6,6 +8,53 @@
  const km=m=>(m/1000).toFixed(2).replace('.',',')+' km';
  const metros=h=>Number.isFinite(h)?Math.round(h)+' m':'—';
  let mapa,perfil,actual,seleccion,marcas,imagen,db,observador;
+ const hoja=dialogo.querySelector('.hoja'),relato=$('exRelato'),texto=$('exTexto');
+ let idioma=navigator.language?.startsWith('eu')?'eu':'es',versiones,scrollAnterior=0;
+ try{const guardado=localStorage.getItem('idiomaRelato');if(['es','eu'].includes(guardado))idioma=guardado}catch{}
+ function muestraTexto(){
+  const abierto=hoja.classList.contains('leyendo'),lang=versiones[idioma]?idioma:'es',eu=lang==='eu';
+  relato.lang=lang;
+  $('exRotulo').textContent=eu?'Ibilbidea':'Descripción';
+  $('exIdioma').hidden=!(versiones.es&&versiones.eu);
+  $('exIdioma').textContent=eu?'Castellano':'Euskara';
+  $('exLeer').textContent=abierto?(eu?'Itzuli':'Volver'):(eu?'Irakurri':'Leer más');
+  $('exLeer').setAttribute('aria-expanded',String(abierto));
+  texto.replaceChildren();
+  if(abierto){
+   const titulo=document.createElement('h2');
+   titulo.textContent=versiones.titulos?.[lang]||$('exNombre').textContent;
+   texto.append(titulo);
+  }
+  const parrafos=versiones[lang];
+  for(const frase of abierto?parrafos:[parrafos.join(' ')]){
+   const p=document.createElement('p');p.textContent=frase;texto.append(p);
+  }
+ }
+ function preparaTexto(href){
+  $('exEsfuerzo').hidden=true;relato.hidden=true;versiones=null;hoja.classList.remove('leyendo');
+  if(!href)return;
+  const inicio=perfil,actividad=actividadVisible(tracks[chosen]);
+  fichasWeb.then(datos=>{
+   if(inicio!==perfil||!datos?.[href]?.es?.length)return;
+   versiones=datos[href];muestraTexto();relato.hidden=false;
+   if(versiones.esfuerzo){
+    const nivel=$('exEsfuerzo');
+    nivel.textContent=actividad+' · Esfuerzo '+versiones.esfuerzo.toLowerCase().replace('media','medio');
+    nivel.dataset.nivel=versiones.esfuerzo;nivel.hidden=false;
+   }
+  });
+ }
+ function leer(si){
+  if(si)scrollAnterior=hoja.scrollTop;
+  hoja.classList.toggle('leyendo',si);muestraTexto();
+  hoja.scrollTop=si?0:scrollAnterior;
+ }
+ $('exLeer').onclick=()=>leer(!hoja.classList.contains('leyendo'));
+ $('exIdioma').onclick=()=>{
+  idioma=idioma==='es'?'eu':'es';
+  try{localStorage.setItem('idiomaRelato',idioma)}catch{}
+  muestraTexto();if(hoja.classList.contains('leyendo'))hoja.scrollTop=0;
+ };
  function almacen(){
   if(!db)db=new Promise((res,rej)=>{
    const r=indexedDB.open('trabakutik-fotos',1);
@@ -110,6 +159,7 @@
  $('exCerrarAlbum').onclick=()=>ampliar(false);
  $('exQuitar').onclick=()=>{imagen=listaFotos[indice];$('exBorrar').click()};
  function ampliar(si,grande=false){
+  if(hoja.classList.contains('leyendo'))leer(false);
   dialogo.querySelector('.hoja').classList.toggle('amplia',si&&grande);
   album.hidden=true;publica.onload=publica.onerror=null;publica.removeAttribute('src');
   foto.hidden=true;ficha.hidden=!si;
@@ -189,13 +239,14 @@
  window.volverExplorar=()=>{
   if(window.cierraMenuTrabakutik?.())return true;
   if(dialogo.open){
+   if(hoja.classList.contains('leyendo')){leer(false);return true}
    if(!album.hidden||!foto.hidden||!ficha.hidden)ampliar(false);else cerrar();
    return true;
   }
   if(mode==='create'&&!document.querySelector('dialog[open]')){$('modeNav').click();return true}
   return false;
  };
- dialogo.oncancel=e=>{e.preventDefault();cerrar()};
+ dialogo.oncancel=e=>{e.preventDefault();if(hoja.classList.contains('leyendo'))leer(false);else cerrar()};
  $('exEdit').onclick=()=>{cerrar();$('crearDesdeRuta').click()};
  $('exStart').onclick=()=>{cerrar();if(!recording&&!guiaIniciada()&&!$('recordStart').disabled)$('recordStart').click()};
  $('fotosRuta').onclick=()=>{
@@ -212,6 +263,7 @@
   perfil.web=(galeriasTrabakutik[tracks[chosen]?.href||$('mapTitle').dataset.href]||[]).map(path=>({src:'https://trabakutik.com/'+path}));
   actualizarLista([]);
   $('exNombre').textContent=nombre;
+  preparaTexto(tracks[chosen]?.href);
   $('exEdit').hidden=recording||guiaIniciada()||anclasGps.length>0;
   $('exStart').hidden=recording||guiaIniciada()||!$('recordStart').getClientRects().length;
   ampliar(false);resumen();dialogo.showModal();

@@ -60,13 +60,28 @@
  }
  window.cierraMenuTrabakutik=()=>{if(panel.hidden)return false;volver();return true};
  const accion=id=>()=>{volver();$(id).click()};
+ let fichasLista;
+ function esfuerzoEnFila(span,href){
+  const nivel=fichasLista?.[href]?.esfuerzo;
+  if(!nivel)return;
+  const etiqueta=crear('b',span,'tbNivel',nivel==='Media'?'Medio':nivel);
+  etiqueta.dataset.nivel=nivel;etiqueta.setAttribute('aria-label','Esfuerzo '+etiqueta.textContent);
+ }
+ fichasWeb.then(datos=>{
+  fichasLista=datos;
+  for(const span of lista.querySelectorAll('[data-ficha]'))esfuerzoEnFila(span,span.dataset.ficha);
+ });
  function fila(nombre,detalle,fn,href){
   const b=crear('button',lista,'tbRuta');b.onclick=fn;
   const img=galeriasTrabakutik[href]?.[0];
   if(img){
    const f=crear('img',b);f.alt='';f.loading='lazy';f.referrerPolicy='no-referrer';f.onerror=()=>f.remove();f.src='https://trabakutik.com/'+img;
   }
-  const span=crear('span',b,'',nombre);if(detalle)crear('small',span,'',detalle);
+  const span=crear('span',b,'',nombre);
+  if(detalle){
+   const meta=crear('small',span,'',detalle);
+   if(href){meta.dataset.ficha=href;esfuerzoEnFila(meta,href)}
+  }
   return b;
  }
  const clave='tb-recientes-v1';
