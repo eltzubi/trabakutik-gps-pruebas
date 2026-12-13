@@ -1344,6 +1344,15 @@ body.tbApp #explora .hoja.amplia #exTira[aria-expanded=true]:after{content:'Desl
  body.tbApp #map>.info:has(#clearActiveRoute.hidden){display:none}
  body.tbApp #map>#tbBuscar{right:145px;font-size:12px}
 }
+#tripControles{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+#tripControles span{margin-right:auto}
+#tripControles button{min-height:36px;border-radius:10px;padding:0 10px;background:#414649;color:white;font-size:13px}
+#tripBox.sin-alturas #tripControles button,#tripBox.sin-alturas .trip-perfil-caja,
+#tripBox.perfil-oculto .trip-perfil-caja,#tripBox.perfil-oculto #tripAmpliar{display:none}
+#tripBox:not(.sin-alturas) #tripPerfil{height:clamp(42px,7vh,60px)}
+#tripBox.perfil-grande:not(.sin-alturas) #tripPerfil{height:clamp(76px,16vh,145px)}
+#tripPerfilArea,#tripPerfilHecho{fill:#b5ed43}
+#tripPerfilPunto{fill:#1870ed;stroke:white;stroke-width:2.5px}
 </style></head><body><div id="app">
 <header class="top"><div><strong>TRABAKUTIK <span style="color:#70eaff">GPS</span></strong><small id="title">Elige una ruta</small></div><a href="https://trabakutik.com/">← Volver a la web</a></header>
 <dialog id="explora" aria-label="Explorar la ruta">
@@ -12896,6 +12905,36 @@ const galeriasTrabakutik={
  const resumen=crear('button',$('elevationPanel'),'',$('mapTitle').textContent);
  resumen.id='tbRutaActiva';resumen.onclick=()=>$('mapTitle').disabled?$('explorarRuta').click():$('mapTitle').click();
  $('elevationPanel').prepend(resumen);
+ // El perfil de la guía usa la distancia recorrida y el sentido de marcha.
+ const viaje=$('tripBox'),grafico=$('tripPerfil');
+ const controles=document.createElement('div');
+ controles.id='tripControles';
+ controles.innerHTML='<span>Perfil</span><button type="button" id="tripAmpliar" aria-controls="tripPerfil">Ampliar</button><button type="button" id="tripOcultar" aria-controls="tripPerfil">Ocultar</button>';
+ grafico.parentElement.before(controles);
+ function tamanoPerfil(grande,oculto){
+  viaje.classList.toggle('perfil-grande',grande);
+  viaje.classList.toggle('perfil-oculto',oculto);
+  $('tripAmpliar').textContent=grande?'Reducir':'Ampliar';
+  $('tripOcultar').textContent=oculto?'Mostrar':'Ocultar';
+  $('tripOcultar').setAttribute('aria-expanded',String(!oculto));
+  requestAnimationFrame(()=>{map.invalidateSize({pan:false});colocaGiro()});
+ }
+ $('tripAmpliar').onclick=()=>tamanoPerfil(!viaje.classList.contains('perfil-grande'),false);
+ $('tripOcultar').onclick=()=>tamanoPerfil(false,!viaje.classList.contains('perfil-oculto'));
+ // La ficha se cierra antes de la primera posición GPS. Pintar ya el relieve.
+ let perfilActivo=false;
+ function iniciaPerfil(){
+  const visible=!viaje.classList.contains('hidden');
+  if(visible&&!perfilActivo){
+   tamanoPerfil(false,false);
+  }
+  if(visible&&!mismaClave(perfilTrip.clave,clavePerfil()))pintaAlturas(null,'dudosa');
+  perfilActivo=visible;
+  controles.firstChild.textContent=viaje.classList.contains('sin-alturas')?'Sin datos de elevación':'Perfil';
+ }
+ new MutationObserver(iniciaPerfil).observe(viaje,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(iniciaPerfil).observe($('elevationPath'),{attributes:true,attributeFilter:['d']});
+ iniciaPerfil();
  new MutationObserver(recordar).observe($('mapTitle'),{childList:true});
  function catalogo(i){
   const t=tracks[i];

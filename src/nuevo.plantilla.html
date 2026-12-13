@@ -1344,6 +1344,15 @@ body.tbApp #explora .hoja.amplia #exTira[aria-expanded=true]:after{content:'Desl
  body.tbApp #map>.info:has(#clearActiveRoute.hidden){display:none}
  body.tbApp #map>#tbBuscar{right:145px;font-size:12px}
 }
+#tripControles{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+#tripControles span{margin-right:auto}
+#tripControles button{min-height:36px;border-radius:10px;padding:0 10px;background:#414649;color:white;font-size:13px}
+#tripBox.sin-alturas #tripControles button,#tripBox.sin-alturas .trip-perfil-caja,
+#tripBox.perfil-oculto .trip-perfil-caja,#tripBox.perfil-oculto #tripAmpliar{display:none}
+#tripBox:not(.sin-alturas) #tripPerfil{height:clamp(42px,7vh,60px)}
+#tripBox.perfil-grande:not(.sin-alturas) #tripPerfil{height:clamp(76px,16vh,145px)}
+#tripPerfilArea,#tripPerfilHecho{fill:#b5ed43}
+#tripPerfilPunto{fill:#1870ed;stroke:white;stroke-width:2.5px}
 </style></head><body><div id="app">
 <header class="top"><div><strong>TRABAKUTIK <span style="color:#70eaff">GPS</span></strong><small id="title">Elige una ruta</small></div><a href="https://trabakutik.com/">← Volver a la web</a></header>
 <dialog id="explora" aria-label="Explorar la ruta">

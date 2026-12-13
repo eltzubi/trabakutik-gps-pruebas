@@ -88,6 +88,36 @@
  const resumen=crear('button',$('elevationPanel'),'',$('mapTitle').textContent);
  resumen.id='tbRutaActiva';resumen.onclick=()=>$('mapTitle').disabled?$('explorarRuta').click():$('mapTitle').click();
  $('elevationPanel').prepend(resumen);
+ // El perfil de la guía usa la distancia recorrida y el sentido de marcha.
+ const viaje=$('tripBox'),grafico=$('tripPerfil');
+ const controles=document.createElement('div');
+ controles.id='tripControles';
+ controles.innerHTML='<span>Perfil</span><button type="button" id="tripAmpliar" aria-controls="tripPerfil">Ampliar</button><button type="button" id="tripOcultar" aria-controls="tripPerfil">Ocultar</button>';
+ grafico.parentElement.before(controles);
+ function tamanoPerfil(grande,oculto){
+  viaje.classList.toggle('perfil-grande',grande);
+  viaje.classList.toggle('perfil-oculto',oculto);
+  $('tripAmpliar').textContent=grande?'Reducir':'Ampliar';
+  $('tripOcultar').textContent=oculto?'Mostrar':'Ocultar';
+  $('tripOcultar').setAttribute('aria-expanded',String(!oculto));
+  requestAnimationFrame(()=>{map.invalidateSize({pan:false});colocaGiro()});
+ }
+ $('tripAmpliar').onclick=()=>tamanoPerfil(!viaje.classList.contains('perfil-grande'),false);
+ $('tripOcultar').onclick=()=>tamanoPerfil(false,!viaje.classList.contains('perfil-oculto'));
+ // La ficha se cierra antes de la primera posición GPS. Pintar ya el relieve.
+ let perfilActivo=false;
+ function iniciaPerfil(){
+  const visible=!viaje.classList.contains('hidden');
+  if(visible&&!perfilActivo){
+   tamanoPerfil(false,false);
+  }
+  if(visible&&!mismaClave(perfilTrip.clave,clavePerfil()))pintaAlturas(null,'dudosa');
+  perfilActivo=visible;
+  controles.firstChild.textContent=viaje.classList.contains('sin-alturas')?'Sin datos de elevación':'Perfil';
+ }
+ new MutationObserver(iniciaPerfil).observe(viaje,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(iniciaPerfil).observe($('elevationPath'),{attributes:true,attributeFilter:['d']});
+ iniciaPerfil();
  new MutationObserver(recordar).observe($('mapTitle'),{childList:true});
  function catalogo(i){
   const t=tracks[i];
