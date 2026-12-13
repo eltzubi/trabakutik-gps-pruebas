@@ -331,6 +331,9 @@ function drawAll(){
 }
 $('eye').onclick=()=>{
  otherTracksVisible=!otherTracksVisible;
+ // «Ruta actual» esconde todo el fondo: encender el ojo con ese filtro decia «visibles» y no
+ // pintaba ninguna (13 dic 2026: «no carga todas las rutas en el mapa»). Encender es pedirlas.
+ if(otherTracksVisible&&routeListScope==='current'){routeListScope='all';syncScopeMap();showRoutes();}
  refreshRouteLayers();
  $('eye').setAttribute('aria-pressed',String(otherTracksVisible));
  $('eye').setAttribute('aria-label',otherTracksVisible?'Ocultar rutas de fondo':'Mostrar rutas de fondo');
@@ -338,7 +341,8 @@ $('eye').onclick=()=>{
  // El numero de rutas cargadas y cual es la primera de la lista (la mas nueva): asi, si una ruta no sale en el
  // movil, se ve de un vistazo si la lista esta entera o es una copia vieja (3 dic 2026: «en la apk no esta»).
  const cuantas=tracks.length?' · '+tracks.length+' rutas'+(tracks[0]?' · la primera: '+toName(tracks[0]):''):'';
- notice((otherTracksVisible?'Rutas de fondo visibles':'Rutas de fondo ocultas')+cuantas);
+ const cerca=otherTracksVisible&&routeListScope==='near'?' · '+nearbyCount+' cerca de ti (filtro «Cerca de mí»)':'';
+ notice((otherTracksVisible?'Rutas de fondo visibles':'Rutas de fondo ocultas')+cerca+cuantas);
 };
 function updateNativeLaunchLink(){
  // El boton de guardar el mapa depende de que haya ruta, y esta funcion se

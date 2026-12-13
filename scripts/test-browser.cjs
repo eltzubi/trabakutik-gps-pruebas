@@ -328,6 +328,15 @@ async function setup(context) {
         &&Number(getComputedStyle(fondo).zIndex)<Number(getComputedStyle(activa).zIndex);
     }),'los trazados de fondo quedan bajo la ruta activa');
     assert.equal(await page.locator('.leaflet-rutasDeFondo-pane').evaluate(el=>getComputedStyle(el).opacity),'0.78');
+    // Con «Ruta actual» el fondo se esconde; encender el ojo tiene que volver a «Todas»
+    // y no decir «visibles» sin pintar ninguna (13 dic 2026: «no carga todas las rutas»).
+    await page.locator('[data-scope="current"]').click();
+    await page.keyboard.press('Escape');
+    await page.evaluate(()=>document.getElementById('eye').click());
+    await page.evaluate(()=>document.getElementById('eye').click());
+    assert.equal(await page.getAttribute('#eye','aria-pressed'),'true');
+    assert.equal(await page.locator('[data-scope="all"]').getAttribute('aria-pressed'),'true','encender el ojo con «Ruta actual» vuelve a «Todas»');
+    await abreCatalogo();
     await page.keyboard.press('Escape');
     await page.evaluate(() => {
       window.__coloresCapa=[];
