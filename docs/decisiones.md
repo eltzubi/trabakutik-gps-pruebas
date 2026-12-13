@@ -2809,3 +2809,12 @@ el mapa) se confundía con los ríos del mapa claro. Se le enseñó una lámina 
 `tests/colores-trazo.test.cjs` sujeta los tres sitios del trazo y que no vuelva el marino.
 La pieza 13 solo cambió dos colores y no se ha cerrado: queda para cuando se toque de verdad.
 Lo que falta mirar es el móvil al sol: si la lima del trazo compite con los botones lima.
+
+## Explorar a pantalla completa (13 de diciembre de 2026)
+
+«Me gustaría opción pantalla completa»; para «mirar mapa». En el mapa de Explorar hay un botón
+(⤢, bajo «Capas») que esconde la barra de arriba y la hoja de detalles; el mapa ocupa todo y sus
+mandos siguen. «Atrás», Escape y el mismo botón la quitan antes de cerrar Explorar. Tocar el
+mapa a pantalla completa no abre la ficha. Se queda la barra del móvil (hora, batería) y la de
+la aplicación («Trabakutik · Web»), que es nativa: quitarla pediría un APK. Prueba en
+`scripts/test-browser.cjs`.

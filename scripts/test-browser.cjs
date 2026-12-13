@@ -1893,6 +1893,40 @@ async function setup(context) {
       console.log('PASS Chromium: el relieve 3D no sustituye el mapa al crear una ruta, abre en IGN a 60°, cambia de inclinación y de fondo, y al reabrir recuerda la elección anterior');
     }
 
+    {
+      // Explorar a pantalla completa (13 dic 2026, lo pidio el autor: «opción pantalla completa» para mirar el mapa).
+      const ctxEx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      await setup(ctxEx);
+      const pe = await ctxEx.newPage();
+      const fallosEx = []; pe.on('pageerror', e => fallosEx.push(e.message));
+      await pe.goto(base + 'nuevo.html');
+      await pe.evaluate(() => { document.getElementById('savedRoutes').click(); document.getElementById('tabTrabakutik').click(); });
+      await pe.locator('#items .routeitem').first().waitFor();
+      await pe.evaluate(() => document.querySelector('#items .routeitem').click());
+      await pe.waitForTimeout(800);
+      await pe.evaluate(() => document.getElementById('explorarRuta').click());
+      await pe.locator('#explora[open] .exCompleta').waitFor();
+      assert.equal(await pe.getAttribute('.exCompleta', 'aria-pressed'), 'false');
+      const alto0 = await pe.locator('#exMapa').evaluate(e => e.getBoundingClientRect().height);
+      await pe.click('.exCompleta');
+      assert(await pe.locator('#explora .barra').isHidden(), 'sin barra de arriba');
+      assert(await pe.locator('#explora .hoja').isHidden(), 'sin hoja de detalles');
+      const alto1 = await pe.locator('#exMapa').evaluate(e => e.getBoundingClientRect().height);
+      assert(alto1 >= 840 && alto1 > alto0, `el mapa ocupa la pantalla (${alto0} → ${alto1})`);
+      assert.equal(await pe.getAttribute('.exCompleta', 'aria-pressed'), 'true');
+      assert.equal(await pe.evaluate(() => window.volverExplorar()), true);
+      assert(await pe.locator('#explora[open] .barra').isVisible(), '«atrás» quita la pantalla completa y no cierra Explorar');
+      await pe.click('.exCompleta');
+      await pe.keyboard.press('Escape');
+      assert(await pe.locator('#explora[open] .hoja').isVisible(), 'Escape también vuelve antes de cerrar');
+      await pe.click('.exCompleta');
+      await pe.click('.exCompleta');
+      assert(await pe.locator('#explora .barra').isVisible(), 'el mismo botón la quita');
+      assert.deepEqual(fallosEx, [], 'errores JS en Explorar');
+      await ctxEx.close();
+      console.log('PASS Chromium: Explorar a pantalla completa, y «atrás», Escape y el botón la quitan sin cerrar');
+    }
+
   } finally {
     if (browser) await browser.close();
     await new Promise((r) => server.close(r));

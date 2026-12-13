@@ -158,6 +158,14 @@ const fichasWeb=fetch('data/descripciones.json').then(r=>r.json()).catch(()=>nul
  $('exSiguiente').onclick=()=>mostrarPagina(indice+1);
  $('exCerrarAlbum').onclick=()=>ampliar(false);
  $('exQuitar').onclick=()=>{imagen=listaFotos[indice];$('exBorrar').click()};
+ // Pantalla completa para mirar el mapa (13 dic 2026, lo pidio el autor): fuera la barra
+ // de arriba y la hoja; quedan el mapa y sus mandos. «Atras» y Salir la quitan primero.
+ function pantallaCompleta(si){
+  dialogo.classList.toggle('pantalla',si);
+  const b=dialogo.querySelector('.exCompleta');
+  if(b){b.textContent=si?'⤡':'⤢';b.title=si?'Salir de pantalla completa':'Pantalla completa';
+   b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(si))}
+ }
  function ampliar(si,grande=false){
   if(hoja.classList.contains('leyendo'))leer(false);
   dialogo.querySelector('.hoja').classList.toggle('amplia',si&&grande);
@@ -232,6 +240,7 @@ const fichasWeb=fetch('data/descripciones.json').then(r=>r.json()).catch(()=>nul
  $('exTira').onclick=e=>{if(!arrastre||!e.detail)ampliar(ficha.hidden)};
  function cerrar(){
   if(!dialogo.open)return;
+  pantallaCompleta(false);
   ampliar(false);listaFotos=[];dialogo.close();observador.disconnect();mapa.remove();mapa=null;perfil=null;imagen=null;
   foto.querySelector('img').removeAttribute('src');
  }
@@ -239,6 +248,7 @@ const fichasWeb=fetch('data/descripciones.json').then(r=>r.json()).catch(()=>nul
  window.volverExplorar=()=>{
   if(window.cierraMenuTrabakutik?.())return true;
   if(dialogo.open){
+   if(dialogo.classList.contains('pantalla')){pantallaCompleta(false);return true}
    if(hoja.classList.contains('leyendo')){leer(false);return true}
    if(!album.hidden||!foto.hidden||!ficha.hidden)ampliar(false);else cerrar();
    return true;
@@ -246,7 +256,7 @@ const fichasWeb=fetch('data/descripciones.json').then(r=>r.json()).catch(()=>nul
   if(mode==='create'&&!document.querySelector('dialog[open]')){$('modeNav').click();return true}
   return false;
  };
- dialogo.oncancel=e=>{e.preventDefault();if(hoja.classList.contains('leyendo'))leer(false);else cerrar()};
+ dialogo.oncancel=e=>{e.preventDefault();if(dialogo.classList.contains('pantalla'))pantallaCompleta(false);else if(hoja.classList.contains('leyendo'))leer(false);else cerrar()};
  $('exEdit').onclick=()=>{cerrar();$('crearDesdeRuta').click()};
  $('exStart').onclick=()=>{cerrar();if(!recording&&!guiaIniciada()&&!$('recordStart').disabled)$('recordStart').click()};
  $('fotosRuta').onclick=()=>{
@@ -280,6 +290,14 @@ const fichasWeb=fetch('data/descripciones.json').then(r=>r.json()).catch(()=>nul
   const capasUI=L.control.layers(capas,{}, {position:'topleft'}).addTo(mapa);
   const control=capasUI.getContainer().querySelector('.leaflet-control-layers-toggle');
   control.textContent='Capas';control.title='Cambiar mapa';control.setAttribute('aria-label',control.title);
+  const completa=L.control({position:'topleft'});
+  completa.onAdd=()=>{
+   const b=L.DomUtil.create('button','exCompleta');b.type='button';
+   L.DomEvent.disableClickPropagation(b);
+   b.onclick=()=>pantallaCompleta(!dialogo.classList.contains('pantalla'));
+   return b;
+  };
+  completa.addTo(mapa);pantallaCompleta(false);
   const norte=L.control({position:'topright'});
   norte.onAdd=()=>{
    const rosa=L.DomUtil.create('div');
@@ -316,7 +334,7 @@ const fichasWeb=fetch('data/descripciones.json').then(r=>r.json()).catch(()=>nul
    L.DomEvent.disableClickPropagation(b);return b;
   };
   mando.addTo(mapa);
-  mapa.on('click',e=>{ampliar(true);enfoca(cercano([e.latlng.lat,e.latlng.lng]))});
+  mapa.on('click',e=>{if(!dialogo.classList.contains('pantalla'))ampliar(true);enfoca(cercano([e.latlng.lat,e.latlng.lng]))});
   observador=new ResizeObserver(()=>{if(mapa){mapa.invalidateSize({pan:false});if(ficha.hidden&&foto.hidden)centrar();else mapa.panInside(perfil.pts[actual],{padding:[35,35],animate:false})}});
   observador.observe($('exMapa'));
   centrar();enfoca(0,false);dibujaFotos();
