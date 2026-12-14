@@ -635,6 +635,51 @@
    "sentido": 1,
    "fecha": "2026-12-10 17:30",
    "nota": "El autor, 10 dic 2026: «kilometro 4,8 deberia indicar gira a la izquierda». Es la ruta que creo ese dia con la herramienta y grabo despues (15,13 km, 5.097 puntos a 1 Hz, de 15:50 a 17:15); no esta publicada, asi que su GPX va en esta carpeta y no se sube. Medido: el codo esta en el km 4,824 y es una IZQUIERDA de 91 grados en la ventana de 12 m (por encima de CRUCE_GIRO, 45, y por debajo de CURVA_SOLA, 130), con un cruce de cruces-zona.json a 3 m del track en el km 4,820. O sea que los ingredientes estan y hay que ver que dice el motor ahi."
+  },
+  {
+   "ruta": "astabarandiku",
+   "trazado": null,
+   "km": 15.003,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "cerca": null,
+   "veces": 1,
+   "lugar": null,
+   "sentido": 1,
+   "fecha": "2026-12-14 08:49",
+   "nota": "Marca del autor, pegada tal cual sin su punto: «Trabakua – Barinaga – Asta – Barandiku · km 15,00 · «Gira a la izquierda» sobraba · 2026-12-14 08:49». Es la misma que contó con una captura ese día («aquí debería marcar fin de la ruta»): ya está en cruces-revisados.json (callar) y corregida con un «quitar» por ruta."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "marca-grabacion-km13,454.gpx",
+   "porPunto": true,
+   "km": 13.454,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "cerca": null,
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 7,
+   "desvioM": 0.6,
+   "sentido": -1,
+   "fecha": "2026-12-14 12:06",
+   "nota": "Marca del autor, pegada tal cual sin su punto: «Grabacion · km 13,45 (al revés) · «Gira a la izquierda» sobraba · 2026-12-14 12:06». Una grabación suya navegada al revés; la hora del ✋ va en UTC (en su diario del servicio, 13:05:10 «En 340 metros, gira a la izquierda» y 13:05:24 «Gira a la izquierda ahora»). El trozo del trazado viene en la marca: marcas-pegadas.cjs."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "marca-grabacion-km9,517.gpx",
+   "porPunto": true,
+   "km": 9.517,
+   "que": "sobraba",
+   "aviso": "Sigue por la izquierda",
+   "cerca": null,
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 9,
+   "desvioM": 0.1,
+   "sentido": -1,
+   "fecha": "2026-12-14 12:11",
+   "nota": "Marca del autor, pegada tal cual sin su punto: «Grabacion · km 9,52 (al revés) · «Sigue por la izquierda» sobraba · 2026-12-14 12:11». Misma grabación al revés; en su diario, 13:11:06 «En 330 metros, sigue por la izquierda» y 13:11:21 «Sigue por la izquierda ahora»."
   }
  ]
 }
