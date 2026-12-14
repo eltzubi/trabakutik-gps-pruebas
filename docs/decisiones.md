@@ -2744,3 +2744,12 @@ documentar por el autor: cómo se compila la `-aprendizaje`.
 mejorando. No se fusiona `main` en `motor-aprendizaje-seguro`. Única excepción hecha: su flujo trae los datos de `main`
 antes de compilar (commit `cb99921` de esa rama), porque el APK de aprendizaje lleva `nuevo.html` y `data/*.json` dentro
 y sus rutas estaban congeladas del 1 de diciembre.
+
+## 14 de diciembre de 2026 · el ramal que sale de lado y se endereza: probado y quitado
+
+Marca ✋ del autor repetida (1 y 14 dic): «sigue por la izquierda» sobraba en «Grabacion» km 9,52 al revés. Medido:
+sigues por tu carretera (tuerce 18°) y el ramal sale del nodo a 73° de tu marcha, pero a 21 m ya va a 11°, así que
+mirado a 25 m parece seguir de frente. Se probó que una rama cuyo rumbo en el nodo y a 25 m se separan más de 45° no
+cuente como de frente (`0025889`): resolvía las dos marcas, 51 revisados bien, pero cambiaba 17 avisos en otras rutas
+(7 se callaban). El autor lo vio y dijo «deja como estaba»: se deshizo ese mismo día. Las dos marcas siguen vivas.
+No volver a proponer esa regla tal cual sin preguntarle.
