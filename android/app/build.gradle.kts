@@ -1,7 +1,7 @@
 import java.io.File
 
 plugins { id("com.android.application") }
-val aprendizajePrueba = providers.gradleProperty("aprendizajePrueba").orNull == "true"
+val aprendizajePrueba = true // Pro siempre incluye el motor y los datos locales.
 val archivosAprendizaje = layout.buildDirectory.dir("aprendizaje-assets")
 if (aprendizajePrueba) {
  val empaquetaAprendizaje by tasks.registering(Sync::class) {
@@ -20,15 +20,14 @@ android {
  compileSdk = 35
  buildFeatures { buildConfig = true }
  defaultConfig {
-  applicationId = "com.trabakutik.gps"; minSdk = 26; targetSdk = 35; versionCode = 184; versionName = "1.0.60"
-  manifestPlaceholders["nombreApp"] = "Trabakutik GPS"
+  applicationId = "com.trabakutik.gps.pro"; minSdk = 26; targetSdk = 35; versionCode = 1; versionName = "1.0.0"
+  manifestPlaceholders["nombreApp"] = "Trabakutik Pro"
   buildConfigField("boolean", "APRENDIZAJE_PRUEBA", "false")
  }
  if (aprendizajePrueba) {
   buildTypes.getByName("debug") {
-   applicationIdSuffix = ".aprendizaje"
-   versionNameSuffix = "-aprendizaje"
-   manifestPlaceholders["nombreApp"] = "Trabakutik GPS Pruebas"
+   isDebuggable = false
+   manifestPlaceholders["nombreApp"] = "Trabakutik Pro"
    buildConfigField("boolean", "APRENDIZAJE_PRUEBA", "true")
   }
   sourceSets.getByName("debug").assets.srcDir(archivosAprendizaje)

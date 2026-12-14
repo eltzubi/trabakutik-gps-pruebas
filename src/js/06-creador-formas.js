@@ -283,7 +283,7 @@ function savePendingToMine(){
   savedFromDialog=item;
   $('saveToMine').disabled=true;
   $('navigateSavedFromDialog').classList.remove('hidden');
-  $('saveStatus').textContent='Guardada en Mis rutas. Pulsa Abrir ruta y después Navegar ruta.';
+  $('saveStatus').textContent='Guardada en Mis rutas. Pulsa Abrir ruta y después Navegar track.';
  }else closeSaveDialog();
  showSaved();
  notice('Guardada en Mis rutas · '+item.name);
@@ -488,7 +488,7 @@ function loadSaved(item){
  computeJunctions();
  if(guiaIniciada())enciendeNavegacionNativa();
  aplicaCruces();
- notice(guiaIniciada()?'Siguiendo · '+item.name:'Ruta cargada · '+item.name+' · pulsa Navegar ruta');
+ notice(guiaIniciada()?'Siguiendo · '+item.name:'Ruta cargada · '+item.name+' · pulsa Navegar track');
 }
 let savedLine=null;
 function sameTrack(a,b){

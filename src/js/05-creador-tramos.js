@@ -980,7 +980,7 @@ function pintaCuestas(samples){
 }
 function updateElevation(){
  const conRuta=routePoints.length>1;
- if($('accionInicio'))$('accionInicio').textContent=conRuta?'Navegar ruta':'Iniciar grabación';
+ if($('accionInicio'))$('accionInicio').textContent=conRuta?'Navegar track':'Iniciar grabación';
  if($('ayudaInicio'))$('ayudaInicio').textContent=conRuta?'graba la ruta y avisa de los giros':'graba tu recorrido';
  const panel=$('elevationPanel');
  if(!panel)return;
@@ -997,7 +997,7 @@ function updateElevation(){
  const toggle=$('toggleProfile');
  toggle.setAttribute('aria-expanded',String(!collapsed));
  toggle.setAttribute('aria-label',collapsed?'Desplegar perfil':'Plegar perfil');
- toggle.textContent=collapsed?'⌃':'⌄';
+ toggle.textContent=creating?(collapsed?'⌃':'⌄'):(collapsed?'Perfil ⌃':'Plegar ⌄');
  if(!visible){limpiaCursorPerfil();if($('elevationCuestas'))$('elevationCuestas').innerHTML='';return}
  if(!creating)loadProfileHeights();
  const pts=creating?drawPoints:navigationProfilePoints(),available=pts.filter(p=>Number.isFinite(p[2]));

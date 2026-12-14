@@ -35,36 +35,36 @@ public class MainActivity extends Activity {
      ?"Se ha cerrado una grabación que quedó a medias"
      :"Se han cerrado "+cerrados+" grabaciones que quedaron a medias",Toast.LENGTH_LONG).show();
   }
-  getWindow().setStatusBarColor(0xff161719);
-  getWindow().setNavigationBarColor(0xff161719);
-  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff161719);
+  getWindow().setStatusBarColor(0xff0b3028);
+  getWindow().setNavigationBarColor(0xff0b3028);
+  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff0b3028);
   LinearLayout bar=new LinearLayout(this);
   bar.setGravity(android.view.Gravity.CENTER_VERTICAL);
   bar.setPadding(dp(12),dp(1),dp(9),dp(1));
-  bar.setBackgroundColor(0xff161719);
+  bar.setBackgroundColor(0xff0b3028);
   TextView title=new TextView(this);
-  title.setText("Trabakutik");title.setTextColor(0xfffafafa);title.setTextSize(12);
+  title.setText("Trabakutik Pro");title.setTextColor(0xfffafafa);title.setTextSize(17);
   title.setTypeface(null,android.graphics.Typeface.BOLD);title.setGravity(android.view.Gravity.CENTER_VERTICAL);
   title.setOnLongClickListener(v->{CrashReport.show(MainActivity.this);return true;});
-  bar.addView(title,new LinearLayout.LayoutParams(0,dp(30),1));
+  bar.addView(title,new LinearLayout.LayoutParams(0,dp(44),1));
 
   switchPage=new TextView(this);switchPage.setText("Web");
-  switchPage.setTextColor(0xffeeeeee);switchPage.setTextSize(10);
+  switchPage.setTextColor(0xffeeeeee);switchPage.setTextSize(13);
   switchPage.setGravity(android.view.Gravity.CENTER);
   GradientDrawable outline=new GradientDrawable();
-  outline.setColor(0xff262729);outline.setCornerRadius(dp(10));
-  outline.setStroke(dp(1),0xff626365);
+  outline.setColor(0xff214b41);outline.setCornerRadius(dp(10));
+  outline.setStroke(dp(1),0xff52796f);
   switchPage.setBackground(outline);
   switchPage.setPadding(dp(9),0,dp(9),0);
   switchPage.setSingleLine(true);
   switchPage.setEllipsize(null);
   switchPage.setIncludeFontPadding(false);
-  switchPage.setMinWidth(dp(125));
+  switchPage.setMinWidth(dp(96));
   switchPage.setMaxLines(1);
-  bar.addView(switchPage,new LinearLayout.LayoutParams(dp(138),dp(29)));
+  bar.addView(switchPage,new LinearLayout.LayoutParams(dp(106),dp(40)));
   switchPage.setOnClickListener(v->showScreen(!showingGps));
 
-  root.addView(bar,new LinearLayout.LayoutParams(-1,dp(35)));
+  root.addView(bar,new LinearLayout.LayoutParams(-1,dp(48)));
   if(Build.VERSION.SDK_INT>=30)root.setOnApplyWindowInsetsListener((v,insets)->{
    int top=insets.getInsets(WindowInsets.Type.statusBars()).top;
    root.setPadding(0,top,0,0);
@@ -322,7 +322,7 @@ public class MainActivity extends Activity {
   try{return c.moveToFirst()?c.getString(0):null;}finally{c.close();}
  }
  void configureWebView(WebView w,boolean navigator){
-  w.setBackgroundColor(0xff161719);
+  w.setBackgroundColor(0xff0b3028);
   w.getSettings().setJavaScriptEnabled(true);
   w.getSettings().setDomStorageEnabled(true);
    if(navigator)w.getSettings().setCacheMode(android.webkit.WebSettings.LOAD_NO_CACHE);
@@ -584,7 +584,7 @@ public class MainActivity extends Activity {
    try{startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,android.net.Uri.parse("package:"+getPackageName())));}
    catch(Exception e){
     try{startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));}
-    catch(Exception e2){Toast.makeText(MainActivity.this,"Abre Ajustes > Aplicaciones > Trabakutik GPS > Batería y elige «Sin restricciones».",Toast.LENGTH_LONG).show();}
+    catch(Exception e2){Toast.makeText(MainActivity.this,"Abre Ajustes > Aplicaciones > Trabakutik Pro > Batería y elige «Sin restricciones».",Toast.LENGTH_LONG).show();}
    }
   });}
   @JavascriptInterface public void clearLiveTrack(){new File(getFilesDir(),"trazado-vivo.tsv").delete();}
@@ -1019,7 +1019,7 @@ public class MainActivity extends Activity {
  // Configuración inicial: Android concede cada permiso únicamente tras confirmación.
  void beginPermissionSetup(){
   if(getPreferences(MODE_PRIVATE).getBoolean("initial_permissions_guided_v1",false))return;
-  new AlertDialog.Builder(this).setTitle("Preparar Trabakutik GPS")
+  new AlertDialog.Builder(this).setTitle("Preparar Trabakutik Pro")
    .setMessage("Para navegar y grabar con la pantalla bloqueada, permite la ubicación precisa y las notificaciones.")
    .setPositiveButton("Configurar", (d,w)->requestStartupLocation())
    .setNegativeButton("Más tarde",(d,w)->getPreferences(MODE_PRIVATE).edit().putBoolean("initial_permissions_guided_v1",true).apply())

@@ -122,14 +122,37 @@
   }
   if(!n)fila('Explorar rutas','Encuentra tu primera ruta',()=>abrir(1));
  }
+ const temas=['Automático','Día','Noche'];
+ let tema=0;
+ try{tema=Math.max(0,temas.indexOf(localStorage.getItem('proTema')))}catch{}
+ const oscuro=window.matchMedia('(prefers-color-scheme: dark)');
+ function apariencia(){
+  body.classList.toggle('proNoche',tema===2||(tema===0&&oscuro.matches));
+ }
+ oscuro.addEventListener?.('change',apariencia);
+ apariencia();
+ const nombresMapa={osm:'Calles · OSM',ign:'Montaña · IGN',pnoa:'Satélite',topo:'Topográfico','3d':'Relieve 3D'};
+ for(const b of botonesMapa){
+  b.textContent=nombresMapa[b.dataset.mapa]||b.textContent;
+  if(b.dataset.mapa!=='3d')b.addEventListener('click',()=>abreMapas(false));
+ }
+ const salirMapa=crear('button',$('mapasPanel'),'','Elegir mapa　 ×');
+ salirMapa.id='proCerrarMapa';
+ salirMapa.onclick=()=>abreMapas(false);
+ $('mapasPanel').prepend(salirMapa);
  function ajustes(){
+  fila('Apariencia',temas[tema]+' · Toca para cambiar',()=>{
+   tema=(tema+1)%temas.length;
+   try{localStorage.setItem('proTema',temas[tema])}catch{}
+   apariencia();render();
+  });
   fila('Mapa base',$('basemap').selectedOptions[0]?.textContent,accion('mapasToggle'));
   fila('Orientación',cursoArriba?'Rumbo arriba':'Norte arriba',()=>{$('orient').click();render()});
   fila('Sonido',audioModo+' · Toca para cambiar',()=>{$('audioMode').click();render()});
   fila('Rutas de fondo',otherTracksVisible?'Visibles':'Ocultas',()=>{$('eye').click();render()});
   fila('Avisos y aprendizaje','Revisar avisos del recorrido',accion('avisosMarcados'));
   fila('Mapas sin conexión','Descargar o gestionar mapas',()=>{volver();abreDialogoMapa()});
-  crear('p',lista,'',$('appVersion').textContent);
+  crear('p',lista,'',$('appVersion').textContent.replace('Trabakutik GPS','Trabakutik Pro'));
  }
  function render(){
   peticion?.abort();peticion=null;lista.replaceChildren();
