@@ -13155,9 +13155,20 @@ const fichasWeb=fetch('data/descripciones.json').then(r=>r.json()).catch(()=>nul
   fila('Orientación',cursoArriba?'Rumbo arriba':'Norte arriba',()=>{$('orient').click();render()});
   fila('Sonido',audioModo+' · Toca para cambiar',()=>{$('audioMode').click();render()});
   fila('Rutas de fondo',otherTracksVisible?'Visibles':'Ocultas',()=>{$('eye').click();render()});
-  fila('Avisos y aprendizaje','Revisar avisos del recorrido',accion('avisosMarcados'));
+  // MODO PRUEBAS DESDE AJUSTES (14 dic 2026). Con este menu la version de abajo
+  // (#appVersion) no se ve, asi que sus 5 toques no se podian dar: si el modo se
+  // apagaba, no habia forma de volver a encenderlo y esta fila no hacia nada.
+  // Ahora la fila dice como esta, y la version de aqui reenvia los toques.
+  const pruebas=botonAvisosActivo();
+  fila('Avisos y aprendizaje',pruebas?'Revisar avisos y simular giros':'Desactivado · 5 toques en la versión, abajo',
+   pruebas?accion('avisosMarcados'):()=>{try{notice('Para activarlo, toca 5 veces la versión, al final de Ajustes')}catch(e){}});
   fila('Mapas sin conexión','Descargar o gestionar mapas',()=>{volver();abreDialogoMapa()});
-  crear('p',lista,'',$('appVersion').textContent);
+  const version=crear('p',lista,'',$('appVersion').textContent);
+  version.onclick=()=>{
+   const antes=botonAvisosActivo();$('appVersion').click();
+   // Al encenderse se abre el panel de avisos, que queda debajo de este menu.
+   if(botonAvisosActivo()!==antes){if(!antes)volver();else render()}
+  };
  }
  function render(){
   peticion?.abort();peticion=null;lista.replaceChildren();
