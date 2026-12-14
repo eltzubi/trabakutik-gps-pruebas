@@ -148,6 +148,7 @@ python3 tests/llegada.py
 python3 tests/fuera_ruta_igual.py
 python3 tests/tiempo_marcha.py
 python3 tests/informe_fallo.py
+python3 tests/frase_info_giro.py
 python3 tests/voz_activada.py
 python3 tests/voz_reintento.py
 python3 tests/caida_aviso.py

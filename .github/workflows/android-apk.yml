@@ -154,6 +154,9 @@ jobs:
       - name: Comprobar que una nota del mapa no borra el informe de fallo
         working-directory: ${{ github.workspace }}
         run: python3 tests/informe_fallo.py
+      - name: Una frase que informa no pisa el aviso de un giro
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/frase_info_giro.py
       - name: Comprobar «Voz activada» sin servicio
         working-directory: ${{ github.workspace }}
         run: python3 tests/voz_activada.py
