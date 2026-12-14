@@ -19,6 +19,10 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
   la más cercana a tu salida. Si alguna se aparta más de **45°** (`RAMA_ENCAJA`), esas ramas no explican el
   paso y se pasa a la sección 3.
 - Misma vía de llegada y de salida → **silencio** («sigues por el mismo camino»).
+  Salvo que otra rama siga casi tan de frente como la tuya (`GEO_DE_FRENTE`, 10°, medidas a 25 m): entonces
+  «sigue la carretera / por la izquierda o la derecha». **Desde el 14 dic 2026** no cuenta como de frente una rama
+  cuyo rumbo en el nodo y a 25 m se separan más de **45°** (`RAMA_SE_ENDEREZA`): sale de lado y se endereza después
+  (marca ✋ del autor, «Grabacion» km 9,52 al revés, el 1 y el 14 dic). 17 avisos cambiados en las rutas.
 - Cambias de vía con un giro de **25° o más** (`CRUCE_RECTO`) → **«gira a la derecha / izquierda»**.
 - Cambias de vía con menos de 25° y hay otra rama más recta → **«sigue por la derecha / izquierda»**.
 - Las ramas de sentido prohibido no cuentan como alternativa.

@@ -785,7 +785,14 @@ function decideCrucePorCalle(cruce,ramas,ruta){
   // fronton de Eltzubi: «sale una subidita a una entrada del fronton, como
   // cualquier entrada o caserio, que normalmente no se cuenta»; en OSM esa era
   // una calle residencial de 236 m y por eso contaba.
-  const deFrente=ramas.some(x=>{if(x===a||x===m||!otraValida(x))return false;const f=Math.abs(difRumbo(rumboDe(x),llega));return f<90&&f<mia+GEO_DE_FRENTE});
+  // UN RAMAL QUE SALE DE LADO Y SE ENDEREZA DESPUES NO ESTA «DE FRENTE» (14 dic 2026). El autor, dos veces en el mismo
+  // cruce (1 y 14 dic, «Grabacion» km 9,52 al reves): «sigue por la izquierda» sobraba, «hay muchos ramales parecidos y
+  // en este me marca la izquierda siempre». Medido: sigues por tu carretera, que tuerce 18 grados; el ramal sale del nodo a
+  // 73 grados de tu marcha y a 21 m ya va a 11, asi que mirado a 25 m parecia seguir de frente. Desde el cruce se ve
+  // salir de lado. Si el rumbo de una rama en el nodo y a 25 m se separan mas de RAMA_SE_ENDEREZA, no compite. Efecto en
+  // las rutas: 17 avisos de la foto, 51 cruces revisados bien, ninguna marca resuelta atras.
+  const RAMA_SE_ENDEREZA=45;
+  const deFrente=ramas.some(x=>{if(x===a||x===m||!otraValida(x))return false;if(Math.abs(difRumbo(x.r,rumboDe(x)))>RAMA_SE_ENDEREZA)return false;const f=Math.abs(difRumbo(rumboDe(x),llega));return f<90&&f<mia+GEO_DE_FRENTE});
   const cercaH=difRumbo(bearingBetween(nodo,ruta.despues[ruta.despues.length-1]),bearingBetween(ruta.antes[0],nodo));
   // Una revuelta muy cerrada en tu misma via no es un cruce, pero tampoco se
   // calla: «curva cerrada» (exigente 36,48: 127 grados).
