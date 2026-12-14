@@ -721,6 +721,21 @@
     "lado": "izquierda"
    },
    "fuente": "el autor, 9 dic 2026, con captura de Wikiloc en la curva (km 15,13 alli): llegando del este bajan dos pistas a la izquierda, «va por la pista de la derecha esta vez», la mas abierta por el borde del claro; la de las dos rodadas cierra mas a la izquierda («alguna vez hemos subido por ella; ahi estaba el problema»). Sin aviso hoy (hueco de auditoria-avisos F:barinagazuzen:15,04)"
+  },
+  {
+   "ruta": "astabarandiku",
+   "sentido": "ida",
+   "km": 13.13,
+   "llega": 208,
+   "sale": 158,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-13"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 13 dic 2026, con capturas de su ruta en Wikiloc: en su km 13,11 (476 m, tramo recto) «No veo giro», y «en 13,24 giro a la izquierda, si lo hay». Cuadrado por la altura con el trazado publicado (15,02 km frente a los 15,73 de Wikiloc): su 13,24 es este km 13,13, donde la ruta deja la pista girando a la izquierda 48°. Sin aviso hoy (hueco de auditoria-avisos F:astabarandiku:13,13) Confirmado en la APK de aprendizaje el 14 dic 2026 (captura: «Gira a la izquierda · 48°», el autor: «ya avisa bien») y pasado a la publica."
   }
  ]
 }

@@ -700,6 +700,16 @@
      "fuente": "el autor, 10 dic 2026: «corrige ese cruce para todas las rutas que giran ahi», despues de marcarlo en barinagazuzen y de ensenarlo en una captura (su km 4,21, 475 m). Es la Y de 43.21678,-2.50871, un nodo de OSM que esta a 1-6 m del track de 14 rutas. Medido en las 14: las 5 que giran a la derecha ya dicen «sigue-curva derecha», barinagazuzen e ixuakalamua ya avisan, y estas 7 giran a la IZQUIERDA y no decian nada. El giro de esta es de 97 grados en 80 m; en la ventana de 12 m con la que se miden los angulos se queda muy por debajo de CRUCE_GIRO (45), que es por lo que callaba. Se corrige ruta por ruta y no en la regla: extender a los cruces CON ramas el recurso de la ventana de 30 m que ya tienen los «sinRamas» se probo y daba 1.198 cambios y 738 avisos de mas en las 80 rutas, con «curva cerrada» por todas partes."
     }
    ]
+  },
+  "astabarandiku": {
+   "anadir": [
+    {
+     "km": 13.13,
+     "lado": "izquierda",
+     "grados": 48,
+     "fuente": "el autor, 13 dic 2026, con capturas de su ruta en Wikiloc: en su km 13,11 (476 m, tramo recto) «No veo giro», y «en 13,24 giro a la izquierda, si lo hay». Cuadrado por la altura con el trazado publicado (15,02 km frente a los 15,73 de Wikiloc): su 13,24 es este km 13,13, donde la ruta deja la pista girando a la izquierda 48°. Sin aviso hoy (hueco de auditoria-avisos F:astabarandiku:13,13). Ver tests/referencia/cruces-revisados.json."
+    }
+   ]
   }
  }
 }
