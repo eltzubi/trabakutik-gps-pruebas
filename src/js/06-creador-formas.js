@@ -488,6 +488,7 @@ function loadSaved(item){
  computeJunctions();
  if(guiaIniciada())enciendeNavegacionNativa();
  aplicaCruces();
+ if(typeof window!=='undefined')window.proRutaAbierta?.(item.created);
  notice(guiaIniciada()?'Siguiendo · '+item.name:'Ruta cargada · '+item.name+' · pulsa Navegar track');
 }
 let savedLine=null;

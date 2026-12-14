@@ -557,7 +557,7 @@ fetch('data/rutas.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
  // Puede llegar despues de que se haya pintado algo: se repinta.
  if(chosen>=0&&tracks[chosen]){$('title').textContent=toName(tracks[chosen]);setRouteTitle(toName(tracks[chosen]),tracks[chosen].href)}
  updateElevation();
- showRoutesIfOpen();
+ showRoutesIfOpen();window.refrescaCatalogo?.();
 }).catch(e=>console.warn('No se han podido cargar los nombres de las rutas',e));
 // Correcciones por ruta de los avisos (ver aplicaAvisosManuales en 08-cruces.js). Si llegan con una ruta ya elegida,
 // se recalculan los avisos; si no llegan, todo sigue como siempre.

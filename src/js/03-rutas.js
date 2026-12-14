@@ -447,6 +447,7 @@ function selectRoute(i){
  routePoints=tracks[i].points.map(p=>[p[0],p[1]]);pintaBotonMapa();
  updateElevation();
  drawAll();
+ if(typeof window!=='undefined')window.proRutaAbierta?.(tracks[i].href);
  $('savedDialog').classList.add('hidden');
  notice('Ruta seleccionada · preparando recorrido');
  // Primero devolver control al navegador y pintar; calcular los giros

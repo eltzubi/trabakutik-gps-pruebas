@@ -45,9 +45,12 @@
   const {total,sube,baja,min,max,completo}=perfil;
   const minPie=Math.ceil(total/5000*60+sube/10);
   const duracion=Math.floor(minPie/60)+' h '+String(minPie%60).padStart(2,'0')+' min';
-  $('exDatos').innerHTML=[[km(total),'Distancia'],[completo?duracion:'—','A pie · est.'],[completo?metros(sube):'—','Subida'],[completo?metros(baja):'—','Bajada']].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('');
+  const distancia=profileDistanceText(total,false);
+  const distinta=distancia!==km(total);
+  $('exDatos').innerHTML=[[distancia,distinta?'Dist. catálogo':'Distancia'],[completo?duracion:'—','A pie · est.'],[completo?metros(sube):'—','Subida est.'],[completo?metros(baja):'—','Bajada est.']].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('');
   const esfuerzo=minPie<120?'Fácil':minPie<300?'Moderada':'Exigente';
   $('exResumen').textContent=completo?'Altitud '+metros(min)+' – '+metros(max)+' · Dificultad física a pie estimada: '+esfuerzo+'.':'Alturas incompletas.';
+  if(distinta)$('exResumen').textContent='Distancia medida en el trazado: '+km(total)+'. '+$('exResumen').textContent;
   $('exTipos').textContent='';$('exClasifica').hidden=false;
   $('exPerfil').hidden=!Number.isFinite(min);
   rango.max=perfil.pts.length-1;
@@ -178,7 +181,7 @@
  }
  $('exAdd').onclick=()=>{
   if(ficha.hidden){ampliar(true);enfoca(actual)}
-  aviso('La foto se guardará en el punto verde ('+km(perfil.d[actual])+'). Para cambiarlo, toca la ruta.');
+  aviso('La foto se guardará en el punto naranja ('+km(perfil.d[actual])+'). Para cambiarlo, toca la ruta.');
   $('exFile').click();
  };
  $('exFile').onchange=async e=>{

@@ -71,7 +71,7 @@
   return b;
  }
  const clave='tb-recientes-v1';
- function recientes(){try{return JSON.parse(localStorage.getItem(clave)||'[]')}catch{return []}}
+ function recientes(){try{return idsHistorial(JSON.parse(localStorage.getItem(clave)||'[]'))}catch{return []}}
  // El mapa de Leaflet es un cuadrado que gira detrás del rectángulo visible.
  window.encuadraRutaTb=bounds=>{
   dimensionaMapa();
@@ -81,44 +81,72 @@
    paddingTopLeft:[x+18,y+Math.min(68,m.clientHeight/4)],
    paddingBottomRight:[x+75,y+30]});
  };
- function recordar(){
-  const id=tracks[chosen]?.href||activeSavedId;
-  resumen.textContent=$('mapTitle').textContent;
-  if(id)try{localStorage.setItem(clave,JSON.stringify([id,...recientes().filter(x=>x!==id)].slice(0,12)))}catch{}
- }
+ window.proRutaAbierta=id=>{
+  if(!id)return;
+  try{localStorage.setItem(clave,JSON.stringify(idsHistorial([id,...recientes()])))}
+  catch{notice('No se pudo guardar el historial en el teléfono.')}
+ };
  const resumen=crear('button',$('elevationPanel'),'',$('mapTitle').textContent);
  resumen.id='tbRutaActiva';resumen.onclick=()=>$('mapTitle').disabled?$('explorarRuta').click():$('mapTitle').click();
  $('elevationPanel').prepend(resumen);
- new MutationObserver(recordar).observe($('mapTitle'),{childList:true});
+ new MutationObserver(()=>{resumen.textContent=$('mapTitle').textContent}).observe($('mapTitle'),{childList:true});
  function catalogo(i){
   const t=tracks[i];
-  fila(toName(t),datosDeRuta[t.href]||fmt(routeLength(i)),()=>{volver();selectRoute(i)},t.href);
+  fila(toName(t),datosDeRuta[t.href]?'Catálogo · '+datosDeRuta[t.href]:fmt(routeLength(i)),()=>{volver();selectRoute(i)},t.href);
+ }
+ function detallePropio(item){
+  const origen=item.grabacion?'Grabación':item.imported?(item.formato||'GPX')+' importado':'Guardada';
+  return (largoDeRuta(item.points)/1000).toFixed(2).replace('.',',')+' km · '+origen;
  }
  function propia(item){
-  fila(item.name,fmt(largoDeRuta(item.points))+(item.imported?' · Importada':''),()=>{volver();loadSaved(item)});
+  fila(item.name,detallePropio(item),()=>{volver();loadSaved(item)});
+ }
+ function miniTrazado(hero,pts){
+  if(!hero.isConnected||!pts?.length)return;
+  const paso=Math.max(1,Math.ceil(pts.length/400));
+  const xy=pts.filter((p,i)=>(i%paso===0||i===pts.length-1)&&Number.isFinite(p?.[0])&&Number.isFinite(p?.[1]));
+  if(xy.length<2)return;
+  const lat=xy.map(p=>p[0]),lon=xy.map(p=>p[1]),oeste=Math.min(...lon),norte=Math.max(...lat);
+  const c=Math.cos(norte*Math.PI/180),ancho=(Math.max(...lon)-oeste)*c,alto=norte-Math.min(...lat);
+  const escala=88/Math.max(ancho,alto,1e-8);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');
+  const linea=document.createElementNS(svg.namespaceURI,'polyline');
+  linea.setAttribute('points',xy.map(([y,x])=>[50+((x-oeste)*c-ancho/2)*escala,50+((norte-y)-alto/2)*escala].join(',')).join(' '));
+  linea.setAttribute('fill','none');linea.setAttribute('stroke','#ffb68f');linea.setAttribute('stroke-width','2.3');
+  linea.setAttribute('stroke-linejoin','round');svg.append(linea);hero.prepend(svg);
  }
  function portadilla(){
   const buscarInicio=boton(lista,'buscar','Buscar rutas o lugares',()=>{abrir(1);consulta.focus()});
   buscarInicio.id='proConsulta';
   const indices=tracks.map((t,i)=>i).filter(i=>galeriasTrabakutik[tracks[i].href]?.length);
-  const ultimo=recientes().map(id=>tracks.findIndex(t=>t.href===id)).find(i=>i>=0);
-  const destacado=ultimo??indices[0]??(tracks.length?0:-1);
-  if(destacado>=0){
-   const t=tracks[destacado],foto=galeriasTrabakutik[t.href]?.[0];
+  const guardadas=savedList();
+  const ultima=rutasRecientes(recientes(),tracks,guardadas)[0];
+  const item=ultima?.item;
+  const destacado=item?-1:ultima?.indice??indices[0]??(tracks.length?0:-1);
+  if(item||destacado>=0){
+   const t=tracks[destacado],foto=t&&galeriasTrabakutik[t.href]?.[0];
    const hero=crear('button',lista,'proHero');
    if(foto){
-    const img=crear('img',hero);img.alt='';img.onerror=()=>img.remove();img.referrerPolicy='no-referrer';img.src='https://trabakutik.com/'+foto;
-   }
-   crear('small',hero,'',ultimo!=null?'ÚLTIMA RUTA':'RUTA DESTACADA');
-   crear('strong',hero,'',toName(t));
-   crear('span',hero,'',datosDeRuta[t.href]||fmt(routeLength(destacado)));
+    const img=crear('img',hero);img.alt='';img.onerror=()=>{img.remove();miniTrazado(hero,t.points)};img.referrerPolicy='no-referrer';img.src='https://trabakutik.com/'+foto;
+   }else miniTrazado(hero,item?.points||t?.points);
+   crear('small',hero,'',ultima?'ÚLTIMA ABIERTA':'RUTA DESTACADA');
+   crear('strong',hero,'',item?item.name:toName(t));
+   crear('span',hero,'',item?detallePropio(item):datosDeRuta[t.href]?'Catálogo · '+datosDeRuta[t.href]:fmt(routeLength(destacado)));
    crear('b',hero,'','Abrir ruta　↗');
-   hero.onclick=()=>{volver();selectRoute(destacado)};
+   hero.onclick=()=>{volver();if(item)loadSaved(item);else selectRoute(destacado)};
   }
   const atajos=crear('div',lista,'proAtajos');
   boton(atajos,'mapa','Ver mapa',volver);
   boton(atajos,'crear','Crear ruta',()=>abrir(2));
   boton(atajos,'importa','Importar GPX',accion('importGpxBtn'));
+  const nativo=window.TrabakutikAndroid;
+  let ultimaGPS;
+  try{ultimaGPS=JSON.parse(nativo.listRecordings?.()||'[]').find(g=>g.nombre&&!g.grabando)}catch{}
+  if(ultimaGPS&&nativo.readRecording&&ultimaGPS.nombre!==item?.grabacion){
+   const d=describeGrabacion(ultimaGPS);
+   fila('Última grabación GPS',d.linea,()=>{volver();abreGrabacion(nativo,ultimaGPS,d)});
+  }
   const cab=crear('div',lista,'proCab');
   crear('h3',cab,'','Para explorar');
   crear('button',cab,'','Ver todas →').onclick=()=>abrir(1);
@@ -144,15 +172,16 @@
   });
   boton(grid,'importa','Importar GPX',accion('importGpxBtn'));
   boton(grid,'capas','Mapas sin conexión',()=>{volver();abreDialogoMapa()});
-  crear('h3',lista,'','Recientes');
-  const ids=new Set([...recientes(),...guardadas.map(r=>r.created)]);
-  let n=0;
-  for(const id of ids){
-   const i=tracks.findIndex(t=>t.href===id),item=guardadas.find(r=>r.created===id);
-   if(i>=0)catalogo(i);else if(item)propia(item);else continue;
-   if(++n===6)break;
+  const ultimas=rutasRecientes(recientes(),tracks,guardadas).slice(0,6);
+  crear('h3',lista,'','Abiertas recientemente');
+  for(const r of ultimas)if(r.item)propia(r.item);else catalogo(r.indice);
+  if(!ultimas.length)crear('p',lista,'','Aquí aparecerán las rutas que abras.');
+  const otras=guardadas.filter(item=>!ultimas.some(r=>r.item===item));
+  if(otras.length){
+   crear('h3',lista,'','Otras guardadas');
+   otras.slice(0,6).forEach(propia);
   }
-  if(!n)fila('Explorar rutas','Encuentra tu primera ruta',()=>abrir(1));
+  if(!guardadas.length&&!ultimas.length)fila('Explorar rutas','Encuentra tu primera ruta',()=>abrir(1));
  }
  const mini=$('proMini');
  function compacto(reducido){
@@ -263,7 +292,7 @@
  map.on('modoCreadorCambiado',()=>activo(mode==='create'?2:0));
  new ResizeObserver(()=>{app.style.setProperty('--tbFoot',nav.offsetHeight+'px');map.invalidateSize()}).observe(nav);
  new MutationObserver(()=>{if(!panel.hidden&&(recording||guiaIniciada()))cerrar()}).observe(body,{attributes:true,attributeFilter:['class']});
- window.refrescaCatalogo=()=>{if(vista===1||vista===5)render()};
+ window.refrescaCatalogo=()=>{if([1,3,5].includes(vista))render()};
  if((!location.search||location.search.startsWith('?appversion='))&&!location.hash&&!recording&&!guiaIniciada()&&!routePoints.length&&mode!=='create')abrir(5);
  new MutationObserver(()=>{if(vista===5&&routePoints.length)cerrar()}).observe($('clearActiveRoute'),{attributes:true,attributeFilter:['class']});
 })();
