@@ -1405,6 +1405,168 @@ body.tbApp #elevationPanel.navigation-profile{border-radius:19px 19px 0 0}
 body.tbApp #creadorDock #creadorBarra,body.tbApp.creating-route #elevationPanel,body.tbApp.is-recording footer.bottom{background:var(--pine)!important}
 body.tbApp #tbPanel button:focus-visible,body.tbApp button:focus-visible{outline:3px solid #ee9f25;outline-offset:-3px}
 @media(max-width:365px){body.tbApp #elevationPanel.navigation-profile .elevation-head :is(#toggleProfile,#fotosRuta,#explorarRuta){font-size:12px;padding:0 5px}body.tbApp #elevationPanel.navigation-profile #toggleProfile{min-width:68px}}
+/* Pro 1.1 */
+body.tbApp{--pine:#20212a;--lime:#ff925e;--grafito:#f5f5f8;--ink:#1a1b24;--muted:#585969;--card:white;--soft:#e7e8ef;--line:#dbdce4;--path:#4841d5;--hill:#b44515;--down:#235bc4;--action:#493de0;--accent:#4839d0}
+body.tbApp.proNoche{--grafito:#191a20;--ink:#fafaff;--muted:#c0c1d0;--card:#292a34;--soft:#343541;--line:#474854;--path:#aca6ff;--hill:#ff9768;--down:#8ec4ff;--accent:#bab5ff}
+body.tbApp #tbNav{background:var(--card)!important;border-color:var(--line);padding:5px 2px max(5px,env(safe-area-inset-bottom))}
+#tbNav button:last-child{order:-1}
+body.tbApp #tbNav button{background:transparent;color:var(--muted);font-size:clamp(9px,2.7vw,12px);border-radius:14px;min-width:0;gap:4px;padding:5px 0}
+body.tbApp #tbNav button[aria-current=page]{background:var(--soft);color:var(--accent)}
+#tbNav button[aria-current=page]:before{display:none}
+body.tbApp #tbPanel h2{font-size:clamp(23px,7vw,32px);letter-spacing:-1px;margin:12px 0}
+body.tbApp #tbPanel #tbCerrar{background:var(--soft);height:40px;width:40px}
+body.tbApp #tbPanel #proConsulta{width:100%;justify-content:start;padding:14px 16px;color:var(--muted);font-size:15px;margin:4px 0 15px;border:1px solid var(--line);gap:10px}
+body.tbApp #tbPanel .proHero{display:flex;position:relative;overflow:hidden;flex-direction:column;align-items:start;justify-content:end;isolation:isolate;text-align:left;width:100%;min-height:clamp(190px,29vh,300px);border-radius:23px;background:linear-gradient(130deg,#746afa,#282351);padding:20px;gap:7px;color:white}
+.proHero img,.proHero:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.proHero:after{content:'';background:linear-gradient(0deg,#101121f5,#11132891 60%,#19153212);z-index:-1}
+body.tbApp #tbPanel .proHero small{background:#ff985d;color:#181720;font-size:10px;letter-spacing:1.3px;font-weight:850;padding:6px 10px;border-radius:20px;margin-bottom:auto}
+.proHero strong{font-size:clamp(19px,5.7vw,27px);line-height:1.12;letter-spacing:-.6px;max-width:100%;overflow-wrap:anywhere}
+.proHero span{font-size:14px;font-weight:550}
+.proHero b{font-size:14px;padding-top:5px;color:#ffbd93}
+.proAtajos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}
+body.tbApp #tbPanel .proAtajos button{flex-direction:column;min-height:80px;font-size:12px;gap:9px}
+body.tbApp #tbPanel .proAtajos button:first-child{background:var(--action);color:white}
+.proCab{display:flex;align-items:center;justify-content:space-between;margin:9px 0 4px}
+#tbPanel .proCab h3{margin:0}
+body.tbApp #tbPanel .proCab button{background:none;color:var(--accent);font-size:13px}
+.proFotos{display:flex;overflow-x:auto;gap:11px;scroll-snap-type:x mandatory;padding-bottom:10px}
+body.tbApp #tbPanel .proFotos .tbRuta,body.tbApp #tbPanel.catalogo #tbLista .tbRuta:has(img){display:flex;flex-direction:column;align-items:stretch;padding:0;overflow:hidden;border:0;border-radius:18px;gap:0;flex:0 0 66%;margin:0;scroll-snap-align:start}
+body.tbApp #tbPanel .proFotos .tbRuta img,body.tbApp #tbPanel.catalogo #tbLista .tbRuta img{width:100%;height:125px;object-fit:cover;border-radius:0}
+body.tbApp #tbPanel.catalogo #tbLista .tbRuta:has(img){margin:12px 0}
+body.tbApp #tbPanel.catalogo #tbLista .tbRuta img{height:clamp(120px,22vh,245px)}
+body.tbApp #tbPanel .proFotos .tbRuta span,body.tbApp #tbPanel.catalogo #tbLista .tbRuta:has(img) span{padding:14px}
+body.tbApp #tbPanel .proFotos .tbRuta:after,body.tbApp #tbPanel.catalogo #tbLista .tbRuta:has(img):after{display:none}
+body.tbApp #tbPanel .tbGrid{grid-template-columns:1fr 1fr}
+body.tbApp #tbPanel .tbGrid button{flex-direction:row;justify-content:start;min-height:70px;font-size:13px;gap:8px}
+body.tbApp #tbPanel .tbGrid svg{width:23px;color:var(--accent)}
+body.tbApp #tbPanel #tbFiltros button[aria-pressed=true],body.tbApp #explora .hoja .lima,body.tbApp #recordStart#recordStart{background:var(--action)!important;color:white!important}
+body.tbApp #recordStart#recordStart{border-radius:24px!important;min-height:49px}
+body.tbApp #map #mandosMapa#mandosMapa#mandosMapa .tool-stack button:not(#orient){border-radius:15px!important;box-shadow:0 2px 6px #15172224!important}
+body.tbApp #map #mandosMapa#mandosMapa#mandosMapa .tool-stack button#audioMode[data-modo=voz]:enabled{background:#ff955f!important;color:#221c19!important}
+body.tbApp #map>.info,body.tbApp #tripBox{border:0;box-shadow:0 3px 14px #13141f20}
+body.tbApp #tripBox{background:var(--grafito)!important;color:var(--ink);border-radius:22px 22px 0 0;padding:10px 11px;gap:9px}
+body.tbApp #tripBox:before,body.tbApp footer.bottom:before{display:none}
+body.tbApp #tripBox .trip-tres{grid-template-columns:1fr 1.1fr 1fr;gap:5px}
+body.tbApp #tripBox .trip-col{padding:8px 1px 5px;background:var(--card);border:0;border-radius:15px}
+body.tbApp #tripBox .trip-col h3{font-size:10px;color:var(--muted);letter-spacing:.5px;margin-bottom:5px}
+body.tbApp #tripBox .trip-col :is(.trip-g,#tripTiempo,.trip-p b){color:var(--ink);text-shadow:none}
+body.tbApp #tripBox .trip-col :is(.trip-p,small){color:var(--muted);font-size:11px}
+body.tbApp #tripBox .trip-col .trip-g{font-size:clamp(16px,4.7vw,23px)}
+body.tbApp #tripBox #tripDesnivel{font-size:clamp(14px,4vw,20px)}
+body.tbApp #tripBox .sube{color:var(--hill)}
+body.tbApp #tripBox .baja{color:var(--down)}
+body.tbApp #tripBox .trip-pista{background:var(--soft)}
+body.tbApp #tripBox .trip-pista i{background:var(--action);box-shadow:none}
+body.tbApp #tripBox #tripRuta{background:transparent;border:0;color:var(--ink);text-align:left;padding:2px 6px;font-size:15px;line-height:20px}
+body.tbApp #tripBox #tripRuta:empty,body.tbApp #tripBox #tripRuta:empty:after,body.tbApp #tripBox #tripRuta:not(.con-ficha):empty,body.tbApp #tripBox .trip-perfil-caja:not(:has(#tripPerfilLinea[d]:not([d=""]))){display:none}
+body.tbApp #tripBox #tripRuta:after{color:var(--accent)}
+body.tbApp #tripBox #tripPerfil{height:42px}
+body.tbApp #tripBox #tripPerfilLinea{stroke:var(--path)}
+body.tbApp #tripBox #tripPerfilArea{fill:#7869ff33}
+body.tbApp #tripBox .trip-botones button{border:0;border-radius:16px;background:var(--soft);color:var(--ink);min-height:46px;font-size:14px;padding:5px 2px;box-shadow:none;text-shadow:none}
+body.tbApp #tripBox .trip-botones :is(#tripPausa,#tripSigue){background:var(--action);color:white}
+body.tbApp #tripBox .trip-botones #tripParar{color:#b01034;background:#ffdee5}
+body.tbApp #tripBox .trip-botones #tripBloquea{flex-basis:42px}
+body.tbApp #tripBox .trip-botones #despeja{min-width:76px;font-size:12px}
+body.tbApp.con-panel:not(.despejado) #tripBox .trip-botones{position:relative}
+body.tbApp.con-panel:not(.despejado) #tripBox .trip-botones #despeja{background:var(--card);border:1px solid var(--line)}
+body.tbApp.con-panel:not(.despejado) footer.bottom{background:var(--grafito)!important;border:0;padding:0 10px 6px;box-shadow:none}
+body.tbApp.con-panel:not(.despejado) footer.bottom #status{color:var(--ink)}
+body.tbApp.con-panel #recordActions :is(#recordPause,#recordResume,#recordStop){min-height:44px;background:var(--action);color:white;border-radius:16px;border:0;box-shadow:none;font-size:15px}
+body.tbApp.con-panel #recordActions #recordStop{background:#c52643}
+body.tbApp.con-panel #navActions>button{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:14px;font-size:12px!important}
+body.tbApp.con-panel #navActions>button svg{color:var(--accent)!important}
+body.tbApp.con-panel #map>.info:has(#simBanda.hidden){background:#20212af5!important;border-radius:17px;padding:8px 10px;max-height:45%;overflow-y:auto}
+body.tbApp.con-panel #map>.info:has(#simBanda.hidden) #mapTitle{display:none}
+body.tbApp.con-panel #map>.info:has(#simBanda.hidden) .info-top{float:right}
+body.tbApp.con-panel #map>.info:has(#simBanda.hidden) #clearActiveRoute{min-height:32px;min-width:32px}
+body.tbApp.con-panel #map>.info:has(#simBanda.hidden) #backgroundRouteLegend{display:none}
+body.tbApp.con-panel #map>.info :is(.ff-lab,.ff b){color:white}
+body.tbApp #map>.info #gpsState{font-size:12px}
+body.tbApp #tripBox :is(#tripHecho,#tripSubido,#tripBajado,#tripQueda,#tripFalta):empty:before{content:'—'}
+@media(max-height:650px){body.tbApp #tripBox{gap:4px;padding:5px 7px}body.tbApp #tripBox .trip-col{padding:4px 0}body.tbApp #tripBox .trip-botones button{min-height:38px}body.tbApp #tbNav button{font-size:10px;flex-direction:column}}
+@media(max-height:460px) and (orientation:landscape){
+ body.tbApp.con-panel #tripBox,body.tbApp.con-panel:not(.despejado) footer.bottom{margin-left:51%;width:49%}
+ body.tbApp.con-panel #map{position:absolute;inset:0 49% 0 0;width:auto;height:auto}
+ body.tbApp.con-panel #tripBox{flex:1;overflow:auto}
+ body.tbApp.con-panel #tripBox .trip-botones{position:sticky;bottom:0;background:var(--grafito)}
+ body.tbApp.con-panel #tripBox .trip-botones button{min-width:0;font-size:12px}
+}
+body.tbApp #tbPanel#tbPanel .proHero.proHero,body.tbApp #tbPanel#tbPanel .proHero :is(strong,span){color:white!important;text-shadow:0 2px 6px #000b}
+body.tbApp #tbPanel#tbPanel .proHero.proHero{background:linear-gradient(135deg,#6353ff,#222235);border-radius:24px}
+body.tbApp #tbPanel#tbPanel .proHero small{text-shadow:none}
+body.tbApp #tbPanel#tbPanel .proAtajos button:first-child{background:var(--action);color:white}
+body.tbApp #tbPanel#tbPanel .proCab button{color:var(--accent);background:none}
+body.tbApp #tbPanel#tbPanel #tbCerrar{background:var(--soft)}
+body.tbApp.con-panel #tripBox{order:10;box-shadow:none;padding:9px 10px 12px}
+body.tbApp.con-panel #tripBox .trip-botones .trip-proxy:not(.hidden){display:block!important}
+body.tbApp.con-panel #tripBox .trip-botones #despeja{flex:0 0 74px;background:var(--soft);border:none}
+body.tbApp.con-panel #tripBox .trip-botones #tripBloquea{font-size:17px}
+body.tbApp.con-panel.is-recording #recordActions{display:none!important}
+body.tbApp.con-panel:not(.despejado) footer.bottom{padding-top:8px;border-radius:20px 20px 0 0}
+body.tbApp.con-panel:not(.despejado) #navActions:not(.hidden){display:flex!important;gap:6px;flex-wrap:wrap}
+body.tbApp.con-panel:not(.despejado) #navActions>button:not(.hidden){flex:1;min-width:62px;border-radius:12px;padding:3px!important;flex-direction:row!important;min-height:44px}
+body.tbApp.con-panel:not(.despejado) #tripBox{border-radius:0;padding-top:0}
+body.tbApp.con-panel:not(.despejado) #tripBox .trip-perfil-caja{display:none}
+body.tbApp #tripBox .proTripLine{display:flex;align-items:center;justify-content:space-between;gap:8px}
+body.tbApp #tripBox .proTripLine #tripRuta{flex:1;min-width:0;text-decoration:none}
+body.tbApp #tripBox .proTripLine #proMini{background:var(--soft);color:var(--ink);border:0;border-radius:16px;box-shadow:none;padding:6px 12px;font-size:12px;min-height:34px;margin-left:auto}
+body.tbApp #tripBox.proMini .trip-perfil-caja,body.tbApp #tripBox.proMini .trip-tres{display:none}
+body.tbApp #tripBox .trip-col .trip-g .par{font-size:14px}
+body.tbApp #tripBox .trip-col .trip-g .par :is(.sube,.baja){font-size:11px}
+body.tbApp #tripBox .trip-col #tripTiempo{font-size:clamp(15px,4.4vw,23px)}
+body.tbApp.con-panel #map>.info:has(#simBanda.hidden) #gpsState[data-estado=apagada]{color:#ffcca7;font-size:14px}
+body.tbApp #tripBox .proTripLine:before{content:'';width:8px;height:8px;border-radius:50%;background:#df344e;margin-left:4px;flex:none}
+body.tbApp #tripBox:has(#tripSigue:not(.hidden)) .proTripLine:before{background:#ff985d}
+body.tbApp .trip-perfil-caja #tripPerfilMarcas .tm-km{color:var(--muted);text-shadow:none}
+body.tbApp #map #mandosMapa#mandosMapa#mandosMapa .tool-stack button#orient{background:#20212a!important;box-shadow:none!important;border-radius:50%!important}
+body.tbApp #map #mandosMapa#mandosMapa#mandosMapa .tool-stack button:not(#orient):not(.active):not([aria-pressed=true]):not([aria-expanded=true]){border-radius:14px!important}
+body.tbApp #map #mandosMapa#mandosMapa#mandosMapa .tool-stack button#audioMode[data-modo=voz]:enabled:not(.hidden){background:#ff9058!important}
+@media(max-height:650px){body.tbApp #tripBox .proTripLine #tripRuta:not(:empty){display:block}body.tbApp.con-panel #tripBox{padding:5px 8px;gap:5px}}
+@media(max-height:460px) and (orientation:landscape){
+ body.tbApp.con-panel:not(.despejado) #tripBox .trip-botones{order:-1;top:0;bottom:auto}
+ body.tbApp.con-panel:not(.despejado) #tripBox{min-height:100px}
+ body.tbApp.con-panel:not(.despejado) footer.bottom{max-height:40vh;overflow:auto}
+}
+body.tbApp.creating-route #map #creadorDock{background:var(--card)!important;border:0!important;border-radius:22px;box-shadow:0 6px 25px #10122545;padding:10px}
+body.tbApp.creating-route #creadorDock #creadorBarra,body.tbApp.creating-route #creadorDock #creadorBarra .modes,body.tbApp.creating-route #creadorModo{background:transparent!important;border:0;box-shadow:none;padding:0}
+body.tbApp.creating-route #creadorDock #creadorBarra{flex-wrap:nowrap!important;gap:7px}
+body.tbApp.creating-route #creadorDock #creadorBarra .modes{flex:1!important;gap:6px}
+body.tbApp.creating-route #creadorDock #creadorBarra #modeCreate{display:none!important}
+body.tbApp.creating-route #creadorDock #creadorBarra #modeNav,body.tbApp.creating-route #creadorDock .crea-pildora,body.tbApp.creating-route #creadorDock .crea-mas,body.tbApp.creating-route #creadorModo button{background:var(--soft)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;border-radius:13px!important;font-weight:650}
+body.tbApp.creating-route #creadorDock #creadorBarra #modeNav{height:44px!important;min-height:44px!important}
+body.tbApp.creating-route #creadorDock .crea-pildora button{background:transparent;border:0;color:var(--ink)}
+body.tbApp.creating-route #creadorDock .crea-pildora button:disabled{opacity:.35}
+body.tbApp.creating-route #creadorModo{gap:6px;margin-top:8px}
+body.tbApp.creating-route #creadorModo button[aria-pressed=true]{background:var(--action)!important;color:white!important}
+body.tbApp.creating-route #elevationPanel:before{display:none}
+body.tbApp.creating-route #elevationPanel .crea-guardar{background:var(--lime)!important;color:#161621;box-shadow:none}
+body.tbApp #explora .barra small{color:#ff965f}
+body.tbApp #explora #exDatos{gap:5px;margin:6px 0 12px}
+body.tbApp #explora #exDatos>div{background:var(--card);border-radius:14px;padding:12px 0}
+body.tbApp #explora #exPerfil{background:#f6f5ff;border-radius:15px;margin-top:10px}
+body.tbApp #explora #exKm{accent-color:var(--action)}
+body.tbApp #explora #exMapa .leaflet-control-zoom a,body.tbApp #explora #exMapa .leaflet-control-layers-toggle{background:var(--card);color:var(--ink);border-radius:14px}
+body.tbApp #explora .hoja #exGaleria{background:var(--soft);color:var(--accent)}
+body.tbApp.con-panel #map>.info:has(#gpsState[data-estado=apagada]) .ff{display:none!important}
+body.tbApp.con-panel #map>.info:has(#gpsState[data-estado=apagada]) #gpsState:after{content:'· Activa el GPS';font-size:11px}
+body.tbApp #tripBox #tripRuta.con-ficha:after{content:' ↗';font-family:system-ui}
+body.tbApp #tbPanel .tbGrid button:nth-child(2) svg{color:#bc2845}
+body.tbApp #tbPanel .tbGrid button{min-width:0;overflow-wrap:anywhere}
+body.tbApp #tbPanel .tbGrid button:nth-child(4){font-size:12px}
+body.tbApp #tbPanel .tbRuta small{line-height:1.45}
+body.tbApp #tbPanel .tbRuta img{background:var(--soft)}
+body.tbApp #tbPanel[data-vista="5"] #tbCerrar{font-size:0}
+body.tbApp #tbPanel[data-vista="5"] #tbCerrar:after{content:"→";font-size:23px}
+body.tbApp #tbPanel[data-vista="5"] #tbLista{scrollbar-width:none}
+body.tbApp #tbPanel[data-vista="1"] #tbCampo{border-radius:15px;border-color:var(--line)}
+body.tbApp #tbPanel[data-vista="1"] #tbFiltros{gap:5px}
+body.tbApp #tbPanel[data-vista="1"] #tbFiltros button{font-size:13px}
+body.tbApp #map>#mapasPanel #mapasOpciones button[aria-pressed=true]{background:var(--action);color:white}
+body.tbApp.con-panel #map>.info:has(#gpsState[data-estado=apagada]) #distance{display:none!important}
+body.tbApp.con-panel.despejado #map>.info #gpsState[data-estado=apagada]{grid-column:1/-1;width:100%;justify-content:flex-start}
+body.tbApp.con-panel #map>.info #gpsState[data-estado=apagada]{line-height:1.35}
+body.tbApp #tripBox:has(#tripHecho:empty) :is(#tripHechoU,.trip-pista,#tripQuedaTxt){display:none}
 </style></head><body><div id="app">
 <header class="top"><div><strong>TRABAKUTIK <span style="color:#70eaff">GPS</span></strong><small id="title">Elige una ruta</small></div><a href="https://trabakutik.com/">← Volver a la web</a></header>
 <dialog id="explora" aria-label="Explorar la ruta">
@@ -1434,7 +1596,7 @@ body.tbApp #tbPanel button:focus-visible,body.tbApp button:focus-visible{outline
  </div>
 </dialog>
 <div id="map" aria-label="Mapa de todas las rutas"><div id="mapRot"></div><div id="visorMira" class="visor-mira hidden" aria-hidden="true"></div><div id="relieveMapa" hidden></div><div id="creadorDock"><div id="creadorBarra"><div class="crea-mandos"><div class="crea-pildora"><button type="button" id="creaDeshacer" aria-label="Deshacer el último tramo" title="Deshacer" disabled>&#8630;</button><button type="button" id="creaRehacer" aria-label="Rehacer" title="Rehacer" disabled>&#8631;</button></div><button type="button" id="creaMas" class="crea-mas" aria-label="Más opciones del trazado" aria-haspopup="menu" aria-expanded="false" aria-controls="creaMenu">&#8942;</button><div id="creaMenu" class="crea-menu hidden" role="menu"><button type="button" role="menuitem" id="creaCirculo">&#10227; Cerrar el círculo</button><button type="button" role="menuitem" id="creaIdaVuelta">&#8596; Ida y vuelta</button><button type="button" role="menuitem" id="creaBorrar" class="crea-borrar">&#10005; Borrar todo</button></div></div></div><div id="creadorModo"><button type="button" id="modoManual" aria-pressed="true">Punto a punto</button><button type="button" id="modoDosPuntos" aria-pressed="false">Ir de A a B</button><button type="button" id="creaAnadirRuta" aria-label="Añadir una ruta mía al final del trazado" title="Añadir una de tus rutas al final">＋ Ruta mía</button></div><section id="alternativasPanel" class="hidden"><header><span id="alternativasPaso" aria-hidden="true" hidden></span><p id="alternativasEstado" role="status"></p><button type="button" id="alternativasCerrar" aria-label="Volver a punto a punto">✕</button></header><div id="alternativasEntrada" class="hidden"><button id="altMiPosicion" type="button">Mi posición</button><button id="altBuscarDestino" type="button" class="hidden">Buscar destino</button><form id="destinoForm" class="hidden"><div class="destinoBusqueda"><input id="destinoNombre" type="search" aria-label="Nombre del destino" placeholder="Pueblo, calle o lugar" required minlength="2" maxlength="120"><button type="submit">Buscar</button></div><div id="destinoResultados" aria-live="polite"></div><div id="destinoEstado" role="status"></div><a href="https://www.cartociudad.es/" target="_blank" rel="noopener">CartoCiudad · CC BY 4.0 SCNE</a></form></div><div id="alternativasLista" class="hidden"></div></section></div><button id="simMandosToggle" type="button" aria-controls="mandosCapas mandosMapa" aria-expanded="false">Mandos</button><div class="tools" id="mandosMapa"><div class="tool-stack"><button id="locate" title="Mi posición" aria-label="Centrar en mi posición"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><small>Centrar</small></button><button id="mapasToggle" type="button" aria-label="Mapas" title="Elegir mapa" aria-expanded="false" aria-controls="mapasPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15"/></svg><small>Mapas</small></button><button id="eye" title="Mostrar rutas de fondo" aria-label="Mostrar rutas de fondo" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-6 6-4 6-9s-5-3-5-5M13 19c4 0 6-2 6-5"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="14" r="1.6"/></svg><small>Rutas</small></button><button id="orient" type="button" aria-pressed="true" title="Orientar el mapa" aria-label="Orientar el mapa: rumbo arriba o norte arriba"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L16 20 L12 17 L8 20 Z"/></svg></button><button id="audioMode" type="button" data-modo="voz" aria-label="Avisos por voz y pitidos" title="Cambiar avisos sonoros"><svg id="audioIcon" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></button><button id="guardaMapa" hidden type="button" title="Guardar el mapa de esta ruta para andar sin cobertura" aria-label="Descargar mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><small>Mapa</small></button><button id="masMandos" hidden type="button" aria-expanded="false" aria-controls="masPanel" aria-label="Más mandos: mapa sin cobertura y zoom" title="Más mandos"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div><div id="mapasPanel" hidden><select hidden id="basemap" aria-label="Elegir fondo de mapa"><option value="osm">OSM</option><option value="ign">IGN</option><option value="pnoa">Sat.</option><option value="topo">Topo</option><option value="3d">3D</option></select><div id="mapasOpciones" role="group" aria-label="Fondos del mapa"><button type="button" data-mapa="osm" aria-pressed="false">OSM</button><button type="button" data-mapa="ign" aria-pressed="false">IGN</button><button type="button" data-mapa="pnoa" aria-pressed="false">Satélite</button><button type="button" data-mapa="topo" aria-pressed="false">Topo</button><button type="button" data-mapa="3d" aria-pressed="false">Relieve 3D</button></div><div id="relieveMandos" hidden><button type="button" id="relieveToggle" aria-expanded="false" aria-controls="relieveContenido">3D ⚙</button><div id="relieveContenido"><div id="relieveFondos" role="group" aria-label="Fondo del relieve 3D"><button type="button" id="relieveIgn" aria-pressed="true">IGN</button><button type="button" id="relieveSat" aria-pressed="false">Sat.</button><button type="button" id="relieveTopo" aria-pressed="false">Topo</button></div><label for="relievePitch">Inclinación <input id="relievePitch" type="range" min="0" max="75" value="60"><output id="relieveGrados">60°</output></label><small id="relieveEstado" role="status">3D · necesita conexión</small></div></div></div><div id="masPanel" class="tools mas-panel" hidden></div><div class="tools sos-aparte"><div class="tool-stack"><button id="sos" type="button" aria-label="SOS · Compartir mi ubicación" hidden><span>SOS</span></button></div></div><button type="button" id="avisoMal" class="aviso-mal hidden"></button><button type="button" id="avisoFalta" class="aviso-mal aviso-falta hidden">✋ Faltó aquí</button><div id="turnHint" class="turn-hint hidden" role="status" aria-live="polite"><div class="turn-fila"><span id="turnArrow" class="turn-arrow"></span><span class="turn-copy"><b id="turnDirection">Gira a la derecha</b><small id="turnAngle">Giro de 78&deg;</small><span class="turn-dist"><em id="turnDistance">50</em><i>m</i></span></span></div><div class="turn-fases"><i></i><i></i></div><div class="turn-rot"><span id="turnRot1">50 m</span><span>en el cruce</span></div></div><section id="vistaRuta" hidden aria-label="Vista previa de ruta"><strong id="vistaRutaNombre" aria-live="polite"></strong><div class="vista-ruta-acciones"><button id="vistaRutaElegir" type="button">Elegir ruta</button><a id="vistaRutaFicha" hidden>Ver ficha</a><button id="vistaRutaCerrar" type="button" aria-label="Cerrar vista previa">×</button></div></section><div class="info"><div class="info-top"><button id="mapTitle" class="route-title-link" type="button" disabled title="Ficha de la ruta">Mapa de rutas</button><button id="clearActiveRoute" class="clear-active hidden" type="button" aria-label="Quitar ruta activa del mapa" title="Quitar ruta activa">×</button></div><div id="gpsState" data-estado="inactivo">GPS sin iniciar</div><span id="compass" class="compass hidden"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#07202dcc" stroke="#4ba7bc" stroke-width="1.4"/><text x="20" y="9.4" text-anchor="middle" font-size="7.5" font-weight="800" fill="#8fd3e4">N</text><text x="20" y="36" text-anchor="middle" font-size="6.5" fill="#54818f">S</text><text x="35.2" y="22.6" text-anchor="middle" font-size="6.5" fill="#54818f">E</text><text x="4.8" y="22.6" text-anchor="middle" font-size="6.5" fill="#54818f">O</text><g id="compassNeedle" transform="rotate(0 20 20)"><path d="M20 3.5 L26 25 L20 21 L14 25 Z" fill="#ff9c3b" stroke="#020617" stroke-width="1.2" stroke-linejoin="round"/><circle cx="20" cy="20" r="2.1" fill="#07202d" stroke="#8ef0ff" stroke-width="1.1"/></g></svg><b id="compassText">—</b></span><span id="routeProgress" class="route-progress hidden"></span><span id="distance">Ruta destacada en cian</span><span id="backgroundRouteLegend" class="hidden">Naranja continua · e-bike / Verde discontinua · senderismo / Dos colores · mixta</span><details id="senderosOficialesLeyenda" hidden><summary>Senderos oficiales</summary><a href="https://www.opendatabizkaia.eus/es/catalogo/senderos-pr" target="_blank" rel="noopener">Diputación Foral de Bizkaia</a> · <a href="https://opendata.euskadi.eus/catalogo/-/red-senderos-urdaibai/" target="_blank" rel="noopener">Eusko Jaurlaritza / Gobierno Vasco</a> · CC BY 4.0</details><div id="senderosImportadosLeyenda" hidden>Tracks importados</div><details id="bttDurangoLeyenda" hidden><summary>BTT · Turismo de Durango</summary><span>Colección histórica de la Oficina de Turismo de Durango (2011). Consulta el estado y el acceso actuales.</span><ul id="bttDurangoFichas"></ul></details><span id="ffProxBox" class="ff"><span class="ff-lab">Próx. cruce</span><b id="ffProx">—</b></span><span id="ffTrackBox" class="ff"><span class="ff-lab">Al track</span><b id="ffTrack">—</b></span><span id="ffAltBox" class="ff"><span class="ff-lab">Altitud</span><b id="ffAlt">—</b></span><button type="button" id="simBanda" class="sim-banda hidden">■ Parar simulación</button><span id="reverseWarn" class="reverse-warn hidden">&#8646; La est&aacute;s haciendo AL REV&Eacute;S &middot; los giros van corregidos</span></div><div id="plannerStatus" class="hidden" role="status" aria-live="polite"></div><span class="on-map" id="drawTip" hidden>Toca las líneas para marcar puntos azules</span><div id="mapCredit"></div><div id="plannerCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · cálculo FOSSGIS · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corregir mapa</a></div></div>
-<section id="tripBox" class="hidden" aria-label="Lo que llevas" aria-live="off"><div class="trip-nombre" id="tripRuta"></div><div class="trip-tres"><div class="trip-col"><h3>Distancia</h3><div class="trip-g"><span id="tripHecho"></span><small id="tripHechoU">km</small></div><div class="trip-p"><span id="tripQuedaTxt">quedan </span><b id="tripQueda"></b></div><div class="trip-pista"><i id="tripBarra"></i></div></div><div class="trip-col"><h3>Desnivel</h3><div class="trip-g" id="tripDesnivel" role="text"><span class="par"><span class="sube" aria-hidden="true">▲</span><span id="tripSubido"></span></span> <span class="par"><span class="baja" aria-hidden="true">▼</span><span id="tripBajado"></span></span></div><div class="trip-p">falta <b id="tripFalta"></b></div></div><div class="trip-col"><h3>Tiempo</h3><div class="trip-g" id="tripTiempo">—</div><div class="trip-p">en marcha<b id="tripAltitud" class="hidden"></b></div></div></div><div class="trip-perfil-caja"><svg id="tripPerfil" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="tripHechoClip"><path id="tripHechoRect" d=""/></clipPath></defs><path id="tripPerfilArea" fill="#4fd8f0" fill-opacity=".14"/><path id="tripPerfilHecho" fill="#4fd8f0" fill-opacity=".38" clip-path="url(#tripHechoClip)"/><path id="tripPerfilLinea" fill="none" stroke="#4fd8f0" stroke-width="2" vector-effect="non-scaling-stroke"/><g id="tripPerfilPend"></g><circle id="tripPerfilPunto" r="0" fill="#1e7bf2" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div id="tripPerfilMarcas" aria-hidden="true"></div></div><div class="trip-botones"><button type="button" id="tripPausa" class="trip-proxy">❙❙ Pausa</button><button type="button" id="tripSigue" class="trip-proxy go hidden">▶ Seguir</button><button type="button" id="tripParar" class="trip-proxy red">■ Parar</button><button type="button" id="tripBloquea" class="trip-bloquea" aria-label="Bloquear la pantalla" title="Bloquear la pantalla: los toques no hacen nada hasta desbloquear">🔒</button><button id="despeja" class="despeja hidden" type="button" title="Mostrar u ocultar los mandos" aria-expanded="false">⌄ Ocultar</button></div></section>
+<section id="tripBox" class="hidden" aria-label="Lo que llevas" aria-live="off"><div class="proTripLine"><div class="trip-nombre" id="tripRuta"></div><button id="proMini" type="button" aria-expanded="true">Más mapa ⌄</button></div><div class="trip-tres"><div class="trip-col"><h3>Distancia</h3><div class="trip-g"><span id="tripHecho"></span><small id="tripHechoU">km</small></div><div class="trip-p"><span id="tripQuedaTxt">quedan </span><b id="tripQueda"></b></div><div class="trip-pista"><i id="tripBarra"></i></div></div><div class="trip-col"><h3>Desnivel</h3><div class="trip-g" id="tripDesnivel" role="text"><span class="par"><span class="sube" aria-hidden="true">▲</span><span id="tripSubido"></span></span> <span class="par"><span class="baja" aria-hidden="true">▼</span><span id="tripBajado"></span></span></div><div class="trip-p">falta <b id="tripFalta"></b></div></div><div class="trip-col"><h3>Tiempo</h3><div class="trip-g" id="tripTiempo">—</div><div class="trip-p">en marcha<b id="tripAltitud" class="hidden"></b></div></div></div><div class="trip-perfil-caja"><svg id="tripPerfil" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="tripHechoClip"><path id="tripHechoRect" d=""/></clipPath></defs><path id="tripPerfilArea" fill="#4fd8f0" fill-opacity=".14"/><path id="tripPerfilHecho" fill="#4fd8f0" fill-opacity=".38" clip-path="url(#tripHechoClip)"/><path id="tripPerfilLinea" fill="none" stroke="#4fd8f0" stroke-width="2" vector-effect="non-scaling-stroke"/><g id="tripPerfilPend"></g><circle id="tripPerfilPunto" r="0" fill="#1e7bf2" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div id="tripPerfilMarcas" aria-hidden="true"></div></div><div class="trip-botones"><button type="button" id="tripPausa" class="trip-proxy">❙❙ Pausa</button><button type="button" id="tripSigue" class="trip-proxy go hidden">▶ Seguir</button><button type="button" id="tripParar" class="trip-proxy red">■ Parar</button><button type="button" id="tripBloquea" class="trip-bloquea" aria-label="Bloquear la pantalla" title="Bloquear la pantalla: los toques no hacen nada hasta desbloquear">🔒</button><button id="despeja" class="despeja hidden" type="button" title="Mostrar u ocultar los mandos" aria-expanded="false">⌄ Ocultar</button></div></section>
 <div id="candado" class="hidden" role="dialog" aria-modal="true" aria-label="Pantalla bloqueada"><button type="button" id="candadoQuita"><span aria-hidden="true">🔒</span><span>Bloqueada · mantén pulsado para desbloquear</span></button></div>
 <section id="elevationPanel" class="elevation-panel hidden" aria-label="Perfil de elevación">
  <div class="elevation-head"><button id="explorarRuta" type="button">Explorar</button><button type="button" id="fotosRuta">Ver fotos</button><strong id="elevationTitle">PERFIL DE ALTURA</strong><span id="elevationSlope">Marca dos puntos</span><button id="toggleProfile" type="button" aria-label="Plegar perfil" aria-controls="elevationSvg" aria-expanded="true">⌄</button></div>
@@ -12668,8 +12830,8 @@ const galeriasTrabakutik={
   c.clearRect(0,0,720,230);
   c.fillStyle='#455865';c.font='22px system-ui';c.fillText('0 km',10,222);c.fillText(km(total),580,222);
   if(!Number.isFinite(min))return;
-  const grad=c.createLinearGradient(0,24,0,184);grad.addColorStop(0,'#acfa34');grad.addColorStop(1,'#edffd5');
-  c.fillStyle=grad;c.lineWidth=4;c.strokeStyle='#478503';
+  const grad=c.createLinearGradient(0,24,0,184);grad.addColorStop(0,'#8b81ff');grad.addColorStop(1,'#edeaff');
+  c.fillStyle=grad;c.lineWidth=4;c.strokeStyle='#4839d0';
   let inicio=null;
   h.forEach((z,i)=>{
    if(z===null)return;
@@ -12867,7 +13029,7 @@ const galeriasTrabakutik={
    L.marker(mapa.unproject(p.add(q.subtract(p).multiplyBy(f)),16),{icon,interactive:false}).addTo(mapa);
   }
   marcas=L.layerGroup().addTo(mapa);
-  seleccion=L.circleMarker(pts[0],{radius:6,color:'#143100',fillColor:'#bbff49',fillOpacity:1,interactive:false}).addTo(mapa);
+  seleccion=L.circleMarker(pts[0],{radius:6,color:'#282539',fillColor:'#ff9058',fillOpacity:1,interactive:false}).addTo(mapa);
   const centrar=()=>mapa.fitBounds(linea.getBounds(),{padding:[48,45],maxZoom:17,animate:false});
   const mando=L.control({position:'topright'});
   mando.onAdd=()=>{
@@ -12887,6 +13049,7 @@ const galeriasTrabakutik={
  if(!window.TrabakutikAndroid?.esAprendizajePrueba?.())return;
  const app=$('app'),body=document.body;
  const dibujos={
+  casa:'M3 10L12 3 21 10V21H15V14H9V21H3Z',
   mapa:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17',
   buscar:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6',
   crear:'M12 3v18 M3 12h18',
@@ -12912,9 +13075,9 @@ const galeriasTrabakutik={
  const consulta=$('tbConsulta'),lista=$('tbLista'),filtros=$('tbFiltros'),tira=$('tbTira');
  const buscar=boton($('map'),'buscar','Buscar rutas o lugares',()=>{abrir(1);consulta.focus()});
  buscar.id='tbBuscar';L.DomEvent.disableClickPropagation(buscar);
- const titulos=['Mapa','Explorar','Crear','Mis rutas','Ajustes'];
+ const titulos=['Mapa','Explorar','Crear','Mis rutas','Ajustes','Inicio'];
  let vista=0,filtro=-1,origen=null,peticion=null,pin=null;
- const tabs=titulos.map((t,i)=>boton(nav,['mapa','buscar','crear','rutas','ajustes'][i],t,()=>abrir(i)));
+ const tabs=titulos.map((t,i)=>boton(nav,['mapa','buscar','crear','rutas','ajustes','casa'][i],t,()=>abrir(i)));
  function activo(i){tabs.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'))}
  function cerrar(){
   peticion?.abort();peticion=null;panel.hidden=true;body.classList.remove('tbAbierto');vista=0;
@@ -12936,9 +13099,9 @@ const galeriasTrabakutik={
   if(i===2){cerrar();if(mode!=='create')$('crearDesdeRuta').click();return}
   if(i===vista){volver();return}
   volver();cierraVistaRuta();abreMapas(false);vista=i;activo(i);panel.hidden=false;body.classList.add('tbAbierto');
-  panel.classList.toggle('catalogo',i===1);alto(false);
-  $('tbTitulo').textContent=titulos[i];tira.hidden=filtros.hidden=i!==1;
-  $('tbCampo').hidden=i===4;consulta.value='';consulta.placeholder=i===1?'Buscar rutas o lugares':'Buscar en mis rutas';
+  panel.dataset.vista=String(i);panel.classList.toggle('catalogo',i===1);alto(i===1);
+  $('tbTitulo').textContent=i===5?'¿Adónde vamos?':titulos[i];tira.hidden=true;filtros.hidden=i!==1;
+  $('tbCampo').hidden=i===4||i===5;consulta.value='';consulta.placeholder=i===1?'Buscar rutas o lugares':'Buscar en mis rutas';
   filtro=-1;lista.scrollTop=0;render();map.invalidateSize();
  }
  window.cierraMenuTrabakutik=()=>{if(panel.hidden)return false;volver();return true};
@@ -12979,6 +13142,37 @@ const galeriasTrabakutik={
  function propia(item){
   fila(item.name,fmt(largoDeRuta(item.points))+(item.imported?' · Importada':''),()=>{volver();loadSaved(item)});
  }
+ function portadilla(){
+  const buscarInicio=boton(lista,'buscar','Buscar rutas o lugares',()=>{abrir(1);consulta.focus()});
+  buscarInicio.id='proConsulta';
+  const indices=tracks.map((t,i)=>i).filter(i=>galeriasTrabakutik[tracks[i].href]?.length);
+  const ultimo=recientes().map(id=>tracks.findIndex(t=>t.href===id)).find(i=>i>=0);
+  const destacado=ultimo??indices[0]??(tracks.length?0:-1);
+  if(destacado>=0){
+   const t=tracks[destacado],foto=galeriasTrabakutik[t.href]?.[0];
+   const hero=crear('button',lista,'proHero');
+   if(foto){
+    const img=crear('img',hero);img.alt='';img.onerror=()=>img.remove();img.referrerPolicy='no-referrer';img.src='https://trabakutik.com/'+foto;
+   }
+   crear('small',hero,'',ultimo!=null?'ÚLTIMA RUTA':'RUTA DESTACADA');
+   crear('strong',hero,'',toName(t));
+   crear('span',hero,'',datosDeRuta[t.href]||fmt(routeLength(destacado)));
+   crear('b',hero,'','Abrir ruta　↗');
+   hero.onclick=()=>{volver();selectRoute(destacado)};
+  }
+  const atajos=crear('div',lista,'proAtajos');
+  boton(atajos,'mapa','Ver mapa',volver);
+  boton(atajos,'crear','Crear ruta',()=>abrir(2));
+  boton(atajos,'importa','Importar GPX',accion('importGpxBtn'));
+  const cab=crear('div',lista,'proCab');
+  crear('h3',cab,'','Para explorar');
+  crear('button',cab,'','Ver todas →').onclick=()=>abrir(1);
+  const tiraFotos=crear('div',lista,'proFotos');
+  for(const i of indices.filter(i=>i!==destacado).slice(0,8)){
+   catalogo(i);tiraFotos.append(lista.lastElementChild);
+  }
+  if(!tiraFotos.childElementCount)crear('p',tiraFotos,'',rutasListas?'Consulta todas las rutas en Explorar.':'Cargando recorridos…');
+ }
  function misRutas(q){
   const guardadas=savedList();
   if(q){
@@ -13005,6 +13199,17 @@ const galeriasTrabakutik={
   }
   if(!n)fila('Explorar rutas','Encuentra tu primera ruta',()=>abrir(1));
  }
+ const mini=$('proMini');
+ function compacto(reducido){
+  $('tripBox').classList.toggle('proMini',reducido);
+  mini.textContent=reducido?'Ver datos ⌃':'Más mapa ⌄';
+  mini.setAttribute('aria-expanded',String(!reducido));
+  map.invalidateSize();colocaGiro();
+ }
+ mini.onclick=()=>compacto(!$('tripBox').classList.contains('proMini'));
+ new MutationObserver(()=>{
+  if($('tripBox').classList.contains('hidden')&&$('tripBox').classList.contains('proMini'))compacto(false);
+ }).observe($('tripBox'),{attributes:true,attributeFilter:['class']});
  const temas=['Automático','Día','Noche'];
  let tema=0;
  try{tema=Math.max(0,temas.indexOf(localStorage.getItem('proTema')))}catch{}
@@ -13040,6 +13245,7 @@ const galeriasTrabakutik={
  function render(){
   peticion?.abort();peticion=null;lista.replaceChildren();
   const q=sinTildes(consulta.value.trim());
+  if(vista===5)return portadilla();
   if(vista===4)return ajustes();
   if(vista===3)return misRutas(q);
   if(vista!==1)return;
@@ -13102,7 +13308,9 @@ const galeriasTrabakutik={
  map.on('modoCreadorCambiado',()=>activo(mode==='create'?2:0));
  new ResizeObserver(()=>{app.style.setProperty('--tbFoot',nav.offsetHeight+'px');map.invalidateSize()}).observe(nav);
  new MutationObserver(()=>{if(!panel.hidden&&(recording||guiaIniciada()))cerrar()}).observe(body,{attributes:true,attributeFilter:['class']});
- window.refrescaCatalogo=()=>{if(vista===1)render()};
+ window.refrescaCatalogo=()=>{if(vista===1||vista===5)render()};
+ if((!location.search||location.search.startsWith('?appversion='))&&!location.hash&&!recording&&!guiaIniciada()&&!routePoints.length&&mode!=='create')abrir(5);
+ new MutationObserver(()=>{if(vista===5&&routePoints.length)cerrar()}).observe($('clearActiveRoute'),{attributes:true,attributeFilter:['class']});
 })();
 })();
 </script></body></html>

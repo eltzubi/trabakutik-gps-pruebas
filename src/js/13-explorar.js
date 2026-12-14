@@ -92,8 +92,8 @@
   c.clearRect(0,0,720,230);
   c.fillStyle='#455865';c.font='22px system-ui';c.fillText('0 km',10,222);c.fillText(km(total),580,222);
   if(!Number.isFinite(min))return;
-  const grad=c.createLinearGradient(0,24,0,184);grad.addColorStop(0,'#acfa34');grad.addColorStop(1,'#edffd5');
-  c.fillStyle=grad;c.lineWidth=4;c.strokeStyle='#478503';
+  const grad=c.createLinearGradient(0,24,0,184);grad.addColorStop(0,'#8b81ff');grad.addColorStop(1,'#edeaff');
+  c.fillStyle=grad;c.lineWidth=4;c.strokeStyle='#4839d0';
   let inicio=null;
   h.forEach((z,i)=>{
    if(z===null)return;
@@ -291,7 +291,7 @@
    L.marker(mapa.unproject(p.add(q.subtract(p).multiplyBy(f)),16),{icon,interactive:false}).addTo(mapa);
   }
   marcas=L.layerGroup().addTo(mapa);
-  seleccion=L.circleMarker(pts[0],{radius:6,color:'#143100',fillColor:'#bbff49',fillOpacity:1,interactive:false}).addTo(mapa);
+  seleccion=L.circleMarker(pts[0],{radius:6,color:'#282539',fillColor:'#ff9058',fillOpacity:1,interactive:false}).addTo(mapa);
   const centrar=()=>mapa.fitBounds(linea.getBounds(),{padding:[48,45],maxZoom:17,animate:false});
   const mando=L.control({position:'topright'});
   mando.onAdd=()=>{

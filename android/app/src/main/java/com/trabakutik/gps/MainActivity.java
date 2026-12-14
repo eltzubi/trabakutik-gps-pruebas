@@ -35,33 +35,36 @@ public class MainActivity extends Activity {
      ?"Se ha cerrado una grabación que quedó a medias"
      :"Se han cerrado "+cerrados+" grabaciones que quedaron a medias",Toast.LENGTH_LONG).show();
   }
-  getWindow().setStatusBarColor(0xff0b3028);
-  getWindow().setNavigationBarColor(0xff0b3028);
-  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff0b3028);
+  getWindow().setStatusBarColor(0xff1a1b22);
+  getWindow().setNavigationBarColor(0xff1a1b22);
+  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff1a1b22);
   LinearLayout bar=new LinearLayout(this);
   bar.setGravity(android.view.Gravity.CENTER_VERTICAL);
   bar.setPadding(dp(12),dp(1),dp(9),dp(1));
-  bar.setBackgroundColor(0xff0b3028);
+  bar.setBackgroundColor(0xff1a1b22);
+  android.widget.ImageView logo=new android.widget.ImageView(this);
+  logo.setImageResource(R.drawable.trabakutik_icon);
+  bar.addView(logo,new LinearLayout.LayoutParams(dp(36),dp(36)));
   TextView title=new TextView(this);
-  title.setText("Trabakutik Pro");title.setTextColor(0xfffafafa);title.setTextSize(17);
+  title.setPadding(dp(6),0,0,0);title.setSingleLine(true);title.setText("Trabakutik Pro");title.setTextColor(0xfffafafa);title.setTextSize(17);
   title.setTypeface(null,android.graphics.Typeface.BOLD);title.setGravity(android.view.Gravity.CENTER_VERTICAL);
   title.setOnLongClickListener(v->{CrashReport.show(MainActivity.this);return true;});
   bar.addView(title,new LinearLayout.LayoutParams(0,dp(44),1));
 
   switchPage=new TextView(this);switchPage.setText("Web");
-  switchPage.setTextColor(0xffeeeeee);switchPage.setTextSize(13);
+  switchPage.setTextColor(0xfffafaff);switchPage.setTextSize(13);
   switchPage.setGravity(android.view.Gravity.CENTER);
   GradientDrawable outline=new GradientDrawable();
-  outline.setColor(0xff214b41);outline.setCornerRadius(dp(10));
-  outline.setStroke(dp(1),0xff52796f);
+  outline.setColor(0xff353641);outline.setCornerRadius(dp(10));
+  outline.setStroke(dp(1),0xff535562);
   switchPage.setBackground(outline);
   switchPage.setPadding(dp(9),0,dp(9),0);
   switchPage.setSingleLine(true);
   switchPage.setEllipsize(null);
   switchPage.setIncludeFontPadding(false);
-  switchPage.setMinWidth(dp(96));
+  switchPage.setMinWidth(dp(90));
   switchPage.setMaxLines(1);
-  bar.addView(switchPage,new LinearLayout.LayoutParams(dp(106),dp(40)));
+  bar.addView(switchPage,new LinearLayout.LayoutParams(dp(95),dp(38)));
   switchPage.setOnClickListener(v->showScreen(!showingGps));
 
   root.addView(bar,new LinearLayout.LayoutParams(-1,dp(48)));
@@ -322,7 +325,7 @@ public class MainActivity extends Activity {
   try{return c.moveToFirst()?c.getString(0):null;}finally{c.close();}
  }
  void configureWebView(WebView w,boolean navigator){
-  w.setBackgroundColor(0xff0b3028);
+  w.setBackgroundColor(0xff1a1b22);
   w.getSettings().setJavaScriptEnabled(true);
   w.getSettings().setDomStorageEnabled(true);
    if(navigator)w.getSettings().setCacheMode(android.webkit.WebSettings.LOAD_NO_CACHE);
