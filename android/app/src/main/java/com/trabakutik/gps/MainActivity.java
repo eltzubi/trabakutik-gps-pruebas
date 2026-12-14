@@ -920,9 +920,7 @@ public class MainActivity extends Activity {
       for(String n:new String[]{"ruta-activa.json","giros-activos.json","giros-reves.json","trazado-vivo.tsv"}){
        adjuntaDiagnostico(z,new File(getFilesDir(),n),n,datos);
       }
-      File[] grabaciones=new File(getFilesDir(),"grabaciones").listFiles((d,n)->n.endsWith(".gpx"));
-      File ultima=null;
-      if(grabaciones!=null)for(File f:grabaciones)if(f.length()>0&&(ultima==null||f.lastModified()>ultima.lastModified()))ultima=f;
+      File ultima=ultimaGrabacionConPuntos(new File(getFilesDir(),"grabaciones").listFiles((d,n)->n.endsWith(".gpx")));
       if(ultima!=null){datos.put("ultimaGrabacion",ultima.getName());adjuntaDiagnostico(z,ultima,"ultima-grabacion.gpx",datos);}
       z.putNextEntry(new java.util.zip.ZipEntry("diagnostico.json"));
       z.write(datos.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));z.closeEntry();
@@ -935,6 +933,21 @@ public class MainActivity extends Activity {
     }catch(Exception e){if(out!=null)out.delete();runOnUiThread(()->Toast.makeText(MainActivity.this,"No se pudo preparar el diagnóstico",Toast.LENGTH_LONG).show());}
     }).start()).show();
    });
+  }
+  // LA ULTIMA GRABACION QUE TIENE RECORRIDO (14 dic 2026). Antes valia la mas nueva que no estuviera vacia,
+  // y una grabacion recien empezada ya tiene la cabecera del GPX: el diagnostico del autor del 14 dic salio
+  // con «ultima-grabacion.gpx» de 164 bytes y sin un punto, y la salida de verdad se quedo fuera.
+  static File ultimaGrabacionConPuntos(File[] grabaciones){
+   File ultima=null;
+   if(grabaciones!=null)for(File f:grabaciones)if(f.isFile()&&tienePuntos(f)&&(ultima==null||f.lastModified()>ultima.lastModified()))ultima=f;
+   return ultima;
+  }
+  static boolean tienePuntos(File f){
+   try(java.io.BufferedReader r=new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(f),java.nio.charset.StandardCharsets.UTF_8))){
+    char[] b=new char[8192];int n;String cola="";
+    while((n=r.read(b))>0){String t=cola+new String(b,0,n);if(t.contains("<trkpt"))return true;cola=t.substring(Math.max(0,t.length()-6));}
+   }catch(Exception e){}
+   return false;
   }
   private void adjuntaDiagnostico(java.util.zip.ZipOutputStream z,File f,String nombre,org.json.JSONObject datos)throws Exception{
    if(!f.isFile()||f.length()>25000000){datos.put(nombre,"ausente o supera 25 MB");return;}
