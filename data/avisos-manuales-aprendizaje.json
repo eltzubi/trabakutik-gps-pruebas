@@ -733,6 +733,13 @@
      "grados": 48,
      "fuente": "el autor, 13 dic 2026, con capturas de su ruta en Wikiloc: en su km 13,11 (476 m, tramo recto) «No veo giro», y «en 13,24 giro a la izquierda, si lo hay». Cuadrado por la altura con el trazado publicado (15,02 km frente a los 15,73 de Wikiloc): su 13,24 es este km 13,13, donde la ruta deja la pista girando a la izquierda 48°. Sin aviso hoy (hueco de auditoria-avisos F:astabarandiku:13,13). Ver tests/referencia/cruces-revisados.json."
     }
+   ],
+   "quitar": [
+    {
+     "km": 15.003,
+     "margen": 30,
+     "fuente": "el autor, 14 dic 2026, captura en la APK de aprendizaje (km 15,00, 37 de 37 · ida, «Gira a la izquierda · 65°»): «Aquí debería de marcar fin de la ruta. No gira a la izquierda… kilómetro quince se acaba». El aviso caía a 15 m del final; se quita en los dos sentidos (la vuelta decía «gira a la derecha» a 15 m de salir), como eligió el autor. Solo esta ruta: hay 29 rutas con un giro a menos de 40 m del final, que se corregirán una a una cuando las marque. Sin coordenadas."
+    }
    ]
   }
  }
