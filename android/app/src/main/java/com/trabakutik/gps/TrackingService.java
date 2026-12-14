@@ -1418,12 +1418,34 @@ public class TrackingService extends Service implements LocationListener {
  // Si dejan de llegar posiciones -y dejan de llegar en cuanto se para la
  // navegacion y no se graba- se quedaban viejos, y la pagina seguia creyendo
  // que el servicio guia. Se publican en el momento en que cambian.
+ // UNA FRASE QUE SOLO INFORMA NO SE EMPIEZA SI NO DA TIEMPO A ACABARLA (14 dic 2026). El autor: «cuando he empezado
+ // en ascenso, a media frase del desnivel se ha pisado la voz con la siguiente curva de herradura», y «que no se pisen
+ // las palabras». Su diario: 13:18:00 «Subida en curso: quedan 4,8 kilómetros y 277 metros de desnivel» y 13:18:05
+ // «En 240 metros, curva de herradura a la izquierda»: el giro corta la frase (QUEUE_FLUSH), y debe cortarla, que el
+ // giro es lo que no se puede perder. Lo que fallaba es EMPEZARLA: solo se miraba que no hubiera un giro DENTRO de su
+ // ventana (upcomingTurn), no lo que tarda la frase. Ahora, si el aviso de voz del siguiente giro va a sonar antes de
+ // SEGUNDOS_FRASE_INFO -lo que dura la frase mas larga, unos 5 s, y un respiro-, se espera: la subida se dice despues
+ // del giro como «Subida en curso», que para eso existe. En segundos y no en metros, como todo lo que se oye.
+ static final double SEGUNDOS_FRASE_INFO=8;
+ boolean giroAntesDeAcabar(double along){
+  ArrayList<double[]> lista=sentido<0&&hayReves?turnsReves:turns;
+  double v=velocidadSuave>0?velocidadSuave:1.2;
+  double limite=Math.max(avisoLargo(),avisoVoz())+8+v*SEGUNDOS_FRASE_INFO;
+  for(double[] g:lista){
+   int i=(int)g[0];
+   if(i<0||i>=metrics.distance.length)continue;
+   double ahead=(metrics.distance[i]-along)*sentido;
+   if(ahead>=0&&ahead<=limite)return true;
+  }
+  return false;
+ }
  String updateNavigationMetrics(Location location,NavigationMetrics.Projection position,long now){
   double along=position.along();
   boolean moving=!pausado&&(!location.hasSpeed()||location.getSpeed()>=.5f);
   long eta=metrics.eta(along,sentido,location.getLatitude(),location.getLongitude(),
       location.getElapsedRealtimeNanos()/1_000_000L,moving);
-  if(moving&&farSince==0&&upcomingTurn.isEmpty()&&now-lastImportantAudio>=8000&&!"silencio".equals(modoAudio())){
+  if(moving&&farSince==0&&upcomingTurn.isEmpty()&&now-lastImportantAudio>=8000&&!"silencio".equals(modoAudio())
+     &&!giroAntesDeAcabar(along)){
    double rejoinedAt=climbRejoinDirection==sentido&&now-climbRejoinTime<=20000
            ?climbRejoinAlong:Double.NaN;
    climbRejoinAlong=Double.NaN;

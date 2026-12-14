@@ -100,6 +100,9 @@ jobs:
       - name: Comprobar que grabar para el simulacro
         working-directory: ${{ github.workspace }}
         run: python3 tests/simulacion_grabar.py
+      - name: Una frase que informa no pisa el aviso de un giro
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/frase_info_giro.py
       - name: Comprobar el resumen de bateria
         working-directory: ${{ github.workspace }}
         run: python3 scripts/test-gasto-bateria.py

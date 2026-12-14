@@ -122,6 +122,7 @@ python3 tests/voz_activada.py
 python3 tests/voz_reintento.py
 python3 tests/caida_aviso.py
 python3 tests/simulacion_grabar.py
+python3 tests/frase_info_giro.py
 python3 tests/firma_flujo.py
 python3 scripts/test-gasto-bateria.py
 python3 scripts/test-nombre-descarga.py
