@@ -11,7 +11,7 @@ if (aprendizajePrueba) {
   into(archivosAprendizaje)
  }
  tasks.configureEach {
-  if (name == "mergeDebugAssets") dependsOn(empaquetaAprendizaje)
+  if (name == "mergeDebugAssets" || name.contains("DebugLint") || name.startsWith("lintVital") || name == "lintDebug") dependsOn(empaquetaAprendizaje)
  }
 }
 
@@ -30,7 +30,7 @@ android {
    manifestPlaceholders["nombreApp"] = "Trabakutik Pro"
    buildConfigField("boolean", "APRENDIZAJE_PRUEBA", "true")
   }
-  sourceSets.getByName("debug").assets.srcDir(archivosAprendizaje)
+  sourceSets.getByName("debug").assets.srcDir(tasks.named("empaquetaAprendizaje"))
  }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
  // SIEMPRE LA MISMA FIRMA. Sin esto cada APK salia con la llave de depuracion
