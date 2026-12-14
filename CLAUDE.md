@@ -363,3 +363,8 @@ Integración corre todo esto, pero se pasa **antes** de subir, no después.
   públicas), `replica-entrepreneur` (qué se queja la gente en las reseñas),
   `replica-test` (recorrer los flujos buscando fallos) y el comprobador de
   contraste de `replica-design` (`python3 contrast.py "#9fb3c0" "#0f1a20"`).
+- **`find-skills`** (de github.com/vercel-labs/skills, MIT; licencia en su
+  carpeta). La instaló el autor el 14 de diciembre de 2026. Busca otras
+  habilidades con `npx skills find <tema>` (catálogo en skills.sh). Una que
+  encuentre no se instala sin leer antes su SKILL.md entero, y una instalada
+  aquí se sube como cualquier cambio: batería en verde y push.
