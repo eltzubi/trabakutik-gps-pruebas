@@ -112,7 +112,7 @@
  }
  function detallePropio(item){
   const origen=item.grabacion?'Grabación':item.imported?(item.formato||'GPX')+' importado':'Guardada';
-  return (largoDeRuta(item.points)/1000).toFixed(2).replace('.',',')+' km · '+origen;
+  return (largoDeRuta(item.points)/1000).toFixed(2).replace('.',',')+' km · '+origen+({pie:' · A pie',btt:' · BTT',ebike:' · E-bike'}[item.actividad]||'');
  }
  function propia(item){
   fila(item.name,detallePropio(item),()=>{volver();loadSaved(item)});

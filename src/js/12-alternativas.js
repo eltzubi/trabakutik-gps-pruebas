@@ -285,7 +285,7 @@ function buscaTramosDocumentados(recorridos,referencias,{radio=8,minimo=100,long
 function encuadraAlternativa(bounds){
  const alto=map.getSize().y;
  const abajo=Math.min($('creadorDock').offsetHeight+20,Math.round(alto*.68));
- const arriba=Math.min(90,Math.round(alto*.2));
+ const arriba=Math.min(($('creaCab')?.offsetHeight||70)+26,Math.round(alto*.3));
  map.fitBounds(bounds,{paddingTopLeft:[25,arriba],paddingBottomRight:[68,abajo],maxZoom:18,animate:false});
 }
 
@@ -577,37 +577,47 @@ function eligeAlternativas(catalogo,motor){
  return elegidas;
 }
 async function calculaAlternativas(a,b){
- const permiteCalculo=confirm('¿Buscar también rutas de mapa? Para calcularlas se enviarán los puntos a Valhalla y OSRM.');
+ const bici=typeof enBici==='function'&&enBici();
+ const permiteCalculo=bici?confirm('¿Enviar inicio y destino a Valhalla para buscar rutas ciclistas y calcular su desnivel?'):confirm('¿Buscar también rutas de mapa? Para calcularlas se enviarán los puntos a Valhalla y OSRM.');
+ if(bici&&!permiteCalculo){pasoAlternativas('Cálculo cancelado. Marca otro destino o vuelve a Puntos.',2);return}
  const gen=++altGeneracion,ctl=new AbortController();
  altControl=ctl;
  const lista=$('alternativasLista');
- pasoAlternativas(permiteCalculo?'Buscando en los catálogos y calculando opciones…':'Buscando en los catálogos de rutas…');
+ pasoAlternativas(bici?'Buscando opciones para bicicleta…':permiteCalculo?'Buscando en los catálogos y calculando opciones…':'Buscando en los catálogos de rutas…');
  altCapas.push(L.circleMarker(b,{radius:8,color:'#ffad4a',fillOpacity:1,interactive:false}).addTo(map));
  try{
-  const referencias=tracks.filter(t=>coincideActividad(t,'senderismo'));
-  const trackControl=new AbortController(),motorControl=new AbortController();
-  const cancelaPeticiones=()=>{trackControl.abort();motorControl.abort()};
-  ctl.signal.addEventListener('abort',cancelaPeticiones,{once:true});
-  const esperaTrack=setTimeout(()=>trackControl.abort(),6500);
-  let esperaMotor;
-  const catalogos=Promise.all([
-   recorridoPublicadoAlternativas(a,b,referencias,trackControl.signal).catch(()=>null),
-   recorridoOficialAlternativas(a,b,trackControl.signal).catch(()=>null),
-  ]).then(([propio,oficial])=>{
-   if((propio||oficial)&&permiteCalculo)esperaMotor=setTimeout(()=>motorControl.abort(),4500);
-   return [propio,oficial];
-  });
-  const [[publicado,oficial],motor]=await Promise.all([
-   catalogos,
-   permiteCalculo?MotorSenderismo.fetchAlternatives(a,b,motorControl.signal).catch(()=>[]):[],
-  ]).finally(()=>{
-   clearTimeout(esperaTrack);
-   clearTimeout(esperaMotor);
-   ctl.signal.removeEventListener('abort',cancelaPeticiones);
-  });
-  if(gen!==altGeneracion)return;
-  const catalogadas=[publicado,oficial].filter(Boolean);
-  const raw=eligeAlternativas(catalogadas,motor);
+  const referencias=tracks.filter(t=>coincideActividad(t,bici?'bici':'senderismo'));
+  let raw;
+  if(bici){
+   const limite=setTimeout(()=>ctl.abort(),25000);
+   try{raw=eligeAlternativas([],await rutasEnBici([a,b],ctl.signal,true))}
+   finally{clearTimeout(limite)}
+   if(gen!==altGeneracion)return;
+  }else{
+   const trackControl=new AbortController(),motorControl=new AbortController();
+   const cancelaPeticiones=()=>{trackControl.abort();motorControl.abort()};
+   ctl.signal.addEventListener('abort',cancelaPeticiones,{once:true});
+   const esperaTrack=setTimeout(()=>trackControl.abort(),6500);
+   let esperaMotor;
+   const catalogos=Promise.all([
+    recorridoPublicadoAlternativas(a,b,referencias,trackControl.signal).catch(()=>null),
+    recorridoOficialAlternativas(a,b,trackControl.signal).catch(()=>null),
+   ]).then(([propio,oficial])=>{
+    if((propio||oficial)&&permiteCalculo)esperaMotor=setTimeout(()=>motorControl.abort(),4500);
+    return [propio,oficial];
+   });
+   const [[publicado,oficial],motor]=await Promise.all([
+    catalogos,
+    permiteCalculo?MotorSenderismo.fetchAlternatives(a,b,motorControl.signal).catch(()=>[]):[],
+   ]).finally(()=>{
+    clearTimeout(esperaTrack);
+    clearTimeout(esperaMotor);
+    ctl.signal.removeEventListener('abort',cancelaPeticiones);
+   });
+   if(gen!==altGeneracion)return;
+   const catalogadas=[publicado,oficial].filter(Boolean);
+   raw=eligeAlternativas(catalogadas,motor);
+  }
   const opciones=raw.map(r=>{
    const parts=r.parts.map(p=>p.map(q=>q.slice()));
    return {...r,parts,anchors:[parts[0][0],parts[0].at(-1)],medidas:null};
@@ -629,7 +639,7 @@ async function calculaAlternativas(a,b){
   });
   // A igual porcentaje redondeado se conserva el orden del motor.
   const prioridad=r=>r.publicado?2:r.oficial?1:0;
-  opciones.sort((a,b)=>Number(!!a.carretera)-Number(!!b.carretera)||prioridad(b)-prioridad(a)||Math.round(b.documentado.fraccion*100)-Math.round(a.documentado.fraccion*100));
+  if(!bici)opciones.sort((a,b)=>Number(!!a.carretera)-Number(!!b.carretera)||prioridad(b)-prioridad(a)||Math.round(b.documentado.fraccion*100)-Math.round(a.documentado.fraccion*100));
   limpiaCapasAlternativas();
   lista.replaceChildren();
   lista.classList.remove('hidden');
@@ -653,7 +663,7 @@ async function calculaAlternativas(a,b){
     const texto=opciones.length===1?'':metros<10?'Más corta':'+'+fmt(metros)+' de recorrido';
     const sube=subidas[i];
     fichas[i].datos.textContent=(Number.isFinite(sube)?'↑ '+Math.round(sube)+' m':'Desnivel —')+
-     (!r.carretera&&r.medidas?' · ≈ '+textoHoras(r.medidas.tiempo):'');
+     (!bici&&!r.carretera&&r.medidas?' · ≈ '+textoHoras(r.medidas.tiempo):'');
     fichas[i].detalle.textContent=texto;
     fichas[i].subida.textContent=menorSubida!==null&&opciones.length>1?
      (Math.round(sube-menorSubida)===0?'Menos subida':'↑ '+Math.round(sube-menorSubida)+' m más'):'';
@@ -717,7 +727,7 @@ async function calculaAlternativas(a,b){
    altCapas.push(trazado);
    const button=document.createElement('button');button.type='button';button.className='alternativa';
    button.style.setProperty('--alt-color',color);
-   const title=document.createElement('b');title.textContent=(i+1)+' · '+nombre;
+   const title=document.createElement('b');title.textContent=bici?(i?'Opción '+(i+1):'Principal'):(i+1)+' · '+nombre;
    const distancia=document.createElement('strong');distancia.textContent=(r.comparison.distance/1000).toFixed(2).replace('.',',')+' km';
    const datos=document.createElement('small'),detalle=document.createElement('small');
    const subida=document.createElement('small');
@@ -793,7 +803,7 @@ async function calculaAlternativas(a,b){
   altInicio=null;
   lista.classList.add('hidden');
   lista.classList.remove('compact-preview');
-  pasoAlternativas('No se pudo calcular. Vuelve a marcar el inicio.',1);
+  pasoAlternativas(bici?mensajeBici(e)+' Marca el inicio.':'No se pudo calcular. Vuelve a marcar el inicio.',1);
  }finally{if(gen===altGeneracion)altControl=null;}
 }
 if(typeof document!=='undefined'){

@@ -53,6 +53,7 @@ function anadeRutaAlBorrador(pts){
 // Une una ruta al borrador. Devuelve true si quedo añadida; false si hace
 // falta que el autor decida (enlace en recta) o no se pudo.
 async function unirRutaAlBorrador(puntos,nombre){
+ if(typeof enBici==='function'&&enBici()){notice('El track añadido no tiene comprobación ciclista.');return false}
  if(calculandoMapaGps){notice('Espera a que termine el cálculo.');return false}
  if(!redGps){notice('Preparando los caminos… vuelve a probar en unos segundos.');return false}
  let pts=puntosParaUnir(puntos);
@@ -122,6 +123,7 @@ function esperaRedCreador(ms=12000){
 }
 // «Crear ruta» con una ruta abierta: se carga entera como primer tramo.
 async function creaDesdeRutaAbierta(){
+ if(typeof enBici==='function'&&enBici())return false;
  if(anclasGps.length||routePoints.length<2||routePoints===baseUnirCargada)return false;
  const abierta=routePoints,nombre=($('mapTitle')?.textContent||'').trim();
  const i=chosen;

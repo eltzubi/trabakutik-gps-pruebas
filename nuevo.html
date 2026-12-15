@@ -1600,6 +1600,101 @@ body.tbApp #tbPanel .cabHistorial button{min-height:44px;padding:0 6px;font-weig
 #tbPanel .filaHistorial .tbRuta{margin:0;gap:8px}
 #tbPanel .filaHistorial .tbRuta:after{display:none}
 body.tbApp #tbPanel .filaHistorial .quitarHistorial{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:23px;background:var(--soft);color:var(--muted)}
+/* Creador: actividad arriba, edición y resumen junto al pulgar. */
+#creaCab{display:none}
+body.creating-route #creaCab{
+ display:grid;gap:6px;position:absolute;z-index:1010;top:8px;left:10px;right:10px;
+ max-width:600px;margin:auto;padding:6px 9px 9px;border-radius:22px;
+ background:var(--card);color:var(--ink);box-shadow:0 4px 20px #11102a2b
+}
+body.creating-route #creaCab #creadorBarra{flex-wrap:nowrap!important;gap:6px}
+body.creating-route #creaCab #creadorBarra .modes{flex:0 0 44px!important;padding:0;border:none;background:none}
+body.creating-route #creaCab #creadorBarra #modeCreate{display:none!important}
+body.creating-route #creaCab #creadorBarra #modeNav{
+ background:var(--soft)!important;color:var(--ink)!important;font-size:0!important;
+ height:44px!important;min-height:44px!important;border:none;box-shadow:none;border-radius:15px
+}
+#creaCab #modeNav:before{content:'←';font-size:23px}
+#creaCab strong{flex:1;font-size:clamp(16px,5vw,21px);letter-spacing:-.6px;padding-left:4px}
+#creaCab :is(.crea-pildora,.crea-mas){background:transparent;color:inherit;box-shadow:none;border:none}
+#creaCab .crea-pildora button{display:grid;place-items:center;border:none;color:inherit}
+#creaCab .crea-mandos{gap:0}
+#creaCab .crea-menu{top:calc(100% + 6px);bottom:auto;background:var(--card);border-color:var(--line);box-shadow:0 6px 20px #100e3440}
+#creaCab .crea-menu button{color:inherit;min-height:44px}
+#creaCab .crea-menu .crea-borrar{color:var(--hill)}
+#tipoCrea{display:flex;gap:3px;background:var(--grafito);padding:3px;border-radius:16px}
+#tipoCrea button{display:flex;align-items:center;justify-content:center;flex:1;background:none;color:var(--muted);gap:6px;min-height:42px;border:0;border-radius:13px;font-size:14px;font-weight:650;padding:0}
+#tipoCrea svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#tipoCrea button[aria-pressed=true]{background:var(--action);color:white;box-shadow:0 2px 6px #3631b432}
+body.tbApp.creating-route #map>.info,body.creating-route #creaCab[data-bici=true] #creaIdaVuelta,body.creating-route #creadorDock[data-bici=true] #creaAnadirRuta{display:none!important}
+body.tbApp.creating-route #map:has(#simBanda.hidden)>#mandosMapa.tools{top:132px!important}
+body.tbApp.creating-route #map>#creadorDock{color:var(--ink);gap:8px}
+body.tbApp.creating-route #map>#creadorDock #creadorModo{margin:0}
+body.tbApp.creating-route #map>#creadorDock #creadorModo button{display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;padding:4px;line-height:1.1}
+#pasoCrea{display:flex;align-items:center;gap:10px;padding:2px 3px 4px}
+#pasoCrea strong{display:block;font-size:15px;letter-spacing:-.25px}
+#detalleCrea{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+#cuentaCrea:empty{display:none}
+#cuentaCrea{height:40px;padding:0 7px;border-radius:12px;font-weight:650;border:0;background:var(--grafito);font-size:12px;color:var(--accent);margin-left:auto;white-space:nowrap}
+#letraCrea,.puntoEspera{display:grid;place-items:center;background:var(--action);color:white;border-radius:50%;font-weight:750}
+#letraCrea{flex:0 0 32px;height:32px}
+.puntoEspera{background:#282741cb;border:2px dashed white;box-shadow:0 1px 5px #1115}
+body.creating-route .gps-dot{background:#493de0;border:2px solid white;color:white}
+body.creating-route .gps-dot.es-primera{background:#20212a}
+body.creating-route .gps-dot.es-destino{background:#ff935a;color:#191923}
+body.creating-route #creadorDock #plannerStatus:not(.hidden){position:static;background:var(--grafito);color:var(--ink);font-size:13px;padding:8px 10px;pointer-events:auto}
+#creadorDock:has(#alternativasPanel:not(.hidden)) :is(#pasoCrea,#plannerStatus),#creadorDock:has(#plannerStatus:not(.hidden)) #pasoCrea:not(.enCola){display:none}
+#creadorDock #alternativasPanel :is(#alternativasEstado,label){color:var(--ink)}
+#creadorDock #alternativasPanel :is(button,input){background:var(--soft);border:0;color:var(--ink);border-radius:11px}
+#creadorDock #alternativasPanel :is(.alternativaConfirmar,#alternativasPaso){background:var(--action);color:white}
+body.tbApp.creating-route #map #elevationPanel{background:var(--card)!important;color:var(--ink);border:0;border-radius:20px;box-shadow:0 3px 16px #100e342d;padding:7px 12px}
+body.tbApp.creating-route #map #elevationPanel.profile-empty:not(.profile-distance-only){display:none!important}
+body.tbApp.creating-route #map:has(#elevationPanel.profile-empty:not(.profile-distance-only)) #creadorDock:not(:has(.compact-preview)){bottom:17px}
+body.tbApp.creating-route #map #elevationPanel :is(#profileDistance,#creaTiempo,#elevationTitle){color:var(--ink)!important}
+body.tbApp.creating-route #map #elevationPanel :is(.elevation-foot,#creaTiempo small,#elevationSlope){color:var(--muted)!important}
+body.tbApp.creating-route #map #elevationPanel .elevation-stats span:before{color:var(--muted)}
+body.tbApp.creating-route #map #elevationPanel #profileGain{color:var(--hill)!important}
+body.tbApp.creating-route #map #elevationPanel #profileLoss{color:var(--down)!important}
+body.tbApp.creating-route #map #elevationPanel #creaEsfuerzo{background:none;color:var(--muted);border:none;font-size:12px}
+body.tbApp.creating-route #map #elevationPanel #creaGuardar{display:flex;align-items:center;justify-content:center;gap:6px;border:none;background:var(--action)!important;color:white;border-radius:14px}
+body.creating-route #toggleProfile{background:var(--soft);border:0;color:var(--ink);width:38px}
+body.creating-route #elevationPath{stroke:var(--accent)}
+body.creating-route #elevationFill{fill:#786bff28}
+@media(max-height:630px){
+ body.tbApp.creating-route #tbNav{display:none}
+ body.tbApp.creating-route #creaCab{top:3px;padding-block:2px;gap:0}
+ body.tbApp.creating-route #map:has(#simBanda.hidden)>#mandosMapa.tools{top:103px!important}
+ body.tbApp.creating-route #detalleCrea{display:none}
+}
+@media(max-height:520px) and (min-width:540px){
+ body.tbApp.creating-route #creaCab{display:flex;align-items:center;max-width:none;gap:10px}
+ #creaCab #creadorBarra,#tipoCrea{flex:1}
+ body.tbApp.creating-route #map>#creadorDock:not(:has(.compact-preview)){display:flex;max-width:45%;right:auto;bottom:15px}
+ body.tbApp.creating-route #map #elevationPanel{left:49%;bottom:15px}
+ body.tbApp.creating-route #map:has(#simBanda.hidden)>#mandosMapa.tools{top:60px!important}
+ body.tbApp.creating-route #creadorDock #creadorModo button svg{display:none}
+}
+body.tbApp.creating-route #map #creadorDock #pasoCrea.enCola + #plannerStatus{display:none}
+body.tbApp.creating-route #map>#mapasPanel{z-index:1015;top:129px!important;max-height:calc(100% - 143px)!important}
+@media(max-height:630px){body.tbApp.creating-route #map>#mapasPanel{top:103px!important;max-height:calc(100% - 115px)!important}}
+@media(max-height:520px) and (min-width:540px){
+ body.tbApp.creating-route #map>#mapasPanel{top:59px!important;max-height:calc(100% - 66px)!important}
+ body.tbApp.creating-route #map>#creadorDock:not(:has(.compact-preview)){align-items:stretch}
+}
+body.tbApp.creating-route #map:has(.compact-preview) #creaCab .modes{visibility:visible}
+body.tbApp.creating-route #map #creadorDock .alternativa[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+body.tbApp.creating-route #map #creadorDock .alternativa small{color:var(--muted)}
+body.tbApp.creating-route #map #creadorDock .alternativa small:empty{display:none}
+body.tbApp.creating-route #map #creadorDock .alternativa strong{color:var(--ink)}
+body.tbApp.creating-route #map #creadorDock .alternativa b{color:var(--accent)}
+@media(max-width:355px){
+ #pasoCrea{gap:6px;padding-inline:0}
+ #pasoCrea strong{font-size:13px}
+ #detalleCrea{font-size:11px}
+ #creaCab .crea-mandos button{width:40px}
+ body.tbApp.creating-route #map>#creadorDock #creadorModo button{font-size:12px}
+ body.tbApp.creating-route #map>#creadorDock #creadorModo button svg{display:none}
+}
 </style></head><body><div id="app">
 <header class="top"><div><strong>TRABAKUTIK <span style="color:#70eaff">GPS</span></strong><small id="title">Elige una ruta</small></div><a href="https://trabakutik.com/">← Volver a la web</a></header>
 <dialog id="explora" aria-label="Explorar la ruta">
@@ -1628,7 +1723,14 @@ body.tbApp #tbPanel .filaHistorial .quitarHistorial{width:44px;height:44px;min-h
   <div class="fila acciones"><button id="exEdit">Editar copia</button><button id="exStart" class="lima">Navegar track</button></div>
  </div>
 </dialog>
-<div id="map" aria-label="Mapa de todas las rutas"><div id="mapRot"></div><div id="visorMira" class="visor-mira hidden" aria-hidden="true"></div><div id="relieveMapa" hidden></div><div id="creadorDock"><div id="creadorBarra"><div class="crea-mandos"><div class="crea-pildora"><button type="button" id="creaDeshacer" aria-label="Deshacer el último tramo" title="Deshacer" disabled>&#8630;</button><button type="button" id="creaRehacer" aria-label="Rehacer" title="Rehacer" disabled>&#8631;</button></div><button type="button" id="creaMas" class="crea-mas" aria-label="Más opciones del trazado" aria-haspopup="menu" aria-expanded="false" aria-controls="creaMenu">&#8942;</button><div id="creaMenu" class="crea-menu hidden" role="menu"><button type="button" role="menuitem" id="creaCirculo">&#10227; Cerrar el círculo</button><button type="button" role="menuitem" id="creaIdaVuelta">&#8596; Ida y vuelta</button><button type="button" role="menuitem" id="creaBorrar" class="crea-borrar">&#10005; Borrar todo</button></div></div></div><div id="creadorModo"><button type="button" id="modoManual" aria-pressed="true">Punto a punto</button><button type="button" id="modoDosPuntos" aria-pressed="false">Ir de A a B</button><button type="button" id="creaAnadirRuta" aria-label="Añadir una ruta mía al final del trazado" title="Añadir una de tus rutas al final">＋ Ruta mía</button></div><section id="alternativasPanel" class="hidden"><header><span id="alternativasPaso" aria-hidden="true" hidden></span><p id="alternativasEstado" role="status"></p><button type="button" id="alternativasCerrar" aria-label="Volver a punto a punto">✕</button></header><div id="alternativasEntrada" class="hidden"><button id="altMiPosicion" type="button">Mi posición</button><button id="altBuscarDestino" type="button" class="hidden">Buscar destino</button><form id="destinoForm" class="hidden"><div class="destinoBusqueda"><input id="destinoNombre" type="search" aria-label="Nombre del destino" placeholder="Pueblo, calle o lugar" required minlength="2" maxlength="120"><button type="submit">Buscar</button></div><div id="destinoResultados" aria-live="polite"></div><div id="destinoEstado" role="status"></div><a href="https://www.cartociudad.es/" target="_blank" rel="noopener">CartoCiudad · CC BY 4.0 SCNE</a></form></div><div id="alternativasLista" class="hidden"></div></section></div><button id="simMandosToggle" type="button" aria-controls="mandosCapas mandosMapa" aria-expanded="false">Mandos</button><div class="tools" id="mandosMapa"><div class="tool-stack"><button id="locate" title="Mi posición" aria-label="Centrar en mi posición"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><small>Centrar</small></button><button id="mapasToggle" type="button" aria-label="Mapas" title="Elegir mapa" aria-expanded="false" aria-controls="mapasPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15"/></svg><small>Mapas</small></button><button id="eye" title="Mostrar rutas de fondo" aria-label="Mostrar rutas de fondo" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-6 6-4 6-9s-5-3-5-5M13 19c4 0 6-2 6-5"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="14" r="1.6"/></svg><small>Rutas</small></button><button id="orient" type="button" aria-pressed="true" title="Orientar el mapa" aria-label="Orientar el mapa: rumbo arriba o norte arriba"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L16 20 L12 17 L8 20 Z"/></svg></button><button id="audioMode" type="button" data-modo="voz" aria-label="Avisos por voz y pitidos" title="Cambiar avisos sonoros"><svg id="audioIcon" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></button><button id="guardaMapa" hidden type="button" title="Guardar el mapa de esta ruta para andar sin cobertura" aria-label="Descargar mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><small>Mapa</small></button><button id="masMandos" hidden type="button" aria-expanded="false" aria-controls="masPanel" aria-label="Más mandos: mapa sin cobertura y zoom" title="Más mandos"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div><div id="mapasPanel" hidden><select hidden id="basemap" aria-label="Elegir fondo de mapa"><option value="osm">OSM</option><option value="ign">IGN</option><option value="pnoa">Sat.</option><option value="topo">Topo</option><option value="3d">3D</option></select><div id="mapasOpciones" role="group" aria-label="Fondos del mapa"><button type="button" data-mapa="osm" aria-pressed="false">OSM</button><button type="button" data-mapa="ign" aria-pressed="false">IGN</button><button type="button" data-mapa="pnoa" aria-pressed="false">Satélite</button><button type="button" data-mapa="topo" aria-pressed="false">Topo</button><button type="button" data-mapa="3d" aria-pressed="false">Relieve 3D</button></div><div id="relieveMandos" hidden><button type="button" id="relieveToggle" aria-expanded="false" aria-controls="relieveContenido">3D ⚙</button><div id="relieveContenido"><div id="relieveFondos" role="group" aria-label="Fondo del relieve 3D"><button type="button" id="relieveIgn" aria-pressed="true">IGN</button><button type="button" id="relieveSat" aria-pressed="false">Sat.</button><button type="button" id="relieveTopo" aria-pressed="false">Topo</button></div><label for="relievePitch">Inclinación <input id="relievePitch" type="range" min="0" max="75" value="60"><output id="relieveGrados">60°</output></label><small id="relieveEstado" role="status">3D · necesita conexión</small></div></div></div><div id="masPanel" class="tools mas-panel" hidden></div><div class="tools sos-aparte"><div class="tool-stack"><button id="sos" type="button" aria-label="SOS · Compartir mi ubicación" hidden><span>SOS</span></button></div></div><button type="button" id="avisoMal" class="aviso-mal hidden"></button><button type="button" id="avisoFalta" class="aviso-mal aviso-falta hidden">✋ Faltó aquí</button><div id="turnHint" class="turn-hint hidden" role="status" aria-live="polite"><div class="turn-fila"><span id="turnArrow" class="turn-arrow"></span><span class="turn-copy"><b id="turnDirection">Gira a la derecha</b><small id="turnAngle">Giro de 78&deg;</small><span class="turn-dist"><em id="turnDistance">50</em><i>m</i></span></span></div><div class="turn-fases"><i></i><i></i></div><div class="turn-rot"><span id="turnRot1">50 m</span><span>en el cruce</span></div></div><section id="vistaRuta" hidden aria-label="Vista previa de ruta"><strong id="vistaRutaNombre" aria-live="polite"></strong><div class="vista-ruta-acciones"><button id="vistaRutaElegir" type="button">Elegir ruta</button><a id="vistaRutaFicha" hidden>Ver ficha</a><button id="vistaRutaCerrar" type="button" aria-label="Cerrar vista previa">×</button></div></section><div class="info"><div class="info-top"><button id="mapTitle" class="route-title-link" type="button" disabled title="Ficha de la ruta">Mapa de rutas</button><button id="clearActiveRoute" class="clear-active hidden" type="button" aria-label="Quitar ruta activa del mapa" title="Quitar ruta activa">×</button></div><div id="gpsState" data-estado="inactivo">GPS sin iniciar</div><span id="compass" class="compass hidden"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#07202dcc" stroke="#4ba7bc" stroke-width="1.4"/><text x="20" y="9.4" text-anchor="middle" font-size="7.5" font-weight="800" fill="#8fd3e4">N</text><text x="20" y="36" text-anchor="middle" font-size="6.5" fill="#54818f">S</text><text x="35.2" y="22.6" text-anchor="middle" font-size="6.5" fill="#54818f">E</text><text x="4.8" y="22.6" text-anchor="middle" font-size="6.5" fill="#54818f">O</text><g id="compassNeedle" transform="rotate(0 20 20)"><path d="M20 3.5 L26 25 L20 21 L14 25 Z" fill="#ff9c3b" stroke="#020617" stroke-width="1.2" stroke-linejoin="round"/><circle cx="20" cy="20" r="2.1" fill="#07202d" stroke="#8ef0ff" stroke-width="1.1"/></g></svg><b id="compassText">—</b></span><span id="routeProgress" class="route-progress hidden"></span><span id="distance">Ruta destacada en cian</span><span id="backgroundRouteLegend" class="hidden">Naranja continua · e-bike / Verde discontinua · senderismo / Dos colores · mixta</span><details id="senderosOficialesLeyenda" hidden><summary>Senderos oficiales</summary><a href="https://www.opendatabizkaia.eus/es/catalogo/senderos-pr" target="_blank" rel="noopener">Diputación Foral de Bizkaia</a> · <a href="https://opendata.euskadi.eus/catalogo/-/red-senderos-urdaibai/" target="_blank" rel="noopener">Eusko Jaurlaritza / Gobierno Vasco</a> · CC BY 4.0</details><div id="senderosImportadosLeyenda" hidden>Tracks importados</div><details id="bttDurangoLeyenda" hidden><summary>BTT · Turismo de Durango</summary><span>Colección histórica de la Oficina de Turismo de Durango (2011). Consulta el estado y el acceso actuales.</span><ul id="bttDurangoFichas"></ul></details><span id="ffProxBox" class="ff"><span class="ff-lab">Próx. cruce</span><b id="ffProx">—</b></span><span id="ffTrackBox" class="ff"><span class="ff-lab">Al track</span><b id="ffTrack">—</b></span><span id="ffAltBox" class="ff"><span class="ff-lab">Altitud</span><b id="ffAlt">—</b></span><button type="button" id="simBanda" class="sim-banda hidden">■ Parar simulación</button><span id="reverseWarn" class="reverse-warn hidden">&#8646; La est&aacute;s haciendo AL REV&Eacute;S &middot; los giros van corregidos</span></div><div id="plannerStatus" class="hidden" role="status" aria-live="polite"></div><span class="on-map" id="drawTip" hidden>Toca las líneas para marcar puntos azules</span><div id="mapCredit"></div><div id="plannerCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · cálculo FOSSGIS · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corregir mapa</a></div></div>
+<div id="map" aria-label="Mapa de todas las rutas"><div id="mapRot"></div><div id="visorMira" class="visor-mira hidden" aria-hidden="true"></div><div id="relieveMapa" hidden></div><div id="creaCab"><div id="creadorBarra"><strong>Crear ruta</strong><div class="crea-mandos"><div class="crea-pildora"><button type="button" id="creaDeshacer" aria-label="Deshacer el último tramo" title="Deshacer" disabled>&#8630;</button><button type="button" id="creaRehacer" aria-label="Rehacer" title="Rehacer" disabled>&#8631;</button></div><button type="button" id="creaMas" class="crea-mas" aria-label="Más opciones del trazado" aria-haspopup="menu" aria-expanded="false" aria-controls="creaMenu">&#8942;</button><div id="creaMenu" class="crea-menu hidden" role="menu"><button type="button" role="menuitem" id="creaCirculo">&#10227; Cerrar el círculo</button><button type="button" role="menuitem" id="creaIdaVuelta">&#8596; Ida y vuelta</button><button type="button" role="menuitem" id="creaBorrar" class="crea-borrar">&#10005; Borrar todo</button></div></div></div><div id="tipoCrea" role="group" aria-label="Actividad del recorrido">
+ <button type="button" data-perfil="pie" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="M7 13V9l5-2 4 5 4 1m-8-6-2 7 5 3 1 5m-6-8-2 5-4 3"/></svg>A pie</button>
+ <button type="button" data-perfil="btt" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="16" r="4"/><circle cx="19" cy="16" r="4"/><path d="M5 16l5-8h6l-5 8-3-11H6m5 11H5m14 0L15 4h3"/></svg>BTT</button>
+ <button type="button" data-perfil="ebike" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg>E-bike</button>
+</div></div>
+<div id="creadorDock">
+<div id="pasoCrea" role="status"><span id="letraCrea">A</span><div><strong id="guiaCrea">Marca el inicio</strong><small id="detalleCrea"></small></div><button id="cuentaCrea" type="button" aria-label="Ver todo el trazado"></button></div>
+<div id="creadorModo"><button type="button" id="modoManual" aria-pressed="true">Puntos</button><button type="button" id="modoDosPuntos" aria-pressed="false">De A a B</button><button type="button" id="creaAnadirRuta" aria-label="Añadir una ruta mía al final del trazado" title="Añadir una de tus rutas al final">＋ Ruta mía</button></div><section id="alternativasPanel" class="hidden"><header><span id="alternativasPaso" aria-hidden="true" hidden></span><p id="alternativasEstado" role="status"></p><button type="button" id="alternativasCerrar" aria-label="Volver a punto a punto">✕</button></header><div id="alternativasEntrada" class="hidden"><button id="altMiPosicion" type="button">Mi posición</button><button id="altBuscarDestino" type="button" class="hidden">Buscar destino</button><form id="destinoForm" class="hidden"><div class="destinoBusqueda"><input id="destinoNombre" type="search" aria-label="Nombre del destino" placeholder="Pueblo, calle o lugar" required minlength="2" maxlength="120"><button type="submit">Buscar</button></div><div id="destinoResultados" aria-live="polite"></div><div id="destinoEstado" role="status"></div><a href="https://www.cartociudad.es/" target="_blank" rel="noopener">CartoCiudad · CC BY 4.0 SCNE</a></form></div><div id="alternativasLista" class="hidden"></div></section></div><button id="simMandosToggle" type="button" aria-controls="mandosCapas mandosMapa" aria-expanded="false">Mandos</button><div class="tools" id="mandosMapa"><div class="tool-stack"><button id="locate" title="Mi posición" aria-label="Centrar en mi posición"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><small>Centrar</small></button><button id="mapasToggle" type="button" aria-label="Mapas" title="Elegir mapa" aria-expanded="false" aria-controls="mapasPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15"/></svg><small>Mapas</small></button><button id="eye" title="Mostrar rutas de fondo" aria-label="Mostrar rutas de fondo" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-6 6-4 6-9s-5-3-5-5M13 19c4 0 6-2 6-5"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="14" r="1.6"/></svg><small>Rutas</small></button><button id="orient" type="button" aria-pressed="true" title="Orientar el mapa" aria-label="Orientar el mapa: rumbo arriba o norte arriba"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L16 20 L12 17 L8 20 Z"/></svg></button><button id="audioMode" type="button" data-modo="voz" aria-label="Avisos por voz y pitidos" title="Cambiar avisos sonoros"><svg id="audioIcon" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></button><button id="guardaMapa" hidden type="button" title="Guardar el mapa de esta ruta para andar sin cobertura" aria-label="Descargar mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><small>Mapa</small></button><button id="masMandos" hidden type="button" aria-expanded="false" aria-controls="masPanel" aria-label="Más mandos: mapa sin cobertura y zoom" title="Más mandos"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div><div id="mapasPanel" hidden><select hidden id="basemap" aria-label="Elegir fondo de mapa"><option value="osm">OSM</option><option value="ign">IGN</option><option value="pnoa">Sat.</option><option value="topo">Topo</option><option value="3d">3D</option></select><div id="mapasOpciones" role="group" aria-label="Fondos del mapa"><button type="button" data-mapa="osm" aria-pressed="false">OSM</button><button type="button" data-mapa="ign" aria-pressed="false">IGN</button><button type="button" data-mapa="pnoa" aria-pressed="false">Satélite</button><button type="button" data-mapa="topo" aria-pressed="false">Topo</button><button type="button" data-mapa="3d" aria-pressed="false">Relieve 3D</button></div><div id="relieveMandos" hidden><button type="button" id="relieveToggle" aria-expanded="false" aria-controls="relieveContenido">3D ⚙</button><div id="relieveContenido"><div id="relieveFondos" role="group" aria-label="Fondo del relieve 3D"><button type="button" id="relieveIgn" aria-pressed="true">IGN</button><button type="button" id="relieveSat" aria-pressed="false">Sat.</button><button type="button" id="relieveTopo" aria-pressed="false">Topo</button></div><label for="relievePitch">Inclinación <input id="relievePitch" type="range" min="0" max="75" value="60"><output id="relieveGrados">60°</output></label><small id="relieveEstado" role="status">3D · necesita conexión</small></div></div></div><div id="masPanel" class="tools mas-panel" hidden></div><div class="tools sos-aparte"><div class="tool-stack"><button id="sos" type="button" aria-label="SOS · Compartir mi ubicación" hidden><span>SOS</span></button></div></div><button type="button" id="avisoMal" class="aviso-mal hidden"></button><button type="button" id="avisoFalta" class="aviso-mal aviso-falta hidden">✋ Faltó aquí</button><div id="turnHint" class="turn-hint hidden" role="status" aria-live="polite"><div class="turn-fila"><span id="turnArrow" class="turn-arrow"></span><span class="turn-copy"><b id="turnDirection">Gira a la derecha</b><small id="turnAngle">Giro de 78&deg;</small><span class="turn-dist"><em id="turnDistance">50</em><i>m</i></span></span></div><div class="turn-fases"><i></i><i></i></div><div class="turn-rot"><span id="turnRot1">50 m</span><span>en el cruce</span></div></div><section id="vistaRuta" hidden aria-label="Vista previa de ruta"><strong id="vistaRutaNombre" aria-live="polite"></strong><div class="vista-ruta-acciones"><button id="vistaRutaElegir" type="button">Elegir ruta</button><a id="vistaRutaFicha" hidden>Ver ficha</a><button id="vistaRutaCerrar" type="button" aria-label="Cerrar vista previa">×</button></div></section><div class="info"><div class="info-top"><button id="mapTitle" class="route-title-link" type="button" disabled title="Ficha de la ruta">Mapa de rutas</button><button id="clearActiveRoute" class="clear-active hidden" type="button" aria-label="Quitar ruta activa del mapa" title="Quitar ruta activa">×</button></div><div id="gpsState" data-estado="inactivo">GPS sin iniciar</div><span id="compass" class="compass hidden"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#07202dcc" stroke="#4ba7bc" stroke-width="1.4"/><text x="20" y="9.4" text-anchor="middle" font-size="7.5" font-weight="800" fill="#8fd3e4">N</text><text x="20" y="36" text-anchor="middle" font-size="6.5" fill="#54818f">S</text><text x="35.2" y="22.6" text-anchor="middle" font-size="6.5" fill="#54818f">E</text><text x="4.8" y="22.6" text-anchor="middle" font-size="6.5" fill="#54818f">O</text><g id="compassNeedle" transform="rotate(0 20 20)"><path d="M20 3.5 L26 25 L20 21 L14 25 Z" fill="#ff9c3b" stroke="#020617" stroke-width="1.2" stroke-linejoin="round"/><circle cx="20" cy="20" r="2.1" fill="#07202d" stroke="#8ef0ff" stroke-width="1.1"/></g></svg><b id="compassText">—</b></span><span id="routeProgress" class="route-progress hidden"></span><span id="distance">Ruta destacada en cian</span><span id="backgroundRouteLegend" class="hidden">Naranja continua · e-bike / Verde discontinua · senderismo / Dos colores · mixta</span><details id="senderosOficialesLeyenda" hidden><summary>Senderos oficiales</summary><a href="https://www.opendatabizkaia.eus/es/catalogo/senderos-pr" target="_blank" rel="noopener">Diputación Foral de Bizkaia</a> · <a href="https://opendata.euskadi.eus/catalogo/-/red-senderos-urdaibai/" target="_blank" rel="noopener">Eusko Jaurlaritza / Gobierno Vasco</a> · CC BY 4.0</details><div id="senderosImportadosLeyenda" hidden>Tracks importados</div><details id="bttDurangoLeyenda" hidden><summary>BTT · Turismo de Durango</summary><span>Colección histórica de la Oficina de Turismo de Durango (2011). Consulta el estado y el acceso actuales.</span><ul id="bttDurangoFichas"></ul></details><span id="ffProxBox" class="ff"><span class="ff-lab">Próx. cruce</span><b id="ffProx">—</b></span><span id="ffTrackBox" class="ff"><span class="ff-lab">Al track</span><b id="ffTrack">—</b></span><span id="ffAltBox" class="ff"><span class="ff-lab">Altitud</span><b id="ffAlt">—</b></span><button type="button" id="simBanda" class="sim-banda hidden">■ Parar simulación</button><span id="reverseWarn" class="reverse-warn hidden">&#8646; La est&aacute;s haciendo AL REV&Eacute;S &middot; los giros van corregidos</span></div><div id="plannerStatus" class="hidden" role="status" aria-live="polite"></div><span class="on-map" id="drawTip" hidden>Toca las líneas para marcar puntos azules</span><div id="mapCredit"></div><div id="plannerCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · cálculo FOSSGIS · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Corregir mapa</a></div></div>
 <section id="tripBox" class="hidden" aria-label="Lo que llevas" aria-live="off"><div class="proTripLine"><div class="trip-nombre" id="tripRuta"></div><button id="proMini" type="button" aria-expanded="true">Más mapa ⌄</button></div><div class="trip-tres"><div class="trip-col"><h3>Distancia</h3><div class="trip-g"><span id="tripHecho"></span><small id="tripHechoU">km</small></div><div class="trip-p"><span id="tripQuedaTxt">quedan </span><b id="tripQueda"></b></div><div class="trip-pista"><i id="tripBarra"></i></div></div><div class="trip-col"><h3>Desnivel</h3><div class="trip-g" id="tripDesnivel" role="text"><span class="par"><span class="sube" aria-hidden="true">▲</span><span id="tripSubido"></span></span> <span class="par"><span class="baja" aria-hidden="true">▼</span><span id="tripBajado"></span></span></div><div class="trip-p">falta <b id="tripFalta"></b></div></div><div class="trip-col"><h3>Tiempo</h3><div class="trip-g" id="tripTiempo">—</div><div class="trip-p">en marcha<b id="tripAltitud" class="hidden"></b></div></div></div><div class="trip-perfil-caja"><svg id="tripPerfil" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="tripHechoClip"><path id="tripHechoRect" d=""/></clipPath></defs><path id="tripPerfilArea" fill="#4fd8f0" fill-opacity=".14"/><path id="tripPerfilHecho" fill="#4fd8f0" fill-opacity=".38" clip-path="url(#tripHechoClip)"/><path id="tripPerfilLinea" fill="none" stroke="#4fd8f0" stroke-width="2" vector-effect="non-scaling-stroke"/><g id="tripPerfilPend"></g><circle id="tripPerfilPunto" r="0" fill="#1e7bf2" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div id="tripPerfilMarcas" aria-hidden="true"></div></div><div class="trip-botones"><button type="button" id="tripPausa" class="trip-proxy">❙❙ Pausa</button><button type="button" id="tripSigue" class="trip-proxy go hidden">▶ Seguir</button><button type="button" id="tripParar" class="trip-proxy red">■ Parar</button><button type="button" id="tripBloquea" class="trip-bloquea" aria-label="Bloquear la pantalla" title="Bloquear la pantalla: los toques no hacen nada hasta desbloquear">🔒</button><button id="despeja" class="despeja hidden" type="button" title="Mostrar u ocultar los mandos" aria-expanded="false">⌄ Ocultar</button></div></section>
 <div id="candado" class="hidden" role="dialog" aria-modal="true" aria-label="Pantalla bloqueada"><button type="button" id="candadoQuita"><span aria-hidden="true">🔒</span><span>Bloqueada · mantén pulsado para desbloquear</span></button></div>
 <section id="elevationPanel" class="elevation-panel hidden" aria-label="Perfil de elevación">
@@ -1642,7 +1744,7 @@ body.tbApp #tbPanel .filaHistorial .quitarHistorial{width:44px;height:44px;min-h
  <a id="creaFuente" target="_blank" rel="noopener" hidden></a>
  <div class="crea-botones"><button type="button" id="creaGuardar" class="crea-guardar" disabled>&#10003; Guardar</button><button type="button" id="creaAbrir" class="crea-abrir hidden" disabled>&#10148; Abrir ruta</button></div>
 </section>
-<footer class="bottom"><div id="appUpdate" class="app-update hidden"><a id="appUpdateTexto" href="https://eltzubi.github.io/trabakutik-gps-pruebas/instalar.html">Hay una versión nueva de la app</a><button type="button" id="appUpdateCerrar" aria-label="Cerrar el aviso de versión nueva">✕</button></div><div id="soloApp" class="solo-app hidden"><b id="soloAppTitulo">La navegación va solo en la aplicación</b><span id="soloAppTexto">En un navegador el móvil se bloquea y la página se duerme: no sonarían los avisos de giro ni el de fuera de ruta, y la grabación se cortaría. Aquí puedes ver el mapa y las rutas, y crear la tuya.</span><a id="soloAppBaja" class="solo-app-baja" href="instalar.html">Descargar la aplicación</a></div><div class="modes"><button id="modeNav" aria-pressed="true" title="Salir del creador y volver a navegar">⌖ Navegar</button><button id="modeCreate" aria-pressed="false">✎ Crear ruta</button></div><div class="actions" id="navActions"><button id="savedRoutes" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l2 2h9v11H3z M3 7V4h8l2 2h6v3"/></svg>Mis rutas</button><button id="importGpxBtn" type="button" aria-label="Importar GPX o KML" title="Importar GPX o KML"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4 M4 16v5h16v-5"/></svg>Importar</button><button id="crearDesdeRuta" type="button"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17c3 0 3-10 7-10h3 M7 17a2 2 0 1 0-4 0 2 2 0 1 0 4 0 M21 7a2 2 0 1 0-4 0 2 2 0 1 0 4 0"/></svg>Crear ruta</button><div class="nav-route-tools"><button type="button" id="avisosMarcados" class="hidden" title="Avisos y aprendizaje">✋ Avisos marcados</button><a id="openNativeGps" class="open-native hidden" href="#" title="Grabar y seguir esta ruta con la pantalla bloqueada">↗ Abrir en la aplicación</a></div></div><input id="importGpxFile" type="file" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml,application/xml,text/xml,application/octet-stream" style="display:none" aria-label="Elegir archivo GPX o KML"><div class="actions hidden" id="createActions"><button id="undo" disabled>↶ Deshacer</button><button id="clearCreated" class="red" disabled>✕ Borrar</button><button class="blue" id="saveCreated" disabled>Guardar ruta</button><button class="go hidden" id="navCreated" disabled>Abrir ruta</button><button id="cerrarCirculo" class="hidden" title="Unir el último punto con el primero">⟳ Cerrar círculo</button><button id="idaVuelta" class="hidden" title="Volver por el mismo camino">↔ Ida y vuelta</button></div><div class="actions" id="recordActions"><button class="go" id="recordStart"><span id="accionInicio">Iniciar grabación</span><small id="ayudaInicio">graba tu recorrido</small></button><button class="amber hidden" id="recordPause">❙❙ Pausar</button><button class="go hidden" id="recordResume">▶ Reanudar</button><button class="red hidden" id="recordStop">■ Parar</button><button class="blue hidden" id="saveRecording" disabled>↓ Guardar / exportar</button><button class="red hidden" id="discardRecording">✕ Descartar</button></div><div class="status" role="status" aria-live="polite" id="status">Mapa listo · elige una ruta o pulsa Iniciar grabación</div><div class="version hidden" id="appVersion"></div></footer>
+<footer class="bottom"><div id="appUpdate" class="app-update hidden"><a id="appUpdateTexto" href="https://eltzubi.github.io/trabakutik-gps-pruebas/instalar.html">Hay una versión nueva de la app</a><button type="button" id="appUpdateCerrar" aria-label="Cerrar el aviso de versión nueva">✕</button></div><div id="soloApp" class="solo-app hidden"><b id="soloAppTitulo">La navegación va solo en la aplicación</b><span id="soloAppTexto">En un navegador el móvil se bloquea y la página se duerme: no sonarían los avisos de giro ni el de fuera de ruta, y la grabación se cortaría. Aquí puedes ver el mapa y las rutas, y crear la tuya.</span><a id="soloAppBaja" class="solo-app-baja" href="instalar.html">Descargar la aplicación</a></div><div class="modes"><button id="modeNav" aria-label="Salir del creador y volver al mapa" aria-pressed="true" title="Salir del creador y volver a navegar">⌖ Navegar</button><button id="modeCreate" aria-pressed="false">✎ Crear ruta</button></div><div class="actions" id="navActions"><button id="savedRoutes" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l2 2h9v11H3z M3 7V4h8l2 2h6v3"/></svg>Mis rutas</button><button id="importGpxBtn" type="button" aria-label="Importar GPX o KML" title="Importar GPX o KML"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4 M4 16v5h16v-5"/></svg>Importar</button><button id="crearDesdeRuta" type="button"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17c3 0 3-10 7-10h3 M7 17a2 2 0 1 0-4 0 2 2 0 1 0 4 0 M21 7a2 2 0 1 0-4 0 2 2 0 1 0 4 0"/></svg>Crear ruta</button><div class="nav-route-tools"><button type="button" id="avisosMarcados" class="hidden" title="Avisos y aprendizaje">✋ Avisos marcados</button><a id="openNativeGps" class="open-native hidden" href="#" title="Grabar y seguir esta ruta con la pantalla bloqueada">↗ Abrir en la aplicación</a></div></div><input id="importGpxFile" type="file" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml,application/xml,text/xml,application/octet-stream" style="display:none" aria-label="Elegir archivo GPX o KML"><div class="actions hidden" id="createActions"><button id="undo" disabled>↶ Deshacer</button><button id="clearCreated" class="red" disabled>✕ Borrar</button><button class="blue" id="saveCreated" disabled>Guardar ruta</button><button class="go hidden" id="navCreated" disabled>Abrir ruta</button><button id="cerrarCirculo" class="hidden" title="Unir el último punto con el primero">⟳ Cerrar círculo</button><button id="idaVuelta" class="hidden" title="Volver por el mismo camino">↔ Ida y vuelta</button></div><div class="actions" id="recordActions"><button class="go" id="recordStart"><span id="accionInicio">Iniciar grabación</span><small id="ayudaInicio">graba tu recorrido</small></button><button class="amber hidden" id="recordPause">❙❙ Pausar</button><button class="go hidden" id="recordResume">▶ Reanudar</button><button class="red hidden" id="recordStop">■ Parar</button><button class="blue hidden" id="saveRecording" disabled>↓ Guardar / exportar</button><button class="red hidden" id="discardRecording">✕ Descartar</button></div><div class="status" role="status" aria-live="polite" id="status">Mapa listo · elige una ruta o pulsa Iniciar grabación</div><div class="version hidden" id="appVersion"></div></footer>
 <div id="savedDialog" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="rutasTitulo"><div class="sheet"><div class="sheet-header"><h2 id="rutasTitulo">Mis rutas</h2><button type="button" class="close" id="closeSaved" aria-label="Cerrar Mis rutas">✕</button></div>
 <div id="rutasTabs" class="rutas-tabs" role="tablist" aria-label="Mis rutas"><button type="button" id="tabSaved" role="tab" aria-selected="true" aria-controls="savedItems">Guardadas</button><button type="button" id="tabTrabakutik" role="tab" aria-selected="false" aria-controls="routeDialog" tabindex="-1">Trabakutik</button></div>
 <div id="savedItems" role="tabpanel" aria-labelledby="tabSaved"></div>
@@ -2735,7 +2837,8 @@ function estadoMapaGps(texto,ofreceRecta){
   el.append(b);
  }
 }
-function cancelaMapaGps(){
+function cancelaMapaGps(enCola=false){
+ if(!enCola&&typeof vaciaColaCrea==='function')vaciaColaCrea();
  calculoMapaGps++;if(peticionMapaGps)peticionMapaGps.abort();
  peticionMapaGps=null;calculandoMapaGps=false;
 }
@@ -3090,6 +3193,54 @@ function empalmaCorto(n,c){
 }
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
 if(typeof module==='object'&&module&&module.exports)module.exports={descifraCaminos,enganchaOsm,rutaOsm,cargaCaminosOsm,descodificaValhalla,noHayPaso,RODEO_MAXIMO,eligeTramosCortos,empalmaCorto,AHORRO_PCT,AHORRO_M,JUNTOS_M,RODEO_LARGO_M,RODEO_ANCHO_M};
+// Cada borrador usa una sola actividad. La red local carece de permisos
+// ciclistas y sentidos de circulación, así que nunca sustituye a bicycle.
+let actividadCreador='pie';
+function enBici(){return actividadCreador!=='pie'}
+function opcionesCiclistas(tipo){
+ const mtb=tipo==='btt';
+ return {bicycle:{bicycle_type:mtb?'mountain':'hybrid',use_roads:.1,use_hills:mtb ? .4 : .25,
+  avoid_bad_surfaces:1,steps_factor:100000}};
+}
+function validaCiclismo(viaje){
+ const rechazo='Hay un tramo con restricciones o que exige bajarse. Prueba otro paso.';
+ if(!viaje?.legs?.length)throw Error('No se pudo comprobar el recorrido en bici.');
+ for(const parte of [viaje,...viaje.legs]){
+  if(parte.summary?.has_time_restrictions||parte.summary?.has_highway||parte.summary?.has_ferry)throw Error(rechazo);
+ }
+ for(const tramo of viaje.legs){
+  if(!tramo.maneuvers?.length)throw Error('Faltan indicaciones para bicicleta. Prueba de nuevo.');
+  for(const m of tramo.maneuvers){
+   if(m.travel_mode!=='bicycle'||m.dismount||m.steps||m.restricted||m.private||
+    /\b(stairs|steps|dismount|escaleras|escalones|desmonte|bájese|privad[oa]|private)\b/i.test(m.instruction||''))throw Error(rechazo);
+  }
+ }
+}
+async function rutasEnBici(coords,signal,alternas=false){
+ const datos=await pideMapaGps(coords,signal,opcionesCiclistas(actividadCreador),null,alternas);
+ const candidatas=[datos,...(datos.alternates||[])],rutas=[];
+ let fallo;
+ for(const d of candidatas){
+  try{
+   validaCiclismo(d.trip);
+   const r=respuestaMapaGps(d,coords,true);
+   let distance=0;
+   for(const pts of r.parts)for(let i=1;i<pts.length;i++)distance+=dist(pts[i-1],pts[i]);
+   rutas.push({...r,ajustaInicio:true,comparison:{distance,ascent:null},ciclista:true});
+  }catch(e){fallo=fallo||e}
+ }
+ if(!rutas.length)throw fallo||Error('No se encontró un itinerario para bicicleta.');
+ return rutas;
+}
+function mensajeBici(e){
+ if(e?.sinCamino)return 'Sin paso para bici. Acerca el punto a una pista o elige otro camino.';
+ if(e instanceof TypeError||e?.name==='AbortError')return 'Sin respuesta del servicio ciclista. Comprueba la conexión y vuelve a tocar.';
+ return e?.message||'No se pudo calcular el tramo en bici.';
+}
+function compruebaEnlaceBici(a,b){
+ if(dist(a,b)>2)throw Error('Los tramos no coinciden. Mueve el punto a la misma pista.');
+}
+
 // POR QUE NO HA SALIDO EL TRAMO. Decir «no hay conexion a pie en
 // OpenStreetMap» cuando lo que pasa es que los caminos de la zona todavia se
 // estan bajando manda a buscar el fallo donde no esta: el autor se encontro
@@ -3098,6 +3249,7 @@ if(typeof module==='object'&&module&&module.exports)module.exports={descifraCami
 // esta en OpenStreetMap -mas los tramos de las rutas de Trabakutik-, y que
 // el mapa del IGN dibuja sendas que OpenStreetMap no tiene.
 function porQueNoHayCamino(e){
+ if(enBici())return mensajeBici(e);
  if(!redOsm)return 'Los caminos de la zona todavía se están bajando. Espera unos segundos y vuelve a tocar.';
  // Un fallo del servicio NO es «no hay camino»: si se lo decimos, el autor
  // se pone a mover el punto en el monte buscando un paso que si existe.
@@ -3105,6 +3257,7 @@ function porQueNoHayCamino(e){
  return e.message+' El lápiz solo conoce los caminos de OpenStreetMap y los de las rutas de Trabakutik: el mapa del IGN dibuja sendas que OpenStreetMap no tiene.';
 }
 function planLocalMapa(coords){
+ if(enBici())return null;
  if(!redOsm||coords.length<2||rumboDeCalzada(coords)!==null)return null;
  const anclas=coords.map(p=>enganchaOsm(redOsm,p[0],p[1]));
  if(anclas.some(a=>!a))return null;
@@ -3238,7 +3391,7 @@ function rotondasPorLaDerecha(pts,rotondas){
  }
  return out;
 }
-function respuestaMapaGps(data,solicitados){
+function respuestaMapaGps(data,solicitados,ciclista=false){
  const viaje=data&&data.trip;
  if(!viaje||typeof viaje!=='object')throw Error('La respuesta del planificador no es válida.');
  const tramos=viaje.legs;
@@ -3250,14 +3403,16 @@ function respuestaMapaGps(data,solicitados){
   for(const p of pts)if(!coordenadaMapaGps(p))throw Error('El recorrido contiene coordenadas inválidas.');
   let largo=0;for(let k=1;k<pts.length;k++)largo+=dist(pts[k-1],pts[k]);
   if(largo>Math.max(400,dist(solicitados[i],solicitados[i+1])*RODEO_MAXIMO))throw noHayPaso(sinCamino);
-  return rotondasPorLaDerecha(pts,rotondasDelCreador());
+  return ciclista?pts:rotondasPorLaDerecha(pts,rotondasDelCreador());
  });
  if(!parts.length)throw Error('La respuesta del planificador está incompleta.');
  // Valhalla devuelve en «locations» los puntos que le has pedido, no los que
  // ha pegado al camino: las anclas de verdad son los extremos del trazado.
  const anchors=[parts[0][0],...parts.map(p=>p[p.length-1])];
  anchors.forEach((p,i)=>{
-  if(dist(p,solicitados[i])>40)throw noHayPaso('No hay un camino suficientemente cerca del punto marcado.');
+  const ajuste=dist(p,solicitados[i]);
+  if(ciclista&&ajuste>40)throw Error('La '+(i?'llegada':'salida')+' del tramo queda a '+Math.round(ajuste)+' m de la vía. Acércalo a la pista.');
+  if(ajuste>40)throw noHayPaso('No hay un camino suficientemente cerca del punto marcado.');
  });
  for(let i=1;i<parts.length;i++)
   if(dist(parts[i-1][parts[i-1].length-1],parts[i][0])>1)throw Error('El recorrido contiene un corte.');
@@ -3382,6 +3537,7 @@ function mismaCalzada(pedido,pegado,rumbo){
  return Math.abs(avance)<=CALZADA_AVANCE_M&&Math.abs(lado)<=CALZADA_LADO_M;
 }
 async function solicitaMapaGps(coords,signal){
+ if(enBici())return (await rutasEnBici(coords,signal))[0];
  const rumbo=rumboDeCalzada(coords);
  if(rumbo!==null){
   const result=await calculaCalzada(coords,signal,rumbo).catch(e=>{e.calzadaDudosa=true;throw e});
@@ -3410,7 +3566,7 @@ async function solicitaMapaGps(coords,signal){
  try{return await revisaCalzadas(eligeTramosCortos(normal,corto),signal)}
  catch(e){e.calzadaDudosa=true;throw e}
 }
-async function pideMapaGps(coords,signal,opciones,rumbo=null){
+async function pideMapaGps(coords,signal,opciones,rumbo=null,alternas=false){
  const espera=Math.max(0,1100-(Date.now()-ultimaPeticionMapaGps));
  if(espera)await new Promise((resolve,reject)=>{
   const cancel=()=>{clearTimeout(timer);reject(Error('Cálculo cancelado.'))};
@@ -3423,6 +3579,11 @@ async function pideMapaGps(coords,signal,opciones,rumbo=null){
   locations:coords.map(p=>({lat:Number(p[0].toFixed(6)),lon:Number(p[1].toFixed(6)),type:'break',...(rumbo===null?{}:{heading:rumbo,heading_tolerance:35,radius:35,rank_candidates:false})})),
   costing:rumbo===null?'pedestrian':'auto',directions_options:{units:'kilometers'}};
  if(opciones)peticion.costing_options=opciones;
+ if(opciones?.bicycle){
+  peticion.costing='bicycle';
+  peticion.directions_options.language='es-ES';
+  if(alternas)peticion.alternates=2;
+ }
  const r=await fetch(URL_PLANIFICADOR,{method:'POST',body:JSON.stringify(peticion),signal,cache:'no-store',credentials:'omit',
   headers:{Accept:'application/json','Content-Type':'application/json','X-Client-Id':'trabakutik.com'}});
  if(r.status===429)throw Error('El planificador está ocupado. Espera unos segundos y vuelve a intentarlo.');
@@ -3545,7 +3706,7 @@ function anadeTramoMapa(result){
  if(nodosManualesGps.has(ini)&&redGps.nodos[ini]&&!Number.isFinite(redGps.nodos[ini][2])&&Number.isFinite(a[2]))redGps.nodos[ini][2]=a[2];
  const cierre=cierraEnElInicio(b);
  const esCatalogo=!!(result.oficial||result.publicado);
- const fin=cierre!==null&&(!esCatalogo||dist(redGps.nodos[cierre],b)<=.8)?cierre:nodoManualGps(b[0],b[1],b[2]);
+ const fin=cierre!==null&&(!(esCatalogo||result.ciclista)||dist(redGps.nodos[cierre],b)<=.8)?cierre:nodoManualGps(b[0],b[1],b[2]);
  const pts=result.parts[0]||[];
  const tr=[ini,...pts.slice(1,-1).map(q=>nodoManualGps(q[0],q[1],q[2])),fin];
  tr.mapa=true;
@@ -3573,7 +3734,7 @@ let manoLayers=[];
 // lo une en recta. Se borra en cuanto se vuelve a calcular algo.
 let tramoSinCamino=null;
 function uneEnRectaMapa(){
- if(!tramoSinCamino)return;
+ if(enBici()||!tramoSinCamino)return;
  const [desde,hasta,ancla]=tramoSinCamino;tramoSinCamino=null;
  // SOLO DESDE EL ANCLA QUE FALLO (revision del 1 de diciembre de 2026). Si tras
  // el fallo se ha deshecho o cambiado el trazado, la recta saldria de otro
@@ -3592,15 +3753,53 @@ function uneEnRectaMapa(){
  notice('Tramo trazado a mano, en recta · '+Math.round(metros(desde,hasta))+' m · no va por ningún camino del mapa');
  if(typeof continuaUnionRuta==='function')continuaUnionRuta(hasta);
 }
-async function planificaTramoMapa(desde,hasta){
+// Los puntos pendientes nunca forman parte del GPX. Se confirman por orden,
+// y si falla un enlace no se salta ese punto para unir el siguiente.
+const colaCreador=[];
+let puntoEnCurso=null,turnoCreador=0;
+function actualizaCola(){
+ if(typeof window!=='undefined')window.pintaCreador?.();
+}
+function vaciaColaCrea(){
+ turnoCreador++;colaCreador.length=0;puntoEnCurso=null;actualizaCola();
+}
+function marcaCreador(p){
+ if(calculandoMapaGps&&!puntoEnCurso){notice('Termina el ajuste del tramo antes de añadir otro punto.');return}
+ if(!anclasGps.length){planificaMapaGps([p]);return}
+ const anterior=colaCreador.at(-1)||puntoEnCurso||redGps.nodos[anclasGps.at(-1)];
+ if(dist(anterior,p)<1)return;
+ if(colaCreador.length>=20){notice('Espera a que se calculen los puntos pendientes.');return}
+ colaCreador.push(p);
+ if(puntoEnCurso)actualizaCola();else void procesaPuntos();
+}
+async function procesaPuntos(){
+ const turno=++turnoCreador;
+ try{
+  while(colaCreador.length&&turno===turnoCreador){
+   const n=anclasGps.length,desde=redGps.nodos[anclasGps[n-1]].slice(0,2);
+   puntoEnCurso=colaCreador.shift();
+   if(dist(desde,puntoEnCurso)<1)continue;
+   actualizaCola();
+   await planificaTramoMapa(desde,puntoEnCurso,true);
+   if(turno!==turnoCreador)return;
+   if(anclasGps.length!==n+1){
+    if(colaCreador.length)$('plannerStatus').append(' Se han descartado los puntos posteriores.');
+    break;
+   }
+  }
+ }finally{
+  if(turno===turnoCreador)vaciaColaCrea();
+ }
+}
+async function planificaTramoMapa(desde,hasta,enCola=false){
  tramoSinCamino=null;
  if(!coordenadaMapaGps(desde)||!coordenadaMapaGps(hasta))return;
- cancelaMapaGps();const version=calculoMapaGps;
+ cancelaMapaGps(enCola);const version=calculoMapaGps;
  const controller=new AbortController();peticionMapaGps=controller;calculandoMapaGps=true;
  $('saveCreated').disabled=true;estadoMapaGps('Calculando tramo…');
  const timer=setTimeout(()=>controller.abort(),30000);
  try{
-  if(typeof tramoDeCatalogo==='function'){
+  if(!enBici()&&typeof tramoDeCatalogo==='function'){
    const referencias=new AbortController(),cancela=()=>referencias.abort();
    controller.signal.addEventListener('abort',cancela,{once:true});
    const limite=setTimeout(cancela,5500);
@@ -3617,8 +3816,9 @@ async function planificaTramoMapa(desde,hasta){
    permisoMapaGps=confirm('Para calcular los caminos y el desnivel se enviarán los puntos del recorrido a los servicios de rutas y alturas de FOSSGIS (OpenStreetMap). ¿Continuar?');
    if(!permisoMapaGps){estadoMapaGps('Cálculo cancelado. No se han enviado los puntos.');return}
   }
-  {const espera=esperaRotondas([desde,hasta]);if(espera)await espera}
+  if(!enBici()){const espera=esperaRotondas([desde,hasta]);if(espera)await espera}
   const result=planDeMonte([desde,hasta])??await solicitaMapaGps([desde,hasta],controller.signal);
+  if(result.ciclista&&anclasGps.length>1)compruebaEnlaceBici(desde,result.anchors[0]);
   if(version!==calculoMapaGps)return;
   try{await alturasTerrenoGps(result,controller.signal);}catch(e){}
   if(version!==calculoMapaGps)return;
@@ -3638,7 +3838,7 @@ async function planificaTramoMapa(desde,hasta){
    // Solo se ofrece trazarlo a mano cuando SABEMOS que no hay camino: con
    // los caminos de la zona ya bajados. Si todavia no estan, lo que toca es
    // esperar unos segundos, no ponerse a dibujar rectas.
-   tramoSinCamino=ofreceRectaTrasFallo(e,!!redOsm)?[desde,hasta,anclasGps.length?anclasGps[anclasGps.length-1]:null]:null;
+   tramoSinCamino=!enBici()&&ofreceRectaTrasFallo(e,!!redOsm)?[desde,hasta,anclasGps.length?anclasGps[anclasGps.length-1]:null]:null;
    estadoMapaGps(e.calzadaDudosa?e.message:porQueNoHayCamino(e),!!tramoSinCamino);
   }
  }finally{
@@ -3658,7 +3858,7 @@ async function planificaMapaGps(coords){
  $('saveCreated').disabled=true;estadoMapaGps('Calculando recorrido…');
  const timer=setTimeout(()=>controller.abort(),30000);
  try{
-  {const espera=esperaRotondas(coords);if(espera)await espera}
+  if(!enBici()){const espera=esperaRotondas(coords);if(espera)await espera}
   const result=planDeMonte(coords)??await solicitaMapaGps(coords,controller.signal);
   if(version!==calculoMapaGps)return;
   aplicaMapaGps(result);$('saveCreated').disabled=true;estadoMapaGps('Calculando desnivel…');
@@ -4270,6 +4470,11 @@ function textoEsfuerzo(m,sube,pendMax,duros){
 }
 function pintaCreaResumen(m,sube,baja,conDesnivel,msMide,parcial,pendMax,duros){
  if(typeof $!=='function'||!$('creaTiempo'))return;
+ if(typeof enBici==='function'&&enBici()){
+  $('creaTiempo').textContent=actividadCreador==='btt'?'BTT':'E-bike';
+  $('creaEsfuerzo').textContent=!conDesnivel||parcial?'Desnivel incompleto':pendMax>=pendFuerte()?'Rampa del '+Math.round(pendMax)+' %':'Comprueba los accesos';
+  return;
+ }
  if(!(m>=50)){$('creaTiempo').textContent='—';$('creaEsfuerzo').textContent='';return}
  if(!conDesnivel){$('creaTiempo').innerHTML='≈ '+textoHoras(tiempoMIDE(m,0,0))+' <small>andando · sin datos de desnivel</small>';$('creaEsfuerzo').textContent='';return}
  const ms=Number.isFinite(msMide)?msMide:tiempoMIDE(m,sube,baja);
@@ -4288,7 +4493,7 @@ function updateDraw(){
   if(k>0&&j===0)continue;
   const p=redGps.nodos[tramosGps[k][j]];drawPoints.push(p.slice(0,3));
  }
- if(drawPoints.length)drawLayer=L.polyline(drawPoints.map(p=>p.slice(0,2)),{color:'#38bdf8',weight:6,opacity:1,interactive:false}).addTo(map);
+ if(drawPoints.length)drawLayer=L.polyline(drawPoints.map(p=>p.slice(0,2)),{color:'#483de0',weight:6,opacity:1,interactive:false}).addTo(map);
  // Los tramos trazados a mano, a rayas y por encima: lo que no va por un
  // camino tiene que verse que no va por un camino.
  manoLayers.forEach(l=>map.removeLayer(l));manoLayers=[];
@@ -4346,15 +4551,7 @@ if(typeof map!=='undefined')map.on('click',e=>{
  if($('mapasPanel')?.hidden===false)return;
  if(typeof capturaAlternativas==='function'&&capturaAlternativas(e))return;
  if(!redGps){notice('Preparando red de caminos…');return}
- if(seguirMapaGps){
-  if(calculandoMapaGps)return;
-  const p=[e.latlng.lat,e.latlng.lng];
-  if(!anclasGps.length){planificaMapaGps([p]);return}
-  const ult=redGps.nodos[anclasGps[anclasGps.length-1]].slice(0,2);
-  if(dist(ult,p)<1)return;
-  planificaTramoMapa(ult,p);
-  return;
- }
+ if(seguirMapaGps){marcaCreador([e.latlng.lat,e.latlng.lng]);return}
  const node=trazadoManual?nodoManualGps(e.latlng.lat,e.latlng.lng):nodoCerca(redGps,e.latlng.lat,e.latlng.lng);
  if(node<0){notice('Ese punto no está en los trazados de Trabakutik. Elige Manual para marcarlo.');return}
  if(!anclasGps.length){anclasGps.push(node);tramosGps.push([node]);updateDraw();notice('Punto inicial marcado. Toca otro punto del camino.');return}
@@ -4398,7 +4595,7 @@ if(typeof map!=='undefined')map.on('click',e=>{
  else notice((segment.manual?'Tramo manual en recta · ':'Punto añadido · ')+(drawPoints.reduce((v,p,i)=>i?v+metros(drawPoints[i-1],p):0,0)/1000).toFixed(2)+' km · Guardar GPX cuando quieras');
 });
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports)module.exports={planDeMonte,alturaEnMuestras,pendienteEn,cuestasDe,puntoEnPerfil,adornaCifras,colorPendiente,tramosPendiente,mismaCalzada,rumboDeCalzada,cargaRotondas,esperaRotondas,ofreceRectaTrasFallo,rotondasPorLaDerecha,rotondasDelCreador,letraPunto,tiempoMIDE,esfuerzoAndando,pendienteBloque,rampaUltimoTramo,textoEsfuerzo,textoMetros,textoHoras,pintaCreaResumen,porQueNoHayCamino,planLocalMapa,respuestaMapaGps,solicitaMapaGps,pideMapaGps,interpolaMapaGps,muestrasAlturaGps,aplicaMapaGps,anadeTramoMapa,cierraEnElInicio,uneEnRectaMapa,planificaTramoMapa,planificaMapaGps,metros,expireNavigationMetrics,paintNavigationMetrics,navigationProfilePoints,profileDistanceText,loadProfileHeights,updateElevation,updateDraw};
+if(typeof module==='object'&&module&&module.exports)module.exports={opcionesCiclistas,validaCiclismo,compruebaEnlaceBici,planDeMonte,alturaEnMuestras,pendienteEn,cuestasDe,puntoEnPerfil,adornaCifras,colorPendiente,tramosPendiente,mismaCalzada,rumboDeCalzada,cargaRotondas,esperaRotondas,ofreceRectaTrasFallo,rotondasPorLaDerecha,rotondasDelCreador,letraPunto,tiempoMIDE,esfuerzoAndando,pendienteBloque,rampaUltimoTramo,textoEsfuerzo,textoMetros,textoHoras,pintaCreaResumen,porQueNoHayCamino,planLocalMapa,respuestaMapaGps,solicitaMapaGps,pideMapaGps,interpolaMapaGps,muestrasAlturaGps,aplicaMapaGps,anadeTramoMapa,cierraEnElInicio,uneEnRectaMapa,planificaTramoMapa,planificaMapaGps,metros,expireNavigationMetrics,paintNavigationMetrics,navigationProfilePoints,profileDistanceText,loadProfileHeights,updateElevation,updateDraw};
 // UNIR TUS RUTAS EN UNA NUEVA (pieza 05a).
 //
 // Lo pidio el autor: «deberia ser facil crear rutas entre mis rutas». Antes
@@ -4454,6 +4651,7 @@ function anadeRutaAlBorrador(pts){
 // Une una ruta al borrador. Devuelve true si quedo añadida; false si hace
 // falta que el autor decida (enlace en recta) o no se pudo.
 async function unirRutaAlBorrador(puntos,nombre){
+ if(typeof enBici==='function'&&enBici()){notice('El track añadido no tiene comprobación ciclista.');return false}
  if(calculandoMapaGps){notice('Espera a que termine el cálculo.');return false}
  if(!redGps){notice('Preparando los caminos… vuelve a probar en unos segundos.');return false}
  let pts=puntosParaUnir(puntos);
@@ -4523,6 +4721,7 @@ function esperaRedCreador(ms=12000){
 }
 // «Crear ruta» con una ruta abierta: se carga entera como primer tramo.
 async function creaDesdeRutaAbierta(){
+ if(typeof enBici==='function'&&enBici())return false;
  if(anclasGps.length||routePoints.length<2||routePoints===baseUnirCargada)return false;
  const abierta=routePoints,nombre=($('mapTitle')?.textContent||'').trim();
  const i=chosen;
@@ -4599,6 +4798,7 @@ function cierraCirculoGps(){
 // IDA Y VUELTA. No calcula nada: copia los tramos en orden inverso y cada uno
 // del reves, que es exactamente el camino de vuelta.
 function idaYVueltaGps(){
+ if(typeof enBici==='function'&&enBici()){notice('Usa Cerrar el círculo para calcular el sentido de vuelta en bici.');return}
  if(calculandoMapaGps){cancelaMapaGps();updateDraw();estadoMapaGps('Cálculo cancelado.');return}
  if(anclasGps.length<2){notice('Marca al menos dos puntos antes.');return}
  const ma=[],mt=[];
@@ -4610,6 +4810,7 @@ function idaYVueltaGps(){
 // habia que deshacer los seis de despues. Solo se recalculan los dos tramos
 // que tocan al punto movido, y si alguno no sale no se toca nada.
 function mueveAnclaGps(i,lat,lon){
+ if(calculandoMapaGps){updateDraw();notice('Espera a que termine el cálculo para mover el punto.');return}
  if(seguirMapaGps){updateDraw();mueveAnclaMapa(i,lat,lon);return}
  const n=(trazadoManual||nodosManualesGps.has(anclasGps[i]))?nodoManualGps(lat,lon):nodoCerca(redGps,lat,lon);
  if(n<0){notice('Ahí no pasa ningún camino. Suéltalo más cerca de uno.');updateDraw();return}
@@ -4663,6 +4864,11 @@ async function mueveAnclaMapa(i,lat,lon){
    let r;
    try{
     r=await solicitaMapaGps([a,b],controller.signal);
+    if(r.ciclista){
+     if(!llegaAlPunto(j))compruebaEnlaceBici(b,r.anchors[1]);
+     if(!llegaAlPunto(j-1))compruebaEnlaceBici(a,r.anchors[0]);
+     if(nuevos.length)compruebaEnlaceBici(nuevos[0].pts[llegaAlPunto(nuevos[0].j)?nuevos[0].pts.length-1:0],r.anchors[llegaAlPunto(j)?1:0]);
+    }
     if(version!==calculoMapaGps)return;
     try{await alturasTerrenoGps(r,controller.signal)}catch(e){}
    }catch(e){
@@ -4699,7 +4905,7 @@ async function mueveAnclaMapa(i,lat,lon){
 }
 $('cerrarCirculo').onclick=cierraCirculoGps;
 $('idaVuelta').onclick=idaYVueltaGps;
-$('undo').onclick=()=>{if(calculandoMapaGps){cancelaMapaGps();updateDraw();estadoMapaGps('Cálculo cancelado.');return}cancelaMapaGps();if(!anclasGps.length)return;const a=anclasGps.pop(),t=tramosGps.pop();
+$('undo').onclick=()=>{if(typeof colaCreador!=='undefined'&&colaCreador.length){colaCreador.pop();actualizaCola();return}if(calculandoMapaGps){cancelaMapaGps();updateDraw();estadoMapaGps('Cálculo cancelado.');return}cancelaMapaGps();if(!anclasGps.length)return;const a=anclasGps.pop(),t=tramosGps.pop();
  // La pila y la firma, ANTES de dibujar: updateDraw comprueba la firma y, si
  // fuera la vieja, vaciaria la pila (dos deshacer seguidos perdian el primero).
  // (con typeof: las pruebas que recortan este manejador no traen el rehacer)
@@ -4842,6 +5048,7 @@ function savePendingToMine(){
  if(match>=0&&!confirm('Ya existe una ruta guardada con ese nombre. ¿Quieres reemplazarla?'))return;
  if(match<0&&list.length>=30){notice('Mis rutas está lleno (30). Elimina o exporta una ruta antes de guardar otra.');return}
  const item={name:pending.name,points,created:Date.now()};
+ if(pending.kind==='created'&&typeof actividadCreador!=='undefined')item.actividad=actividadCreador;
  if(pending.fuentes?.length)item.fuentes=pending.fuentes;
  if(match>=0)list.splice(match,1);
  list.unshift(item);
@@ -11168,7 +11375,7 @@ function buscaTramosDocumentados(recorridos,referencias,{radio=8,minimo=100,long
 function encuadraAlternativa(bounds){
  const alto=map.getSize().y;
  const abajo=Math.min($('creadorDock').offsetHeight+20,Math.round(alto*.68));
- const arriba=Math.min(90,Math.round(alto*.2));
+ const arriba=Math.min(($('creaCab')?.offsetHeight||70)+26,Math.round(alto*.3));
  map.fitBounds(bounds,{paddingTopLeft:[25,arriba],paddingBottomRight:[68,abajo],maxZoom:18,animate:false});
 }
 
@@ -11460,37 +11667,47 @@ function eligeAlternativas(catalogo,motor){
  return elegidas;
 }
 async function calculaAlternativas(a,b){
- const permiteCalculo=confirm('¿Buscar también rutas de mapa? Para calcularlas se enviarán los puntos a Valhalla y OSRM.');
+ const bici=typeof enBici==='function'&&enBici();
+ const permiteCalculo=bici?confirm('¿Enviar inicio y destino a Valhalla para buscar rutas ciclistas y calcular su desnivel?'):confirm('¿Buscar también rutas de mapa? Para calcularlas se enviarán los puntos a Valhalla y OSRM.');
+ if(bici&&!permiteCalculo){pasoAlternativas('Cálculo cancelado. Marca otro destino o vuelve a Puntos.',2);return}
  const gen=++altGeneracion,ctl=new AbortController();
  altControl=ctl;
  const lista=$('alternativasLista');
- pasoAlternativas(permiteCalculo?'Buscando en los catálogos y calculando opciones…':'Buscando en los catálogos de rutas…');
+ pasoAlternativas(bici?'Buscando opciones para bicicleta…':permiteCalculo?'Buscando en los catálogos y calculando opciones…':'Buscando en los catálogos de rutas…');
  altCapas.push(L.circleMarker(b,{radius:8,color:'#ffad4a',fillOpacity:1,interactive:false}).addTo(map));
  try{
-  const referencias=tracks.filter(t=>coincideActividad(t,'senderismo'));
-  const trackControl=new AbortController(),motorControl=new AbortController();
-  const cancelaPeticiones=()=>{trackControl.abort();motorControl.abort()};
-  ctl.signal.addEventListener('abort',cancelaPeticiones,{once:true});
-  const esperaTrack=setTimeout(()=>trackControl.abort(),6500);
-  let esperaMotor;
-  const catalogos=Promise.all([
-   recorridoPublicadoAlternativas(a,b,referencias,trackControl.signal).catch(()=>null),
-   recorridoOficialAlternativas(a,b,trackControl.signal).catch(()=>null),
-  ]).then(([propio,oficial])=>{
-   if((propio||oficial)&&permiteCalculo)esperaMotor=setTimeout(()=>motorControl.abort(),4500);
-   return [propio,oficial];
-  });
-  const [[publicado,oficial],motor]=await Promise.all([
-   catalogos,
-   permiteCalculo?MotorSenderismo.fetchAlternatives(a,b,motorControl.signal).catch(()=>[]):[],
-  ]).finally(()=>{
-   clearTimeout(esperaTrack);
-   clearTimeout(esperaMotor);
-   ctl.signal.removeEventListener('abort',cancelaPeticiones);
-  });
-  if(gen!==altGeneracion)return;
-  const catalogadas=[publicado,oficial].filter(Boolean);
-  const raw=eligeAlternativas(catalogadas,motor);
+  const referencias=tracks.filter(t=>coincideActividad(t,bici?'bici':'senderismo'));
+  let raw;
+  if(bici){
+   const limite=setTimeout(()=>ctl.abort(),25000);
+   try{raw=eligeAlternativas([],await rutasEnBici([a,b],ctl.signal,true))}
+   finally{clearTimeout(limite)}
+   if(gen!==altGeneracion)return;
+  }else{
+   const trackControl=new AbortController(),motorControl=new AbortController();
+   const cancelaPeticiones=()=>{trackControl.abort();motorControl.abort()};
+   ctl.signal.addEventListener('abort',cancelaPeticiones,{once:true});
+   const esperaTrack=setTimeout(()=>trackControl.abort(),6500);
+   let esperaMotor;
+   const catalogos=Promise.all([
+    recorridoPublicadoAlternativas(a,b,referencias,trackControl.signal).catch(()=>null),
+    recorridoOficialAlternativas(a,b,trackControl.signal).catch(()=>null),
+   ]).then(([propio,oficial])=>{
+    if((propio||oficial)&&permiteCalculo)esperaMotor=setTimeout(()=>motorControl.abort(),4500);
+    return [propio,oficial];
+   });
+   const [[publicado,oficial],motor]=await Promise.all([
+    catalogos,
+    permiteCalculo?MotorSenderismo.fetchAlternatives(a,b,motorControl.signal).catch(()=>[]):[],
+   ]).finally(()=>{
+    clearTimeout(esperaTrack);
+    clearTimeout(esperaMotor);
+    ctl.signal.removeEventListener('abort',cancelaPeticiones);
+   });
+   if(gen!==altGeneracion)return;
+   const catalogadas=[publicado,oficial].filter(Boolean);
+   raw=eligeAlternativas(catalogadas,motor);
+  }
   const opciones=raw.map(r=>{
    const parts=r.parts.map(p=>p.map(q=>q.slice()));
    return {...r,parts,anchors:[parts[0][0],parts[0].at(-1)],medidas:null};
@@ -11512,7 +11729,7 @@ async function calculaAlternativas(a,b){
   });
   // A igual porcentaje redondeado se conserva el orden del motor.
   const prioridad=r=>r.publicado?2:r.oficial?1:0;
-  opciones.sort((a,b)=>Number(!!a.carretera)-Number(!!b.carretera)||prioridad(b)-prioridad(a)||Math.round(b.documentado.fraccion*100)-Math.round(a.documentado.fraccion*100));
+  if(!bici)opciones.sort((a,b)=>Number(!!a.carretera)-Number(!!b.carretera)||prioridad(b)-prioridad(a)||Math.round(b.documentado.fraccion*100)-Math.round(a.documentado.fraccion*100));
   limpiaCapasAlternativas();
   lista.replaceChildren();
   lista.classList.remove('hidden');
@@ -11536,7 +11753,7 @@ async function calculaAlternativas(a,b){
     const texto=opciones.length===1?'':metros<10?'Más corta':'+'+fmt(metros)+' de recorrido';
     const sube=subidas[i];
     fichas[i].datos.textContent=(Number.isFinite(sube)?'↑ '+Math.round(sube)+' m':'Desnivel —')+
-     (!r.carretera&&r.medidas?' · ≈ '+textoHoras(r.medidas.tiempo):'');
+     (!bici&&!r.carretera&&r.medidas?' · ≈ '+textoHoras(r.medidas.tiempo):'');
     fichas[i].detalle.textContent=texto;
     fichas[i].subida.textContent=menorSubida!==null&&opciones.length>1?
      (Math.round(sube-menorSubida)===0?'Menos subida':'↑ '+Math.round(sube-menorSubida)+' m más'):'';
@@ -11600,7 +11817,7 @@ async function calculaAlternativas(a,b){
    altCapas.push(trazado);
    const button=document.createElement('button');button.type='button';button.className='alternativa';
    button.style.setProperty('--alt-color',color);
-   const title=document.createElement('b');title.textContent=(i+1)+' · '+nombre;
+   const title=document.createElement('b');title.textContent=bici?(i?'Opción '+(i+1):'Principal'):(i+1)+' · '+nombre;
    const distancia=document.createElement('strong');distancia.textContent=(r.comparison.distance/1000).toFixed(2).replace('.',',')+' km';
    const datos=document.createElement('small'),detalle=document.createElement('small');
    const subida=document.createElement('small');
@@ -11676,7 +11893,7 @@ async function calculaAlternativas(a,b){
   altInicio=null;
   lista.classList.add('hidden');
   lista.classList.remove('compact-preview');
-  pasoAlternativas('No se pudo calcular. Vuelve a marcar el inicio.',1);
+  pasoAlternativas(bici?mensajeBici(e)+' Marca el inicio.':'No se pudo calcular. Vuelve a marcar el inicio.',1);
  }finally{if(gen===altGeneracion)altControl=null;}
 }
 if(typeof document!=='undefined'){
@@ -13363,7 +13580,7 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
  }
  function detallePropio(item){
   const origen=item.grabacion?'Grabación':item.imported?(item.formato||'GPX')+' importado':'Guardada';
-  return (largoDeRuta(item.points)/1000).toFixed(2).replace('.',',')+' km · '+origen;
+  return (largoDeRuta(item.points)/1000).toFixed(2).replace('.',',')+' km · '+origen+({pie:' · A pie',btt:' · BTT',ebike:' · E-bike'}[item.actividad]||'');
  }
  function propia(item){
   fila(item.name,detallePropio(item),()=>{volver();loadSaved(item)});
@@ -13623,6 +13840,72 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
  window.refrescaCatalogo=()=>{if([1,3,5].includes(vista))render()};
  if((!location.search||location.search.startsWith('?appversion='))&&!location.hash&&!recording&&!guiaIniciada()&&!routePoints.length&&mode!=='create')abrir(5);
  new MutationObserver(()=>{if(vista===5&&routePoints.length)cerrar()}).observe($('clearActiveRoute'),{attributes:true,attributeFilter:['class']});
+})();
+
+// Presentación del creador. La lista de marcas grises solo representa los
+// puntos que aún no ha confirmado el planificador.
+(()=>{
+ const cab=$('creaCab'),dock=$('creadorDock'),estado=$('plannerStatus');
+ if(!cab||!dock||!estado)return;
+ dock.insertBefore(estado,$('creadorModo'));
+ const perfiles=Array.from(cab.querySelectorAll('[data-perfil]'));
+ const pendientes=L.layerGroup();
+ const icono=path=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+ $('creaDeshacer').innerHTML=icono('M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2');
+ $('creaRehacer').innerHTML=icono('m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2');
+ $('modoManual').innerHTML=icono('M7 6H5a2 2 0 1 1 2-2v2h9a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h9m0 0a2 2 0 1 1 4 0 2 2 0 1 1-4 0')+'Puntos';
+ $('creaGuardar').innerHTML=icono('M5 4h14v17l-7-5-7 5z')+'Guardar';
+ function pinta(){
+  pendientes.clearLayers();
+  if(mode!=='create'){pendientes.remove();return}
+  const n=anclasGps.length,otros=puntoEnCurso?[puntoEnCurso,...colaCreador]:[];
+  if(otros.length){
+   pendientes.addTo(map);
+   otros.forEach((p,i)=>L.marker(p,{interactive:false,keyboard:false,icon:L.divIcon({
+    className:'puntoEspera',html:letraPunto(n+i),iconSize:[26,26],iconAnchor:[13,13]
+   })}).addTo(pendientes));
+  }
+  const bici=enBici();
+  $('pasoCrea').classList.toggle('enCola',otros.length>0);
+  cab.dataset.bici=String(bici);
+  dock.dataset.bici=String(bici);
+  for(const b of perfiles)b.setAttribute('aria-pressed',String(b.dataset.perfil===actividadCreador));
+  $('letraCrea').textContent=n>=2&&!otros.length?'＋':letraPunto(n);
+  $('guiaCrea').textContent=otros.length?'Calculando hasta '+letraPunto(n):n===0?'Marca el inicio':n===1?'Marca el siguiente punto':'Añade puntos o guarda la ruta';
+  $('detalleCrea').textContent=otros.length?'Puedes seguir marcando puntos':n>0?'Arrastra una letra para moverla':bici?'Toca una pista · Requiere conexión':'Toca un camino en el mapa';
+  $('cuentaCrea').textContent=otros.length?otros.length+' en cola':n?n+(n===1?' punto':' puntos'):'';
+  $('cuentaCrea').disabled=n<2||!!otros.length;
+  $('creaAnadirRuta').disabled=calculandoMapaGps;
+  $('modoDosPuntos').disabled=calculandoMapaGps;
+  $('creaMas').disabled=n===0||calculandoMapaGps;
+  if($('creaMas').disabled)cierraMenuCrea();
+ }
+ window.pintaCreador=pinta;
+ for(const b of perfiles)b.onclick=()=>{
+  const tipo=b.dataset.perfil;
+  if(tipo===actividadCreador)return;
+  if(calculandoMapaGps||altControl){notice('Termina o cancela el cálculo para cambiar de actividad.');return}
+  if(anclasGps.length>1){
+   if(!confirm('¿Empezar otra ruta con esta actividad? Se quitará el trazado del borrador. Las rutas guardadas se conservan.'))return;
+   clearDraft();
+  }
+  cancelaAlternativas();cierraMenuCrea();
+  rehacerPila=[];firmaTrasDeshacer=null;tramoSinCamino=null;unirPendiente=null;
+  sincronizaCrea();
+  actividadCreador=tipo;estadoMapaGps('');pinta();
+ };
+ $('cuentaCrea').onclick=()=>{
+  if(!drawLayer)return;
+  dimensionaMapa();
+  const tam=map.getSize(),m=$('map'),x=Math.max(0,(tam.x-m.clientWidth)/2),y=Math.max(0,(tam.y-m.clientHeight)/2);
+  const techo=cab.offsetTop+cab.offsetHeight,suelo=m.clientHeight-dock.offsetTop;
+  map.fitBounds(drawLayer.getBounds(),{maxZoom:18,animate:false,paddingTopLeft:[x+23,y+techo+24],
+   paddingBottomRight:[x+70,y+Math.min(suelo+24,Math.max(20,m.clientHeight-techo-92))]});
+ };
+ map.on('modoCreadorCambiado',()=>{cierraMenuCrea();pinta()});
+ new MutationObserver(pinta).observe($('saveCreated'),{attributes:true,attributeFilter:['disabled']});
+ new MutationObserver(pinta).observe($('undo'),{attributes:true,attributeFilter:['disabled']});
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.crea-mandos'))cierraMenuCrea()});
 })();
 })();
 </script></body></html>

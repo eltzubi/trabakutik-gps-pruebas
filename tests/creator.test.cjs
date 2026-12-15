@@ -584,3 +584,66 @@ test('revisa un enlace interior aunque las anclas estén fuera de la carretera',
  assert.deepEqual(pedidos,['pedestrian','pedestrian','auto']);
  assert.deepEqual(JSON.parse(JSON.stringify(resultado.parts[0])),[inicio,a,centro,b,fin]);
 });
+
+function creadorCiclista(tipo='btt'){
+ const c=creatorContext();
+ c.tipo=tipo;
+ vm.runInContext(`
+  seguirMapaGps=true; permisoMapaGps=true; actividadCreador=tipo;
+  alturasTerrenoGps=async r=>r;
+  tramoDeCatalogo=()=>{throw Error('No se puede usar el catálogo peatonal en bici')};
+ `,c);
+ c.pedidos=[];
+ c.fetch=async(url,o)=>{
+  const d=JSON.parse(o.body);c.pedidos.push(d);
+  const pts=d.locations.map(p=>[p.lat,p.lon]);
+  const data=mapReply(pts);
+  data.trip.legs[0].maneuvers=[{travel_mode:'bicycle'}];
+  vm.runInContext('ultimaPeticionMapaGps=0',c);
+  return {ok:true,json:async()=>data};
+ };
+ return c;
+}
+test('cinco toques seguidos se confirman por orden, sin saltarse un tramo',async()=>{
+ const c=creadorCiclista(),puntos=Array.from({length:5},(_,i)=>[43+i*.002,-2]);
+ for(const p of puntos)c.marcaCreador(p);
+ await esperaCalculo(c);
+ assert.equal(c.pedidos.length,4);
+ assert.deepEqual(c.pedidos.map(p=>p.locations[1].lat),puntos.slice(1).map(p=>p[0]));
+ assert.equal(c.state().anchors.length,5);
+ assert(c.pedidos.every(p=>p.costing==='bicycle'&&p.costing_options.bicycle.bicycle_type==='mountain'));
+});
+test('deshacer un punto en espera conserva los anteriores y cancelar descarta la cola',async()=>{
+ const c=creadorCiclista();
+ for(let i=0;i<4;i++)c.marcaCreador([43+.002*i,-2]);
+ c.$('undo').onclick();
+ await esperaCalculo(c);
+ assert.equal(c.state().anchors.length,3);
+ c.marcaCreador([43.01,-2]);c.marcaCreador([43.02,-2]);c.cancelaMapaGps();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(c.state().anchors.length,3);
+ assert.equal(vm.runInContext('colaCreador.length',c),0);
+});
+test('E-bike pide bicicleta híbrida y no cambia a pie, recta o ruta local si falla',async()=>{
+ const c=creadorCiclista('ebike');
+ const a=[43,-2],b=[43.002,-2];
+ c.marcaCreador(a);c.marcaCreador(b);await esperaCalculo(c);
+ assert.equal(c.pedidos[0].costing,'bicycle');
+ assert.equal(c.pedidos[0].costing_options.bicycle.bicycle_type,'hybrid');
+ c.fetch=async()=>{throw new TypeError('sin red')};
+ c.marcaCreador([43.004,-2]);c.marcaCreador([43.006,-2]);
+ await esperaCalculo(c);
+ assert.equal(c.state().anchors.length,2);
+ assert.equal(c.$('plannerStatus').hijos.some(h=>h.id==='uneRecta'),false);
+ assert.match(c.$('plannerStatus').hijos.join(''),/descartado/);
+ assert.equal(vm.runInContext('colaCreador.length',c),0);
+ assert.equal(c.planLocalMapa([a,b]),null);
+});
+test('se descartan enlaces cortados, restricciones declaradas y tramos a pie',()=>{
+ const c=creadorCiclista();
+ for(const m of [{travel_mode:'pedestrian'},{steps:true},{instruction:'Desmonte de la bicicleta'},{instruction:'Tome las escaleras'},{private:true},{dismount:true}]){
+  assert.throws(()=>c.validaCiclismo({legs:[{maneuvers:[{travel_mode:'bicycle',...m}]}]}));
+ }
+ assert.throws(()=>c.validaCiclismo({summary:{has_time_restrictions:true},legs:[{maneuvers:[{travel_mode:'bicycle'}]}]}));
+ assert.throws(()=>c.compruebaEnlaceBici([43,-2],[43.0001,-2]));
+});

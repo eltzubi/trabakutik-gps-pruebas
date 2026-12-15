@@ -27,6 +27,7 @@ function cierraCirculoGps(){
 // IDA Y VUELTA. No calcula nada: copia los tramos en orden inverso y cada uno
 // del reves, que es exactamente el camino de vuelta.
 function idaYVueltaGps(){
+ if(typeof enBici==='function'&&enBici()){notice('Usa Cerrar el círculo para calcular el sentido de vuelta en bici.');return}
  if(calculandoMapaGps){cancelaMapaGps();updateDraw();estadoMapaGps('Cálculo cancelado.');return}
  if(anclasGps.length<2){notice('Marca al menos dos puntos antes.');return}
  const ma=[],mt=[];
@@ -38,6 +39,7 @@ function idaYVueltaGps(){
 // habia que deshacer los seis de despues. Solo se recalculan los dos tramos
 // que tocan al punto movido, y si alguno no sale no se toca nada.
 function mueveAnclaGps(i,lat,lon){
+ if(calculandoMapaGps){updateDraw();notice('Espera a que termine el cálculo para mover el punto.');return}
  if(seguirMapaGps){updateDraw();mueveAnclaMapa(i,lat,lon);return}
  const n=(trazadoManual||nodosManualesGps.has(anclasGps[i]))?nodoManualGps(lat,lon):nodoCerca(redGps,lat,lon);
  if(n<0){notice('Ahí no pasa ningún camino. Suéltalo más cerca de uno.');updateDraw();return}
@@ -91,6 +93,11 @@ async function mueveAnclaMapa(i,lat,lon){
    let r;
    try{
     r=await solicitaMapaGps([a,b],controller.signal);
+    if(r.ciclista){
+     if(!llegaAlPunto(j))compruebaEnlaceBici(b,r.anchors[1]);
+     if(!llegaAlPunto(j-1))compruebaEnlaceBici(a,r.anchors[0]);
+     if(nuevos.length)compruebaEnlaceBici(nuevos[0].pts[llegaAlPunto(nuevos[0].j)?nuevos[0].pts.length-1:0],r.anchors[llegaAlPunto(j)?1:0]);
+    }
     if(version!==calculoMapaGps)return;
     try{await alturasTerrenoGps(r,controller.signal)}catch(e){}
    }catch(e){
@@ -127,7 +134,7 @@ async function mueveAnclaMapa(i,lat,lon){
 }
 $('cerrarCirculo').onclick=cierraCirculoGps;
 $('idaVuelta').onclick=idaYVueltaGps;
-$('undo').onclick=()=>{if(calculandoMapaGps){cancelaMapaGps();updateDraw();estadoMapaGps('Cálculo cancelado.');return}cancelaMapaGps();if(!anclasGps.length)return;const a=anclasGps.pop(),t=tramosGps.pop();
+$('undo').onclick=()=>{if(typeof colaCreador!=='undefined'&&colaCreador.length){colaCreador.pop();actualizaCola();return}if(calculandoMapaGps){cancelaMapaGps();updateDraw();estadoMapaGps('Cálculo cancelado.');return}cancelaMapaGps();if(!anclasGps.length)return;const a=anclasGps.pop(),t=tramosGps.pop();
  // La pila y la firma, ANTES de dibujar: updateDraw comprueba la firma y, si
  // fuera la vieja, vaciaria la pila (dos deshacer seguidos perdian el primero).
  // (con typeof: las pruebas que recortan este manejador no traen el rehacer)
@@ -270,6 +277,7 @@ function savePendingToMine(){
  if(match>=0&&!confirm('Ya existe una ruta guardada con ese nombre. ¿Quieres reemplazarla?'))return;
  if(match<0&&list.length>=30){notice('Mis rutas está lleno (30). Elimina o exporta una ruta antes de guardar otra.');return}
  const item={name:pending.name,points,created:Date.now()};
+ if(pending.kind==='created'&&typeof actividadCreador!=='undefined')item.actividad=actividadCreador;
  if(pending.fuentes?.length)item.fuentes=pending.fuentes;
  if(match>=0)list.splice(match,1);
  list.unshift(item);

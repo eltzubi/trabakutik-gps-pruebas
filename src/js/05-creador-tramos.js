@@ -1,3 +1,51 @@
+// Cada borrador usa una sola actividad. La red local carece de permisos
+// ciclistas y sentidos de circulación, así que nunca sustituye a bicycle.
+let actividadCreador='pie';
+function enBici(){return actividadCreador!=='pie'}
+function opcionesCiclistas(tipo){
+ const mtb=tipo==='btt';
+ return {bicycle:{bicycle_type:mtb?'mountain':'hybrid',use_roads:.1,use_hills:mtb ? .4 : .25,
+  avoid_bad_surfaces:1,steps_factor:100000}};
+}
+function validaCiclismo(viaje){
+ const rechazo='Hay un tramo con restricciones o que exige bajarse. Prueba otro paso.';
+ if(!viaje?.legs?.length)throw Error('No se pudo comprobar el recorrido en bici.');
+ for(const parte of [viaje,...viaje.legs]){
+  if(parte.summary?.has_time_restrictions||parte.summary?.has_highway||parte.summary?.has_ferry)throw Error(rechazo);
+ }
+ for(const tramo of viaje.legs){
+  if(!tramo.maneuvers?.length)throw Error('Faltan indicaciones para bicicleta. Prueba de nuevo.');
+  for(const m of tramo.maneuvers){
+   if(m.travel_mode!=='bicycle'||m.dismount||m.steps||m.restricted||m.private||
+    /\b(stairs|steps|dismount|escaleras|escalones|desmonte|bájese|privad[oa]|private)\b/i.test(m.instruction||''))throw Error(rechazo);
+  }
+ }
+}
+async function rutasEnBici(coords,signal,alternas=false){
+ const datos=await pideMapaGps(coords,signal,opcionesCiclistas(actividadCreador),null,alternas);
+ const candidatas=[datos,...(datos.alternates||[])],rutas=[];
+ let fallo;
+ for(const d of candidatas){
+  try{
+   validaCiclismo(d.trip);
+   const r=respuestaMapaGps(d,coords,true);
+   let distance=0;
+   for(const pts of r.parts)for(let i=1;i<pts.length;i++)distance+=dist(pts[i-1],pts[i]);
+   rutas.push({...r,ajustaInicio:true,comparison:{distance,ascent:null},ciclista:true});
+  }catch(e){fallo=fallo||e}
+ }
+ if(!rutas.length)throw fallo||Error('No se encontró un itinerario para bicicleta.');
+ return rutas;
+}
+function mensajeBici(e){
+ if(e?.sinCamino)return 'Sin paso para bici. Acerca el punto a una pista o elige otro camino.';
+ if(e instanceof TypeError||e?.name==='AbortError')return 'Sin respuesta del servicio ciclista. Comprueba la conexión y vuelve a tocar.';
+ return e?.message||'No se pudo calcular el tramo en bici.';
+}
+function compruebaEnlaceBici(a,b){
+ if(dist(a,b)>2)throw Error('Los tramos no coinciden. Mueve el punto a la misma pista.');
+}
+
 // POR QUE NO HA SALIDO EL TRAMO. Decir «no hay conexion a pie en
 // OpenStreetMap» cuando lo que pasa es que los caminos de la zona todavia se
 // estan bajando manda a buscar el fallo donde no esta: el autor se encontro
@@ -6,6 +54,7 @@
 // esta en OpenStreetMap -mas los tramos de las rutas de Trabakutik-, y que
 // el mapa del IGN dibuja sendas que OpenStreetMap no tiene.
 function porQueNoHayCamino(e){
+ if(enBici())return mensajeBici(e);
  if(!redOsm)return 'Los caminos de la zona todavía se están bajando. Espera unos segundos y vuelve a tocar.';
  // Un fallo del servicio NO es «no hay camino»: si se lo decimos, el autor
  // se pone a mover el punto en el monte buscando un paso que si existe.
@@ -13,6 +62,7 @@ function porQueNoHayCamino(e){
  return e.message+' El lápiz solo conoce los caminos de OpenStreetMap y los de las rutas de Trabakutik: el mapa del IGN dibuja sendas que OpenStreetMap no tiene.';
 }
 function planLocalMapa(coords){
+ if(enBici())return null;
  if(!redOsm||coords.length<2||rumboDeCalzada(coords)!==null)return null;
  const anclas=coords.map(p=>enganchaOsm(redOsm,p[0],p[1]));
  if(anclas.some(a=>!a))return null;
@@ -146,7 +196,7 @@ function rotondasPorLaDerecha(pts,rotondas){
  }
  return out;
 }
-function respuestaMapaGps(data,solicitados){
+function respuestaMapaGps(data,solicitados,ciclista=false){
  const viaje=data&&data.trip;
  if(!viaje||typeof viaje!=='object')throw Error('La respuesta del planificador no es válida.');
  const tramos=viaje.legs;
@@ -158,14 +208,16 @@ function respuestaMapaGps(data,solicitados){
   for(const p of pts)if(!coordenadaMapaGps(p))throw Error('El recorrido contiene coordenadas inválidas.');
   let largo=0;for(let k=1;k<pts.length;k++)largo+=dist(pts[k-1],pts[k]);
   if(largo>Math.max(400,dist(solicitados[i],solicitados[i+1])*RODEO_MAXIMO))throw noHayPaso(sinCamino);
-  return rotondasPorLaDerecha(pts,rotondasDelCreador());
+  return ciclista?pts:rotondasPorLaDerecha(pts,rotondasDelCreador());
  });
  if(!parts.length)throw Error('La respuesta del planificador está incompleta.');
  // Valhalla devuelve en «locations» los puntos que le has pedido, no los que
  // ha pegado al camino: las anclas de verdad son los extremos del trazado.
  const anchors=[parts[0][0],...parts.map(p=>p[p.length-1])];
  anchors.forEach((p,i)=>{
-  if(dist(p,solicitados[i])>40)throw noHayPaso('No hay un camino suficientemente cerca del punto marcado.');
+  const ajuste=dist(p,solicitados[i]);
+  if(ciclista&&ajuste>40)throw Error('La '+(i?'llegada':'salida')+' del tramo queda a '+Math.round(ajuste)+' m de la vía. Acércalo a la pista.');
+  if(ajuste>40)throw noHayPaso('No hay un camino suficientemente cerca del punto marcado.');
  });
  for(let i=1;i<parts.length;i++)
   if(dist(parts[i-1][parts[i-1].length-1],parts[i][0])>1)throw Error('El recorrido contiene un corte.');
@@ -290,6 +342,7 @@ function mismaCalzada(pedido,pegado,rumbo){
  return Math.abs(avance)<=CALZADA_AVANCE_M&&Math.abs(lado)<=CALZADA_LADO_M;
 }
 async function solicitaMapaGps(coords,signal){
+ if(enBici())return (await rutasEnBici(coords,signal))[0];
  const rumbo=rumboDeCalzada(coords);
  if(rumbo!==null){
   const result=await calculaCalzada(coords,signal,rumbo).catch(e=>{e.calzadaDudosa=true;throw e});
@@ -318,7 +371,7 @@ async function solicitaMapaGps(coords,signal){
  try{return await revisaCalzadas(eligeTramosCortos(normal,corto),signal)}
  catch(e){e.calzadaDudosa=true;throw e}
 }
-async function pideMapaGps(coords,signal,opciones,rumbo=null){
+async function pideMapaGps(coords,signal,opciones,rumbo=null,alternas=false){
  const espera=Math.max(0,1100-(Date.now()-ultimaPeticionMapaGps));
  if(espera)await new Promise((resolve,reject)=>{
   const cancel=()=>{clearTimeout(timer);reject(Error('Cálculo cancelado.'))};
@@ -331,6 +384,11 @@ async function pideMapaGps(coords,signal,opciones,rumbo=null){
   locations:coords.map(p=>({lat:Number(p[0].toFixed(6)),lon:Number(p[1].toFixed(6)),type:'break',...(rumbo===null?{}:{heading:rumbo,heading_tolerance:35,radius:35,rank_candidates:false})})),
   costing:rumbo===null?'pedestrian':'auto',directions_options:{units:'kilometers'}};
  if(opciones)peticion.costing_options=opciones;
+ if(opciones?.bicycle){
+  peticion.costing='bicycle';
+  peticion.directions_options.language='es-ES';
+  if(alternas)peticion.alternates=2;
+ }
  const r=await fetch(URL_PLANIFICADOR,{method:'POST',body:JSON.stringify(peticion),signal,cache:'no-store',credentials:'omit',
   headers:{Accept:'application/json','Content-Type':'application/json','X-Client-Id':'trabakutik.com'}});
  if(r.status===429)throw Error('El planificador está ocupado. Espera unos segundos y vuelve a intentarlo.');
@@ -453,7 +511,7 @@ function anadeTramoMapa(result){
  if(nodosManualesGps.has(ini)&&redGps.nodos[ini]&&!Number.isFinite(redGps.nodos[ini][2])&&Number.isFinite(a[2]))redGps.nodos[ini][2]=a[2];
  const cierre=cierraEnElInicio(b);
  const esCatalogo=!!(result.oficial||result.publicado);
- const fin=cierre!==null&&(!esCatalogo||dist(redGps.nodos[cierre],b)<=.8)?cierre:nodoManualGps(b[0],b[1],b[2]);
+ const fin=cierre!==null&&(!(esCatalogo||result.ciclista)||dist(redGps.nodos[cierre],b)<=.8)?cierre:nodoManualGps(b[0],b[1],b[2]);
  const pts=result.parts[0]||[];
  const tr=[ini,...pts.slice(1,-1).map(q=>nodoManualGps(q[0],q[1],q[2])),fin];
  tr.mapa=true;
@@ -481,7 +539,7 @@ let manoLayers=[];
 // lo une en recta. Se borra en cuanto se vuelve a calcular algo.
 let tramoSinCamino=null;
 function uneEnRectaMapa(){
- if(!tramoSinCamino)return;
+ if(enBici()||!tramoSinCamino)return;
  const [desde,hasta,ancla]=tramoSinCamino;tramoSinCamino=null;
  // SOLO DESDE EL ANCLA QUE FALLO (revision del 1 de diciembre de 2026). Si tras
  // el fallo se ha deshecho o cambiado el trazado, la recta saldria de otro
@@ -500,15 +558,53 @@ function uneEnRectaMapa(){
  notice('Tramo trazado a mano, en recta · '+Math.round(metros(desde,hasta))+' m · no va por ningún camino del mapa');
  if(typeof continuaUnionRuta==='function')continuaUnionRuta(hasta);
 }
-async function planificaTramoMapa(desde,hasta){
+// Los puntos pendientes nunca forman parte del GPX. Se confirman por orden,
+// y si falla un enlace no se salta ese punto para unir el siguiente.
+const colaCreador=[];
+let puntoEnCurso=null,turnoCreador=0;
+function actualizaCola(){
+ if(typeof window!=='undefined')window.pintaCreador?.();
+}
+function vaciaColaCrea(){
+ turnoCreador++;colaCreador.length=0;puntoEnCurso=null;actualizaCola();
+}
+function marcaCreador(p){
+ if(calculandoMapaGps&&!puntoEnCurso){notice('Termina el ajuste del tramo antes de añadir otro punto.');return}
+ if(!anclasGps.length){planificaMapaGps([p]);return}
+ const anterior=colaCreador.at(-1)||puntoEnCurso||redGps.nodos[anclasGps.at(-1)];
+ if(dist(anterior,p)<1)return;
+ if(colaCreador.length>=20){notice('Espera a que se calculen los puntos pendientes.');return}
+ colaCreador.push(p);
+ if(puntoEnCurso)actualizaCola();else void procesaPuntos();
+}
+async function procesaPuntos(){
+ const turno=++turnoCreador;
+ try{
+  while(colaCreador.length&&turno===turnoCreador){
+   const n=anclasGps.length,desde=redGps.nodos[anclasGps[n-1]].slice(0,2);
+   puntoEnCurso=colaCreador.shift();
+   if(dist(desde,puntoEnCurso)<1)continue;
+   actualizaCola();
+   await planificaTramoMapa(desde,puntoEnCurso,true);
+   if(turno!==turnoCreador)return;
+   if(anclasGps.length!==n+1){
+    if(colaCreador.length)$('plannerStatus').append(' Se han descartado los puntos posteriores.');
+    break;
+   }
+  }
+ }finally{
+  if(turno===turnoCreador)vaciaColaCrea();
+ }
+}
+async function planificaTramoMapa(desde,hasta,enCola=false){
  tramoSinCamino=null;
  if(!coordenadaMapaGps(desde)||!coordenadaMapaGps(hasta))return;
- cancelaMapaGps();const version=calculoMapaGps;
+ cancelaMapaGps(enCola);const version=calculoMapaGps;
  const controller=new AbortController();peticionMapaGps=controller;calculandoMapaGps=true;
  $('saveCreated').disabled=true;estadoMapaGps('Calculando tramo…');
  const timer=setTimeout(()=>controller.abort(),30000);
  try{
-  if(typeof tramoDeCatalogo==='function'){
+  if(!enBici()&&typeof tramoDeCatalogo==='function'){
    const referencias=new AbortController(),cancela=()=>referencias.abort();
    controller.signal.addEventListener('abort',cancela,{once:true});
    const limite=setTimeout(cancela,5500);
@@ -525,8 +621,9 @@ async function planificaTramoMapa(desde,hasta){
    permisoMapaGps=confirm('Para calcular los caminos y el desnivel se enviarán los puntos del recorrido a los servicios de rutas y alturas de FOSSGIS (OpenStreetMap). ¿Continuar?');
    if(!permisoMapaGps){estadoMapaGps('Cálculo cancelado. No se han enviado los puntos.');return}
   }
-  {const espera=esperaRotondas([desde,hasta]);if(espera)await espera}
+  if(!enBici()){const espera=esperaRotondas([desde,hasta]);if(espera)await espera}
   const result=planDeMonte([desde,hasta])??await solicitaMapaGps([desde,hasta],controller.signal);
+  if(result.ciclista&&anclasGps.length>1)compruebaEnlaceBici(desde,result.anchors[0]);
   if(version!==calculoMapaGps)return;
   try{await alturasTerrenoGps(result,controller.signal);}catch(e){}
   if(version!==calculoMapaGps)return;
@@ -546,7 +643,7 @@ async function planificaTramoMapa(desde,hasta){
    // Solo se ofrece trazarlo a mano cuando SABEMOS que no hay camino: con
    // los caminos de la zona ya bajados. Si todavia no estan, lo que toca es
    // esperar unos segundos, no ponerse a dibujar rectas.
-   tramoSinCamino=ofreceRectaTrasFallo(e,!!redOsm)?[desde,hasta,anclasGps.length?anclasGps[anclasGps.length-1]:null]:null;
+   tramoSinCamino=!enBici()&&ofreceRectaTrasFallo(e,!!redOsm)?[desde,hasta,anclasGps.length?anclasGps[anclasGps.length-1]:null]:null;
    estadoMapaGps(e.calzadaDudosa?e.message:porQueNoHayCamino(e),!!tramoSinCamino);
   }
  }finally{
@@ -566,7 +663,7 @@ async function planificaMapaGps(coords){
  $('saveCreated').disabled=true;estadoMapaGps('Calculando recorrido…');
  const timer=setTimeout(()=>controller.abort(),30000);
  try{
-  {const espera=esperaRotondas(coords);if(espera)await espera}
+  if(!enBici()){const espera=esperaRotondas(coords);if(espera)await espera}
   const result=planDeMonte(coords)??await solicitaMapaGps(coords,controller.signal);
   if(version!==calculoMapaGps)return;
   aplicaMapaGps(result);$('saveCreated').disabled=true;estadoMapaGps('Calculando desnivel…');
@@ -1178,6 +1275,11 @@ function textoEsfuerzo(m,sube,pendMax,duros){
 }
 function pintaCreaResumen(m,sube,baja,conDesnivel,msMide,parcial,pendMax,duros){
  if(typeof $!=='function'||!$('creaTiempo'))return;
+ if(typeof enBici==='function'&&enBici()){
+  $('creaTiempo').textContent=actividadCreador==='btt'?'BTT':'E-bike';
+  $('creaEsfuerzo').textContent=!conDesnivel||parcial?'Desnivel incompleto':pendMax>=pendFuerte()?'Rampa del '+Math.round(pendMax)+' %':'Comprueba los accesos';
+  return;
+ }
  if(!(m>=50)){$('creaTiempo').textContent='—';$('creaEsfuerzo').textContent='';return}
  if(!conDesnivel){$('creaTiempo').innerHTML='≈ '+textoHoras(tiempoMIDE(m,0,0))+' <small>andando · sin datos de desnivel</small>';$('creaEsfuerzo').textContent='';return}
  const ms=Number.isFinite(msMide)?msMide:tiempoMIDE(m,sube,baja);
@@ -1196,7 +1298,7 @@ function updateDraw(){
   if(k>0&&j===0)continue;
   const p=redGps.nodos[tramosGps[k][j]];drawPoints.push(p.slice(0,3));
  }
- if(drawPoints.length)drawLayer=L.polyline(drawPoints.map(p=>p.slice(0,2)),{color:'#38bdf8',weight:6,opacity:1,interactive:false}).addTo(map);
+ if(drawPoints.length)drawLayer=L.polyline(drawPoints.map(p=>p.slice(0,2)),{color:'#483de0',weight:6,opacity:1,interactive:false}).addTo(map);
  // Los tramos trazados a mano, a rayas y por encima: lo que no va por un
  // camino tiene que verse que no va por un camino.
  manoLayers.forEach(l=>map.removeLayer(l));manoLayers=[];
@@ -1254,15 +1356,7 @@ if(typeof map!=='undefined')map.on('click',e=>{
  if($('mapasPanel')?.hidden===false)return;
  if(typeof capturaAlternativas==='function'&&capturaAlternativas(e))return;
  if(!redGps){notice('Preparando red de caminos…');return}
- if(seguirMapaGps){
-  if(calculandoMapaGps)return;
-  const p=[e.latlng.lat,e.latlng.lng];
-  if(!anclasGps.length){planificaMapaGps([p]);return}
-  const ult=redGps.nodos[anclasGps[anclasGps.length-1]].slice(0,2);
-  if(dist(ult,p)<1)return;
-  planificaTramoMapa(ult,p);
-  return;
- }
+ if(seguirMapaGps){marcaCreador([e.latlng.lat,e.latlng.lng]);return}
  const node=trazadoManual?nodoManualGps(e.latlng.lat,e.latlng.lng):nodoCerca(redGps,e.latlng.lat,e.latlng.lng);
  if(node<0){notice('Ese punto no está en los trazados de Trabakutik. Elige Manual para marcarlo.');return}
  if(!anclasGps.length){anclasGps.push(node);tramosGps.push([node]);updateDraw();notice('Punto inicial marcado. Toca otro punto del camino.');return}
@@ -1306,4 +1400,4 @@ if(typeof map!=='undefined')map.on('click',e=>{
  else notice((segment.manual?'Tramo manual en recta · ':'Punto añadido · ')+(drawPoints.reduce((v,p,i)=>i?v+metros(drawPoints[i-1],p):0,0)/1000).toFixed(2)+' km · Guardar GPX cuando quieras');
 });
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports)module.exports={planDeMonte,alturaEnMuestras,pendienteEn,cuestasDe,puntoEnPerfil,adornaCifras,colorPendiente,tramosPendiente,mismaCalzada,rumboDeCalzada,cargaRotondas,esperaRotondas,ofreceRectaTrasFallo,rotondasPorLaDerecha,rotondasDelCreador,letraPunto,tiempoMIDE,esfuerzoAndando,pendienteBloque,rampaUltimoTramo,textoEsfuerzo,textoMetros,textoHoras,pintaCreaResumen,porQueNoHayCamino,planLocalMapa,respuestaMapaGps,solicitaMapaGps,pideMapaGps,interpolaMapaGps,muestrasAlturaGps,aplicaMapaGps,anadeTramoMapa,cierraEnElInicio,uneEnRectaMapa,planificaTramoMapa,planificaMapaGps,metros,expireNavigationMetrics,paintNavigationMetrics,navigationProfilePoints,profileDistanceText,loadProfileHeights,updateElevation,updateDraw};
+if(typeof module==='object'&&module&&module.exports)module.exports={opcionesCiclistas,validaCiclismo,compruebaEnlaceBici,planDeMonte,alturaEnMuestras,pendienteEn,cuestasDe,puntoEnPerfil,adornaCifras,colorPendiente,tramosPendiente,mismaCalzada,rumboDeCalzada,cargaRotondas,esperaRotondas,ofreceRectaTrasFallo,rotondasPorLaDerecha,rotondasDelCreador,letraPunto,tiempoMIDE,esfuerzoAndando,pendienteBloque,rampaUltimoTramo,textoEsfuerzo,textoMetros,textoHoras,pintaCreaResumen,porQueNoHayCamino,planLocalMapa,respuestaMapaGps,solicitaMapaGps,pideMapaGps,interpolaMapaGps,muestrasAlturaGps,aplicaMapaGps,anadeTramoMapa,cierraEnElInicio,uneEnRectaMapa,planificaTramoMapa,planificaMapaGps,metros,expireNavigationMetrics,paintNavigationMetrics,navigationProfilePoints,profileDistanceText,loadProfileHeights,updateElevation,updateDraw};
