@@ -31,7 +31,7 @@ android {
  compileSdk = 35
  buildFeatures { buildConfig = true }
  defaultConfig {
-  applicationId = "com.trabakutik.gps"; minSdk = 26; targetSdk = 35; versionCode = 188; versionName = "1.0.64"
+  applicationId = "com.trabakutik.gps"; minSdk = 26; targetSdk = 35; versionCode = 189; versionName = "1.0.65"
   manifestPlaceholders["nombreApp"] = "Trabakutik GPS"
   buildConfigField("boolean", "APRENDIZAJE_PRUEBA", "false")
  }

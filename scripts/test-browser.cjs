@@ -585,7 +585,7 @@ async function setup(context) {
       await setup(ctxVista);
       const html=fs.readFileSync(path.join(root,'nuevo.html'),'utf8');
       await ctxVista.route('**/nuevo.html',r=>r.fulfill({contentType:'text/html',body:
-        html.replace('})();\n</script>','window.__vistaMapa={map,get elegida(){return chosen},guiar(){navegaNativo=true;followGps=false},get guia(){return guiaIniciada()},pruebaGps(){followGps=true;manualMapUntil=0;onFix({coords:{latitude:43.2,longitude:-2.5,accuracy:5,heading:null,speed:0}})}};})();\n</script>')}));
+        html.replace('})();\n</script>','window.__vistaMapa={map,get elegida(){return chosen},guiar(){navegaNativo=true;window.__native.active=true;window.__native.navigating=true;followGps=false},get guia(){return guiaIniciada()},pruebaGps(){followGps=true;manualMapUntil=0;onFix({coords:{latitude:43.2,longitude:-2.5,accuracy:5,heading:null,speed:0}})}};})();\n</script>')}));
       const rutas=[
         {href:'prueba-oeste.html',color:'teal',points:[[43.17,-2.556],[43.19,-2.556],[43.21,-2.556]]},
         {href:'prueba-este.html',color:'violet',points:[[43.17,-2.548],[43.19,-2.548],[43.21,-2.548]]},
@@ -618,7 +618,7 @@ async function setup(context) {
         return centro.equals(vista.map.getCenter());
       }),'el GPS no mueve el mapa mientras se previsualiza');
 
-      const completa=await pv.evaluate(()=>{
+      await pv.waitForFunction(()=>{
         let n=0,vista=false;
         const {map:m}=window.__vistaMapa;
         m.eachLayer(l=>{if(l.options?.color==='#ff4faa'){
@@ -632,8 +632,7 @@ async function setup(context) {
           });
         }});
         return n===1&&vista;
-      });
-      assert(completa,'el trazo completo queda dentro del mapa visible');
+      },null,{timeout:5000});
       await tocaRuta(-2.548);
       await pv.waitForFunction(oeste=>document.querySelector('#vistaRutaNombre').textContent!==oeste,oeste);
       assert.match(await pv.locator('#vistaRutaFicha').getAttribute('href'),/prueba-este/);

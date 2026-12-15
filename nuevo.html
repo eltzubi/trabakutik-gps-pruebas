@@ -2078,10 +2078,12 @@ function muestraVistaRuta(i){
   map.fire('vistaRutaCambiada');
   return;
  }
+ map.invalidateSize({pan:false});
  const lienzo=$('map'),tam=map.getSize();
  const margen=Math.min(lienzo.clientWidth,lienzo.clientHeight)/(2*Math.SQRT2);
  const padding=[Math.max(28,tam.x/2-margen+26),Math.max(28,tam.y/2-margen+26)];
- map.fitBounds(capaVistaRuta.getBounds(),{padding,maxZoom:16,animate:false,reset:true});
+ if(typeof window!=='undefined'&&window.encuadraRutaTb)window.encuadraRutaTb(capaVistaRuta.getBounds());
+ else map.fitBounds(capaVistaRuta.getBounds(),{padding,maxZoom:16,animate:false,reset:true});
  map.fire('vistaRutaCambiada');
 }
 function rutaDeFondoEnPunto(punto){
@@ -2106,7 +2108,13 @@ map.on('click',e=>{
  clearTimeout(toqueVistaPendiente);
  toqueVistaPendiente=setTimeout(()=>{toqueVistaPendiente=0;tocaRutaEnMapa(e)},ESPERA_DOBLE_TOQUE_MS);
 });
-map.on('dblclick',()=>{clearTimeout(toqueVistaPendiente);toqueVistaPendiente=0;gestoMapa()});
+map.on('dblclick',()=>{
+ clearTimeout(toqueVistaPendiente);toqueVistaPendiente=0;
+ // Con el telefono cargado, el temporizador del primer toque puede llegar a
+ // abrir la vista previa antes de que Leaflet entregue el dblclick. El gesto
+ // sigue siendo zoom: no debe dejar una ruta marcada encima del mapa.
+ cierraVistaRuta();gestoMapa();
+});
 map.on('dragend zoomstart',gestoMapa);
 {
  const lienzoToques=map.getContainer?.();

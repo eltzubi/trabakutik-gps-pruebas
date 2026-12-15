@@ -52,11 +52,12 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
   se avisa con el general como antes.
 
 ## 6. Lo que se comprueba solo (sin marcas del autor)
-`node scripts/auditoria-avisos.cjs --cruces` recorre las 77 rutas y cuenta, sobre los nodos de OSM que las
+`node scripts/auditoria-avisos.cjs --cruces` recorre las 82 rutas y cuenta, sobre los nodos de OSM que las
 ramas explican, cuántos pasos cambian de vía con giro ≥ 45° **sin aviso a 40 m**, y qué rotondas se recorren
-sin aviso de rotonda. Hoy: **5.902 pasos, 1.022 con cambio de vía, 28 sin aviso (2,7 %)**; **45 rotondas, 13
-sin aviso de rotonda** (3 de ellas rectas, que por la sección 4 se callan). Esos **40 huecos** están
-apuntados en `tests/referencia/auditoria-cruces.json` y **solo pueden bajar** (`--candado`, ya en la batería).
+sin aviso de rotonda. El 14 de diciembre de 2026: **6.160 pasos, 1.068 con cambio de vía, 28 sin aviso
+(2,6 %)**; **45 rotondas, 13 sin aviso de rotonda** (3 de ellas rectas, que por la sección 4 se callan).
+Los dos conjuntos pueden solaparse. Están apuntados en `tests/referencia/auditoria-cruces.json` y **solo
+pueden bajar** (`--candado`, ya en la batería).
 
 ## 7. Lo que NO está cubierto (y por qué)
 - **Dejar una carretera por un camino que no está en OSM** (km 1,77 de «Zengotitagane, Axmakur y
