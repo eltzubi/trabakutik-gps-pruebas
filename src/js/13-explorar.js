@@ -247,7 +247,8 @@
   if(!Number.isFinite(perfil.total)||perfil.total<=0){notice('No hay distancia suficiente para explorar esta ruta.');return}
   const nombre=$('mapTitle').textContent;
   perfil.id=tracks[chosen]?.href||activeSavedId||nombre+'|'+pts[0].slice(0,2).join(',');
-  perfil.web=(galeriasTrabakutik[tracks[chosen]?.href||$('mapTitle').dataset.href]||[]).map(path=>({src:'https://trabakutik.com/'+path}));
+  const enlaceFotos=tracks[chosen]?.href||$('mapTitle').dataset.href||galeriaPorTrazado(pts,tracks,galeriasTrabakutik,dist);
+  perfil.web=(galeriasTrabakutik[enlaceFotos]||[]).map(path=>({src:'https://trabakutik.com/'+path}));
   actualizarLista([]);
   $('exNombre').textContent=nombre;
   $('exEdit').hidden=recording||guiaIniciada()||anclasGps.length>0;
