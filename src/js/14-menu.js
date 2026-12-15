@@ -172,6 +172,17 @@
   }
   if(!tiraFotos.childElementCount)crear('p',tiraFotos,'',rutasListas?'Consulta todas las rutas en Explorar.':'Cargando recorridos…');
  }
+ function ocultarRecientes(){
+  try{return localStorage.getItem('tb-ocultar-recientes')==='1'}catch{return false}
+ }
+ function quitarReciente(id){
+  if(id===undefined&&!confirm('¿Borrar todo el historial de rutas abiertas? Se conservarán tus rutas guardadas, grabaciones y archivos GPX.'))return;
+  try{
+   if(id===undefined)localStorage.removeItem(clave);
+   else localStorage.setItem(clave,JSON.stringify(recientes().filter(valor=>valor!==id)));
+  }catch{notice('No se pudo actualizar el historial.');return}
+  render();
+ }
  function misRutas(q){
   const guardadas=savedList();
   if(q){
@@ -188,13 +199,26 @@
   });
   boton(grid,'importa','Importar GPX',accion('importGpxBtn'));
   boton(grid,'capas','Mapas sin conexión',()=>{volver();abreDialogoMapa()});
-  const ultimas=rutasRecientes(recientes(),tracks,guardadas).slice(0,6);
-  crear('h3',lista,'','Abiertas recientemente');
-  for(const r of ultimas)if(r.item)propia(r.item);else catalogo(r.indice);
-  if(!ultimas.length)crear('p',lista,'','Aquí aparecerán las rutas que abras.');
+  const ultimas=ocultarRecientes()?[]:rutasRecientes(recientes(),tracks,guardadas).slice(0,6);
+  if(ultimas.length){
+   const cab=crear('div',lista,'proCab cabHistorial');
+   crear('h3',cab,'','Abiertas recientemente');
+   const borrar=crear('button',cab,'','Borrar');
+   borrar.setAttribute('aria-label','Borrar historial de rutas abiertas');
+   borrar.onclick=()=>quitarReciente();
+   for(const r of ultimas){
+    const filaRuta=crear('div',lista,'filaHistorial');
+    if(r.item)propia(r.item);else catalogo(r.indice);
+    const tarjeta=lista.lastElementChild;
+    filaRuta.append(tarjeta);
+    const quitar=crear('button',filaRuta,'quitarHistorial','×');
+    quitar.setAttribute('aria-label','Quitar de recientes · '+(r.item?r.item.name:toName(tracks[r.indice])));
+    quitar.onclick=()=>quitarReciente(r.item?r.item.created:tracks[r.indice].href);
+   }
+  }
   const otras=guardadas.filter(item=>!ultimas.some(r=>r.item===item));
   if(otras.length){
-   crear('h3',lista,'','Otras guardadas');
+   crear('h3',lista,'',ultimas.length?'Otras guardadas':'Rutas guardadas');
    otras.slice(0,6).forEach(propia);
   }
   if(!guardadas.length&&!ultimas.length)fila('Explorar rutas','Encuentra tu primera ruta',()=>abrir(1));
@@ -233,6 +257,11 @@
    tema=(tema+1)%temas.length;
    try{localStorage.setItem('proTema',temas[tema])}catch{}
    apariencia();render();
+  });
+  fila('Abiertas recientemente',ocultarRecientes()?'Ocultas · Mostrar en Mis rutas':'Visibles · Ocultar en Mis rutas',()=>{
+   try{localStorage.setItem('tb-ocultar-recientes',ocultarRecientes()?'0':'1')}
+   catch{notice('No se pudo guardar la preferencia.');return}
+   render();
   });
   fila('Mapa base',$('basemap').selectedOptions[0]?.textContent,accion('mapasToggle'));
   fila('Orientación',cursoArriba?'Rumbo arriba':'Norte arriba',()=>{$('orient').click();render()});
