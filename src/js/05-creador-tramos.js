@@ -216,7 +216,7 @@ function respuestaMapaGps(data,solicitados,ciclista=false){
  const anchors=[parts[0][0],...parts.map(p=>p[p.length-1])];
  anchors.forEach((p,i)=>{
   const ajuste=dist(p,solicitados[i]);
-  if(ciclista&&ajuste>40)throw Error('La '+(i?'llegada':'salida')+' del tramo queda a '+Math.round(ajuste)+' m de la vía. Acércalo a la pista.');
+  if(ciclista&&ajuste>40)throw Error('La '+(i?'llegada':'salida')+' del tramo queda a '+Math.round(ajuste)+' m de la vía. Marca el punto más cerca de la pista.');
   if(ajuste>40)throw noHayPaso('No hay un camino suficientemente cerca del punto marcado.');
  });
  for(let i=1;i<parts.length;i++)
@@ -1277,7 +1277,7 @@ function pintaCreaResumen(m,sube,baja,conDesnivel,msMide,parcial,pendMax,duros){
  if(typeof $!=='function'||!$('creaTiempo'))return;
  if(typeof enBici==='function'&&enBici()){
   $('creaTiempo').textContent=actividadCreador==='btt'?'BTT':'E-bike';
-  $('creaEsfuerzo').textContent=!conDesnivel||parcial?'Desnivel incompleto':pendMax>=pendFuerte()?'Rampa del '+Math.round(pendMax)+' %':'Comprueba los accesos';
+  $('creaEsfuerzo').textContent=conDesnivel&&!parcial&&pendMax>=pendFuerte()?'Rampa del '+Math.round(pendMax)+' %':'Comprueba los accesos';
   return;
  }
  if(!(m>=50)){$('creaTiempo').textContent='—';$('creaEsfuerzo').textContent='';return}

@@ -23,7 +23,8 @@
    })}).addTo(pendientes));
   }
   const bici=enBici();
-  $('pasoCrea').classList.toggle('enCola',otros.length>0);
+  const sinAlturas=estado.textContent==='Faltan alturas en este tramo.';
+  $('pasoCrea').classList.toggle('enCola',otros.length>0||sinAlturas);
   cab.dataset.bici=String(bici);
   dock.dataset.bici=String(bici);
   for(const b of perfiles)b.setAttribute('aria-pressed',String(b.dataset.perfil===actividadCreador));
@@ -60,6 +61,7 @@
    paddingBottomRight:[x+70,y+Math.min(suelo+24,Math.max(20,m.clientHeight-techo-92))]});
  };
  map.on('modoCreadorCambiado',()=>{cierraMenuCrea();pinta()});
+ new MutationObserver(pinta).observe(estado,{childList:true});
  new MutationObserver(pinta).observe($('saveCreated'),{attributes:true,attributeFilter:['disabled']});
  new MutationObserver(pinta).observe($('undo'),{attributes:true,attributeFilter:['disabled']});
  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.crea-mandos'))cierraMenuCrea()});
