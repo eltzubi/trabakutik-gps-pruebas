@@ -808,24 +808,42 @@ body.creating-route #alternativasPanel:has(.compact-preview){max-height:none;ove
 }
 
 #savedDialog .sheet{
- max-width:600px;background:#0e1b25;border:1px solid #456673;border-top-color:#8bbfc9;
+ max-width:600px;background:#f5f5f8;color:#1c1c26;border:0;color-scheme:light;
 }
-#savedDialog .sheet-header{background:#0e1b25}
-#savedDialog .rutas-tabs{
- padding:3px;gap:3px;background:#09151e;border:1px solid #36515e;border-radius:13px;
-}
-#savedDialog .rutas-tabs button{border:1px solid transparent;background:transparent;color:#bfdae2}
-#savedDialog .rutas-tabs button[aria-selected=true]{
- background:#203d49;border-color:#537782;color:#edfaff;
-}
+#savedDialog .sheet-header{background:#f5f5f8}
+#savedDialog h2{font-size:21px;letter-spacing:-.5px}
+#savedDialog button{background:white;color:#23232d;border:1px solid #dedee7;border-radius:13px}
+#savedDialog .close{background:#e8e8ef;border:none;border-radius:50%}
+#savedDialog .rutas-tabs{padding:4px;gap:4px;background:#e6e6ef;border-radius:16px}
+#savedDialog .rutas-tabs button{border:0;background:transparent;color:#505060}
+#savedDialog .rutas-tabs button[aria-selected=true]{background:white;color:#4235c8;box-shadow:0 1px 4px #22204419}
 #routeDialog #search{
  margin:0;width:100%;min-height:46px;padding-inline:13px;
- border:1px solid #5c8491;border-radius:11px;background:#122732;color:#f2fbfd;
+ border:1px solid #d6d6df;border-radius:14px;background:white;color:#191923;
 }
-#routeDialog #search::placeholder{color:#a5c5cf}
-#routeDialog #search:focus-visible{outline:2px solid #8be3e8;outline-offset:2px}
+#routeDialog #search::placeholder{color:#636373}
+#savedDialog :focus-visible{outline:2px solid #493bd8;outline-offset:1px}
 #routeDialog .route-list-scope{margin:7px 0}
-#routeDialog .route-list-scope button{min-height:44px}
+#routeDialog .route-list-scope button{min-height:44px;font-size:12px;font-weight:600}
+#savedDialog .route-list-scope button[aria-pressed=true]{background:#493bd8;border-color:#493bd8;color:white}
+#savedDialog .routeitem{background:white;padding:13px;margin:7px 0;border-radius:16px;flex-wrap:wrap}
+#savedDialog .routeitem .ri-txt{flex:1;gap:4px}
+#savedDialog .routeitem .ri-name{font-size:14px;font-weight:700;line-height:1.3}
+#savedDialog .routeitem .ri-km,#savedDialog .grab-vacio{color:#606072;font-size:12px}
+#savedDialog #items .routeitem>span:last-child,#savedDialog .btn-sub,#savedDialog .btn-abrir{
+ background:#efedff;color:#4335c5;border:0;border-radius:10px;font-size:12px;font-weight:650;padding:8px 10px
+}
+#savedDialog #savedItems .routeitem>:first-child{min-width:100%;text-align:left;color:#21212d;font-size:14px;border:0;padding:0;overflow-wrap:anywhere}
+#savedDialog .grabaciones{border-color:#dddde6}
+#savedDialog .grabaciones h3{color:inherit}
+#savedDialog .btn-borrar,#savedDialog .grab-ahora{background:#ffedf1!important;color:#ab173d!important;border:0!important}
+@media(min-height:620px){
+ #savedDialog .sheet,#savedDialog #routeDialog:not(.hidden){display:flex;flex-direction:column}
+ #savedDialog .sheet{height:86dvh;max-height:86dvh;padding-bottom:8px}
+ #savedDialog #routeDialog{min-height:0;flex:1}
+ #savedDialog #items,#savedDialog #savedItems{overflow:auto;overscroll-behavior:contain}
+ #savedDialog #items{flex:1}
+}
 /* Guía de los puntos y vista previa de las alternativas. */
 #alternativasPanel header{
  display:flex;align-items:center;gap:8px;margin:0 0 4px;
