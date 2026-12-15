@@ -32,6 +32,7 @@
  buscar.id='tbBuscar';L.DomEvent.disableClickPropagation(buscar);
  const titulos=['Mapa','Explorar','Crear','Mis rutas','Ajustes','Inicio'];
  let nivel="";
+ let turnoCerca=0,estadoCerca="";
  let vista=0,filtro=-1,origen=null,peticion=null,pin=null;
  const tabs=titulos.map((t,i)=>boton(nav,['mapa','buscar','crear','rutas','ajustes','casa'][i],t,()=>i===5?inicioWeb():abrir(i)))
  function inicioWeb(){
@@ -41,6 +42,7 @@
  };
  function activo(i){tabs.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'))}
  function cerrar(){
+  turnoCerca++;
   peticion?.abort();peticion=null;panel.hidden=true;body.classList.remove('tbAbierto');vista=0;
   activo(mode==='create'?2:0);map.invalidateSize();
  }
@@ -249,16 +251,30 @@
   if(vista!==1)return;
   [...filtros.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0?filtro===0:b.textContent===nivel)));
   if(q.length>=2)fila('Buscar lugar en el mapa',consulta.value,localizar);
-  if(filtro===0&&!origen){crear('p',lista,'','Buscando tu posición…');return}
+  if(filtro===0){
+   crear('p',lista,'notaNivel',estadoCerca||(origen?'Ordenadas por distancia al recorrido.':'Buscando tu posición…'));
+   if(!origen){
+    if(estadoCerca)fila('Reintentar','',buscarCerca);
+    return;
+   }
+  }
   const indices=[];
   tracks.forEach((t,i)=>{
    const nombre=resultadoRuta(t,q);
    if(!nombre||(nivel&&nivelRuta(datosDeRuta[t.href])!==nivel))return;
    const cerca=filtro===0?closestMeters(origen,t.points):0;
-   if(filtro!==0||cerca<=1500||dist(origen,t.points[0])<=4000)indices.push({i,cerca,nombre});
+   indices.push({i,cerca,nombre});
   });
   indices.sort((a,b)=>a.cerca-b.cerca);
   lista.scrollTop=0;
+  if(filtro===0&&indices.length){
+   const proximas=indices.filter(r=>r.cerca<=nearbyPaso||dist(origen,tracks[r.i].points[0])<=nearbyRadius);
+   if(proximas.length)indices.splice(0,indices.length,...proximas);
+   else{
+    crear('p',lista,'notaNivel','Sin coincidencias próximas. Estas son las más cercanas del catálogo.');
+    indices.splice(10);
+   }
+  }
   for(const [tipo,titulo] of [['pie','Senderismo'],['bici','E-bike']]){
    const grupo=indices.filter(({i})=>coincideActividad(tracks[i],tipo));
    if(!grupo.length)continue;
@@ -266,7 +282,12 @@
    crear('h3',cab,'',titulo+' · '+grupo.length);
    const tira=crear('div',lista,'proFotos');
    tira.setAttribute('aria-label',titulo);tira.setAttribute('role','group');
-   grupo.forEach(({i,nombre})=>{catalogo(i,nombre);tira.append(lista.lastElementChild)});
+   grupo.forEach(({i,nombre,cerca})=>{
+    catalogo(i,nombre);
+    const tarjeta=lista.lastElementChild;
+    if(filtro===0)crear('small',tarjeta.querySelector('span'),'nivelRuta',fmt(cerca)+' hasta el trazado');
+    tira.append(tarjeta);
+   });
   }
   if(indices.length)crear('p',lista,'notaNivel','Esfuerzo estimado por distancia y subida, sin valorar la dificultad técnica ni la asistencia eléctrica.');
   if(!indices.length)crear('p',lista,'',rutasListas?'Sin rutas para esta búsqueda. Prueba otro filtro.':'Cargando rutas…');
@@ -274,20 +295,17 @@
  [...filtros.children].forEach((b,i)=>b.onclick=()=>{
   if(i){nivel=nivel===b.textContent?'':b.textContent;render();return}
   filtro=filtro===i?-1:i;
-  if(filtro===0){
-   origen=quickNativePosition()||(fixVisualGps&&Date.now()-fixVisualGps.time<120000?position:null);
-   if(!origen){
-    const fallo=()=>{if(vista===1&&filtro===0){filtro=-1;render();lista.prepend('Activa la ubicación para buscar cerca de ti.')}};
-    if(!navigator.geolocation){fallo();return}
-    navigator.geolocation.getCurrentPosition(p=>{
-     if(vista!==1||filtro!==0)return;
-     if(p.coords.accuracy>150){fallo();return}
-     origen=[p.coords.latitude,p.coords.longitude];render();
-    },fallo,{timeout:10000,enableHighAccuracy:true});
-   }
-  }
-  render();
+  if(filtro===0)return buscarCerca();
+  turnoCerca++;render();
  });
+ function buscarCerca(){
+  const turno=++turnoCerca;
+  origen=null;estadoCerca='';render();
+  posicionParaRutas((p,mensaje)=>{
+   if(turno!==turnoCerca||vista!==1||filtro!==0)return;
+   origen=p;estadoCerca=mensaje;render();
+  });
+ }
  async function localizar(lugar){
   const q=consulta.value.trim();if(q.length<2)return;
   consulta.blur();peticion?.abort();

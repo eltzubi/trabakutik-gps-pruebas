@@ -408,6 +408,10 @@ public class MainActivity extends Activity {
     super.onPageFinished(view,url);
     if(navigator&&gpxEntrante!=null)entregaGpx();
     if(!navigator&&url!=null&&url.startsWith("https://trabakutik.com/")){
+      if(inicioLista && "https://trabakutik.com/".equals(url)){
+       inicioLista=false;
+       view.evaluateJavascript("(()=>{document.querySelector('.view-toggle-btn[data-view=list]')?.click();document.querySelector('.activity-chip[data-activity=all]')?.click();document.querySelector('[data-extra-reset]')?.click();window.scrollTo(0,0)})()",null);
+      }
       lastWebUrl=url;
       lastWebLoadAt=System.currentTimeMillis();
       view.evaluateJavascript("(function(){if(window.__routeLinkFixed)return;window.__routeLinkFixed=1;document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a)return;if(a.href.indexOf('https://eltzubi.github.io/trabakutik-gps-pruebas/nuevo.html')===0){e.preventDefault();e.stopPropagation();TrabakutikRoutes.openNavigator(a.href);return;}if(a.hasAttribute('download')&&a.protocol&&a.protocol.indexOf('http')===0){e.preventDefault();e.stopPropagation();TrabakutikRoutes.descarga(a.href,a.getAttribute('download'));}},true)})()",null);
@@ -550,9 +554,11 @@ public class MainActivity extends Activity {
   String current=web.getUrl();
   if(current==null||!current.equals(url))web.loadUrl(url);
  }
+ boolean inicioLista;
  public class Bridge {
   @JavascriptInterface public void abrirInicioWeb(){
    runOnUiThread(()->{
+    inicioLista=true;
     lastWebUrl="https://trabakutik.com/";
     lastWebLoadAt=System.currentTimeMillis();
     webRoutes.loadUrl(lastWebUrl);

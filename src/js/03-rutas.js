@@ -65,6 +65,29 @@ function applyNearbyPosition(p){
 function showRoutesIfOpen(){
  if(!$('savedDialog').classList.contains('hidden')&&!$('routeDialog').classList.contains('hidden'))showRoutes();
 }
+let errorCerca='',peticionCerca=0;
+function posicionParaRutas(respuesta){
+ const reciente=quickNativePosition()||(fixVisualGps&&Date.now()-fixVisualGps.time<120000&&fixVisualGps.accuracy<=150?position:null);
+ if(reciente){respuesta(reciente,'');return}
+ let fin=false;
+ function termina(p,mensaje=''){
+  if(fin)return;
+  fin=true;clearTimeout(limite);respuesta(p,mensaje);
+ }
+ function error(e){
+  const ultima=quickNativePosition();
+  if(ultima)return termina(ultima);
+  termina(null,e?.code===1?'Permite la ubicación precisa en Ajustes de Android → Trabakutik → Permisos.':'No se pudo obtener tu posición. Activa la ubicación y vuelve a intentarlo.');
+ }
+ const limite=setTimeout(error,13000);
+ try{
+  navigator.geolocation.getCurrentPosition(({coords:c})=>{
+   if(!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude))return error();
+   if(c.accuracy>1500)return termina(null,'Ubicación demasiado imprecisa. Activa la ubicación precisa y reintenta.');
+   termina([c.latitude,c.longitude],c.accuracy>150?'Ubicación aproximada (±'+Math.round(c.accuracy)+' m).':'');
+  },error,{timeout:12000,maximumAge:30000,enableHighAccuracy:true});
+ }catch{error()}
+}
 function quickNativePosition(){
  try{
   if(!window.TrabakutikAndroid?.getLastLocation)return null;
@@ -481,11 +504,18 @@ function showRoutes(){
  document.querySelectorAll('#routeListScope button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===routeListScope)));
  $('routeListActivity').classList.toggle('hidden',routeListScope==='current');
  document.querySelectorAll('#routeListActivity button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.activity===actividadRutas)));
- if(routeListScope==='near'&&!nearbyOrigin){list.textContent='Buscando tu posición GPS…';return}
+ if(routeListScope==='near'&&!nearbyOrigin){list.textContent=errorCerca||'Buscando tu posición GPS…';return}
  if(routeListScope==='current'&&chosen<0){list.textContent=routePoints.length>1?'Ruta propia activa: '+$('mapTitle').textContent:'No hay una ruta activa';return}
  let n=0;
  const indices=routeListScope==='near'?indicesCercanos(actividadRutas)
   :routeListScope==='current'?[chosen]:tracks.map((t,i)=>i).filter(i=>coincideActividad(tracks[i],actividadRutas));
+ if(routeListScope==='near'&&nearbyOrigin&&!indices.length){
+  const otras=tracks.map((t,i)=>({i,d:distanciaCerca(i)}))
+   .filter(({i,d})=>Number.isFinite(d)&&coincideActividad(tracks[i],actividadRutas)&&resultadoRuta(tracks[i],q))
+   .sort((a,b)=>a.d-b.d).slice(0,10);
+  if(otras.length)list.textContent='Sin rutas próximas. Estas son las más cercanas del catálogo.';
+  indices.push(...otras.map(r=>r.i));
+ }
  indices.forEach(i=>{
   const t=tracks[i];
   const resultado=resultadoRuta(t,q);if(!resultado)return;
@@ -509,17 +539,21 @@ function showRoutes(){
   b.append(txt);
   const mark=document.createElement('span');const uniendo=typeof modoUnirActivo==='function'&&modoUnirActivo();mark.textContent=uniendo?'Añadir':i===chosen?'Seleccionada':'Ver';b.append(mark);b.onclick=()=>uniendo?eligeRutaParaUnir(i):selectRoute(i);list.append(b);
  });
- if(!n)list.textContent=routeListScope==='near'?'No hay ninguna ruta cerca de ti':'Sin coincidencias';
+ if(!n)list.textContent=routeListScope==='near'?'Sin coincidencias a 1,5 km del recorrido o 4 km de la salida.':'Sin coincidencias';
+ if(routeListScope==='near'&&errorCerca)list.prepend(errorCerca);
 }
 document.querySelectorAll('#routeListScope button').forEach(b=>b.onclick=()=>{
  routeListScope=b.dataset.scope;
- const cached=routeListScope==='near'?
-  (fixVisualGps&&Date.now()-fixVisualGps.time<=120000&&fixVisualGps.accuracy<=150?position:quickNativePosition()):null;
- if(routeListScope==='near'&&!cached)nearbyOrigin=null;
+ const turno=++peticionCerca;
+ errorCerca='';
+ if(routeListScope==='near')nearbyOrigin=null;
  syncScopeMap();
- if(routeListScope==='near'){
-  if(cached){applyNearbyPosition(cached)}else if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{if(routeListScope!=='near'||p.coords.accuracy>150)return;position=[p.coords.latitude,p.coords.longitude];applyNearbyPosition(position);syncScopeMap();showRoutes()},warnGps,{enableHighAccuracy:true,timeout:12000,maximumAge:5000});else warnGps();
- }
+ if(routeListScope==='near')posicionParaRutas((p,mensaje)=>{
+  if(turno!==peticionCerca||routeListScope!=='near')return;
+  errorCerca=mensaje;
+  if(p)applyNearbyPosition(p);
+  showRoutes();
+ });
  showRoutes();
 });
 document.querySelectorAll('#routeListActivity button').forEach(b=>b.onclick=()=>{
