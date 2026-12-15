@@ -1593,7 +1593,7 @@ body.tbApp #tbPanel.catalogo #tbLista .proFotos span{padding:10px;font-size:15px
 body.tbApp #tbPanel.catalogo #tbLista .nivelRuta{color:var(--ink);font-weight:700}
 body.tbApp #tbPanel.catalogo .proCab{margin:8px 0}
 #tbLista .notaNivel{font-size:12px;color:var(--muted)}
-body.tbApp #tbPanel[data-vista="1"] #tbFiltros button{padding:5px 3px;font-size:clamp(11px,3.4vw,14px)}
+body.tbApp #tbPanel[data-vista="1"] #tbFiltros button{padding:5px 2px;font-size:clamp(11px,3.1vw,14px);min-width:0}
 </style></head><body><div id="app">
 <header class="top"><div><strong>TRABAKUTIK <span style="color:#70eaff">GPS</span></strong><small id="title">Elige una ruta</small></div><a href="https://trabakutik.com/">← Volver a la web</a></header>
 <dialog id="explora" aria-label="Explorar la ruta">
@@ -13270,7 +13270,7 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
  panel.innerHTML=`<button id="tbTira" type="button">︽ Desliza para ver más</button>
  <div class="tbFila"><h2 id="tbTitulo"></h2><button id="tbCerrar" aria-label="Volver al mapa">×</button></div>
  <form id="tbCampo" class="tbFila">${icono('buscar')}<input type="search" id="tbConsulta" autocomplete="off" aria-label="Buscar" enterkeyhint="search"></form>
- <div class="tbFila" id="tbFiltros"><button>Cerca de mí</button><button>Fácil</button><button>Medio</button><button>Difícil</button></div>
+ <div class="tbFila" id="tbFiltros"><button>Cerca de mí</button><button>Todas</button><button>Fácil</button><button>Medio</button><button>Difícil</button></div>
  <div id="tbLista"></div>`;
  const consulta=$('tbConsulta'),lista=$('tbLista'),filtros=$('tbFiltros'),tira=$('tbTira');
  const buscar=boton($('map'),'buscar','Buscar rutas o lugares',()=>{abrir(1);consulta.focus()});
@@ -13494,7 +13494,7 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
   if(vista===4)return ajustes();
   if(vista===3)return misRutas(q);
   if(vista!==1)return;
-  [...filtros.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0?filtro===0:b.textContent===nivel)));
+  [...filtros.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0?filtro===0:i===1?!nivel&&filtro===-1:b.textContent===nivel)));
   if(q.length>=2)fila('Buscar lugar en el mapa',consulta.value,localizar);
   if(filtro===0){
    crear('p',lista,'notaNivel',estadoCerca||(origen?'Ordenadas por distancia al recorrido.':'Buscando tu posición…'));
@@ -13538,6 +13538,9 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
   if(!indices.length)crear('p',lista,'',rutasListas?'Sin rutas para esta búsqueda. Prueba otro filtro.':'Cargando rutas…');
  }
  [...filtros.children].forEach((b,i)=>b.onclick=()=>{
+  if(i===1){
+   turnoCerca++;nivel='';filtro=-1;origen=null;estadoCerca='';consulta.value='';render();return;
+  }
   if(i){nivel=nivel===b.textContent?'':b.textContent;render();return}
   filtro=filtro===i?-1:i;
   if(filtro===0)return buscarCerca();

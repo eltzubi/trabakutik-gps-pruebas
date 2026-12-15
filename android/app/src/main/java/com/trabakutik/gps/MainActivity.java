@@ -68,7 +68,8 @@ public class MainActivity extends Activity {
   bar.addView(switchPage,new LinearLayout.LayoutParams(dp(136),dp(46)));
   switchPage.setOnClickListener(v->{
    boolean volver=!showingGps;
-   showScreen(volver);
+   if(!volver){abrirPortada();return;}
+   showScreen(true);
    if(volver)web.post(()->{
     if(!showingGps)return;
     web.requestFocus();
@@ -99,7 +100,8 @@ public class MainActivity extends Activity {
   // trabakutik.com, con la navegacion perdida de vista.
   String urlGps = b == null ? null : b.getString("url_gps");
   String urlWeb = b == null ? null : b.getString("url_web");
-  boolean verGps = b == null ? BuildConfig.APRENDIZAJE_PRUEBA : b.getBoolean("ver_gps", false);
+  boolean verGps = b == null ? TrackingService.ACTIVO : b.getBoolean("ver_gps", false);
+  inicioLista=b==null&&!verGps;
   showScreen(verGps);
   web.loadUrl(urlGps != null && urlGps.startsWith("https://eltzubi.github.io/trabakutik-gps-pruebas/nuevo.html")
     ? urlGps : "https://eltzubi.github.io/trabakutik-gps-pruebas/nuevo.html?appversion=20261110");
@@ -283,7 +285,7 @@ public class MainActivity extends Activity {
   web.setImportantForAccessibility(gps?View.IMPORTANT_FOR_ACCESSIBILITY_AUTO:View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
   webRoutes.setImportantForAccessibility(gps?View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS:View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
   switchPage.setText(gps?"Web":"Navegador");
-  if(!gps&&webRoutes!=null){
+  if(!gps&&webRoutes!=null&&!inicioLista){
    // Sin esto, la pestana Web ensenaba para siempre la pagina que quedo en
    // memoria la primera vez que se abrio: solo se cargaba estando en blanco,
    // asi que una ruta nueva o un texto corregido no aparecian nunca. GitHub
@@ -404,14 +406,15 @@ public class MainActivity extends Activity {
     Toast.makeText(MainActivity.this,"El mapa se ha recargado tras un problema de memoria",Toast.LENGTH_LONG).show();
     return true;
    }
+   @Override public void onPageCommitVisible(WebView view,String url){
+    super.onPageCommitVisible(view,url);
+    if(!navigator)mostrarLista(view,url);
+   }
    @Override public void onPageFinished(WebView view,String url){
     super.onPageFinished(view,url);
     if(navigator&&gpxEntrante!=null)entregaGpx();
     if(!navigator&&url!=null&&url.startsWith("https://trabakutik.com/")){
-      if(inicioLista && "https://trabakutik.com/".equals(url)){
-       inicioLista=false;
-       view.evaluateJavascript("(()=>{document.querySelector('.view-toggle-btn[data-view=list]')?.click();document.querySelector('.activity-chip[data-activity=all]')?.click();document.querySelector('[data-extra-reset]')?.click();window.scrollTo(0,0)})()",null);
-      }
+      mostrarLista(view,url);
       lastWebUrl=url;
       lastWebLoadAt=System.currentTimeMillis();
       view.evaluateJavascript("(function(){if(window.__routeLinkFixed)return;window.__routeLinkFixed=1;document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a)return;if(a.href.indexOf('https://eltzubi.github.io/trabakutik-gps-pruebas/nuevo.html')===0){e.preventDefault();e.stopPropagation();TrabakutikRoutes.openNavigator(a.href);return;}if(a.hasAttribute('download')&&a.protocol&&a.protocol.indexOf('http')===0){e.preventDefault();e.stopPropagation();TrabakutikRoutes.descarga(a.href,a.getAttribute('download'));}},true)})()",null);
@@ -555,15 +558,26 @@ public class MainActivity extends Activity {
   if(current==null||!current.equals(url))web.loadUrl(url);
  }
  boolean inicioLista;
+ void abrirPortada(){
+  inicioLista=true;
+  lastWebUrl="https://trabakutik.com/";
+  showScreen(false);
+  webRoutes.loadUrl(lastWebUrl);
+ }
+ void mostrarLista(WebView view,String url){
+  if(!inicioLista||view!=webRoutes||url==null||!url.startsWith("https://trabakutik.com/"))return;
+  String ruta=android.net.Uri.parse(url).getPath();
+  if(!"/".equals(ruta)&&!"/index.html".equals(ruta))return;
+  view.evaluateJavascript("(()=>{const lista=document.querySelector('.view-toggle-btn[data-view=list]');if(!lista||!document.querySelector('#routeResults'))return false;lista.click();document.querySelector('.finder .activity-chip[data-activity=all]')?.click();document.querySelector('[data-extra-reset]')?.click();if(document.querySelector('#routeResults').hidden||document.body.classList.contains('vista-mapa'))return false;window.scrollTo({top:0,behavior:'instant'});return true})()",ok->{
+   if(inicioLista&&view==webRoutes&&"true".equals(ok)){
+    inicioLista=false;
+    view.scrollTo(0,0);
+   }
+  });
+ }
  public class Bridge {
   @JavascriptInterface public void abrirInicioWeb(){
-   runOnUiThread(()->{
-    inicioLista=true;
-    lastWebUrl="https://trabakutik.com/";
-    lastWebLoadAt=System.currentTimeMillis();
-    webRoutes.loadUrl(lastWebUrl);
-    showScreen(false);
-   });
+   runOnUiThread(MainActivity.this::abrirPortada);
   }
   // La version de la APK, para que la pagina la pueda ensenar. Se saca del
   // paquete instalado y no de una constante escrita a mano, que se queda vieja.

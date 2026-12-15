@@ -25,7 +25,7 @@
  panel.innerHTML=`<button id="tbTira" type="button">︽ Desliza para ver más</button>
  <div class="tbFila"><h2 id="tbTitulo"></h2><button id="tbCerrar" aria-label="Volver al mapa">×</button></div>
  <form id="tbCampo" class="tbFila">${icono('buscar')}<input type="search" id="tbConsulta" autocomplete="off" aria-label="Buscar" enterkeyhint="search"></form>
- <div class="tbFila" id="tbFiltros"><button>Cerca de mí</button><button>Fácil</button><button>Medio</button><button>Difícil</button></div>
+ <div class="tbFila" id="tbFiltros"><button>Cerca de mí</button><button>Todas</button><button>Fácil</button><button>Medio</button><button>Difícil</button></div>
  <div id="tbLista"></div>`;
  const consulta=$('tbConsulta'),lista=$('tbLista'),filtros=$('tbFiltros'),tira=$('tbTira');
  const buscar=boton($('map'),'buscar','Buscar rutas o lugares',()=>{abrir(1);consulta.focus()});
@@ -249,7 +249,7 @@
   if(vista===4)return ajustes();
   if(vista===3)return misRutas(q);
   if(vista!==1)return;
-  [...filtros.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0?filtro===0:b.textContent===nivel)));
+  [...filtros.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0?filtro===0:i===1?!nivel&&filtro===-1:b.textContent===nivel)));
   if(q.length>=2)fila('Buscar lugar en el mapa',consulta.value,localizar);
   if(filtro===0){
    crear('p',lista,'notaNivel',estadoCerca||(origen?'Ordenadas por distancia al recorrido.':'Buscando tu posición…'));
@@ -293,6 +293,9 @@
   if(!indices.length)crear('p',lista,'',rutasListas?'Sin rutas para esta búsqueda. Prueba otro filtro.':'Cargando rutas…');
  }
  [...filtros.children].forEach((b,i)=>b.onclick=()=>{
+  if(i===1){
+   turnoCerca++;nivel='';filtro=-1;origen=null;estadoCerca='';consulta.value='';render();return;
+  }
   if(i){nivel=nivel===b.textContent?'':b.textContent;render();return}
   filtro=filtro===i?-1:i;
   if(filtro===0)return buscarCerca();
