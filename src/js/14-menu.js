@@ -203,7 +203,7 @@
  }
  oscuro.addEventListener?.('change',apariencia);
  apariencia();
- const nombresMapa={osm:'Calles · OSM',ign:'Montaña · IGN',pnoa:'Satélite',topo:'Topográfico','3d':'Relieve 3D'};
+ const nombresMapa={osm:'Calles · OSM',ign:'Montaña · IGN',pnoa:'Satélite',topo:'Outdoor','3d':'Relieve 3D'};
  for(const b of botonesMapa){
   b.textContent=nombresMapa[b.dataset.mapa]||b.textContent;
   if(b.dataset.mapa!=='3d')b.addEventListener('click',()=>abreMapas(false));

@@ -263,7 +263,7 @@
    capa.createTile=base.createTile;
    capas[titulo]=capa;
   }
-  capas['Topográfico IGN'].addTo(mapa);
+  capas['Outdoor'].addTo(mapa);
   const capasUI=L.control.layers(capas,{}, {position:'topleft'}).addTo(mapa);
   const control=capasUI.getContainer().querySelector('.leaflet-control-layers-toggle');
   control.textContent='Capas';control.title='Cambiar mapa';control.setAttribute('aria-label',control.title);
