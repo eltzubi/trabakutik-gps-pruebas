@@ -183,6 +183,10 @@ async function setup(context, menuApp = false) {
       await p.click('#visorAnt');
       await p.click('#visorLista');
       assert.equal(await p.locator('#girosVuelta').getAttribute('aria-pressed'), 'true');
+      assert(await p.locator('#girosLista .giro-ver').first().evaluate(b => b === document.activeElement));
+      await p.locator('#girosLista .giro-ver').last().click();
+      assert(await p.evaluate(() => window.volverExplorar()));
+      assert(await p.locator('#girosLista .giro-ver').last().evaluate(b => b === document.activeElement));
       await p.click('#girosCerrar');
       assert(await titulo.isVisible());
       assert(await p.evaluate(() => !window.__native.active && !window.__native.simulando &&

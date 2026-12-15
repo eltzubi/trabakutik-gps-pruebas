@@ -1015,7 +1015,10 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
    const indice=visorI;
    abreGirosRuta(visorReves);
    const fila=$('girosLista').children[indice]?.querySelector('.giro-ver');
-   if(fila){fila.focus({preventScroll:true});fila.scrollIntoView({block:'nearest'})}
+   if(fila instanceof HTMLButtonElement){
+    fila.focus({preventScroll:true});
+    fila.scrollIntoView({block:'nearest'});
+   }
   });
   if($('girosIda'))$('girosIda').addEventListener('click',()=>abreGirosRuta(false));
   if($('girosVuelta'))$('girosVuelta').addEventListener('click',()=>abreGirosRuta(true));
