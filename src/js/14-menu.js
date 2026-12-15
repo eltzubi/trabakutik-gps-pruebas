@@ -59,6 +59,10 @@
   $('tbCampo').hidden=i===4||i===5;consulta.value='';consulta.placeholder=i===1?'Buscar rutas o lugares':'Buscar en mis rutas';
   filtro=-1;lista.scrollTop=0;render();map.invalidateSize();
  }
+ window.volverAlNavegador=()=>{
+  if(vista)cerrar();
+  map.invalidateSize();
+ };
  window.cierraMenuTrabakutik=()=>{if(panel.hidden)return false;volver();return true};
  const accion=id=>()=>{volver();$(id).click()};
  function fila(nombre,detalle,fn,href){
@@ -224,7 +228,7 @@
   fila('Rutas de fondo',otherTracksVisible?'Visibles':'Ocultas',()=>{$('eye').click();render()});
   fila('Avisos y aprendizaje','Revisar avisos del recorrido',accion('avisosMarcados'));
   fila('Mapas sin conexión','Descargar o gestionar mapas',()=>{volver();abreDialogoMapa()});
-  crear('p',lista,'',$('appVersion').textContent.replace('Trabakutik GPS','Trabakutik Pro'));
+  crear('p',lista,'',$('appVersion').textContent.replace('Trabakutik GPS','Trabakutik'));
  }
  function render(){
   peticion?.abort();peticion=null;lista.replaceChildren();

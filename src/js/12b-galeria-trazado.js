@@ -39,15 +39,17 @@ function galeriaPorTrazado(pts,catalogo,galerias,medir){
  return enlace;
 }
 
-// El nombre anterior de esta ruta sigue presente en copias guardadas.
+// Son dos rutas publicadas distintas, cada una con su propia galería.
 // Solo identifica la galería pública, nunca el track ni las fotos personales.
 function galeriaAstarloko(nombre){
  const clave=String(nombre||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
   .replace(/\.(gpx|kml)$/,'').replace(/[^a-z0-9]+/g,' ').trim();
- return /^(?:(?:trabakua|cascada y) )?astarloko atxa(?: copia| [0-9]+)?$/.test(clave)?'astarlokoatxa.html':null;
+ const ruta=clave.replace(/ (copia|[0-9]+)$/,'');
+ if(ruta==='trabakua astarloko atxa')return 'trabakuaastarlokoatxa.html';
+ return ruta==='cascada y astarloko atxa'||ruta==='astarloko atxa'?'astarlokoatxa.html':null;
 }
 function fuenteGaleria(path){
- return /^img\/astarlokoatxa-\d{2}-800\.jpg$/.test(path)&&window.TrabakutikAndroid?.esAprendizajePrueba?.()
+ return /^img\/(?:trabakua)?astarlokoatxa-\d{2}-800\.jpg$/.test(path)&&window.TrabakutikAndroid?.esAprendizajePrueba?.()
   ?path:'https://trabakutik.com/'+path;
 }
 if(typeof module==='object'&&module?.exports)module.exports={galeriaAstarloko,galeriaPorTrazado,muestraGaleria};

@@ -248,7 +248,7 @@
   const nombre=$('mapTitle').textContent;
   perfil.id=tracks[chosen]?.href||activeSavedId||nombre+'|'+pts[0].slice(0,2).join(',');
   const oficial=tracks[chosen]?.href||$('mapTitle').dataset.href;
-  const enlaceFotos=oficial||galeriaAstarloko(nombre)||galeriaPorTrazado(pts,tracks,galeriasTrabakutik,dist);
+  const enlaceFotos=oficial||galeriaPorTrazado(pts,tracks,galeriasTrabakutik,dist)||galeriaAstarloko(nombre);
   perfil.web=(galeriasTrabakutik[enlaceFotos]||[]).map(path=>({src:fuenteGaleria(path),origen:enlaceFotos==='astarlokoatxa.html'?'Astarloko Atxa':'Trabakutik'}));
   actualizarLista([]);
   $('exNombre').textContent=nombre;

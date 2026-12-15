@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
   logo.setImageResource(R.drawable.trabakutik_icon);
   bar.addView(logo,new LinearLayout.LayoutParams(dp(36),dp(36)));
   TextView title=new TextView(this);
-  title.setPadding(dp(6),0,0,0);title.setSingleLine(true);title.setText("Trabakutik Pro");title.setTextColor(0xfffafafa);title.setTextSize(17);
+  title.setPadding(dp(6),0,0,0);title.setSingleLine(true);title.setText("Trabakutik");title.setTextColor(0xfffafafa);title.setTextSize(17);
   title.setTypeface(null,android.graphics.Typeface.BOLD);title.setGravity(android.view.Gravity.CENTER_VERTICAL);
   title.setOnLongClickListener(v->{CrashReport.show(MainActivity.this);return true;});
   bar.addView(title,new LinearLayout.LayoutParams(0,dp(44),1));
@@ -62,10 +62,19 @@ public class MainActivity extends Activity {
   switchPage.setSingleLine(true);
   switchPage.setEllipsize(null);
   switchPage.setIncludeFontPadding(false);
-  switchPage.setMinWidth(dp(90));
+  switchPage.setMinWidth(dp(96));
+  switchPage.setAutoSizeTextTypeUniformWithConfiguration(11,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
   switchPage.setMaxLines(1);
-  bar.addView(switchPage,new LinearLayout.LayoutParams(dp(95),dp(38)));
-  switchPage.setOnClickListener(v->showScreen(!showingGps));
+  bar.addView(switchPage,new LinearLayout.LayoutParams(dp(136),dp(46)));
+  switchPage.setOnClickListener(v->{
+   boolean volver=!showingGps;
+   showScreen(volver);
+   if(volver)web.post(()->{
+    if(!showingGps)return;
+    web.requestFocus();
+    web.evaluateJavascript("window.volverAlNavegador && window.volverAlNavegador()",null);
+   });
+  });
 
   root.addView(bar,new LinearLayout.LayoutParams(-1,dp(48)));
   if(Build.VERSION.SDK_INT>=30)root.setOnApplyWindowInsetsListener((v,insets)->{
@@ -415,7 +424,7 @@ public class MainActivity extends Activity {
      String mime=null;
      if(request.isForMainFrame()&&"nuevo.html".equals(archivo))mime="text/html";
      else if(!request.isForMainFrame()){
-      if(archivo.matches("img/astarlokoatxa-[0-9]{2}-800\\.jpg"))mime="image/jpeg";
+      if(archivo.matches("img/(?:trabakua)?astarlokoatxa-[0-9]{2}-800\\.jpg"))mime="image/jpeg";
       else if("vendor/leaflet/leaflet.css".equals(archivo))mime="text/css";
       else if(archivo.matches("vendor/(leaflet/leaflet|trabakutik-navegacion-nucleo/(geometria|cruces))\\.js"))mime="application/javascript";
       else if(archivo.matches("data/[a-z0-9-]+\\.json"))mime="application/json";
@@ -588,7 +597,7 @@ public class MainActivity extends Activity {
    try{startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,android.net.Uri.parse("package:"+getPackageName())));}
    catch(Exception e){
     try{startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));}
-    catch(Exception e2){Toast.makeText(MainActivity.this,"Abre Ajustes > Aplicaciones > Trabakutik Pro > Batería y elige «Sin restricciones».",Toast.LENGTH_LONG).show();}
+    catch(Exception e2){Toast.makeText(MainActivity.this,"Abre Ajustes > Aplicaciones > Trabakutik > Batería y elige «Sin restricciones».",Toast.LENGTH_LONG).show();}
    }
   });}
   @JavascriptInterface public void clearLiveTrack(){new File(getFilesDir(),"trazado-vivo.tsv").delete();}
@@ -1023,7 +1032,7 @@ public class MainActivity extends Activity {
  // Configuración inicial: Android concede cada permiso únicamente tras confirmación.
  void beginPermissionSetup(){
   if(getPreferences(MODE_PRIVATE).getBoolean("initial_permissions_guided_v1",false))return;
-  new AlertDialog.Builder(this).setTitle("Preparar Trabakutik Pro")
+  new AlertDialog.Builder(this).setTitle("Preparar Trabakutik")
    .setMessage("Para navegar y grabar con la pantalla bloqueada, permite la ubicación precisa y las notificaciones.")
    .setPositiveButton("Configurar", (d,w)->requestStartupLocation())
    .setNegativeButton("Más tarde",(d,w)->getPreferences(MODE_PRIVATE).edit().putBoolean("initial_permissions_guided_v1",true).apply())

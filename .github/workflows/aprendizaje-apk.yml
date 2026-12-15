@@ -142,6 +142,7 @@ jobs:
             git checkout FETCH_HEAD -- "$f"
           done
           test -f data/avisos-manuales-aprendizaje.json
+          node scripts/verifica-galerias.cjs
           test ! -f data/avisos-manuales.json
           python3 -c "import json;print(len(json.load(open('data/trailhead.json'))['tracks']),'rutas en data/trailhead.json')"
       - name: Compilar Pro

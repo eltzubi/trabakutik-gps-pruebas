@@ -20,14 +20,14 @@ android {
  compileSdk = 35
  buildFeatures { buildConfig = true }
  defaultConfig {
-  applicationId = "com.trabakutik.gps.pro"; minSdk = 26; targetSdk = 35; versionCode = 8; versionName = "1.1.6"
-  manifestPlaceholders["nombreApp"] = "Trabakutik Pro"
+  applicationId = "com.trabakutik.gps.pro"; minSdk = 26; targetSdk = 35; versionCode = 9; versionName = "1.1.7"
+  manifestPlaceholders["nombreApp"] = "Trabakutik"
   buildConfigField("boolean", "APRENDIZAJE_PRUEBA", "false")
  }
  if (aprendizajePrueba) {
   buildTypes.getByName("debug") {
    isDebuggable = false
-   manifestPlaceholders["nombreApp"] = "Trabakutik Pro"
+   manifestPlaceholders["nombreApp"] = "Trabakutik"
    buildConfigField("boolean", "APRENDIZAJE_PRUEBA", "true")
   }
   sourceSets.getByName("debug").assets.srcDir(tasks.named("empaquetaAprendizaje"))

@@ -1344,7 +1344,7 @@ body.tbApp #explora .hoja.amplia #exTira[aria-expanded=true]:after{content:'Desl
  body.tbApp #map>.info:has(#clearActiveRoute.hidden){display:none}
  body.tbApp #map>#tbBuscar{right:145px;font-size:12px}
 }
-/* Trabakutik Pro */
+/* Trabakutik */
 body.tbApp #elevationPanel.navigation-profile .elevation-stats span::before{color:var(--muted)!important}
 body.tbApp #map #mandosMapa#mandosMapa#mandosMapa .tool-stack button#audioMode[data-modo=voz]:enabled{background:var(--lime)!important;color:var(--pine)!important}
 @container mapa (max-height:310px){
@@ -1572,7 +1572,7 @@ body.tbApp #tbPanel .proHero:has(svg) small{margin-bottom:65px}
 </style></head><body><div id="app">
 <header class="top"><div><strong>TRABAKUTIK <span style="color:#70eaff">GPS</span></strong><small id="title">Elige una ruta</small></div><a href="https://trabakutik.com/">← Volver a la web</a></header>
 <dialog id="explora" aria-label="Explorar la ruta">
- <div class="barra fila"><button id="exVolver" aria-label="Cerrar y volver al mapa">← Salir</button><b id="exNombre"></b><small>PRO</small></div>
+ <div class="barra fila"><button id="exVolver" aria-label="Cerrar y volver al mapa">← Salir</button><b id="exNombre"></b></div>
  <div id="exMapa"></div>
  <div class="hoja">
   <button id="exTira" aria-expanded="false">Detalles de la ruta ⌃</button>
@@ -11606,6 +11606,26 @@ if(typeof document!=='undefined'){
 if(typeof module==='object'&&module.exports)module.exports={buscaTramosDocumentados,recortaTrackPublicado,destinosTrabakutik,recortaSenderoOficial,eligeAlternativas};
 // Rutas públicas de trabakutik.com. Solo se descargan imágenes al abrir la galería.
 const galeriasTrabakutik={
+ "trabakuaastarlokoatxa.html": [
+  "img/trabakuaastarlokoatxa-01-800.jpg",
+  "img/trabakuaastarlokoatxa-02-800.jpg",
+  "img/trabakuaastarlokoatxa-03-800.jpg",
+  "img/trabakuaastarlokoatxa-06-800.jpg",
+  "img/trabakuaastarlokoatxa-07-800.jpg",
+  "img/trabakuaastarlokoatxa-08-800.jpg",
+  "img/trabakuaastarlokoatxa-09-800.jpg",
+  "img/trabakuaastarlokoatxa-10-800.jpg",
+  "img/trabakuaastarlokoatxa-12-800.jpg",
+  "img/trabakuaastarlokoatxa-17-800.jpg",
+  "img/trabakuaastarlokoatxa-18-800.jpg",
+  "img/trabakuaastarlokoatxa-13-800.jpg",
+  "img/trabakuaastarlokoatxa-14-800.jpg",
+  "img/trabakuaastarlokoatxa-16-800.jpg",
+  "img/trabakuaastarlokoatxa-19-800.jpg",
+  "img/trabakuaastarlokoatxa-20-800.jpg",
+  "img/trabakuaastarlokoatxa-21-800.jpg",
+  "img/trabakuaastarlokoatxa-22-800.jpg"
+],
  "7pago.html": [
   "img/7pago-01-800.jpg",
   "img/7pago-02-800.jpg",
@@ -12781,15 +12801,17 @@ function galeriaPorTrazado(pts,catalogo,galerias,medir){
  return enlace;
 }
 
-// El nombre anterior de esta ruta sigue presente en copias guardadas.
+// Son dos rutas publicadas distintas, cada una con su propia galería.
 // Solo identifica la galería pública, nunca el track ni las fotos personales.
 function galeriaAstarloko(nombre){
  const clave=String(nombre||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
   .replace(/\.(gpx|kml)$/,'').replace(/[^a-z0-9]+/g,' ').trim();
- return /^(?:(?:trabakua|cascada y) )?astarloko atxa(?: copia| [0-9]+)?$/.test(clave)?'astarlokoatxa.html':null;
+ const ruta=clave.replace(/ (copia|[0-9]+)$/,'');
+ if(ruta==='trabakua astarloko atxa')return 'trabakuaastarlokoatxa.html';
+ return ruta==='cascada y astarloko atxa'||ruta==='astarloko atxa'?'astarlokoatxa.html':null;
 }
 function fuenteGaleria(path){
- return /^img\/astarlokoatxa-\d{2}-800\.jpg$/.test(path)&&window.TrabakutikAndroid?.esAprendizajePrueba?.()
+ return /^img\/(?:trabakua)?astarlokoatxa-\d{2}-800\.jpg$/.test(path)&&window.TrabakutikAndroid?.esAprendizajePrueba?.()
   ?path:'https://trabakutik.com/'+path;
 }
 if(typeof module==='object'&&module?.exports)module.exports={galeriaAstarloko,galeriaPorTrazado,muestraGaleria};
@@ -13043,7 +13065,7 @@ if(typeof module==='object'&&module?.exports)module.exports={galeriaAstarloko,ga
   const nombre=$('mapTitle').textContent;
   perfil.id=tracks[chosen]?.href||activeSavedId||nombre+'|'+pts[0].slice(0,2).join(',');
   const oficial=tracks[chosen]?.href||$('mapTitle').dataset.href;
-  const enlaceFotos=oficial||galeriaAstarloko(nombre)||galeriaPorTrazado(pts,tracks,galeriasTrabakutik,dist);
+  const enlaceFotos=oficial||galeriaPorTrazado(pts,tracks,galeriasTrabakutik,dist)||galeriaAstarloko(nombre);
   perfil.web=(galeriasTrabakutik[enlaceFotos]||[]).map(path=>({src:fuenteGaleria(path),origen:enlaceFotos==='astarlokoatxa.html'?'Astarloko Atxa':'Trabakutik'}));
   actualizarLista([]);
   $('exNombre').textContent=nombre;
@@ -13183,6 +13205,10 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
   $('tbCampo').hidden=i===4||i===5;consulta.value='';consulta.placeholder=i===1?'Buscar rutas o lugares':'Buscar en mis rutas';
   filtro=-1;lista.scrollTop=0;render();map.invalidateSize();
  }
+ window.volverAlNavegador=()=>{
+  if(vista)cerrar();
+  map.invalidateSize();
+ };
  window.cierraMenuTrabakutik=()=>{if(panel.hidden)return false;volver();return true};
  const accion=id=>()=>{volver();$(id).click()};
  function fila(nombre,detalle,fn,href){
@@ -13348,7 +13374,7 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
   fila('Rutas de fondo',otherTracksVisible?'Visibles':'Ocultas',()=>{$('eye').click();render()});
   fila('Avisos y aprendizaje','Revisar avisos del recorrido',accion('avisosMarcados'));
   fila('Mapas sin conexión','Descargar o gestionar mapas',()=>{volver();abreDialogoMapa()});
-  crear('p',lista,'',$('appVersion').textContent.replace('Trabakutik GPS','Trabakutik Pro'));
+  crear('p',lista,'',$('appVersion').textContent.replace('Trabakutik GPS','Trabakutik'));
  }
  function render(){
   peticion?.abort();peticion=null;lista.replaceChildren();

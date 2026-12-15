@@ -17,7 +17,8 @@ test('No asigna fotos por compartir salida, por nombre ni por coincidencia ambig
 });
 test('La copia de Astarloko identifica la galería sin depender del punto de salida',()=>{
  const {galeriaAstarloko}=require('../src/js/12b-galeria-trazado.js');
- for(const n of ['Trabakua – Astarloko Atxa','Trabakua - Astarloko Atxa.gpx','Astarloko Atxa','Cascada y Astarloko Atxa'])assert.equal(galeriaAstarloko(n),t.href);
+ for(const n of ['Trabakua – Astarloko Atxa','Trabakua - Astarloko Atxa.gpx'])assert.equal(galeriaAstarloko(n),'trabakuaastarlokoatxa.html');
+ for(const n of ['Astarloko Atxa','Cascada y Astarloko Atxa'])assert.equal(galeriaAstarloko(n),t.href);
  assert.equal(galeriaAstarloko('Trabakua – Astarloko Atxa – Otro circuito'),null);
 });
 test('Las 17 fotos públicas de Astarloko tienen una copia JPEG en el APK',()=>{
