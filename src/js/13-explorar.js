@@ -226,6 +226,9 @@
  $('exVolver').onclick=cerrar;
  window.volverExplorar=()=>{
   if(window.cierraMenuTrabakutik?.())return true;
+  if(!$('girosDialogo').classList.contains('hidden')){$('girosCerrar').click();return true}
+  if(!$('avisosDialogo').classList.contains('hidden')){$('avisosCerrar').click();return true}
+  if(visorActivo()){$('visorLista').click();return true}
   if(dialogo.open){
    if(!album.hidden||!foto.hidden||!ficha.hidden)ampliar(false);else cerrar();
    return true;

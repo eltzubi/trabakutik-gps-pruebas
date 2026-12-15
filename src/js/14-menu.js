@@ -34,7 +34,7 @@
  const titulos=['Mapa','Explorar','Crear','Mis rutas','Ajustes','Inicio'];
  let nivel="";
  let turnoCerca=0,estadoCerca="";
- let vista=0,filtro=-1,origen=null,peticion=null,pin=null;
+ let vista=0,filtro=-1,origen=null,peticion=null,pin=null,elegirParaAvisos=false;
  const tabs=titulos.map((t,i)=>boton(nav,['mapa','buscar','crear','rutas','ajustes','casa'][i],t,()=>i===5?inicioWeb():abrir(i)))
  function inicioWeb(){
   const puente=window.TrabakutikAndroid;
@@ -44,6 +44,7 @@
  function activo(i){tabs.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'))}
  function cerrar(){
   turnoCerca++;
+  elegirParaAvisos=false;
   peticion?.abort();peticion=null;panel.hidden=true;body.classList.remove('tbAbierto');vista=0;
   activo(mode==='create'?2:0);map.invalidateSize();
  }
@@ -58,13 +59,14 @@
  tira.onpointerup=e=>{if(Math.abs(e.clientY-y)>16){arrastre=true;alto(e.clientY<y)}};
  tira.onclick=e=>{if(!arrastre||!e.detail)alto(!panel.classList.contains('grande'))};
  $('tbCerrar').onclick=volver;
- function abrir(i){
+ function abrir(i,paraAvisos=false){
   if(i===0){volver();return}
   if(i===2){cerrar();if(mode!=='create')$('crearDesdeRuta').click();return}
   if(i===vista){volver();return}
   volver();cierraVistaRuta();abreMapas(false);vista=i;activo(i);panel.hidden=false;body.classList.add('tbAbierto');
   panel.dataset.vista=String(i);panel.classList.toggle('catalogo',i===1);alto(i===1);
-  $('tbTitulo').textContent=i===5?'Planifica tu salida':titulos[i];tira.hidden=true;filtros.hidden=i!==1;
+  elegirParaAvisos=paraAvisos;
+  $('tbTitulo').textContent=paraAvisos?'Elegir ruta':i===5?'Planifica tu salida':titulos[i];tira.hidden=true;filtros.hidden=i!==1;
   $('tbCampo').hidden=i===4||i===5;consulta.value='';consulta.placeholder=i===1?'Buscar rutas o lugares · ES / EU':'Buscar en mis rutas · ES / EU';
   nivel="";filtro=-1;lista.scrollTop=0;render();map.invalidateSize();
  }
@@ -116,7 +118,11 @@
  new MutationObserver(actualizaResumen).observe(titulo,{childList:true,attributeFilter:['disabled']});
  function catalogo(i,nombre){
   const t=tracks[i];
-  const tarjeta=fila(nombre||toName(t),datosDeRuta[t.href]?'Catálogo · '+datosDeRuta[t.href]:fmt(routeLength(i)),()=>{volver();selectRoute(i)},t.href);
+  const tarjeta=fila(nombre||toName(t),datosDeRuta[t.href]?'Catálogo · '+datosDeRuta[t.href]:fmt(routeLength(i)),()=>{
+   const revisar=elegirParaAvisos;
+   volver();selectRoute(i);
+   if(revisar)abreGirosRuta(false);
+  },t.href);
   tarjeta.dataset.ruta=t.href;
   const dificultad=nivelRuta(datosDeRuta[t.href]);
   if(dificultad)crear('small',tarjeta.querySelector('span'),'nivelRuta','Esfuerzo · '+dificultad);
@@ -279,9 +285,19 @@
   fila('Orientación',cursoArriba?'Rumbo arriba':'Norte arriba',()=>{$('orient').click();render()});
   fila('Sonido',audioModo+' · Toca para cambiar',()=>{$('audioMode').click();render()});
   fila('Rutas de fondo',otherTracksVisible?'Visibles':'Ocultas',()=>{$('eye').click();render()});
-  fila('Avisos y aprendizaje','Revisar avisos del recorrido',accion('avisosMarcados'));
+  fila('Avisos del recorrido',routePoints.length>1?'Revisar giros de ida y vuelta':'Elegir ruta para revisar los giros',()=>{
+   if(routePoints.length<2){abrir(1,true);return}
+   volver();abreGirosRuta(false);
+  });
+  if(botonAvisosActivo())fila('Avisos y aprendizaje','Marcas, simulación y diagnóstico',accion('avisosMarcados'));
   fila('Mapas sin conexión','Descargar o gestionar mapas',()=>{volver();abreDialogoMapa()});
-  crear('p',lista,'',$('appVersion').textContent.replace('Trabakutik GPS','Trabakutik'));
+  // La versión original queda oculta en la app. Conserva aquí los cinco toques del autor.
+  const version=crear('p',lista,'',$('appVersion').textContent.replace('Trabakutik GPS','Trabakutik'));
+  version.onclick=()=>{
+   const antes=botonAvisosActivo();
+   $('appVersion').click();
+   if(antes!==botonAvisosActivo())volver();
+  };
  }
  function render(){
   peticion?.abort();peticion=null;lista.replaceChildren();

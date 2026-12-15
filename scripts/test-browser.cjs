@@ -155,11 +155,38 @@ async function setup(context, menuApp = false) {
       // Como en Android, la ficha se abre aparte y se conserva el mapa.
       await p.route(ficha, r => r.fulfill({ status: 204 }));
       await p.goto(base + 'nuevo.html');
-      await p.click('#proConsulta');
+      const revisar = async () => {
+        await p.locator('#tbNav button:text-is("Ajustes")').click();
+        await p.locator('#tbLista button:has-text("Avisos del recorrido")').click();
+      };
+      await revisar();
+      assert.equal(await p.locator('#tbTitulo').innerText(), 'Elegir ruta');
       await p.click('#tbLista [data-ruta="barinagazuzen.html"]');
+      await p.locator('#girosLista .giro-ver').first().waitFor();
+      assert(await p.locator('#girosSimula').isHidden());
+      assert.equal(await p.locator('#girosLista .giro-play').count(), 0);
+      await p.click('#girosCerrar');
       const titulo = p.locator('#tbRutaActiva');
       assert.match(await titulo.getAttribute('aria-label'), /Ver ficha de .*Barinaga/);
       assert.equal(await p.locator('#explorarRuta').innerText(), 'Analizar ruta');
+      await revisar();
+      await p.locator('#girosLista .giro-ver').first().waitFor();
+      assert(await p.locator('#avisosDialogo').isHidden());
+      assert.equal(await p.locator('#girosIda').getAttribute('aria-pressed'), 'true');
+      await p.click('#girosVuelta');
+      await p.locator('#girosLista .giro-ver').first().click();
+      assert.match(await p.locator('#visorCuenta').innerText(), /1 de .*vuelta/);
+      assert(await p.locator('#visorSobra').isHidden());
+      assert(await p.locator('#visorFalta').isHidden());
+      await p.click('#visorSig');
+      assert.match(await p.locator('#visorCuenta').innerText(), /2 de /);
+      await p.click('#visorAnt');
+      await p.click('#visorLista');
+      assert.equal(await p.locator('#girosVuelta').getAttribute('aria-pressed'), 'true');
+      await p.click('#girosCerrar');
+      assert(await titulo.isVisible());
+      assert(await p.evaluate(() => !window.__native.active && !window.__native.simulando &&
+        !localStorage.getItem('avisos-mal-activo') && !localStorage.getItem('avisos-mal')));
       for (const selector of ['.tbNombreRuta', '.tbVerFicha']) {
         await Promise.all([p.waitForRequest(ficha), titulo.locator(selector).click()]);
         await p.click('#toggleProfile');
@@ -175,10 +202,15 @@ async function setup(context, menuApp = false) {
       const gpx = '<gpx><trk><name>Ruta propia</name><trkseg><trkpt lat="43.19" lon="-2.55"/><trkpt lat="43.20" lon="-2.55"/></trkseg></trk></gpx>';
       assert(await p.evaluate(g => window.trabakutikImportaGpx(g, 'local.gpx'), gpx));
       assert(await titulo.locator('.tbVerFicha').isHidden());
+      await revisar();
+      assert(await p.locator('#girosDialogo').isVisible());
+      assert.match(await p.locator('#girosLista').innerText(), /Sin avisos/);
+      assert(await p.evaluate(() => window.volverExplorar()));
+      assert(await p.locator('#girosDialogo').isHidden());
       await titulo.click();
       assert.equal(await p.locator('#exNombre').textContent(), 'Ruta propia');
       await ctx.close();
-      console.log('PASS Chromium: ficha, perfil, análisis, galería y ruta propia sin ficha');
+      console.log('PASS Chromium: revisión de giros, ficha, perfil, análisis, galería y GPX sin avisos');
     }
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },

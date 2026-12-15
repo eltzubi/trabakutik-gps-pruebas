@@ -718,13 +718,15 @@ function girosDeLaRuta(reves){
   ...(j.hito?{hito:j.hito}:{}),
  }));
 }
-function textoResumenGiros(filas){
+function textoResumenGiros(filas,compacto=false){
  const fin=finDeLaRuta();
- if(!filas.length)return 'Esta ruta no da ningún aviso de giro'+(fin>0?' en sus '+(fin/1000).toFixed(1).replace('.',',')+' km':'')+'.';
+ if(!filas.length)return compacto?'':'Esta ruta no da ningún aviso de giro'+(fin>0?' en sus '+(fin/1000).toFixed(1).replace('.',',')+' km':'')+'.';
  const cuenta=c=>filas.filter(f=>f.clase===c).length;
  const trozo=(c,uno,varios)=>{const n=cuenta(c);return n?n+' '+(n===1?uno:varios):''};
  const partes=[trozo('cruce','cruce','cruces'),trozo('curva','curva','curvas'),trozo('rotonda','rotonda','rotondas')].filter(Boolean);
- return filas.length+(filas.length===1?' aviso':' avisos')
+ const total=filas.length+(filas.length===1?' aviso':' avisos');
+ if(compacto)return partes.length>1?[total,...partes].join(' · '):total;
+ return total
   +(fin>0?' en '+(fin/1000).toFixed(1).replace('.',',')+' km':'')
   +(partes.length>1?': '+partes.join(', '):'')+'.';
 }
@@ -775,6 +777,15 @@ function pintaGirosRuta(){
  const hay=!!(junctions?.length||junctionsReves?.length);
  const b=$('avisosSimular');
  if(b)b.hidden=!(hay&&botonAvisosActivo());
+ // Al acabar el cálculo sustituye el estado de espera por los giros reales,
+ // incluso cuando no hay avisos en el sentido elegido.
+ if(revisionEnApp()){
+  if(visorActivo()&&vistaAntesDeGiro?.ruta!==selectedRouteRequest)cierraVisorAviso();
+  if(routePoints.length>1){
+   if(!$('girosDialogo').classList.contains('hidden'))abreGirosRuta(girosAlReves);
+   return;
+  }
+ }
  // Si la ruta se quita con la lista abierta, la lista se va con ella.
  if(!hay&&$('girosDialogo')&&$('girosDialogo').classList)$('girosDialogo').classList.add('hidden');
 }
@@ -784,11 +795,15 @@ function pintaGirosRuta(){
 // centro del mapa, que se pone sobre la ruta moviendo el mapa). Se guarda en la misma lista de marcas de siempre (avisos-mal), con
 // «visor:true» para distinguirlas de las del terreno.
 let visorFilas=[],visorI=-1,visorReves=false,visorHecho=new Set();
+let vistaAntesDeGiro=null;
 function visorActivo(){return visorI>=0&&visorI<visorFilas.length}
 function visorPon(id,texto){const e=$(id);if(e)e.textContent=texto}
 function visorQuita(id,quita){const e=$(id);if(e&&e.classList)e.classList.toggle('hidden',quita)}
 function abreVisorAviso(filas,i,reves){
  if(typeof $!=='function'||!Array.isArray(filas)||!filas[i])return false;
+ if(revisionEnApp()&&!visorActivo()){
+  vistaAntesDeGiro={centro:map.getCenter(),zoom:map.getZoom(),ruta:selectedRouteRequest,followGps,manualMapUntil};
+ }
  visorFilas=filas;visorI=i;visorReves=!!reves;visorHecho=new Set();
  visorQuita('visorAviso',false);visorQuita('visorMira',false);
  muestraVisor(true);
@@ -798,6 +813,15 @@ function cierraVisorAviso(){
  visorFilas=[];visorI=-1;visorHecho=new Set();
  if(typeof $==='function'){visorQuita('visorAviso',true);visorQuita('visorMira',true)}
  try{limpiaTramoGiro()}catch(e){}
+ const anterior=vistaAntesDeGiro;
+ vistaAntesDeGiro=null;
+ if(anterior){
+  followGps=anterior.followGps;manualMapUntil=anterior.manualMapUntil;
+  if(anterior.ruta===selectedRouteRequest){
+   dimensionaMapa();
+   map.setView(anterior.centro,anterior.zoom,{animate:false});
+  }
+ }
 }
 function visorPaso(d){
  if(!visorActivo())return;
@@ -854,22 +878,33 @@ function visorFalta(){
  const trazado=guardaTrazadoDeMarca(ruta);
  visorPon('visorEstado','Apuntado: aquí faltó un aviso · km '+(Math.round(along)/1000).toFixed(2).replace('.',',')+(cerca?' · había «'+cerca.texto+'» a '+Math.abs(cerca.d)+' m':'')+' · '+l.length+' en la lista'+(trazado?' · trazado guardado':''));
 }
+function revisionEnApp(){
+ return typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp');
+}
 function abreGirosRuta(reves){
- if(typeof $!=='function'||!botonAvisosActivo())return[];
+ if(typeof $!=='function')return[];
+ const pruebas=botonAvisosActivo();
+ if(!pruebas&&(!revisionEnApp()||routePoints.length<2))return[];
  girosAlReves=!!reves;
  cierraVisorAviso();
- const filas=girosDeLaRuta(girosAlReves);
- if($('girosResumen'))$('girosResumen').textContent=textoResumenGiros(filas);
+ const calculando=typeof esperandoRutaFina==='function'&&esperandoRutaFina();
+ const filas=calculando?[]:girosDeLaRuta(girosAlReves);
+ const simular=pruebas&&puedeSimular()&&filas.length>0;
+ if($('girosResumen'))$('girosResumen').textContent=calculando?'Calculando avisos…':textoResumenGiros(filas,revisionEnApp());
+ if($('girosNombre'))$('girosNombre').textContent=$('mapTitle').textContent;
+ if($('girosAyuda'))$('girosAyuda').textContent=filas.length?'Toca un giro para verlo en el mapa.'+(simular?' Pulsa ▶ para simularlo.':''):'';
+ visorQuita('visorMarcas',!pruebas);
  [['girosIda',!girosAlReves],['girosVuelta',girosAlReves]].forEach(([id,on])=>{
   const t=$(id);if(!t||!t.classList)return;
   t.classList.toggle('activo',on);
   if(typeof t.setAttribute==='function')t.setAttribute('aria-pressed',on?'true':'false');
  });
  const lista=$('girosLista');
- if($('girosSimula')&&$('girosSimula').classList)$('girosSimula').classList.toggle('hidden',!puedeSimular());
+ visorQuita('girosSimula',!simular);
  if(lista&&typeof document!=='undefined'&&typeof document.createElement==='function'){
   lista.innerHTML='';
-  if(!filas.length){
+  lista.scrollTop=0;
+  if(!filas.length&&!calculando){
    const v=document.createElement('div');v.className='giro-vacio';
    v.textContent='Sin avisos en este sentido.';lista.appendChild(v);
   }
@@ -887,7 +922,7 @@ function abreGirosRuta(reves){
     abreVisorAviso(filas,idx,girosAlReves);
    });
    fila.appendChild(ver);
-   if(puedeSimular()){
+   if(simular){
     const play=document.createElement('button');
     play.type='button';play.className='giro-play';play.textContent='▶';
     play.setAttribute('aria-label','Simular el aviso del km '+f.km.toFixed(2).replace('.',','));
@@ -976,7 +1011,12 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
   if($('visorSobra'))$('visorSobra').addEventListener('click',visorSobra);
   if($('visorFalta'))$('visorFalta').addEventListener('click',visorFalta);
   if($('visorCierra'))$('visorCierra').addEventListener('click',cierraVisorAviso);
-  if($('visorLista'))$('visorLista').addEventListener('click',()=>{const r=visorReves;cierraVisorAviso();abreGirosRuta(r)});
+  if($('visorLista'))$('visorLista').addEventListener('click',()=>{
+   const indice=visorI;
+   abreGirosRuta(visorReves);
+   const fila=$('girosLista').children[indice]?.querySelector('.giro-ver');
+   if(fila){fila.focus({preventScroll:true});fila.scrollIntoView({block:'nearest'})}
+  });
   if($('girosIda'))$('girosIda').addEventListener('click',()=>abreGirosRuta(false));
   if($('girosVuelta'))$('girosVuelta').addEventListener('click',()=>abreGirosRuta(true));
   if($('girosDesdeElPrincipio'))$('girosDesdeElPrincipio').addEventListener('click',()=>{
