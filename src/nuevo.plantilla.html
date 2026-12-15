@@ -1339,9 +1339,18 @@ body.tbApp #explora .hoja.amplia{height:88%;max-height:88%}
 #tbPanel #tbTira:before{content:'';width:10px;height:10px;border:solid #142636;border-width:2px 2px 0 0;transform:rotate(-45deg);margin:5px 5px 0 0}
 #tbPanel.grande #tbTira:before{display:none}
 #tbRutaActiva{display:none}
-body.tbApp:not(.creating-route):not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile.collapsed:not(.hidden){height:82px;background:var(--grafito);border:0;border-radius:20px 20px 0 0;padding:8px 10px 0}
-body.tbApp:not(.creating-route):not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile.collapsed #tbRutaActiva{display:block;color:#fafafa;width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--grafito);font-size:17px;font-weight:800;border:none;box-shadow:none;padding:0 6px;min-height:32px}
-body.tbApp:not(.con-panel) #elevationPanel.navigation-profile.collapsed :is(#elevationSlope,#elevationTitle){color:#eeeeee}
+body.tbApp:not(.creating-route):not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile:not(.hidden){height:auto;border:0;padding:8px 10px 6px;container:resumenRuta / inline-size}
+body.tbApp:not(.creating-route):not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile #tbRutaActiva{
+ display:flex;align-items:center;gap:12px;width:100%;padding:2px 2px 2px 5px;margin-bottom:6px;min-height:48px;
+ text-align:left;white-space:normal;background:transparent;font:750 16px/1.26 system-ui;letter-spacing:-.3px;border:0;box-shadow:none;border-radius:14px
+}
+#tbRutaActiva .tbNombreRuta{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-wrap:pretty}
+#tbRutaActiva .tbVerFicha:not([hidden]){
+ display:inline-flex;flex:none;align-items:center;justify-content:center;gap:6px;margin-left:auto;min-height:44px;
+ border-radius:14px;padding:0 12px;white-space:nowrap;background:var(--accent);color:var(--grafito);font-size:14px;font-weight:750;letter-spacing:0
+}
+#tbRutaActiva .tbVerFicha svg{width:17px;height:17px;stroke-width:2.4}
+body.tbApp #elevationPanel #tbRutaActiva:active{background:var(--soft)}
 body.tbApp:not(.creating-route):not(.con-panel) #map>.info:has(#clearActiveRoute:not(.hidden)) :is(#mapTitle,#distance){display:none}
 body.tbApp:not(.creating-route):not(.con-panel) #map>.info:has(#clearActiveRoute:not(.hidden)) .info-top{float:right;margin-left:10px}
 body.tbApp:not(.creating-route):not(.con-panel) #map>.info:has(#clearActiveRoute:not(.hidden)){max-width:fit-content!important}
@@ -1416,13 +1425,21 @@ body.tbApp #elevationPanel.navigation-profile .cuesta{background:var(--card)!imp
 body.tbApp #elevationPanel.navigation-profile #elevationFill{fill:#76b94840}
 body.tbApp #elevationPanel.navigation-profile :is(#elevationPath,#elevationPend [stroke="#7fd3e6"],#elevationPend [stroke="#5aa9ff"]){stroke:var(--path)}
 body.tbApp #elevationPanel.navigation-profile .elevation-head :is(#toggleProfile,#fotosRuta,#explorarRuta){background:var(--soft);color:var(--ink);border:0;border-radius:12px;min-height:38px;box-shadow:none;font-size:14px;padding:0 9px}
-body.tbApp #elevationPanel.navigation-profile .elevation-head #explorarRuta{background:var(--pine);color:white}
 body.tbApp #elevationPanel.navigation-profile #toggleProfile{width:auto;min-width:84px;white-space:nowrap}
 body.tbApp #elevationPanel.navigation-profile #elevationTitle{display:none}
 body.tbApp #elevationPanel.navigation-profile{border-radius:19px 19px 0 0}
 body.tbApp #creadorDock #creadorBarra,body.tbApp.creating-route #elevationPanel,body.tbApp.is-recording footer.bottom{background:var(--pine)!important}
 body.tbApp #tbPanel button:focus-visible,body.tbApp button:focus-visible{outline:3px solid #ee9f25;outline-offset:-3px}
-@media(max-width:365px){body.tbApp #elevationPanel.navigation-profile .elevation-head :is(#toggleProfile,#fotosRuta,#explorarRuta){font-size:12px;padding:0 5px}body.tbApp #elevationPanel.navigation-profile #toggleProfile{min-width:68px}}
+body.tbApp:not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile .elevation-head :is(#toggleProfile,#fotosRuta,#explorarRuta){min-height:44px;min-width:0;padding:0 10px;font-size:13px;font-weight:650;white-space:nowrap}
+body.tbApp #elevationPanel.navigation-profile.collapsed #elevationSlope{font-size:12px;text-align:center}
+/* El perfil desplegado ya muestra la distancia junto a la subida y la bajada. */
+body.tbApp:not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile:not(.collapsed,.profile-empty) #elevationSlope{display:none}
+body.tbApp:not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile:not(.collapsed,.profile-empty) .elevation-head button{flex:1 0 auto}
+@container resumenRuta (max-width:355px){
+ body.tbApp:not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile .elevation-head :is(#toggleProfile,#fotosRuta,#explorarRuta){padding:0 7px;font-size:12px}
+ #tbRutaActiva .tbNombreRuta{font-size:15px}
+ #tbRutaActiva .tbVerFicha:not([hidden]){padding:0 9px;font-size:13px}
+}
 /* Pro 1.1 */
 body.tbApp{--pine:#20212a;--lime:#ff925e;--grafito:#f5f5f8;--ink:#1a1b24;--muted:#585969;--card:white;--soft:#e7e8ef;--line:#dbdce4;--path:#4841d5;--hill:#b44515;--down:#235bc4;--action:#493de0;--accent:#4839d0}
 body.tbApp.proNoche{--grafito:#191a20;--ink:#fafaff;--muted:#c0c1d0;--card:#292a34;--soft:#343541;--line:#474854;--path:#aca6ff;--hill:#ff9768;--down:#8ec4ff;--accent:#bab5ff}
@@ -1735,7 +1752,7 @@ body.tbApp.creating-route #map #creadorDock .alternativa b{color:var(--accent)}
 <section id="tripBox" class="hidden" aria-label="Lo que llevas" aria-live="off"><div class="proTripLine"><div class="trip-nombre" id="tripRuta"></div><button id="proMini" type="button" aria-expanded="true">Más mapa ⌄</button></div><div class="trip-tres"><div class="trip-col"><h3>Distancia</h3><div class="trip-g"><span id="tripHecho"></span><small id="tripHechoU">km</small></div><div class="trip-p"><span id="tripQuedaTxt">quedan </span><b id="tripQueda"></b></div><div class="trip-pista"><i id="tripBarra"></i></div></div><div class="trip-col"><h3>Desnivel</h3><div class="trip-g" id="tripDesnivel" role="text"><span class="par"><span class="sube" aria-hidden="true">▲</span><span id="tripSubido"></span></span> <span class="par"><span class="baja" aria-hidden="true">▼</span><span id="tripBajado"></span></span></div><div class="trip-p">falta <b id="tripFalta"></b></div></div><div class="trip-col"><h3>Tiempo</h3><div class="trip-g" id="tripTiempo">—</div><div class="trip-p">en marcha<b id="tripAltitud" class="hidden"></b></div></div></div><div class="trip-perfil-caja"><svg id="tripPerfil" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="tripHechoClip"><path id="tripHechoRect" d=""/></clipPath></defs><path id="tripPerfilArea" fill="#4fd8f0" fill-opacity=".14"/><path id="tripPerfilHecho" fill="#4fd8f0" fill-opacity=".38" clip-path="url(#tripHechoClip)"/><path id="tripPerfilLinea" fill="none" stroke="#4fd8f0" stroke-width="2" vector-effect="non-scaling-stroke"/><g id="tripPerfilPend"></g><circle id="tripPerfilPunto" r="0" fill="#1e7bf2" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div id="tripPerfilMarcas" aria-hidden="true"></div></div><div class="trip-botones"><button type="button" id="tripPausa" class="trip-proxy">❙❙ Pausa</button><button type="button" id="tripSigue" class="trip-proxy go hidden">▶ Seguir</button><button type="button" id="tripParar" class="trip-proxy red">■ Parar</button><button type="button" id="tripBloquea" class="trip-bloquea" aria-label="Bloquear la pantalla" title="Bloquear la pantalla: los toques no hacen nada hasta desbloquear">🔒</button><button id="despeja" class="despeja hidden" type="button" title="Mostrar u ocultar los mandos" aria-expanded="false">⌄ Ocultar</button></div></section>
 <div id="candado" class="hidden" role="dialog" aria-modal="true" aria-label="Pantalla bloqueada"><button type="button" id="candadoQuita"><span aria-hidden="true">🔒</span><span>Bloqueada · mantén pulsado para desbloquear</span></button></div>
 <section id="elevationPanel" class="elevation-panel hidden" aria-label="Perfil de elevación">
- <div class="elevation-head"><button id="explorarRuta" type="button">Explorar</button><button type="button" id="fotosRuta">Ver fotos</button><strong id="elevationTitle">PERFIL DE ALTURA</strong><span id="elevationSlope">Marca dos puntos</span><button id="toggleProfile" type="button" aria-label="Plegar perfil" aria-controls="elevationSvg" aria-expanded="true">⌄</button></div>
+ <div class="elevation-head"><button id="explorarRuta" type="button">Analizar ruta</button><button type="button" id="fotosRuta">Ver fotos</button><strong id="elevationTitle">PERFIL DE ALTURA</strong><span id="elevationSlope">Marca dos puntos</span><button id="toggleProfile" type="button" aria-label="Plegar perfil" aria-controls="elevationSvg" aria-expanded="true">⌄</button></div>
  <div class="elevation-stats"><span id="profileDistance">0,00 km</span><span id="profileGain">↑ 0 m</span><span id="profileLoss">↓ 0 m</span></div>
  <svg id="elevationSvg" role="img" aria-label="Perfil de subidas y bajadas" viewBox="0 0 800 120" preserveAspectRatio="none"><path id="elevationFill" fill="#38bdf81c"/><path id="elevationPath" fill="none" stroke="#4de1ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><g id="elevationPend"></g><circle id="elevationEnd" r="5" fill="#a6f3ff" stroke="#0b1c29" stroke-width="2" cx="0" cy="99"/></svg>
  <div class="elevation-foot"><span id="profileLow">Altura pendiente</span><span id="profileHigh">—</span></div>

@@ -33,8 +33,8 @@ const server = http.createServer((req, res) => {
 });
 // El cuadrito «⋯» (sonido, mapa sin cobertura y zoom) se abre antes de tocar lo de dentro.
 const abreMas = async p => { if (!(await p.locator('#masPanel').isVisible())) await p.click('#masMandos'); };
-async function setup(context) {
-  await context.addInitScript(() => {
+async function setup(context, menuApp = false) {
+  await context.addInitScript(conMenu => {
     window.__native = {
       active: false,
       navigating: false,
@@ -108,6 +108,7 @@ async function setup(context) {
       resumeRecording() {},
       discardRecording() {},
     };
+    if (conMenu) window.TrabakutikAndroid.esAprendizajePrueba = () => true;
     if(location.search==='?sosManual'){
       window.peticionesSos=0;
       window.TrabakutikAndroid.shareSos=()=>{window.peticionesSos++};
@@ -119,7 +120,7 @@ async function setup(context) {
         getCurrentPosition() {},
       },
     });
-  });
+  }, menuApp);
   // Evitar que la disponibilidad de mapas externos decida una prueba de UI.
   await context.route("https://**/*", async (route) => {
     const url = route.request().url();
@@ -145,6 +146,40 @@ async function setup(context) {
   const base = "http://127.0.0.1:" + server.address().port + "/";
   try {
     browser = await chromium.launch({ headless: true, executablePath:process.env.GPS_CHROMIUM_PATH||undefined, args: ["--no-sandbox","--disable-dev-shm-usage","--no-zygote"] });
+    // Accesos de la ruta elegida en Explorar, con el puente del APK.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 360, height: 710 } });
+      await setup(ctx, true);
+      const p = await ctx.newPage();
+      const ficha = 'https://trabakutik.com/barinagazuzen.html';
+      // Como en Android, la ficha se abre aparte y se conserva el mapa.
+      await p.route(ficha, r => r.fulfill({ status: 204 }));
+      await p.goto(base + 'nuevo.html');
+      await p.click('#proConsulta');
+      await p.click('#tbLista [data-ruta="barinagazuzen.html"]');
+      const titulo = p.locator('#tbRutaActiva');
+      assert.match(await titulo.getAttribute('aria-label'), /Ver ficha de .*Barinaga/);
+      assert.equal(await p.locator('#explorarRuta').innerText(), 'Analizar ruta');
+      for (const selector of ['.tbNombreRuta', '.tbVerFicha']) {
+        await Promise.all([p.waitForRequest(ficha), titulo.locator(selector).click()]);
+        await p.click('#toggleProfile');
+        assert(await titulo.isVisible());
+      }
+      await p.click('#explorarRuta');
+      assert(await p.locator('#explora').isVisible());
+      assert(await p.locator('#exAlbum').isHidden());
+      await p.click('#exVolver');
+      await p.click('#fotosRuta');
+      assert(await p.locator('#exAlbum').isVisible());
+      await p.click('#exVolver');
+      const gpx = '<gpx><trk><name>Ruta propia</name><trkseg><trkpt lat="43.19" lon="-2.55"/><trkpt lat="43.20" lon="-2.55"/></trkseg></trk></gpx>';
+      assert(await p.evaluate(g => window.trabakutikImportaGpx(g, 'local.gpx'), gpx));
+      assert(await titulo.locator('.tbVerFicha').isHidden());
+      await titulo.click();
+      assert.equal(await p.locator('#exNombre').textContent(), 'Ruta propia');
+      await ctx.close();
+      console.log('PASS Chromium: ficha, perfil, análisis, galería y ruta propia sin ficha');
+    }
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
     });

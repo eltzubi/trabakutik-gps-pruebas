@@ -4,6 +4,7 @@
  if(!window.TrabakutikAndroid?.esAprendizajePrueba?.())return;
  const app=$('app'),body=document.body;
  const dibujos={
+  ficha:'M5 19 19 5M6.5 5H19v12.5',
   casa:'M3 10L12 3 21 10V21H15V14H9V21H3Z',
   mapa:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17',
   buscar:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6',
@@ -98,10 +99,21 @@
   try{localStorage.setItem(clave,JSON.stringify(idsHistorial([id,...recientes()])))}
   catch{notice('No se pudo guardar el historial en el teléfono.')}
  };
- const resumen=crear('button',$('elevationPanel'),'',$('mapTitle').textContent);
- resumen.id='tbRutaActiva';resumen.onclick=()=>$('mapTitle').disabled?$('explorarRuta').click():$('mapTitle').click();
+ // El título y «Ver ficha» forman una única zona táctil.
+ const titulo=$('mapTitle'),resumen=crear('button',$('elevationPanel'));
+ resumen.id='tbRutaActiva';resumen.type='button';
+ resumen.onclick=()=>titulo.disabled?$('explorarRuta').click():titulo.click();
+ const nombreActivo=crear('span',resumen,'tbNombreRuta');
+ const ficha=crear('span',resumen,'tbVerFicha');
+ ficha.innerHTML='Ver ficha '+icono('ficha');
+ function actualizaResumen(){
+  nombreActivo.textContent=titulo.textContent;
+  ficha.hidden=titulo.disabled;
+  resumen.setAttribute('aria-label',(titulo.disabled?'Analizar ruta ':'Ver ficha de ')+titulo.textContent);
+ }
  $('elevationPanel').prepend(resumen);
- new MutationObserver(()=>{resumen.textContent=$('mapTitle').textContent}).observe($('mapTitle'),{childList:true});
+ actualizaResumen();
+ new MutationObserver(actualizaResumen).observe(titulo,{childList:true,attributeFilter:['disabled']});
  function catalogo(i,nombre){
   const t=tracks[i];
   const tarjeta=fila(nombre||toName(t),datosDeRuta[t.href]?'Catálogo · '+datosDeRuta[t.href]:fmt(routeLength(i)),()=>{volver();selectRoute(i)},t.href);
