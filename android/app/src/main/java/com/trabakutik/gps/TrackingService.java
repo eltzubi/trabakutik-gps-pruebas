@@ -167,17 +167,25 @@ public class TrackingService extends Service implements LocationListener {
     .setOnAudioFocusChangeListener(cambio->{if(cambio==AudioManager.AUDIOFOCUS_LOSS)sueltaFocoVoz();},avisoHandler).build();
   voz.setOnUtteranceProgressListener(new UtteranceProgressListener(){
    @Override public void onStart(String id){avisoHandler.post(()->iniciaFocoVoz(id));}
-   @Override public void onDone(String id){termina(id);}
+   @Override public void onDone(String id){termina(id,false);}
    @Override public void onError(String id){
-    termina(id);
+    termina(id,false);
     avisoHandler.post(()->{
      apuntaDiario("onError de la voz");
      if(id!=null&&id.equals(ultimaFraseId)&&ultimaFraseTexto!=null)guardaReintento(ultimaFraseTexto);
      reiniciaVoz("error al hablar");
     });
    }
-   @Override public void onStop(String id,boolean interrumpida){termina(id);}
-   private void termina(String id){avisoHandler.post(()->terminaFocoVoz(id));}
+   // onStop también se recibe si se vació la cola antes de empezar a hablar.
+   @Override public void onStop(String id,boolean interrumpida){termina(id,true);}
+   private void termina(String id,boolean parada){
+    avisoHandler.post(()->{
+     terminaFocoVoz(id);
+     // callaYa cambia la generación al silenciar o cerrar el navegador.
+     boolean recuperar=parada&&navigating&&id!=null&&id.startsWith("voz-"+generacionVoz+"-")&&"voz".equals(modoAudio());
+     if(metrics.finishNotice(id,recuperar))apuntaDiario("Subida interrumpida. Se recalculará al quedar libre la voz");
+    });
+   }
   });
  }
 
@@ -1431,11 +1439,16 @@ public class TrackingService extends Service implements LocationListener {
   ArrayList<double[]> lista=sentido<0&&hayReves?turnsReves:turns;
   double v=velocidadSuave>0?velocidadSuave:1.2;
   double limite=Math.max(avisoLargo(),avisoVoz())+8+v*SEGUNDOS_FRASE_INFO;
+  // Si se acelera, además de avanzar más se adelanta el preaviso de voz.
+  // Antes de una rotonda reservamos otra ventana de frase para ese cambio.
+  // Solo se aplaza la información, sin tocar las distancias de checkTurns.
+  double limiteRotonda=limite+v*SEGUNDOS_FRASE_INFO;
   for(double[] g:lista){
    int i=(int)g[0];
    if(i<0||i>=metrics.distance.length)continue;
    double ahead=(metrics.distance[i]-along)*sentido;
-   if(ahead>=0&&ahead<=limite)return true;
+   boolean rotonda=g.length>2&&g[2]==5;
+   if(ahead>=0&&ahead<=(rotonda?limiteRotonda:limite))return true;
   }
   return false;
  }
@@ -1457,7 +1470,9 @@ public class TrackingService extends Service implements LocationListener {
     // suben y fuentes suenan con TONE_PROP_PROMPT, un tono suave que no se
     // parece a los pitidos de giro ni al «ti-ti» de que todo va bien; siguen
     // siendo 1 (subida) y 2 (fuente) para distinguirlas entre si.
-    pitidos(notice.beeps(),400,ToneGenerator.TONE_PROP_PROMPT);habla(notice.text());lastImportantAudio=now;
+    pitidos(notice.beeps(),400,ToneGenerator.TONE_PROP_PROMPT);
+    if(habla(notice.text()))metrics.noticeQueued(ultimaFraseId);
+    lastImportantAudio=now;
    }
   }
   try{

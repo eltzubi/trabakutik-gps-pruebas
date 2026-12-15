@@ -57,6 +57,21 @@ public class FraseInfoTest {
   exige(c.giroAntesDeAcabar(1000+30),"al reves: el giro del metro 1000 esta delante");
   exige(!c.giroAntesDeAcabar(1000-30),"al reves: ya pasado");
   exige(!c.giroAntesDeAcabar(2000+30),"al reves se usa la lista al reves, no la de ida");
+  // La ventana de voz se adelanta si se acelera al acercarse a una rotonda.
+  // Con 300 m por delante, en solo 5 s se recorren 65 m y el preaviso
+  // pasa de 201 a 242 m. La frase del puerto aún estaría sonando.
+  c.sentido=1;c.turns.clear();c.turns.add(new double[]{200,-1,5,4});
+  c.velocidadSuave=10.5;
+  exige(c.giroAntesDeAcabar(1700),"esperar antes de la rotonda aunque suba la velocidad");
+  c.velocidadSuave=12.8;
+  exige(c.avisoVoz()>=235,"se conserva el preaviso de la rotonda");
+  exige(!c.giroAntesDeAcabar(2005),"la rotonda pasada no bloquea la subida");
+  exige(!c.giroAntesDeAcabar(1350),"lejos de la rotonda cabe la frase");
+  c.velocidadSuave=1.2;
+  exige(!c.giroAntesDeAcabar(1920),"andando se sigue avisando con 80 m disponibles");
+  c.sentido=-1;c.turnsReves.clear();c.turnsReves.add(new double[]{100,1,5,2});
+  c.velocidadSuave=10.5;
+  exige(c.giroAntesDeAcabar(1300),"la rotonda de vuelta también reserva la voz");
   System.out.println("ok: la frase que informa espera a que pase el giro");
  }
 }

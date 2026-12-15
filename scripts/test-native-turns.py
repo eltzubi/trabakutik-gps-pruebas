@@ -466,6 +466,31 @@ public class NativeTurnsTest {
     "pasados 60 m del arranque se dice lo que queda: "+(enCurso==null?"nada":enCurso.text()));
   require(enCurso.text().endsWith(" metros de desnivel")&&!enCurso.text().contains("por ciento"),"sin porcentaje: "+enCurso.text());
   require(mt2.nextNotice(90,1)==null,"no repite la subida en curso");
+  // El motor de voz puede cancelar una frase ya aceptada al dar un giro.
+  NavigationMetrics cortada=new NavigationMetrics();
+  cortada.configure(puerto,Collections.emptyList());
+  require(cortada.nextNotice(10,1)!=null,"arranca el aviso de subida");
+  cortada.noticeQueued("subida");
+  require(!cortada.finishNotice("otro",true),"un callback ajeno no reabre la subida");
+  require(cortada.nextNotice(50,1)==null,"sin corte no repite mientras habla");
+  require(cortada.finishNotice("subida",true),"la subida cortada queda pendiente");
+  NavigationMetrics sinCorte=new NavigationMetrics();
+  sinCorte.configure(puerto,Collections.emptyList());
+  NavigationMetrics.Notice restante=cortada.nextNotice(500,1);
+  require(restante!=null&&restante.text().equals(sinCorte.nextNotice(500,1).text())
+    &&restante.text().contains("quedan 1,5 kil"),"tras la rotonda recalcula distancia y desnivel");
+  cortada.noticeQueued("recuperada");
+  require(!cortada.finishNotice("recuperada",true)&&cortada.nextNotice(600,1)==null,"un solo reintento");
+  sinCorte.noticeQueued("completa");
+  sinCorte.finishNotice("completa",false);
+  require(!sinCorte.finishNotice("completa",true)&&sinCorte.nextNotice(550,1)==null,"no repite una frase terminada");
+  cortada.configure(puerto,Collections.emptyList());
+  cortada.nextNotice(0,1);cortada.noticeQueued("anterior");
+  cortada.configure(puerto,Collections.emptyList());
+  cortada.nextNotice(0,1);
+  require(!cortada.finishNotice("anterior",true)&&cortada.nextNotice(200,1)==null,"cambiar de ruta invalida la voz anterior");
+  cortada.noticeQueued("cima");
+  require(cortada.finishNotice("cima",true)&&cortada.nextNotice(1990,1)==null,"se descarta el reintento al coronar");
   NavigationMetrics mt3=new NavigationMetrics();
   mt3.configure(puerto,Collections.emptyList());
   NavigationMetrics.Notice recup=mt3.nextNotice(80,1,12);
@@ -751,3 +776,4 @@ with tempfile.TemporaryDirectory() as d:
 # Run regression cases in the existing APK validation step.
 import runpy
 runpy.run_path('tests/regression_tracking.py',run_name='__main__')
+runpy.run_path('tests/frase_info_giro.py',run_name='__main__')
