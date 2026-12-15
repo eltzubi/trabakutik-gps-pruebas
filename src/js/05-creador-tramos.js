@@ -1130,6 +1130,11 @@ function tiempoMIDE(m,sube,baja){const h=m/4000,v=sube/SUBIDA_MH+baja/600;return
 // mano en las 38 rutas a pie de la web: km + desnivel/50; menos de 23,5 Facil,
 // menos de 43,2 Media, si no Dificil (acierta 34 de 38). En bici acertaba 21
 // de 32, asi que no se da.
+function nivelRuta(datos){
+ const m=/^([\d,]+) km · \+([\d.]+) m$/.exec(datos);
+ if(!m)return '';
+ return esfuerzoAndando(Number(m[1].replace(',','.'))*1000,Number(m[2].replaceAll('.',''))).replace('Media','Medio');
+}
 function esfuerzoAndando(m,sube){const s=m/1000+sube/50;return s<23.5?'Fácil':s<43.2?'Media':'Difícil'}
 function textoHoras(ms){const min=Math.round(ms/60000);return min<60?min+' min':Math.floor(min/60)+' h '+String(min%60).padStart(2,'0')}
 // Pendiente media (en %) de un bloque de 250 m a partir de la cual es «rampa

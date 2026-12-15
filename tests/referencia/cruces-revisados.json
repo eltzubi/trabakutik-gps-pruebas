@@ -126,6 +126,49 @@
     "lado": "izquierda"
    },
    "fuente": "marca ✋ del autor, 9 dic 2026 22:21 («faltó un aviso, había Gira a la derecha a -41 m»), y lo dijo él: «la última marca derecha y ya nada más, cuando falta izquierda para volver a Trabakua»; y con captura a las 23:26: «aquí marca derecha y derecha sobra, porque giramos a la izquierda»"
+  },
+  {
+   "ruta": "barinagazuzen",
+   "sentido": "ida",
+   "km": 15.04,
+   "llega": 291,
+   "sale": 241,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-09"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 9 dic 2026, con captura de Wikiloc en la curva (km 15,13 alli): llegando del este bajan dos pistas a la izquierda, «va por la pista de la derecha esta vez», la mas abierta por el borde del claro; la de las dos rodadas cierra mas a la izquierda («alguna vez hemos subido por ella; ahi estaba el problema»). Sin aviso hoy (hueco de auditoria-avisos F:barinagazuzen:15,04)"
+  },
+  {
+   "ruta": "astabarandiku",
+   "sentido": "ida",
+   "km": 13.13,
+   "llega": 208,
+   "sale": 158,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-13"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 13 dic 2026, con capturas de su ruta en Wikiloc: en su km 13,11 (476 m, tramo recto) «No veo giro», y «en 13,24 giro a la izquierda, si lo hay». Cuadrado por la altura con el trazado publicado (15,02 km frente a los 15,73 de Wikiloc): su 13,24 es este km 13,13, donde la ruta deja la pista girando a la izquierda 48°. Sin aviso hoy (hueco de auditoria-avisos F:astabarandiku:13,13)"
+  },
+  {
+   "ruta": "astabarandiku",
+   "km": 15.003,
+   "dijo": {
+    "texto": "gira izquierda",
+    "fecha": "2026-12-14"
+   },
+   "debia": "callar",
+   "sentido": "ida",
+   "llega": 237,
+   "sale": 199,
+   "fuente": "el autor, 14 dic 2026, captura en la APK de aprendizaje: «Aquí debería de marcar fin de la ruta. No gira a la izquierda». A 15 m del final; el final lo dice el aviso de llegada."
   }
  ]
 }

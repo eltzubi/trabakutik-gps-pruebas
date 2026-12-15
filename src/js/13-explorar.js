@@ -48,8 +48,8 @@
   const distancia=profileDistanceText(total,false);
   const distinta=distancia!==km(total);
   $('exDatos').innerHTML=[[distancia,distinta?'Dist. catálogo':'Distancia'],[completo?duracion:'—','A pie · est.'],[completo?metros(sube):'—','Subida est.'],[completo?metros(baja):'—','Bajada est.']].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('');
-  const esfuerzo=minPie<120?'Fácil':minPie<300?'Moderada':'Exigente';
-  $('exResumen').textContent=completo?'Altitud '+metros(min)+' – '+metros(max)+' · Dificultad física a pie estimada: '+esfuerzo+'.':'Alturas incompletas.';
+  const esfuerzo=nivelRuta(datosDeRuta[tracks[chosen]?.href])||esfuerzoAndando(total,sube).replace('Media','Medio');
+  $('exResumen').textContent=completo?'Altitud '+metros(min)+' – '+metros(max)+' · Esfuerzo estimado: '+esfuerzo+'.':'Alturas incompletas.';
   if(distinta)$('exResumen').textContent='Distancia medida en el trazado: '+km(total)+'. '+$('exResumen').textContent;
   $('exTipos').textContent='';$('exClasifica').hidden=false;
   $('exPerfil').hidden=!Number.isFinite(min);

@@ -584,8 +584,8 @@ function updateOffRoute(d,accuracy,posicion,ramalEquivocado=false){
  }
  cercaDesdePag=0;
  if(!farSince)farSince=now;
- if(!alerted&&(ramalEquivocado||now-farSince>=4000)){alerted=true;fueraDesdePag=now;recordadoPag=false;avisoRutaHastaPag=now+4000;if(!navegaNativo){getAudio();pitidos(4,.18)}const aviso=!onRouteSeen&&posicion?avisoSalida(posicion,acercarAlTrack?puntoMasCercano(posicion,routePoints):routePoints[0],acercarAlTrack):'Atención, fuera del recorrido';hablar(aviso);textoFuera=aviso==='Atención, fuera del recorrido'?'Fuera del recorrido · vuelve a la línea cian':aviso;notice(textoFuera)}
- else if(onRouteSeen&&alerted&&!recordadoPag&&d>=50&&now-fueraDesdePag>=4000){recordadoPag=true;avisoRutaHastaPag=now+4000;if(!navegaNativo){getAudio();pitidos(4,.18)}hablar('Sigues fuera del recorrido');textoFuera='Sigues fuera del recorrido · vuelve a la línea cian';notice(textoFuera)}
+ if(!alerted&&(ramalEquivocado||now-farSince>=4000)){alerted=true;fueraDesdePag=now;recordadoPag=false;avisoRutaHastaPag=now+4000;if(!navegaNativo){getAudio();pitidos(4,.18)}const aviso=!onRouteSeen&&posicion?avisoSalida(posicion,acercarAlTrack?puntoMasCercano(posicion,routePoints):routePoints[0],acercarAlTrack):'Atención, fuera del recorrido';hablar(aviso);textoFuera=aviso==='Atención, fuera del recorrido'?'Fuera del recorrido · vuelve a la línea de la ruta':aviso;notice(textoFuera)}
+ else if(onRouteSeen&&alerted&&!recordadoPag&&d>=50&&now-fueraDesdePag>=4000){recordadoPag=true;avisoRutaHastaPag=now+4000;if(!navegaNativo){getAudio();pitidos(4,.18)}hablar('Sigues fuera del recorrido');textoFuera='Sigues fuera del recorrido · vuelve a la línea de la ruta';notice(textoFuera)}
 }
 let fueraDesdePag=0,recordadoPag=false,cercaDesdePag=0,avisoRutaHastaPag=0,ultimoDesvioPag=0;
 // EL AVISO DE SALIDA QUE SE VE, GUARDADO (23 nov 2026). Al salir de casa, con

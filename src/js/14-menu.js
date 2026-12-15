@@ -25,14 +25,20 @@
  panel.innerHTML=`<button id="tbTira" type="button">︽ Desliza para ver más</button>
  <div class="tbFila"><h2 id="tbTitulo"></h2><button id="tbCerrar" aria-label="Volver al mapa">×</button></div>
  <form id="tbCampo" class="tbFila">${icono('buscar')}<input type="search" id="tbConsulta" autocomplete="off" aria-label="Buscar" enterkeyhint="search"></form>
- <div class="tbFila" id="tbFiltros"><button>Cerca de mí</button><button>A pie</button><button>BTT</button></div>
+ <div class="tbFila" id="tbFiltros"><button>Cerca de mí</button><button>Fácil</button><button>Medio</button><button>Difícil</button></div>
  <div id="tbLista"></div>`;
  const consulta=$('tbConsulta'),lista=$('tbLista'),filtros=$('tbFiltros'),tira=$('tbTira');
  const buscar=boton($('map'),'buscar','Buscar rutas o lugares',()=>{abrir(1);consulta.focus()});
  buscar.id='tbBuscar';L.DomEvent.disableClickPropagation(buscar);
  const titulos=['Mapa','Explorar','Crear','Mis rutas','Ajustes','Inicio'];
+ let nivel="";
  let vista=0,filtro=-1,origen=null,peticion=null,pin=null;
- const tabs=titulos.map((t,i)=>boton(nav,['mapa','buscar','crear','rutas','ajustes','casa'][i],t,()=>abrir(i)));
+ const tabs=titulos.map((t,i)=>boton(nav,['mapa','buscar','crear','rutas','ajustes','casa'][i],t,()=>i===5?inicioWeb():abrir(i)))
+ function inicioWeb(){
+  const puente=window.TrabakutikAndroid;
+  if(puente?.abrirInicioWeb)puente.abrirInicioWeb();
+  else window.location.assign('https://trabakutik.com/');
+ };
  function activo(i){tabs.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'))}
  function cerrar(){
   peticion?.abort();peticion=null;panel.hidden=true;body.classList.remove('tbAbierto');vista=0;
@@ -57,7 +63,7 @@
   panel.dataset.vista=String(i);panel.classList.toggle('catalogo',i===1);alto(i===1);
   $('tbTitulo').textContent=i===5?'Planifica tu salida':titulos[i];tira.hidden=true;filtros.hidden=i!==1;
   $('tbCampo').hidden=i===4||i===5;consulta.value='';consulta.placeholder=i===1?'Buscar rutas o lugares · ES / EU':'Buscar en mis rutas · ES / EU';
-  filtro=-1;lista.scrollTop=0;render();map.invalidateSize();
+  nivel="";filtro=-1;lista.scrollTop=0;render();map.invalidateSize();
  }
  window.volverAlNavegador=()=>{
   if(vista)cerrar();
@@ -98,6 +104,8 @@
   const t=tracks[i];
   const tarjeta=fila(nombre||toName(t),datosDeRuta[t.href]?'Catálogo · '+datosDeRuta[t.href]:fmt(routeLength(i)),()=>{volver();selectRoute(i)},t.href);
   tarjeta.dataset.ruta=t.href;
+  const dificultad=nivelRuta(datosDeRuta[t.href]);
+  if(dificultad)crear('small',tarjeta.querySelector('span'),'nivelRuta','Esfuerzo · '+dificultad);
   if(nombre&&nombre!==toName(t))crear('small',tarjeta.querySelector('span'),'',toName(t));
  }
  function detallePropio(item){
@@ -239,20 +247,32 @@
   if(vista===4)return ajustes();
   if(vista===3)return misRutas(q);
   if(vista!==1)return;
-  [...filtros.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===filtro)));
+  [...filtros.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0?filtro===0:b.textContent===nivel)));
   if(q.length>=2)fila('Buscar lugar en el mapa',consulta.value,localizar);
   if(filtro===0&&!origen){crear('p',lista,'','Buscando tu posición…');return}
   const indices=[];
   tracks.forEach((t,i)=>{
    const nombre=resultadoRuta(t,q);
-   if(!nombre||!coincideActividad(t,filtro===1?'pie':filtro===2?'bici':'all'))return;
+   if(!nombre||(nivel&&nivelRuta(datosDeRuta[t.href])!==nivel))return;
    const cerca=filtro===0?closestMeters(origen,t.points):0;
    if(filtro!==0||cerca<=1500||dist(origen,t.points[0])<=4000)indices.push({i,cerca,nombre});
   });
-  indices.sort((a,b)=>a.cerca-b.cerca).slice(0,filtro===0?20:undefined).forEach(({i,nombre})=>catalogo(i,nombre));
+  indices.sort((a,b)=>a.cerca-b.cerca);
+  lista.scrollTop=0;
+  for(const [tipo,titulo] of [['pie','Senderismo'],['bici','E-bike']]){
+   const grupo=indices.filter(({i})=>coincideActividad(tracks[i],tipo));
+   if(!grupo.length)continue;
+   const cab=crear('div',lista,'proCab');
+   crear('h3',cab,'',titulo+' · '+grupo.length);
+   const tira=crear('div',lista,'proFotos');
+   tira.setAttribute('aria-label',titulo);tira.setAttribute('role','group');
+   grupo.forEach(({i,nombre})=>{catalogo(i,nombre);tira.append(lista.lastElementChild)});
+  }
+  if(indices.length)crear('p',lista,'notaNivel','Esfuerzo estimado por distancia y subida, sin valorar la dificultad técnica ni la asistencia eléctrica.');
   if(!indices.length)crear('p',lista,'',rutasListas?'Sin rutas para esta búsqueda. Prueba otro filtro.':'Cargando rutas…');
  }
  [...filtros.children].forEach((b,i)=>b.onclick=()=>{
+  if(i){nivel=nivel===b.textContent?'':b.textContent;render();return}
   filtro=filtro===i?-1:i;
   if(filtro===0){
    origen=quickNativePosition()||(fixVisualGps&&Date.now()-fixVisualGps.time<120000?position:null);

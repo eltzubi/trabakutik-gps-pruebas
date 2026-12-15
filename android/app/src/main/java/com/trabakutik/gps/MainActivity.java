@@ -551,6 +551,14 @@ public class MainActivity extends Activity {
   if(current==null||!current.equals(url))web.loadUrl(url);
  }
  public class Bridge {
+  @JavascriptInterface public void abrirInicioWeb(){
+   runOnUiThread(()->{
+    lastWebUrl="https://trabakutik.com/";
+    lastWebLoadAt=System.currentTimeMillis();
+    webRoutes.loadUrl(lastWebUrl);
+    showScreen(false);
+   });
+  }
   // La version de la APK, para que la pagina la pueda ensenar. Se saca del
   // paquete instalado y no de una constante escrita a mano, que se queda vieja.
   @JavascriptInterface public boolean esAprendizajePrueba(){return BuildConfig.APRENDIZAJE_PRUEBA;}

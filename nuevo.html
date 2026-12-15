@@ -1587,6 +1587,13 @@ body.tbApp.con-panel #map>.info #gpsState[data-estado=apagada]{line-height:1.35}
 body.tbApp #tripBox:has(#tripHecho:empty) :is(#tripHechoU,.trip-pista,#tripQuedaTxt){display:none}
 body.tbApp #tbPanel .proHero>svg{position:absolute;top:11px;right:13px;width:29%;height:43%;pointer-events:none;z-index:-1}
 body.tbApp #tbPanel .proHero:has(svg) small{margin-bottom:65px}
+body.tbApp #tbPanel.catalogo #tbLista .proFotos .tbRuta{margin:0;min-width:0;flex:0 0 min(73%,310px);border:1px solid var(--line)}
+body.tbApp #tbPanel.catalogo #tbLista .proFotos img{height:clamp(84px,14vh,155px)}
+body.tbApp #tbPanel.catalogo #tbLista .proFotos span{padding:10px;font-size:15px;overflow-wrap:anywhere}
+body.tbApp #tbPanel.catalogo #tbLista .nivelRuta{color:var(--ink);font-weight:700}
+body.tbApp #tbPanel.catalogo .proCab{margin:8px 0}
+#tbLista .notaNivel{font-size:12px;color:var(--muted)}
+body.tbApp #tbPanel[data-vista="1"] #tbFiltros button{padding:5px 3px;font-size:clamp(11px,3.4vw,14px)}
 </style></head><body><div id="app">
 <header class="top"><div><strong>TRABAKUTIK <span style="color:#70eaff">GPS</span></strong><small id="title">Elige una ruta</small></div><a href="https://trabakutik.com/">← Volver a la web</a></header>
 <dialog id="explora" aria-label="Explorar la ruta">
@@ -2521,7 +2528,7 @@ function showRoutes(){
   // que los titulos; si no estan, la fila se queda solo con el nombre.
   const txt=document.createElement('span');txt.className='ri-txt';
   const nom=document.createElement('span');nom.className='ri-name';nom.textContent=resultado;txt.append(nom);
-  if(datosDeRuta[t.href]){const km=document.createElement('span');km.className='ri-km';km.textContent=datosDeRuta[t.href];txt.append(km)}
+  if(datosDeRuta[t.href]){const km=document.createElement('span');km.className='ri-km';const nivel=nivelRuta(datosDeRuta[t.href]);km.textContent=datosDeRuta[t.href]+(nivel?' · Esfuerzo '+nivel.toLowerCase():'');txt.append(km)}
   const actividad=document.createElement('span');actividad.className='ri-km';actividad.textContent=actividadVisible(t);
   txt.append(actividad);
   if(routeListScope==='near'){
@@ -4175,6 +4182,11 @@ function tiempoMIDE(m,sube,baja){const h=m/4000,v=sube/SUBIDA_MH+baja/600;return
 // mano en las 38 rutas a pie de la web: km + desnivel/50; menos de 23,5 Facil,
 // menos de 43,2 Media, si no Dificil (acierta 34 de 38). En bici acertaba 21
 // de 32, asi que no se da.
+function nivelRuta(datos){
+ const m=/^([\d,]+) km · \+([\d.]+) m$/.exec(datos);
+ if(!m)return '';
+ return esfuerzoAndando(Number(m[1].replace(',','.'))*1000,Number(m[2].replaceAll('.',''))).replace('Media','Medio');
+}
 function esfuerzoAndando(m,sube){const s=m/1000+sube/50;return s<23.5?'Fácil':s<43.2?'Media':'Difícil'}
 function textoHoras(ms){const min=Math.round(ms/60000);return min<60?min+' min':Math.floor(min/60)+' h '+String(min%60).padStart(2,'0')}
 // Pendiente media (en %) de un bloque de 250 m a partir de la cual es «rampa
@@ -5927,8 +5939,8 @@ function updateOffRoute(d,accuracy,posicion,ramalEquivocado=false){
  }
  cercaDesdePag=0;
  if(!farSince)farSince=now;
- if(!alerted&&(ramalEquivocado||now-farSince>=4000)){alerted=true;fueraDesdePag=now;recordadoPag=false;avisoRutaHastaPag=now+4000;if(!navegaNativo){getAudio();pitidos(4,.18)}const aviso=!onRouteSeen&&posicion?avisoSalida(posicion,acercarAlTrack?puntoMasCercano(posicion,routePoints):routePoints[0],acercarAlTrack):'Atención, fuera del recorrido';hablar(aviso);textoFuera=aviso==='Atención, fuera del recorrido'?'Fuera del recorrido · vuelve a la línea cian':aviso;notice(textoFuera)}
- else if(onRouteSeen&&alerted&&!recordadoPag&&d>=50&&now-fueraDesdePag>=4000){recordadoPag=true;avisoRutaHastaPag=now+4000;if(!navegaNativo){getAudio();pitidos(4,.18)}hablar('Sigues fuera del recorrido');textoFuera='Sigues fuera del recorrido · vuelve a la línea cian';notice(textoFuera)}
+ if(!alerted&&(ramalEquivocado||now-farSince>=4000)){alerted=true;fueraDesdePag=now;recordadoPag=false;avisoRutaHastaPag=now+4000;if(!navegaNativo){getAudio();pitidos(4,.18)}const aviso=!onRouteSeen&&posicion?avisoSalida(posicion,acercarAlTrack?puntoMasCercano(posicion,routePoints):routePoints[0],acercarAlTrack):'Atención, fuera del recorrido';hablar(aviso);textoFuera=aviso==='Atención, fuera del recorrido'?'Fuera del recorrido · vuelve a la línea de la ruta':aviso;notice(textoFuera)}
+ else if(onRouteSeen&&alerted&&!recordadoPag&&d>=50&&now-fueraDesdePag>=4000){recordadoPag=true;avisoRutaHastaPag=now+4000;if(!navegaNativo){getAudio();pitidos(4,.18)}hablar('Sigues fuera del recorrido');textoFuera='Sigues fuera del recorrido · vuelve a la línea de la ruta';notice(textoFuera)}
 }
 let fueraDesdePag=0,recordadoPag=false,cercaDesdePag=0,avisoRutaHastaPag=0,ultimoDesvioPag=0;
 // EL AVISO DE SALIDA QUE SE VE, GUARDADO (23 nov 2026). Al salir de casa, con
@@ -8725,9 +8737,9 @@ function junctionGuidance(p,accuracy,progress){
      fase==='3'?siguienteManiobra(lista,turn,progress.along,sentidoRuta):'');
   }
   if(fase!=='v')notice(fase==='3'
-        ?(esCruce?'En el cruce · sigue la línea azul':'En el giro · sigue la línea cian')
+        ?(esCruce?'En el cruce · sigue la línea de la ruta':'En el giro · sigue la línea de la ruta')
         :(turn.deFrente?'Sigue de frente':turn.rotonda?'Rotonda':turn.mantente?(turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado:esCruce?'Gira a la '+lado:'Curva cerrada')
-         +' a '+Math.round(d1/5)*5+' m · sigue la línea azul');
+         +' a '+Math.round(d1/5)*5+' m · sigue la línea de la ruta');
  }
  if(ahead< -(d2+5))resetJunctionView();
 }
@@ -9480,7 +9492,7 @@ function onFix(pos){
   paintNavigationMetrics();
   // El que decidio updateOffRoute, no uno fijo: si no, el aviso bueno de
   // salida -«a 320 metros hacia el noreste esta la salida»- duraba un segundo.
-  if(alerted)notice(textoFuera||'Fuera del recorrido · vuelve a la línea cian')
+  if(alerted)notice(textoFuera||'Fuera del recorrido · vuelve a la línea de la ruta')
  }else if(mode==='nav')notice(recording?'Grabando · sin ruta activa para navegar':'Ubicación encontrada · selecciona una ruta')}
 // Recupera los puntos capturados por Android mientras la pantalla estuvo apagada.
 window.trabakutikSyncNative=()=>{
@@ -12918,8 +12930,8 @@ if(typeof module==='object'&&module?.exports)module.exports={galeriaAstarloko,ga
   const distancia=profileDistanceText(total,false);
   const distinta=distancia!==km(total);
   $('exDatos').innerHTML=[[distancia,distinta?'Dist. catálogo':'Distancia'],[completo?duracion:'—','A pie · est.'],[completo?metros(sube):'—','Subida est.'],[completo?metros(baja):'—','Bajada est.']].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('');
-  const esfuerzo=minPie<120?'Fácil':minPie<300?'Moderada':'Exigente';
-  $('exResumen').textContent=completo?'Altitud '+metros(min)+' – '+metros(max)+' · Dificultad física a pie estimada: '+esfuerzo+'.':'Alturas incompletas.';
+  const esfuerzo=nivelRuta(datosDeRuta[tracks[chosen]?.href])||esfuerzoAndando(total,sube).replace('Media','Medio');
+  $('exResumen').textContent=completo?'Altitud '+metros(min)+' – '+metros(max)+' · Esfuerzo estimado: '+esfuerzo+'.':'Alturas incompletas.';
   if(distinta)$('exResumen').textContent='Distancia medida en el trazado: '+km(total)+'. '+$('exResumen').textContent;
   $('exTipos').textContent='';$('exClasifica').hidden=false;
   $('exPerfil').hidden=!Number.isFinite(min);
@@ -13224,14 +13236,20 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
  panel.innerHTML=`<button id="tbTira" type="button">︽ Desliza para ver más</button>
  <div class="tbFila"><h2 id="tbTitulo"></h2><button id="tbCerrar" aria-label="Volver al mapa">×</button></div>
  <form id="tbCampo" class="tbFila">${icono('buscar')}<input type="search" id="tbConsulta" autocomplete="off" aria-label="Buscar" enterkeyhint="search"></form>
- <div class="tbFila" id="tbFiltros"><button>Cerca de mí</button><button>A pie</button><button>BTT</button></div>
+ <div class="tbFila" id="tbFiltros"><button>Cerca de mí</button><button>Fácil</button><button>Medio</button><button>Difícil</button></div>
  <div id="tbLista"></div>`;
  const consulta=$('tbConsulta'),lista=$('tbLista'),filtros=$('tbFiltros'),tira=$('tbTira');
  const buscar=boton($('map'),'buscar','Buscar rutas o lugares',()=>{abrir(1);consulta.focus()});
  buscar.id='tbBuscar';L.DomEvent.disableClickPropagation(buscar);
  const titulos=['Mapa','Explorar','Crear','Mis rutas','Ajustes','Inicio'];
+ let nivel="";
  let vista=0,filtro=-1,origen=null,peticion=null,pin=null;
- const tabs=titulos.map((t,i)=>boton(nav,['mapa','buscar','crear','rutas','ajustes','casa'][i],t,()=>abrir(i)));
+ const tabs=titulos.map((t,i)=>boton(nav,['mapa','buscar','crear','rutas','ajustes','casa'][i],t,()=>i===5?inicioWeb():abrir(i)))
+ function inicioWeb(){
+  const puente=window.TrabakutikAndroid;
+  if(puente?.abrirInicioWeb)puente.abrirInicioWeb();
+  else window.location.assign('https://trabakutik.com/');
+ };
  function activo(i){tabs.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'))}
  function cerrar(){
   peticion?.abort();peticion=null;panel.hidden=true;body.classList.remove('tbAbierto');vista=0;
@@ -13256,7 +13274,7 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
   panel.dataset.vista=String(i);panel.classList.toggle('catalogo',i===1);alto(i===1);
   $('tbTitulo').textContent=i===5?'Planifica tu salida':titulos[i];tira.hidden=true;filtros.hidden=i!==1;
   $('tbCampo').hidden=i===4||i===5;consulta.value='';consulta.placeholder=i===1?'Buscar rutas o lugares · ES / EU':'Buscar en mis rutas · ES / EU';
-  filtro=-1;lista.scrollTop=0;render();map.invalidateSize();
+  nivel="";filtro=-1;lista.scrollTop=0;render();map.invalidateSize();
  }
  window.volverAlNavegador=()=>{
   if(vista)cerrar();
@@ -13297,6 +13315,8 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
   const t=tracks[i];
   const tarjeta=fila(nombre||toName(t),datosDeRuta[t.href]?'Catálogo · '+datosDeRuta[t.href]:fmt(routeLength(i)),()=>{volver();selectRoute(i)},t.href);
   tarjeta.dataset.ruta=t.href;
+  const dificultad=nivelRuta(datosDeRuta[t.href]);
+  if(dificultad)crear('small',tarjeta.querySelector('span'),'nivelRuta','Esfuerzo · '+dificultad);
   if(nombre&&nombre!==toName(t))crear('small',tarjeta.querySelector('span'),'',toName(t));
  }
  function detallePropio(item){
@@ -13438,20 +13458,32 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
   if(vista===4)return ajustes();
   if(vista===3)return misRutas(q);
   if(vista!==1)return;
-  [...filtros.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===filtro)));
+  [...filtros.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0?filtro===0:b.textContent===nivel)));
   if(q.length>=2)fila('Buscar lugar en el mapa',consulta.value,localizar);
   if(filtro===0&&!origen){crear('p',lista,'','Buscando tu posición…');return}
   const indices=[];
   tracks.forEach((t,i)=>{
    const nombre=resultadoRuta(t,q);
-   if(!nombre||!coincideActividad(t,filtro===1?'pie':filtro===2?'bici':'all'))return;
+   if(!nombre||(nivel&&nivelRuta(datosDeRuta[t.href])!==nivel))return;
    const cerca=filtro===0?closestMeters(origen,t.points):0;
    if(filtro!==0||cerca<=1500||dist(origen,t.points[0])<=4000)indices.push({i,cerca,nombre});
   });
-  indices.sort((a,b)=>a.cerca-b.cerca).slice(0,filtro===0?20:undefined).forEach(({i,nombre})=>catalogo(i,nombre));
+  indices.sort((a,b)=>a.cerca-b.cerca);
+  lista.scrollTop=0;
+  for(const [tipo,titulo] of [['pie','Senderismo'],['bici','E-bike']]){
+   const grupo=indices.filter(({i})=>coincideActividad(tracks[i],tipo));
+   if(!grupo.length)continue;
+   const cab=crear('div',lista,'proCab');
+   crear('h3',cab,'',titulo+' · '+grupo.length);
+   const tira=crear('div',lista,'proFotos');
+   tira.setAttribute('aria-label',titulo);tira.setAttribute('role','group');
+   grupo.forEach(({i,nombre})=>{catalogo(i,nombre);tira.append(lista.lastElementChild)});
+  }
+  if(indices.length)crear('p',lista,'notaNivel','Esfuerzo estimado por distancia y subida, sin valorar la dificultad técnica ni la asistencia eléctrica.');
   if(!indices.length)crear('p',lista,'',rutasListas?'Sin rutas para esta búsqueda. Prueba otro filtro.':'Cargando rutas…');
  }
  [...filtros.children].forEach((b,i)=>b.onclick=()=>{
+  if(i){nivel=nivel===b.textContent?'':b.textContent;render();return}
   filtro=filtro===i?-1:i;
   if(filtro===0){
    origen=quickNativePosition()||(fixVisualGps&&Date.now()-fixVisualGps.time<120000?position:null);

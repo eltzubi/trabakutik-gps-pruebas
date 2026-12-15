@@ -1587,6 +1587,13 @@ body.tbApp.con-panel #map>.info #gpsState[data-estado=apagada]{line-height:1.35}
 body.tbApp #tripBox:has(#tripHecho:empty) :is(#tripHechoU,.trip-pista,#tripQuedaTxt){display:none}
 body.tbApp #tbPanel .proHero>svg{position:absolute;top:11px;right:13px;width:29%;height:43%;pointer-events:none;z-index:-1}
 body.tbApp #tbPanel .proHero:has(svg) small{margin-bottom:65px}
+body.tbApp #tbPanel.catalogo #tbLista .proFotos .tbRuta{margin:0;min-width:0;flex:0 0 min(73%,310px);border:1px solid var(--line)}
+body.tbApp #tbPanel.catalogo #tbLista .proFotos img{height:clamp(84px,14vh,155px)}
+body.tbApp #tbPanel.catalogo #tbLista .proFotos span{padding:10px;font-size:15px;overflow-wrap:anywhere}
+body.tbApp #tbPanel.catalogo #tbLista .nivelRuta{color:var(--ink);font-weight:700}
+body.tbApp #tbPanel.catalogo .proCab{margin:8px 0}
+#tbLista .notaNivel{font-size:12px;color:var(--muted)}
+body.tbApp #tbPanel[data-vista="1"] #tbFiltros button{padding:5px 3px;font-size:clamp(11px,3.4vw,14px)}
 </style></head><body><div id="app">
 <header class="top"><div><strong>TRABAKUTIK <span style="color:#70eaff">GPS</span></strong><small id="title">Elige una ruta</small></div><a href="https://trabakutik.com/">← Volver a la web</a></header>
 <dialog id="explora" aria-label="Explorar la ruta">

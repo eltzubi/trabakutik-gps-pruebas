@@ -495,7 +495,7 @@ function showRoutes(){
   // que los titulos; si no estan, la fila se queda solo con el nombre.
   const txt=document.createElement('span');txt.className='ri-txt';
   const nom=document.createElement('span');nom.className='ri-name';nom.textContent=resultado;txt.append(nom);
-  if(datosDeRuta[t.href]){const km=document.createElement('span');km.className='ri-km';km.textContent=datosDeRuta[t.href];txt.append(km)}
+  if(datosDeRuta[t.href]){const km=document.createElement('span');km.className='ri-km';const nivel=nivelRuta(datosDeRuta[t.href]);km.textContent=datosDeRuta[t.href]+(nivel?' · Esfuerzo '+nivel.toLowerCase():'');txt.append(km)}
   const actividad=document.createElement('span');actividad.className='ri-km';actividad.textContent=actividadVisible(t);
   txt.append(actividad);
   if(routeListScope==='near'){
