@@ -65,7 +65,7 @@
   const b=crear('button',lista,'tbRuta');b.onclick=fn;
   const img=galeriasTrabakutik[href]?.[0];
   if(img){
-   const f=crear('img',b);f.alt='';f.loading='lazy';f.referrerPolicy='no-referrer';f.onerror=()=>f.remove();f.src='https://trabakutik.com/'+img;
+   const f=crear('img',b);f.alt='';f.loading='lazy';f.referrerPolicy='no-referrer';f.onerror=()=>f.remove();f.src=fuenteGaleria(img);
   }
   const span=crear('span',b,'',nombre);if(detalle)crear('small',span,'',detalle);
   return b;
@@ -128,7 +128,7 @@
    const t=tracks[destacado],foto=t&&galeriasTrabakutik[t.href]?.[0];
    const hero=crear('button',lista,'proHero');
    if(foto){
-    const img=crear('img',hero);img.alt='';img.onerror=()=>{img.remove();miniTrazado(hero,t.points)};img.referrerPolicy='no-referrer';img.src='https://trabakutik.com/'+foto;
+    const img=crear('img',hero);img.alt='';img.onerror=()=>{img.remove();miniTrazado(hero,t.points)};img.referrerPolicy='no-referrer';img.src=fuenteGaleria(foto);
    }else miniTrazado(hero,item?.points||t?.points);
    crear('small',hero,'',ultima?'ÚLTIMA ABIERTA':'RUTA DESTACADA');
    crear('strong',hero,'',item?item.name:toName(t));

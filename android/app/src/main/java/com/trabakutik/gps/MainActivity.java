@@ -415,12 +415,13 @@ public class MainActivity extends Activity {
      String mime=null;
      if(request.isForMainFrame()&&"nuevo.html".equals(archivo))mime="text/html";
      else if(!request.isForMainFrame()){
-      if("vendor/leaflet/leaflet.css".equals(archivo))mime="text/css";
+      if(archivo.matches("img/astarlokoatxa-[0-9]{2}-800\\.jpg"))mime="image/jpeg";
+      else if("vendor/leaflet/leaflet.css".equals(archivo))mime="text/css";
       else if(archivo.matches("vendor/(leaflet/leaflet|trabakutik-navegacion-nucleo/(geometria|cruces))\\.js"))mime="application/javascript";
       else if(archivo.matches("data/[a-z0-9-]+\\.json"))mime="application/json";
      }
      if(mime!=null){
-      try{return new WebResourceResponse(mime,"UTF-8",getAssets().open(archivo));}
+      try{return new WebResourceResponse(mime,"image/jpeg".equals(mime)?null:"UTF-8",getAssets().open(archivo));}
       catch(IOException e){
        if(request.isForMainFrame())return new WebResourceResponse("text/plain","UTF-8",500,"Asset missing",null,
         new ByteArrayInputStream("Falta el navegador de pruebas".getBytes(java.nio.charset.StandardCharsets.UTF_8)));

@@ -12780,7 +12780,19 @@ function galeriaPorTrazado(pts,catalogo,galerias,medir){
  }
  return enlace;
 }
-if(typeof module==='object'&&module?.exports)module.exports={galeriaPorTrazado,muestraGaleria};
+
+// El nombre anterior de esta ruta sigue presente en copias guardadas.
+// Solo identifica la galería pública, nunca el track ni las fotos personales.
+function galeriaAstarloko(nombre){
+ const clave=String(nombre||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+  .replace(/\.(gpx|kml)$/,'').replace(/[^a-z0-9]+/g,' ').trim();
+ return /^(?:(?:trabakua|cascada y) )?astarloko atxa(?: copia| [0-9]+)?$/.test(clave)?'astarlokoatxa.html':null;
+}
+function fuenteGaleria(path){
+ return /^img\/astarlokoatxa-\d{2}-800\.jpg$/.test(path)&&window.TrabakutikAndroid?.esAprendizajePrueba?.()
+  ?path:'https://trabakutik.com/'+path;
+}
+if(typeof module==='object'&&module?.exports)module.exports={galeriaAstarloko,galeriaPorTrazado,muestraGaleria};
 
 // Vista de consulta independiente: no cambia el zoom ni la orientación de la guía.
 (()=>{
@@ -12914,7 +12926,7 @@ if(typeof module==='object'&&module?.exports)module.exports={galeriaPorTrazado,m
   $('exSiguiente').disabled=n>=listaFotos.length-1;
   $('exQuitar').hidden=!f?.id;
   publica.hidden=!f;
-  $('exNumero').textContent=f?(n+1)+' de '+listaFotos.length+(f.id?' · Mi foto':' · Trabakutik'):'Sin fotos';
+  $('exNumero').textContent=f?(n+1)+' de '+listaFotos.length+(f.id?' · Mi foto':' · '+f.origen):'Sin fotos';
   $('exError').textContent=f?'Cargando foto…':'Esta ruta aún no tiene fotos. Vuelve al mapa y pulsa + Añadir foto.';
   if(!f)return;
   publica.onload=()=>{$('exError').textContent=f.p?'Mi foto · '+km(perfil.d[cercano(f.p)]):''};
@@ -13030,8 +13042,9 @@ if(typeof module==='object'&&module?.exports)module.exports={galeriaPorTrazado,m
   if(!Number.isFinite(perfil.total)||perfil.total<=0){notice('No hay distancia suficiente para explorar esta ruta.');return}
   const nombre=$('mapTitle').textContent;
   perfil.id=tracks[chosen]?.href||activeSavedId||nombre+'|'+pts[0].slice(0,2).join(',');
-  const enlaceFotos=tracks[chosen]?.href||$('mapTitle').dataset.href||galeriaPorTrazado(pts,tracks,galeriasTrabakutik,dist);
-  perfil.web=(galeriasTrabakutik[enlaceFotos]||[]).map(path=>({src:'https://trabakutik.com/'+path}));
+  const oficial=tracks[chosen]?.href||$('mapTitle').dataset.href;
+  const enlaceFotos=oficial||galeriaAstarloko(nombre)||galeriaPorTrazado(pts,tracks,galeriasTrabakutik,dist);
+  perfil.web=(galeriasTrabakutik[enlaceFotos]||[]).map(path=>({src:fuenteGaleria(path),origen:enlaceFotos==='astarlokoatxa.html'?'Astarloko Atxa':'Trabakutik'}));
   actualizarLista([]);
   $('exNombre').textContent=nombre;
   $('exEdit').hidden=recording||guiaIniciada()||anclasGps.length>0;
@@ -13176,7 +13189,7 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
   const b=crear('button',lista,'tbRuta');b.onclick=fn;
   const img=galeriasTrabakutik[href]?.[0];
   if(img){
-   const f=crear('img',b);f.alt='';f.loading='lazy';f.referrerPolicy='no-referrer';f.onerror=()=>f.remove();f.src='https://trabakutik.com/'+img;
+   const f=crear('img',b);f.alt='';f.loading='lazy';f.referrerPolicy='no-referrer';f.onerror=()=>f.remove();f.src=fuenteGaleria(img);
   }
   const span=crear('span',b,'',nombre);if(detalle)crear('small',span,'',detalle);
   return b;
@@ -13239,7 +13252,7 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
    const t=tracks[destacado],foto=t&&galeriasTrabakutik[t.href]?.[0];
    const hero=crear('button',lista,'proHero');
    if(foto){
-    const img=crear('img',hero);img.alt='';img.onerror=()=>{img.remove();miniTrazado(hero,t.points)};img.referrerPolicy='no-referrer';img.src='https://trabakutik.com/'+foto;
+    const img=crear('img',hero);img.alt='';img.onerror=()=>{img.remove();miniTrazado(hero,t.points)};img.referrerPolicy='no-referrer';img.src=fuenteGaleria(foto);
    }else miniTrazado(hero,item?.points||t?.points);
    crear('small',hero,'',ultima?'ÚLTIMA ABIERTA':'RUTA DESTACADA');
    crear('strong',hero,'',item?item.name:toName(t));

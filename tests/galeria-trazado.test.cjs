@@ -15,3 +15,14 @@ test('No asigna fotos por compartir salida, por nombre ni por coincidencia ambig
  assert.equal(buscar(t.points,[t,{...t,href:'otra.html'}]),null);
  assert.equal(buscar([]),null);
 });
+test('La copia de Astarloko identifica la galería sin depender del punto de salida',()=>{
+ const {galeriaAstarloko}=require('../src/js/12b-galeria-trazado.js');
+ for(const n of ['Trabakua – Astarloko Atxa','Trabakua - Astarloko Atxa.gpx','Astarloko Atxa','Cascada y Astarloko Atxa'])assert.equal(galeriaAstarloko(n),t.href);
+ assert.equal(galeriaAstarloko('Trabakua – Astarloko Atxa – Otro circuito'),null);
+});
+test('Las 17 fotos públicas de Astarloko tienen una copia JPEG en el APK',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const rutas=fs.readFileSync(path.join(__dirname,'../src/js/12a-galerias.js'),'utf8').match(/img\/astarlokoatxa-\d{2}-800\.jpg/g);
+ assert.equal(new Set(rutas).size,17);
+ for(const ruta of rutas)assert.equal(fs.readFileSync(path.join(__dirname,'../android/app/src/main/assets',ruta)).readUInt16BE(),0xffd8);
+});

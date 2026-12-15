@@ -131,7 +131,7 @@
   $('exSiguiente').disabled=n>=listaFotos.length-1;
   $('exQuitar').hidden=!f?.id;
   publica.hidden=!f;
-  $('exNumero').textContent=f?(n+1)+' de '+listaFotos.length+(f.id?' · Mi foto':' · Trabakutik'):'Sin fotos';
+  $('exNumero').textContent=f?(n+1)+' de '+listaFotos.length+(f.id?' · Mi foto':' · '+f.origen):'Sin fotos';
   $('exError').textContent=f?'Cargando foto…':'Esta ruta aún no tiene fotos. Vuelve al mapa y pulsa + Añadir foto.';
   if(!f)return;
   publica.onload=()=>{$('exError').textContent=f.p?'Mi foto · '+km(perfil.d[cercano(f.p)]):''};
@@ -247,8 +247,9 @@
   if(!Number.isFinite(perfil.total)||perfil.total<=0){notice('No hay distancia suficiente para explorar esta ruta.');return}
   const nombre=$('mapTitle').textContent;
   perfil.id=tracks[chosen]?.href||activeSavedId||nombre+'|'+pts[0].slice(0,2).join(',');
-  const enlaceFotos=tracks[chosen]?.href||$('mapTitle').dataset.href||galeriaPorTrazado(pts,tracks,galeriasTrabakutik,dist);
-  perfil.web=(galeriasTrabakutik[enlaceFotos]||[]).map(path=>({src:'https://trabakutik.com/'+path}));
+  const oficial=tracks[chosen]?.href||$('mapTitle').dataset.href;
+  const enlaceFotos=oficial||galeriaAstarloko(nombre)||galeriaPorTrazado(pts,tracks,galeriasTrabakutik,dist);
+  perfil.web=(galeriasTrabakutik[enlaceFotos]||[]).map(path=>({src:fuenteGaleria(path),origen:enlaceFotos==='astarlokoatxa.html'?'Astarloko Atxa':'Trabakutik'}));
   actualizarLista([]);
   $('exNombre').textContent=nombre;
   $('exEdit').hidden=recording||guiaIniciada()||anclasGps.length>0;
