@@ -1633,6 +1633,40 @@ let nombresDeRuta={},datosDeRuta={};
 // «los dolmenes» y «Arandono» no encontraba «Arandono».
 const sinTildes=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 
+const nombresEU=new Map(),aliasGuardadas=new Map();
+function claveBusqueda(s){
+ return sinTildes(String(s||'')).replace(/[^a-z0-9]+/g,' ').trim();
+}
+function indexaIdiomas(es,eu){
+ nombresEU.clear();aliasGuardadas.clear();
+ for(const [id,r] of Object.entries(es)){
+  const nombre=eu?.[id]?.n;
+  if(!nombre||!r?.n||!r.h)continue;
+  nombresEU.set(r.h,nombre);
+  for(const n of [r.n,nombre]){
+   const k=claveBusqueda(n);
+   aliasGuardadas.set(k,aliasGuardadas.has(k)&&aliasGuardadas.get(k)!==r.h?null:r.h);
+  }
+ }
+}
+function coincideNombre(nombre,q){
+ const texto=claveBusqueda(nombre),consulta=claveBusqueda(q);
+ if(!consulta)return !q.trim();
+ return consulta.split(' ').every(p=>texto.includes(p))||
+  texto.replace(/ /g,'').includes(consulta.replace(/ /g,''));
+}
+function resultadoRuta(t,q){
+ const es=toName(t),eu=nombresEU.get(t.href);
+ if(!q||coincideNombre(es,q))return es;
+ if(eu&&coincideNombre(eu,q))return eu;
+ return null;
+}
+function buscaGuardada(nombre,q){
+ if(coincideNombre(nombre,q))return true;
+ const href=aliasGuardadas.get(claveBusqueda(nombre.replace(/\.(gpx|kml)$/i,'')));
+ return !!href&&!!resultadoRuta({href},q);
+}
+
 if(window.TrabakutikAndroid)document.documentElement.classList.add('android-app');
 const enLaApp=!!window.TrabakutikAndroid;
 // Un «intent://» de Android: si la app esta instalada, la abre con la ruta
@@ -1666,7 +1700,7 @@ const partesCifra=t=>{const m=/^([^\d]*?)(\d[\d.,:]*)(.*)$/.exec(typeof t==='str
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. El
 // estado se exporta con accesores, que leen y escriben la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={enlaceApp,sinTildes,toName,fmt,enLaApp,partesCifra};
+ module.exports={indexaIdiomas,resultadoRuta,buscaGuardada,enlaceApp,sinTildes,toName,fmt,enLaApp,partesCifra};
  Object.defineProperties(module.exports,{
   nombresDeRuta:{get:()=>nombresDeRuta,set:v=>{nombresDeRuta=v},enumerable:true},
   datosDeRuta:{get:()=>datosDeRuta,set:v=>{datosDeRuta=v},enumerable:true}});
@@ -2462,13 +2496,13 @@ function showRoutes(){
   :routeListScope==='current'?[chosen]:tracks.map((t,i)=>i).filter(i=>coincideActividad(tracks[i],actividadRutas));
  indices.forEach(i=>{
   const t=tracks[i];
-  if(!sinTildes(toName(t)).includes(sinTildes(q)))return;
+  const resultado=resultadoRuta(t,q);if(!resultado)return;
   n++;const b=document.createElement('button');b.className='routeitem';
   // Titulo arriba y, debajo, los kilometros y el desnivel: eligiendo ruta en
   // el monte es lo primero que uno mira. Salen de rutas.json, el mismo sitio
   // que los titulos; si no estan, la fila se queda solo con el nombre.
   const txt=document.createElement('span');txt.className='ri-txt';
-  const nom=document.createElement('span');nom.className='ri-name';nom.textContent=toName(t);txt.append(nom);
+  const nom=document.createElement('span');nom.className='ri-name';nom.textContent=resultado;txt.append(nom);
   if(datosDeRuta[t.href]){const km=document.createElement('span');km.className='ri-km';km.textContent=datosDeRuta[t.href];txt.append(km)}
   const actividad=document.createElement('span');actividad.className='ri-km';actividad.textContent=actividadVisible(t);
   txt.append(actividad);
@@ -10283,6 +10317,7 @@ window.addEventListener('beforeunload',e=>{if(recording||recordingPendingSave||(
 // lo nuevo. Importa sobre todo en trailhead.json, que son 500 kB.
 fetch('data/rutas.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
  const es=d.es||{};
+ indexaIdiomas(es,d.eu);
  for(const k in es) if(es[k]&&es[k].h){ if(es[k].n)nombresDeRuta[es[k].h]=es[k].n; if(es[k].s)datosDeRuta[es[k].h]=es[k].s; }
  // Puede llegar despues de que se haya pintado algo: se repinta.
  if(chosen>=0&&tracks[chosen]){$('title').textContent=toName(tracks[chosen]);setRouteTitle(toName(tracks[chosen]),tracks[chosen].href)}
@@ -10901,7 +10936,7 @@ async function eligeDestinoAlternativas(lugar){
 }
 function destinosTrabakutik(consulta){
  const nombre=sinTildes(consulta).replace(/\s+/g,' ');
- if(!/^(?:(?:la )?cima (?:de |del )?|(?:el )?monte )?oiz$/.test(nombre)&&nombre!=='oiz cima')return [];
+ if(!/^(?:(?:la )?cima (?:de |del )?|(?:el )?monte )?oiz$/.test(nombre)&&nombre!=='oiz cima'&&!/^(oiz(ko)? (mendia|gailurra|tontorra)|oiz mendiko gailurra)$/.test(nombre))return [];
  // Punto de la cresta en el track publicado a pie de Trabakua a Oiz.
  return [{address:'Oiz (cima)',province:'Bizkaia',lat:43.227608,lng:-2.591572}];
 }
@@ -13202,7 +13237,7 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
   volver();cierraVistaRuta();abreMapas(false);vista=i;activo(i);panel.hidden=false;body.classList.add('tbAbierto');
   panel.dataset.vista=String(i);panel.classList.toggle('catalogo',i===1);alto(i===1);
   $('tbTitulo').textContent=i===5?'Planifica tu salida':titulos[i];tira.hidden=true;filtros.hidden=i!==1;
-  $('tbCampo').hidden=i===4||i===5;consulta.value='';consulta.placeholder=i===1?'Buscar rutas o lugares':'Buscar en mis rutas';
+  $('tbCampo').hidden=i===4||i===5;consulta.value='';consulta.placeholder=i===1?'Buscar rutas o lugares · ES / EU':'Buscar en mis rutas · ES / EU';
   filtro=-1;lista.scrollTop=0;render();map.invalidateSize();
  }
  window.volverAlNavegador=()=>{
@@ -13240,9 +13275,11 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
  resumen.id='tbRutaActiva';resumen.onclick=()=>$('mapTitle').disabled?$('explorarRuta').click():$('mapTitle').click();
  $('elevationPanel').prepend(resumen);
  new MutationObserver(()=>{resumen.textContent=$('mapTitle').textContent}).observe($('mapTitle'),{childList:true});
- function catalogo(i){
+ function catalogo(i,nombre){
   const t=tracks[i];
-  fila(toName(t),datosDeRuta[t.href]?'Catálogo · '+datosDeRuta[t.href]:fmt(routeLength(i)),()=>{volver();selectRoute(i)},t.href);
+  const tarjeta=fila(nombre||toName(t),datosDeRuta[t.href]?'Catálogo · '+datosDeRuta[t.href]:fmt(routeLength(i)),()=>{volver();selectRoute(i)},t.href);
+  tarjeta.dataset.ruta=t.href;
+  if(nombre&&nombre!==toName(t))crear('small',tarjeta.querySelector('span'),'',toName(t));
  }
  function detallePropio(item){
   const origen=item.grabacion?'Grabación':item.imported?(item.formato||'GPX')+' importado':'Guardada';
@@ -13309,7 +13346,7 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
  function misRutas(q){
   const guardadas=savedList();
   if(q){
-   guardadas.filter(r=>sinTildes(r.name).includes(q)).forEach(propia);
+   guardadas.filter(r=>buscaGuardada(r.name,q)).forEach(propia);
    if(!lista.childElementCount)crear('p',lista,'','No hay rutas guardadas con ese nombre.');
    return;
   }
@@ -13388,11 +13425,12 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
   if(filtro===0&&!origen){crear('p',lista,'','Buscando tu posición…');return}
   const indices=[];
   tracks.forEach((t,i)=>{
-   if(!sinTildes(toName(t)).includes(q)||!coincideActividad(t,filtro===1?'pie':filtro===2?'bici':'all'))return;
+   const nombre=resultadoRuta(t,q);
+   if(!nombre||!coincideActividad(t,filtro===1?'pie':filtro===2?'bici':'all'))return;
    const cerca=filtro===0?closestMeters(origen,t.points):0;
-   if(filtro!==0||cerca<=1500||dist(origen,t.points[0])<=4000)indices.push({i,cerca});
+   if(filtro!==0||cerca<=1500||dist(origen,t.points[0])<=4000)indices.push({i,cerca,nombre});
   });
-  indices.sort((a,b)=>a.cerca-b.cerca).slice(0,filtro===0?20:undefined).forEach(({i})=>catalogo(i));
+  indices.sort((a,b)=>a.cerca-b.cerca).slice(0,filtro===0?20:undefined).forEach(({i,nombre})=>catalogo(i,nombre));
   if(!indices.length)crear('p',lista,'',rutasListas?'Sin rutas para esta búsqueda. Prueba otro filtro.':'Cargando rutas…');
  }
  [...filtros.children].forEach((b,i)=>b.onclick=()=>{
@@ -13436,7 +13474,7 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
   finally{clearTimeout(timeout)}
  }
  consulta.oninput=render;consulta.onfocus=()=>{if(vista===1)alto(true)};
- $('tbCampo').onsubmit=e=>{e.preventDefault();consulta.blur();if(vista===1&&consulta.value.trim().length>=2)localizar()};
+ $('tbCampo').onsubmit=e=>{e.preventDefault();consulta.blur();if(vista===1&&consulta.value.trim().length>=2&&!lista.querySelector('[data-ruta]'))localizar()};
  body.classList.add('tbApp');activo(0);
  if(!routePoints.length)$('distance').textContent='';
  map.on('modoCreadorCambiado',()=>activo(mode==='create'?2:0));

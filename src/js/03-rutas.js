@@ -488,13 +488,13 @@ function showRoutes(){
   :routeListScope==='current'?[chosen]:tracks.map((t,i)=>i).filter(i=>coincideActividad(tracks[i],actividadRutas));
  indices.forEach(i=>{
   const t=tracks[i];
-  if(!sinTildes(toName(t)).includes(sinTildes(q)))return;
+  const resultado=resultadoRuta(t,q);if(!resultado)return;
   n++;const b=document.createElement('button');b.className='routeitem';
   // Titulo arriba y, debajo, los kilometros y el desnivel: eligiendo ruta en
   // el monte es lo primero que uno mira. Salen de rutas.json, el mismo sitio
   // que los titulos; si no estan, la fila se queda solo con el nombre.
   const txt=document.createElement('span');txt.className='ri-txt';
-  const nom=document.createElement('span');nom.className='ri-name';nom.textContent=toName(t);txt.append(nom);
+  const nom=document.createElement('span');nom.className='ri-name';nom.textContent=resultado;txt.append(nom);
   if(datosDeRuta[t.href]){const km=document.createElement('span');km.className='ri-km';km.textContent=datosDeRuta[t.href];txt.append(km)}
   const actividad=document.createElement('span');actividad.className='ri-km';actividad.textContent=actividadVisible(t);
   txt.append(actividad);

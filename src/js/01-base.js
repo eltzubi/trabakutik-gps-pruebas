@@ -14,6 +14,40 @@ let nombresDeRuta={},datosDeRuta={};
 // «los dolmenes» y «Arandono» no encontraba «Arandono».
 const sinTildes=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 
+const nombresEU=new Map(),aliasGuardadas=new Map();
+function claveBusqueda(s){
+ return sinTildes(String(s||'')).replace(/[^a-z0-9]+/g,' ').trim();
+}
+function indexaIdiomas(es,eu){
+ nombresEU.clear();aliasGuardadas.clear();
+ for(const [id,r] of Object.entries(es)){
+  const nombre=eu?.[id]?.n;
+  if(!nombre||!r?.n||!r.h)continue;
+  nombresEU.set(r.h,nombre);
+  for(const n of [r.n,nombre]){
+   const k=claveBusqueda(n);
+   aliasGuardadas.set(k,aliasGuardadas.has(k)&&aliasGuardadas.get(k)!==r.h?null:r.h);
+  }
+ }
+}
+function coincideNombre(nombre,q){
+ const texto=claveBusqueda(nombre),consulta=claveBusqueda(q);
+ if(!consulta)return !q.trim();
+ return consulta.split(' ').every(p=>texto.includes(p))||
+  texto.replace(/ /g,'').includes(consulta.replace(/ /g,''));
+}
+function resultadoRuta(t,q){
+ const es=toName(t),eu=nombresEU.get(t.href);
+ if(!q||coincideNombre(es,q))return es;
+ if(eu&&coincideNombre(eu,q))return eu;
+ return null;
+}
+function buscaGuardada(nombre,q){
+ if(coincideNombre(nombre,q))return true;
+ const href=aliasGuardadas.get(claveBusqueda(nombre.replace(/\.(gpx|kml)$/i,'')));
+ return !!href&&!!resultadoRuta({href},q);
+}
+
 if(window.TrabakutikAndroid)document.documentElement.classList.add('android-app');
 const enLaApp=!!window.TrabakutikAndroid;
 // Un «intent://» de Android: si la app esta instalada, la abre con la ruta
@@ -47,7 +81,7 @@ const partesCifra=t=>{const m=/^([^\d]*?)(\d[\d.,:]*)(.*)$/.exec(typeof t==='str
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. El
 // estado se exporta con accesores, que leen y escriben la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={enlaceApp,sinTildes,toName,fmt,enLaApp,partesCifra};
+ module.exports={indexaIdiomas,resultadoRuta,buscaGuardada,enlaceApp,sinTildes,toName,fmt,enLaApp,partesCifra};
  Object.defineProperties(module.exports,{
   nombresDeRuta:{get:()=>nombresDeRuta,set:v=>{nombresDeRuta=v},enumerable:true},
   datosDeRuta:{get:()=>datosDeRuta,set:v=>{datosDeRuta=v},enumerable:true}});

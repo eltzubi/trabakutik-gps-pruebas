@@ -56,7 +56,7 @@
   volver();cierraVistaRuta();abreMapas(false);vista=i;activo(i);panel.hidden=false;body.classList.add('tbAbierto');
   panel.dataset.vista=String(i);panel.classList.toggle('catalogo',i===1);alto(i===1);
   $('tbTitulo').textContent=i===5?'Planifica tu salida':titulos[i];tira.hidden=true;filtros.hidden=i!==1;
-  $('tbCampo').hidden=i===4||i===5;consulta.value='';consulta.placeholder=i===1?'Buscar rutas o lugares':'Buscar en mis rutas';
+  $('tbCampo').hidden=i===4||i===5;consulta.value='';consulta.placeholder=i===1?'Buscar rutas o lugares · ES / EU':'Buscar en mis rutas · ES / EU';
   filtro=-1;lista.scrollTop=0;render();map.invalidateSize();
  }
  window.volverAlNavegador=()=>{
@@ -94,9 +94,11 @@
  resumen.id='tbRutaActiva';resumen.onclick=()=>$('mapTitle').disabled?$('explorarRuta').click():$('mapTitle').click();
  $('elevationPanel').prepend(resumen);
  new MutationObserver(()=>{resumen.textContent=$('mapTitle').textContent}).observe($('mapTitle'),{childList:true});
- function catalogo(i){
+ function catalogo(i,nombre){
   const t=tracks[i];
-  fila(toName(t),datosDeRuta[t.href]?'Catálogo · '+datosDeRuta[t.href]:fmt(routeLength(i)),()=>{volver();selectRoute(i)},t.href);
+  const tarjeta=fila(nombre||toName(t),datosDeRuta[t.href]?'Catálogo · '+datosDeRuta[t.href]:fmt(routeLength(i)),()=>{volver();selectRoute(i)},t.href);
+  tarjeta.dataset.ruta=t.href;
+  if(nombre&&nombre!==toName(t))crear('small',tarjeta.querySelector('span'),'',toName(t));
  }
  function detallePropio(item){
   const origen=item.grabacion?'Grabación':item.imported?(item.formato||'GPX')+' importado':'Guardada';
@@ -163,7 +165,7 @@
  function misRutas(q){
   const guardadas=savedList();
   if(q){
-   guardadas.filter(r=>sinTildes(r.name).includes(q)).forEach(propia);
+   guardadas.filter(r=>buscaGuardada(r.name,q)).forEach(propia);
    if(!lista.childElementCount)crear('p',lista,'','No hay rutas guardadas con ese nombre.');
    return;
   }
@@ -242,11 +244,12 @@
   if(filtro===0&&!origen){crear('p',lista,'','Buscando tu posición…');return}
   const indices=[];
   tracks.forEach((t,i)=>{
-   if(!sinTildes(toName(t)).includes(q)||!coincideActividad(t,filtro===1?'pie':filtro===2?'bici':'all'))return;
+   const nombre=resultadoRuta(t,q);
+   if(!nombre||!coincideActividad(t,filtro===1?'pie':filtro===2?'bici':'all'))return;
    const cerca=filtro===0?closestMeters(origen,t.points):0;
-   if(filtro!==0||cerca<=1500||dist(origen,t.points[0])<=4000)indices.push({i,cerca});
+   if(filtro!==0||cerca<=1500||dist(origen,t.points[0])<=4000)indices.push({i,cerca,nombre});
   });
-  indices.sort((a,b)=>a.cerca-b.cerca).slice(0,filtro===0?20:undefined).forEach(({i})=>catalogo(i));
+  indices.sort((a,b)=>a.cerca-b.cerca).slice(0,filtro===0?20:undefined).forEach(({i,nombre})=>catalogo(i,nombre));
   if(!indices.length)crear('p',lista,'',rutasListas?'Sin rutas para esta búsqueda. Prueba otro filtro.':'Cargando rutas…');
  }
  [...filtros.children].forEach((b,i)=>b.onclick=()=>{
@@ -290,7 +293,7 @@
   finally{clearTimeout(timeout)}
  }
  consulta.oninput=render;consulta.onfocus=()=>{if(vista===1)alto(true)};
- $('tbCampo').onsubmit=e=>{e.preventDefault();consulta.blur();if(vista===1&&consulta.value.trim().length>=2)localizar()};
+ $('tbCampo').onsubmit=e=>{e.preventDefault();consulta.blur();if(vista===1&&consulta.value.trim().length>=2&&!lista.querySelector('[data-ruta]'))localizar()};
  body.classList.add('tbApp');activo(0);
  if(!routePoints.length)$('distance').textContent='';
  map.on('modoCreadorCambiado',()=>activo(mode==='create'?2:0));

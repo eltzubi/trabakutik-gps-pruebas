@@ -123,7 +123,7 @@ async function eligeDestinoAlternativas(lugar){
 }
 function destinosTrabakutik(consulta){
  const nombre=sinTildes(consulta).replace(/\s+/g,' ');
- if(!/^(?:(?:la )?cima (?:de |del )?|(?:el )?monte )?oiz$/.test(nombre)&&nombre!=='oiz cima')return [];
+ if(!/^(?:(?:la )?cima (?:de |del )?|(?:el )?monte )?oiz$/.test(nombre)&&nombre!=='oiz cima'&&!/^(oiz(ko)? (mendia|gailurra|tontorra)|oiz mendiko gailurra)$/.test(nombre))return [];
  // Punto de la cresta en el track publicado a pie de Trabakua a Oiz.
  return [{address:'Oiz (cima)',province:'Bizkaia',lat:43.227608,lng:-2.591572}];
 }

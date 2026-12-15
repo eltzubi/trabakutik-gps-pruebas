@@ -553,6 +553,7 @@ window.addEventListener('beforeunload',e=>{if(recording||recordingPendingSave||(
 // lo nuevo. Importa sobre todo en trailhead.json, que son 500 kB.
 fetch('data/rutas.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
  const es=d.es||{};
+ indexaIdiomas(es,d.eu);
  for(const k in es) if(es[k]&&es[k].h){ if(es[k].n)nombresDeRuta[es[k].h]=es[k].n; if(es[k].s)datosDeRuta[es[k].h]=es[k].s; }
  // Puede llegar despues de que se haya pintado algo: se repinta.
  if(chosen>=0&&tracks[chosen]){$('title').textContent=toName(tracks[chosen]);setRouteTitle(toName(tracks[chosen]),tracks[chosen].href)}

@@ -60,3 +60,21 @@ test('partesCifra separa signo, número y unidad sin perder ni cambiar el texto'
  assert.equal(p('—'),null);assert.equal(p(''),null);assert.equal(p(null),null);
  for(const t of ['178 m','≈456 m','46,18 km','1:05']){const x=p(t);assert.equal(x.pre+x.num+x.uni,t)}
 });
+
+test('Búsqueda en euskera y castellano por la misma ruta sin duplicar ni confundir Astarloko',()=>{
+ const {c}=carga();
+ const {es,eu}=require('../data/rutas.json');
+ c.nombresDeRuta=Object.fromEntries(Object.values(es).map(r=>[r.h,r.n]));
+ c.indexaIdiomas(es,eu);
+ for(const [id,r] of Object.entries(es)){
+  const t={href:r.h};
+  assert.ok(c.resultadoRuta(t,r.n));
+  assert.ok(c.resultadoRuta(t,eu[id].n));
+ }
+ const t={href:'astarlokoatxa.html'};
+ assert.equal(c.resultadoRuta(t,'URJAUZIAK'),eu.astarlokoatxa.n);
+ assert.equal(c.resultadoRuta(t,'cascada'),es.astarlokoatxa.n);
+ assert.ok(c.buscaGuardada(es.astarlokoatxa.n,'ur jauziak'));
+ assert.ok(c.buscaGuardada(eu.astarlokoatxa.n,'cascada'));
+ assert.equal(c.resultadoRuta({href:'trabakuaastarlokoatxa.html'},'ur jauziak'),null);
+});
