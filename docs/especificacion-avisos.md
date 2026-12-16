@@ -30,6 +30,12 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
 - **Un lado que contradice el giro real** de la ruta en el nodo (≥ 60° en 30 m, y < 130°) no se dice: se
   decide por la forma (3 dic 2026).
 - Al reves, se usan los avisos calculados al revés, nunca el lado dado la vuelta.
+- **Zigzag** (16 dic 2026, marca del autor en Elorrio): si `decideCruce` calla en un cruce de **3 ramas o
+  más** que está a **25 m o menos** (`ZIGZAG_M`) después de un «gira» a un lado, y ahí la ruta tuerce **20°
+  o más** (`ZIGZAG_GIRO`) al lado contrario, con otra rama a 45–135° del primer lado, se dice **«gira»** a ese
+  lado. El servicio lo encadena: «gira a la izquierda y enseguida a la derecha».
+- **Giros gemelos**: dos «gira» del mismo lado en **dos nodos distintos a menos de 8 m** (`MISMO_LADO_M`)
+  son el mismo cruce contado dos veces: se queda el de más grados (como `MISMO_SITIO_M`, 5 m, para todo).
 
 ## 3. Por la forma del trazado
 - Ventana de 12 m (`VENTANA`): giro de **45° o más** con nodo cerca (`CRUCE_GIRO`) → «gira»; sin nodo,

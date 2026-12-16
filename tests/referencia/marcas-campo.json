@@ -680,6 +680,21 @@
    "sentido": -1,
    "fecha": "2026-12-14 12:11",
    "nota": "Marca del autor, pegada tal cual sin su punto: «Grabacion · km 9,52 (al revés) · «Sigue por la izquierda» sobraba · 2026-12-14 12:11». Misma grabación al revés; en su diario, 13:11:06 «En 330 metros, sigue por la izquierda» y 13:11:21 «Sigue por la izquierda ahora»."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "grabacion-2026-12-16-elgeta.gpx",
+   "porPunto": true,
+   "km": 17.03,
+   "que": "falto",
+   "aviso": "Gira a la derecha",
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 803,
+   "sentido": 1,
+   "fecha": "2026-12-16",
+   "nota": "El autor, en Elorrio y en coche: «kilómetro 17 me dice izquierda, pero seguido hay que girar derecha, ya que casi va de frente»; quiere «izquierda y enseguida a la derecha». Medido: dos izquierdas a 5 m (dos nodos de OSM pegados) y a 25 m un cruce de cuatro calles (ramas 24, 156, 180 y 258) donde la ruta tuerce unos 25° a la derecha; sin rama de frente, decideCruce lo daba por seguir la calle y callaba.",
+   "lado": "derecha"
   }
  ]
 }
