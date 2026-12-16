@@ -846,7 +846,7 @@ async function setup(context, menuApp = false) {
     await opciones.goto(base+'nuevo.html');
     await opciones.click('#crearDesdeRuta');
     await opciones.waitForFunction(()=>window.__creator?.redGps);
-    assert.deepEqual(await opciones.locator('#creadorModo button').allTextContents(),['Punto a punto','Ir de A a B','＋ Ruta mía']);
+    assert.deepEqual(await opciones.locator('#creadorModo button').allTextContents(),['Puntos','De A a B','＋ Ruta mía']);
     assert.doesNotMatch(await opciones.locator('#creadorDock').textContent(),/Senderismo/);
     assert.equal(await opciones.locator('#creadorDock select').count(),0);
     await opciones.evaluate(()=>{
@@ -1611,7 +1611,9 @@ async function setup(context, menuApp = false) {
       if(aprendizaje){
         await p.goto(base+'nuevo.html?ruta='+slug);
         await p.waitForFunction(()=>document.querySelector('img.leaflet-tile-loaded[src^="blob:"]'),null,{timeout:30000});
-        await p.click('#savedRoutes');
+        // En la interfaz nueva (1.0.58) los botones de abajo van ocultos: «Mis rutas» se abre desde la barra.
+        await p.locator('#tbNav button',{hasText:'Mis rutas'}).click();
+        await p.locator('#tbLista button',{hasText:'Guardadas'}).click();
         await p.getByRole('button',{name:/Guardada sin datos/}).waitFor();
       }else{
       await p.click("#closeMapa");
@@ -1805,6 +1807,9 @@ async function setup(context, menuApp = false) {
     {
       const ctx3d = await browser.newContext({ viewport: { width: 390, height: 844 } });
       await setup(ctx3d);
+      // Trabakutik Pro es siempre la interfaz de la aplicacion (APRENDIZAJE_PRUEBA fijo a true): el creador se
+      // abre desde la pestaña «Crear» y los mandos del mapa bajan por debajo de su cabecera.
+      await ctx3d.addInitScript(()=>{window.TrabakutikAndroid.esAprendizajePrueba=()=>true;});
       const maplibreStub = `
         function MapaFalso(opts){
           this._opts=opts;this._layers={};this._sources=opts.style.sources||{};
@@ -1862,7 +1867,8 @@ async function setup(context, menuApp = false) {
 
       // Mientras se crea una ruta, el 3D no puede sustituir el mapa 2D: se
       // queda cerrado y lo dice por el aviso, no en silencio.
-      await p3d.click('#crearDesdeRuta');
+      await p3d.locator('#tbNav button',{hasText:'Crear'}).click();
+      await p3d.waitForFunction(()=>document.body.classList.contains('creating-route'));
       await p3d.click('#mapasToggle');
       await p3d.waitForSelector('#mapasPanel:not([hidden])');
       await p3d.click('button[data-mapa="3d"]');
@@ -1893,7 +1899,8 @@ async function setup(context, menuApp = false) {
       await p3d.click('#relieveSat');
       assert.equal(await p3d.getAttribute('#relieveSat', 'aria-pressed'), 'true');
       assert.match(await p3d.locator('#relieveEstado').textContent(), /PNOA/);
-      await p3d.locator('#relieveMapa').click({position:{x:300,y:150}});
+      // En la interfaz de la aplicacion el selector de mapas tapa la parte de arriba: se toca el relieve por debajo de el.
+      await p3d.locator('#relieveMapa').click({position:{x:200,y:530}});
       assert(await p3d.locator('#mapasPanel').isHidden(),'tocar el relieve cierra el selector');
       await p3d.click('#mapasToggle');
 
@@ -1905,6 +1912,8 @@ async function setup(context, menuApp = false) {
 
       // Reabrirlo recuerda el satélite y los 30° de antes, igual que el resto
       // de la aplicación recuerda el mapa base elegido: no es un reinicio.
+      // (En la interfaz de la aplicacion, elegir un mapa 2D cierra el selector: se vuelve a abrir.)
+      if(await p3d.locator('#mapasPanel').isHidden())await p3d.click('#mapasToggle');
       await p3d.click('button[data-mapa="3d"]');
       await p3d.waitForFunction(() => !document.getElementById('relieveMapa').hidden);
       assert.equal(await p3d.getAttribute('#relieveSat', 'aria-pressed'), 'true',
