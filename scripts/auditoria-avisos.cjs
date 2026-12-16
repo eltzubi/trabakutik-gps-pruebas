@@ -9,6 +9,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const crypto=require('node:crypto');
 const {pieza}=require('../tests/pieza.cjs');
+const {encuentra}=require('./avisos-referencia.cjs');
 
 const RAIZ=path.join(__dirname,'..');
 const DATOS=process.env.RUTAS_MALLABIA||path.join(RAIZ,'..','Rutas-Mallabia');
@@ -170,7 +171,7 @@ function invierte(r){
 const tot={rutas:0,km:0,avisos:0,lado:0,recta:0,pegados:0,sinAviso:0};
 const lineas=[];
 if(!hayDatos()){console.log('AVISO: faltan los datos de Rutas-Mallabia (RUTAS_MALLABIA=<ruta>).');process.exit(2)}
-for(const slug of rutas()){
+if(!process.argv.includes('--cruces'))for(const slug of rutas()){
  let r;try{r=avisosDe(slug)}catch(e){console.log('ERROR en',slug,e.message);continue}
  if(!r.pts||r.pts.length<5)continue;
  const L=r.cum[r.cum.length-1];tot.rutas++;tot.km+=L/1000;
@@ -210,7 +211,7 @@ for(const slug of rutas()){
  }
 }
 
-// --- LA AUDITORIA DE CRUCES Y ROTONDAS, SIN MARCAS DEL AUTOR (--cruces) --------------------------
+// --- LA AUDITORIA DE CRUCES Y ROTONDAS (--cruces) --------------------------
 // Para cada nodo de OpenStreetMap con tres ramas o mas por el que pasa una ruta, mira si la ruta CAMBIA
 // DE CAMINO (la rama por la que sale es de otra via que la de llegada) con un giro de 45 grados o mas,
 // y si en ese caso hay un aviso a menos de 40 m. Y cuenta las rotondas recorridas y las que tienen
@@ -218,13 +219,14 @@ for(const slug of rutas()){
 // que el autor pase por ahi.
 if(process.argv.includes('--cruces')){
  const RAMA=45,dif2=(a,b)=>Math.abs(dif(a,b));
- const T={pasos:0,cambia:0,sinAviso:0,rotondas:0,rotondaConAviso:0};const L2=[];
+ const silencios=leeJson(REVISADOS).j.cruces.filter(e=>e.sentido==='ida'&&e.debia==='callar'&&!e.pendiente);
+ const T={pasos:0,cambia:0,sinAviso:0,revisados:0,rotondas:0,rotondaConAviso:0};const L2=[];
  for(const slug of rutas()){
   let r;try{r=avisosDe(slug)}catch(e){continue}
   if(!r.pts||r.pts.length<5)continue;
-  // las rutas ya estan en cache: se vuelven a cargar los cruces de ESTA ruta (si no, salian los de la ultima)
-  c.routePoints=r.pts;c.junctions=[];c.junctionsReves=null;c.crucesOsm=[];c.rotondasOsm=[];
-  c.aplicaZona(zonaDe(r.pts),0,false);
+  // Solo cuenta la pasada revisada, con la misma llegada y salida. Un
+  // ramal cercano o un cambio de trazado se debe poder revisar de nuevo.
+  const confirmados=silencios.filter(e=>e.ruta===slug).map(e=>encuentra(r,e)).filter(Number.isFinite);
   const nodos=c.crucesOsm||[],Lr=r.cum[r.cum.length-1];
   const avisos=r.ida.map(a=>({m:a.m,d:a.d})).filter(a=>a.d!=='callar');
   for(const n of nodos){
@@ -248,7 +250,9 @@ if(process.argv.includes('--cruces')){
     const giro=dif(sale,entra);
     if(mia.g!==atras.g&&Math.abs(giro)>=45){
      T.cambia++;
-     if(!avisos.some(a=>Math.abs(a.m-ps.m)<=40)){T.sinAviso++;L2.push(`FALTARIA ${slug} ida km ${(ps.m/1000).toFixed(2).replace('.',',')}: cambia de camino girando ${giro>0?'derecha':'izquierda'} ${Math.round(Math.abs(giro))}° y no hay aviso a 40 m`)}
+     if(avisos.some(a=>Math.abs(a.m-ps.m)<=40))continue;
+     if(confirmados.some(m=>Math.abs(m-ps.m)<=5)){T.revisados++;continue}
+     T.sinAviso++;L2.push(`FALTARIA ${slug} ida km ${(ps.m/1000).toFixed(2).replace('.',',')}: cambia de camino girando ${giro>0?'derecha':'izquierda'} ${Math.round(Math.abs(giro))}° y no hay aviso a 40 m`);
     }
    }
   }
@@ -270,7 +274,8 @@ if(process.argv.includes('--cruces')){
  }
  console.log(`\nCRUCES de OSM por los que pasan las rutas (ida) y que las ramas explican: ${T.pasos}`);
  console.log(`   de ellos, la ruta cambia de camino con giro >=45°: ${T.cambia}`);
- console.log(`   y sin aviso a 40 m (FALTARIAN): ${T.sinAviso}`);
+ console.log(`   sin aviso a 40 m, con silencio confirmado: ${T.revisados}`);
+ console.log(`   sin aviso a 40 m, por revisar (FALTARIAN): ${T.sinAviso}`);
  console.log(`ROTONDAS recorridas (a menos de su radio + 25 m del centro): ${T.rotondas}, con aviso de rotonda a 120 m: ${T.rotondaConAviso}`);
  for(const l of L2.slice(0,LISTA?1e9:15))console.log(l);
  // EL CANDADO DE COBERTURA: los huecos de hoy quedan apuntados; uno NUEVO impide subir.

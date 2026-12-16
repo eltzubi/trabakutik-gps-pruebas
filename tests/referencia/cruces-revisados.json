@@ -2,6 +2,16 @@
  "nota": "Lo que el navegador DEBIA hacer en cruces mirados con captura o en el terreno. «debia» es la decision (accion, lado, salida), no la frase; «callar» tambien vale. «dijo» es lo que dijo entonces, con su fecha, si se sabe. Sin punto a menos de 1,5 km de Trabakua. Para apuntar uno: node scripts/avisos-referencia.cjs --ancla <ruta> <ida|vuelta> <km>",
  "cruces": [
   {
+   "ruta": "mallukitoko",
+   "sentido": "ida",
+   "km": 3.24,
+   "llega": 30,
+   "sale": 77,
+   "lugar": [43.26762, -2.524],
+   "debia": "callar",
+   "fuente": "Revisión del autor con foto del cruce, 16 dic 2026. La ruta sigue por la pista principal, a la izquierda de la bifurcación. El ramal que sale más a la derecha queda fuera del recorrido."
+  },
+  {
    "ruta": "mendibil",
    "sentido": "ida",
    "km": 1.17,
