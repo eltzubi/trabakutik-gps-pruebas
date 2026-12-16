@@ -1208,6 +1208,26 @@ function cruceMallukitoko(lista,pts,cum,reves){
  if(anterior?.nodo)giro.nodo=anterior.nodo;
  return lista.filter(j=>!cerca(j)).concat(giro).sort((a,b)=>reves?b.along-a.along:a.along-b.along);
 }
+// ZIGZAG (16 dic 2026, marca ✋ del autor en Elorrio, en coche): «me dice izquierda, pero seguido hay que
+// girar derecha, ya que casi va de frente»; queria «izquierda y enseguida a la derecha». A 25 m de la
+// izquierda hay un cruce de cuatro calles y la salida tuerce 25° a la derecha: decideCruce lo da por
+// seguir la calle (no hay rama de frente y la otra es una izquierda cerrada) y callaba. Tras un «gira» a
+// un lado, un cruce de verdad a muy pocos metros donde la ruta tuerce al lado CONTRARIO -y hay otra rama
+// hacia el primer lado, por donde uno se equivocaria siguiendo el giro- se dice tambien. Los metros son
+// geometria (que dos cruces sean una sola maniobra), no tiempo: cuando hablar lo decide el servicio.
+// Medido en las 82 rutas: 27 avisos nuevos, ninguno quitado; con 50 m y 15° eran 91.
+const ZIGZAG_M=25,ZIGZAG_GIRO=20;
+function zigzagTrasGiro(pv,cruce,ruta,metro){
+ if(!pv||!pv.cruce||pv.mantente||(pv.direction!=='izquierda'&&pv.direction!=='derecha')||!Array.isArray(cruce?.[2]))return null;
+ const ramas=cruce[2].flat();
+ if(ramas.length<3||!(metro-pv.along>0&&metro-pv.along<=ZIGZAG_M))return null;
+ const rel=r=>((r%360)+540)%360-180;
+ const llega=bearingBetween(ruta.llegada,cruce),giro=rel(bearingBetween(cruce,ruta.d25)-llega);
+ const lado=giro>0?'derecha':'izquierda';
+ if(lado===pv.direction||Math.abs(giro)<ZIGZAG_GIRO)return null;
+ if(!ramas.some(r=>{const x=rel(r-llega);return Math.abs(x)>=45&&Math.abs(x)<=135&&(x>0?'derecha':'izquierda')!==lado}))return null;
+ return {grados:Math.abs(giro),lado,mantente:false,recto:true,zigzag:true};
+}
 function computeJunctions(){
  const pts=routePoints,n=pts.length;
  const cum=[0];for(let k=1;k<n;k++)cum[k]=cum[k-1]+dist(pts[k-1],pts[k]);
@@ -1327,13 +1347,21 @@ const AVISOS_JUNTOS_M=60,AVISOS_JUNTOS_MIN=3;
 // las tandas del mismo lado: al reves, quitar uno dejaba una tanda de tres
 // en dos, dejaba de ser tanda y volvian a sonar dos donde sonaba uno.
 const MISMO_SITIO_M=5;
+// GIROS GEMELOS (16 dic 2026, Elorrio): dos «gira» del mismo lado en dos NODOS distintos a 5,3 m se oian
+// «gira a la izquierda y enseguida a la izquierda», y tapaban el «y enseguida a la derecha» del zigzag.
+// Es el fallo de los nodos pegados (CLAUDE.md, 29 nov 2026). Solo giros llanos del mismo lado: mezclar
+// curvas y cruces a 8 m quitaba 68 avisos en 32 rutas; asi son 12, todos con su gemelo a 6-8 m.
+const MISMO_LADO_M=8;
+const giroLlano=j=>!!j&&j.cruce&&!j.mantente&&!j.sigue&&!j.curvaNueva&&!j.deFrente&&!j.rotonda&&(j.direction==='izquierda'||j.direction==='derecha');
+const girosGemelos=(a,b)=>giroLlano(a)&&giroLlano(b)&&a.direction===b.direction&&!!a.nodo&&!!b.nodo&&a.nodo!==b.nodo;
 function juntaAvisosDelMismoSitio(lista){
  if(!Array.isArray(lista)||lista.length<2)return lista;
  const out=[];
  for(let i=0;i<lista.length;){
   let f=i+1;
   while(f<lista.length&&lista[f]&&lista[f-1]&&!lista[f].rotonda&&!lista[f-1].rotonda
-     &&Math.abs(lista[f].along-lista[f-1].along)<MISMO_SITIO_M)f++;
+     &&(Math.abs(lista[f].along-lista[f-1].along)<MISMO_SITIO_M
+      ||(Math.abs(lista[f].along-lista[f-1].along)<MISMO_LADO_M&&girosGemelos(lista[f-1],lista[f]))))f++;
   const juntos=lista.slice(i,f);
   out.push(juntos.length>1
    ?juntos.reduce((a,b)=>Math.abs(b.angle||0)>Math.abs(a.angle||0)?b:a)
@@ -1662,6 +1690,8 @@ function calculaCrucesDe(){
    ruta.a25=enRuta(-25);ruta.d25=enRuta(25);
    ruta.desde=enRuta(-GIRO_CALLE_M);ruta.hasta=enRuta(GIRO_CALLE_M);ruta.llegada=enRuta(-FRENTE_M);
    let d=nodoEnRuta?decideCruce(elCruce,b,giro.antes,giro.despues,ruta):null;
+   // ZIGZAG: ver zigzagTrasGiro.
+   if(!d&&nodoEnRuta)d=zigzagTrasGiro(junctions[junctions.length-1],elCruce,ruta,routeCumulative[iN]);
    // UN LADO QUE CONTRADICE EL GIRO REAL DE LA RUTA EN EL NODO NO SE DICE (3 dic
    // 2026, marca del autor km 2,24 de Axmakur-Andikoa). El cruce se encuentra a
    // 25 m y el primer punto que lo ve puede estar 9 m antes del nodo: con 12 m
@@ -2082,7 +2112,7 @@ function resuelveRotondas(pts){
 }
 // Punto de avance sobre la ruta, no solo distancia en línea recta.
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports){module.exports={trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
+if(typeof module==='object'&&module&&module.exports){module.exports={zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
  Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});
  Object.defineProperty(module.exports,'velocidadSuave',{get:()=>velocidadSuave,set:v=>{velocidadSuave=v}});

@@ -703,6 +703,21 @@
    "lugar": null,
    "fecha": "2026-12-09 22:21",
    "nota": "Marca del autor en la APK de aprendizaje (con los cruces de la BTB). Faltó un aviso; sin decidir cuál."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "grabacion-2026-12-16-elgeta.gpx",
+   "porPunto": true,
+   "km": 17.03,
+   "que": "falto",
+   "aviso": "Gira a la derecha",
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 803,
+   "sentido": 1,
+   "fecha": "2026-12-16",
+   "nota": "El autor, en Elorrio y en coche: «kilómetro 17 me dice izquierda, pero seguido hay que girar derecha, ya que casi va de frente»; quiere «izquierda y enseguida a la derecha». Medido: a 25 m de la izquierda hay un cruce de cuatro calles (ramas 24, 156, 180 y 258). La grabación recorta la esquina y llega con rumbo 357, así que el motor cree que llega por la rama 180 y que la salida 24 es seguir (27°, sin alternativa de frente): no avisa. Por el mapa llegas por la calle de la izquierda que acabas de tomar (rama 156, rumbo 336) y la salida 24 es una derecha de unos 48°.",
+   "lado": "derecha"
   }
  ]
 }
