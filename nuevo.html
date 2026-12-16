@@ -2666,6 +2666,8 @@ function selectRoute(i){
  // cruces, y computeJunctions solo avisa de curvas de herradura.
  crucesOsm=[];
  routePoints=tracks[i].points.map(p=>[p[0],p[1]]);pintaBotonMapa();
+ // Ocultar el análisis anterior antes de pintar, sin esperar al cálculo diferido de giros.
+ if(typeof revisaRetrocesos==='function'&&revisionEnApp())revisaRetrocesos();
  updateElevation();
  drawAll();
  if(typeof window!=='undefined')window.proRutaAbierta?.(tracks[i].href);
