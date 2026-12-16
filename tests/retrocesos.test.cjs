@@ -1,0 +1,68 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {detectaRetrocesos}=require('../src/js/08c-retrocesos.js');
+function ruta(xy){
+ const pts=xy.map(([x,y])=>[y/111195,x/111195]),cum=[0];
+ for(let i=1;i<xy.length;i++)cum.push(cum.at(-1)+Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]));
+ return detectaRetrocesos(pts,cum);
+}
+test('ida y vuelta de unos 21 m, con un pequeño desfase al volver',()=>{
+ const pts=[[64,-39],[29,-18],[7,-3],[-21,-3],[-6,-2],[0,0],[0,7],[-2,12],[-14,19],[-33,40]];
+ for(const sentido of [pts,pts.slice().reverse()]){
+  const copia=structuredClone(sentido),r=ruta(sentido);
+  assert.equal(r.length,1);
+  assert.deepEqual(sentido[r[0].i],[-21,-3]);
+  assert.ok(Math.abs(r[0].metros-21)<=3);
+  assert.deepEqual(sentido,copia);
+ }
+});
+test('descarta el ruido, una herradura, un giro normal y un retorno largo o sin salida posterior',()=>{
+ for(const pts of [
+  [[0,0],[60,0],[54,0],[54,60]],
+  [[0,0],[60,0],[63,3],[60,6],[0,6]],
+  [[0,0],[60,0],[60,70]],
+  [[0,0],[150,0],[40,0],[40,100]],
+  [[0,0],[70,0],[49,0]],
+  [[0,0],[60,0],[60,0],[60,0],[90,0]]
+ ])assert.deepEqual(ruta(pts),[]);
+});
+test('dos retrocesos distintos y una sola marca por punta con puntos repetidos',()=>{
+ const p=[[0,0],[80,0],[80,0],[60,0],[60,120],[60,90],[160,90]];
+ const r=ruta(p);
+ assert.equal(r.length,2);
+ assert.deepEqual(r.map(e=>e.m),[80,220]);
+});
+test('la revisión previa separa los retrocesos de los avisos y descarta el análisis al cambiar de ruta',()=>{
+ const {pieza,arranque09}=require('./pieza.cjs');
+ const nodos={};
+ const $=id=>nodos[id]??={classList:{contains:()=>true,toggle(k,s){this[k]=s}}};
+ const pts=[[0,0],[0,120],[0,70],[100,70]].map(p=>p.map(m=>m/111195));
+ const junctions=Object.freeze([{along:170}]);
+ let espera=true,centro;
+ const c=pieza('09-navegacion.js',{
+  window:{},$,document:{body:{classList:{contains:k=>k==='tbApp'}}},
+  detectaRetrocesos,esperandoRutaFina:()=>espera,
+  routePoints:pts,routeCumulative:[0,120,170,270],junctions,junctionsReves:[],
+  selectedRouteRequest:1,followGps:false,manualMapUntil:0,dimensionaMapa(){},
+  map:{getCenter:()=>[0,0],getZoom:()=>12,setView:p=>{centro=p}}
+ },arranque09());
+ c.pintaGirosRuta();
+ assert.equal($('tbRetrocesos').hidden,true);
+ espera=false;
+ c.pintaGirosRuta();
+ assert.equal($('girosRetrocesos').textContent,'Revisar 1 posible desvío');
+ assert.equal($('tbRetrocesos').hidden,false);
+ c.abreRetrocesos(true);
+ assert.equal($('visorKm').textContent,'km 0,15');
+ assert.equal($('visorNavegar').classList.hidden,true);
+ assert.equal($('visorMarcas').classList.hidden,true);
+ assert.ok(Math.abs(centro[1]*111195-95)<3,'el mapa se centra en el tramo');
+ assert.deepEqual(c.junctions,[{along:170}]);
+ c.cierraVisorAviso();
+ c.routePoints=[[0,0],[0,1]];
+ c.abreRetrocesos(false);
+ assert.equal($('visorAviso').classList.hidden,true);
+ c.routeCumulative=[0,100];
+ c.pintaGirosRuta();
+ assert.equal($('tbRetrocesos').hidden,true);
+});

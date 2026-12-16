@@ -1338,6 +1338,15 @@ body.tbApp #explora .hoja.amplia{height:88%;max-height:88%}
 #tbPanel #tbCampo{overflow:hidden;padding-right:15px}
 #tbPanel #tbTira:before{content:'';width:10px;height:10px;border:solid #142636;border-width:2px 2px 0 0;transform:rotate(-45deg);margin:5px 5px 0 0}
 #tbPanel.grande #tbTira:before{display:none}
+.revisa-retrocesos{display:none}
+body.tbApp:not(.creating-route):not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile #tbRetrocesos:not([hidden]),
+body.tbApp #girosDialogo #girosRetrocesos:not([hidden]){
+ display:flex;align-items:center;text-align:left;width:100%;min-height:44px;gap:8px;
+ border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:0 0 8px;white-space:normal;
+ font:700 14px/1.2 system-ui;background:var(--soft);color:var(--ink);box-shadow:none
+}
+body.tbApp .revisa-retrocesos:before{content:'↶';font:700 23px/1 system-ui;color:var(--accent)}
+body.tbApp .revisa-retrocesos:after{content:'›';font:600 21px/1 system-ui;margin-left:auto;color:var(--accent)}
 #tbRutaActiva{display:none}
 body.tbApp:not(.creating-route):not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile:not(.hidden){height:auto;border:0;padding:8px 10px 6px;container:resumenRuta / inline-size}
 body.tbApp:not(.creating-route):not(.con-panel):not(.is-recording) #elevationPanel.navigation-profile #tbRutaActiva{
@@ -1781,6 +1790,7 @@ body.tbApp.creating-route #map #creadorDock .alternativa b{color:var(--accent)}
 <section id="tripBox" class="hidden" aria-label="Lo que llevas" aria-live="off"><div class="proTripLine"><div class="trip-nombre" id="tripRuta"></div><button id="proMini" type="button" aria-expanded="true">Más mapa ⌄</button></div><div class="trip-tres"><div class="trip-col"><h3>Distancia</h3><div class="trip-g"><span id="tripHecho"></span><small id="tripHechoU">km</small></div><div class="trip-p"><span id="tripQuedaTxt">quedan </span><b id="tripQueda"></b></div><div class="trip-pista"><i id="tripBarra"></i></div></div><div class="trip-col"><h3>Desnivel</h3><div class="trip-g" id="tripDesnivel" role="text"><span class="par"><span class="sube" aria-hidden="true">▲</span><span id="tripSubido"></span></span> <span class="par"><span class="baja" aria-hidden="true">▼</span><span id="tripBajado"></span></span></div><div class="trip-p">falta <b id="tripFalta"></b></div></div><div class="trip-col"><h3>Tiempo</h3><div class="trip-g" id="tripTiempo">—</div><div class="trip-p">en marcha<b id="tripAltitud" class="hidden"></b></div></div></div><div class="trip-perfil-caja"><svg id="tripPerfil" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="tripHechoClip"><path id="tripHechoRect" d=""/></clipPath></defs><path id="tripPerfilArea" fill="#4fd8f0" fill-opacity=".14"/><path id="tripPerfilHecho" fill="#4fd8f0" fill-opacity=".38" clip-path="url(#tripHechoClip)"/><path id="tripPerfilLinea" fill="none" stroke="#4fd8f0" stroke-width="2" vector-effect="non-scaling-stroke"/><g id="tripPerfilPend"></g><circle id="tripPerfilPunto" r="0" fill="#1e7bf2" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div id="tripPerfilMarcas" aria-hidden="true"></div></div><div class="trip-botones"><button type="button" id="tripPausa" class="trip-proxy">❙❙ Pausa</button><button type="button" id="tripSigue" class="trip-proxy go hidden">▶ Seguir</button><button type="button" id="tripParar" class="trip-proxy red">■ Parar</button><button type="button" id="tripBloquea" class="trip-bloquea" aria-label="Bloquear la pantalla" title="Bloquear la pantalla: los toques no hacen nada hasta desbloquear">🔒</button><button id="despeja" class="despeja hidden" type="button" title="Mostrar u ocultar los mandos" aria-expanded="false">⌄ Ocultar</button></div></section>
 <div id="candado" class="hidden" role="dialog" aria-modal="true" aria-label="Pantalla bloqueada"><button type="button" id="candadoQuita"><span aria-hidden="true">🔒</span><span>Bloqueada · mantén pulsado para desbloquear</span></button></div>
 <section id="elevationPanel" class="elevation-panel hidden" aria-label="Perfil de elevación">
+ <button id="tbRetrocesos" class="revisa-retrocesos" type="button" aria-controls="visorAviso" hidden></button>
  <div class="elevation-head"><button id="explorarRuta" type="button">Analizar ruta</button><button type="button" id="fotosRuta">Ver fotos</button><strong id="elevationTitle">PERFIL DE ALTURA</strong><span id="elevationSlope">Marca dos puntos</span><button id="toggleProfile" type="button" aria-label="Plegar perfil" aria-controls="elevationSvg" aria-expanded="true">⌄</button></div>
  <div class="elevation-stats"><span id="profileDistance">0,00 km</span><span id="profileGain">↑ 0 m</span><span id="profileLoss">↓ 0 m</span></div>
  <svg id="elevationSvg" role="img" aria-label="Perfil de subidas y bajadas" viewBox="0 0 800 120" preserveAspectRatio="none"><path id="elevationFill" fill="#38bdf81c"/><path id="elevationPath" fill="none" stroke="#4de1ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><g id="elevationPend"></g><circle id="elevationEnd" r="5" fill="#a6f3ff" stroke="#0b1c29" stroke-width="2" cx="0" cy="99"/></svg>
@@ -1796,7 +1806,7 @@ body.tbApp.creating-route #map #creadorDock .alternativa b{color:var(--accent)}
 <div id="rutasTabs" class="rutas-tabs" role="tablist" aria-label="Mis rutas"><button type="button" id="tabSaved" role="tab" aria-selected="true" aria-controls="savedItems">Guardadas</button><button type="button" id="tabTrabakutik" role="tab" aria-selected="false" aria-controls="routeDialog" tabindex="-1">Trabakutik</button></div>
 <div id="savedItems" role="tabpanel" aria-labelledby="tabSaved"></div>
 <div id="routeDialog" class="hidden" role="tabpanel" aria-labelledby="tabTrabakutik"><input id="search" type="search" aria-label="Buscar por nombre" placeholder="Buscar por nombre…" autocomplete="off"><div id="routeListScope" class="route-list-scope" role="group" aria-label="Filtrar rutas"><button type="button" data-scope="all">Todas</button><button type="button" data-scope="near">Cerca de mí</button><button type="button" data-scope="current">Ruta actual</button></div><div id="routeListActivity" class="route-list-scope" role="group" aria-label="Actividad"><button type="button" data-activity="all">Todas las actividades</button><button type="button" data-activity="senderismo">Senderismo</button><button type="button" data-activity="bici">BTT/e-bike</button></div><div id="items"></div></div></div></div><div id="mapaDialog" class="popup hidden"><div class="sheet"><div class="sheet-header"><h2>Mapa sin cobertura</h2><button type="button" class="close" id="closeMapa" aria-label="Cerrar">✕</button></div><div class="mapa-cuerpo"><p id="mapaTexto">—</p><div id="mapaBarra" class="mapa-barra hidden"><i></i></div><p id="mapaGuardadoYa" class="mapa-ya"></p><div class="mapa-botones"><button type="button" id="mapaBajar">Guardar el mapa</button><button type="button" id="mapaParar" class="hidden">Parar</button><button type="button" id="mapaBorrar" class="mapa-borrar">Borrar lo guardado</button></div><p class="mapa-nota">Sólo se puede guardar el mapa del <b>IGN</b> y el de <b>satélite</b>: el Instituto Geográfico Nacional los publica con licencia CC-BY 4.0, que permite guardarlos citando el origen. OpenStreetMap lo prohíbe expresamente en sus teselas y OpenTopoMap no dice nada, así que esos dos no se bajan.</p></div></div></div>
-</div><div id="visorAviso" class="visor-aviso hidden" role="group" aria-label="Revisar los avisos de la ruta"><div class="visor-cab"><b id="visorKm">—</b><span id="visorCuenta"></span><button type="button" id="visorLista" aria-label="Volver a la lista de giros">Lista</button><button type="button" id="visorCierra" aria-label="Cerrar la revisión de avisos">✕</button></div><p id="visorTexto" aria-live="polite"></p><div class="visor-fila"><button type="button" id="visorAnt">‹ Anterior</button><button type="button" id="visorSig">Siguiente ›</button></div><div id="visorMarcas" class="visor-fila"><button type="button" id="visorSobra" class="visor-mal">✋ Sobra</button><button type="button" id="visorFalta" class="visor-mal">✋ Falta aquí</button></div><p id="visorEstado" role="status" aria-live="polite"></p></div><div id="avisosDialogo" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="avisosTitulo"><section class="sheet"><div class="sheet-header"><h2 id="avisosTitulo">Avisos que sobraban</h2><button type="button" class="close" id="avisosCerrar" aria-label="Cerrar la lista de avisos">✕</button></div><p class="save-summary">Los que has marcado con ✋. Cópialos y pégalos en el chat para corregirlos.</p><textarea id="avisosTexto" readonly rows="8" aria-label="Lista de avisos marcados"></textarea><div class="save-choices"><button type="button" id="avisosSimular" hidden>Giros y simulación</button><button type="button" class="go" id="avisosCopiar">Copiar la lista</button><button type="button" class="red" id="avisosBorrar">Borrar la lista</button></div><p id="avisosEstado" class="save-status" role="status" aria-live="polite"></p></section></div><div id="girosDialogo" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="girosTitulo"><section class="sheet"><div class="sheet-header"><h2 id="girosTitulo">Giros de la ruta</h2><button type="button" class="close" id="girosCerrar" aria-label="Cerrar la lista de giros">✕</button></div><p id="girosNombre"></p><p id="girosResumen" class="save-summary" role="status"></p><div class="giros-sentido"><button type="button" id="girosIda" class="activo" aria-pressed="true">Ida</button><button type="button" id="girosVuelta" aria-pressed="false">Vuelta</button></div><div id="girosSimula" class="giros-simula hidden"><label for="girosVel">Simular a</label><select id="girosVel" aria-label="Velocidad de la simulación"><option value="5">andando · 5 km/h</option><option value="18" selected>bici · 18 km/h</option><option value="30">bici rápido · 30 km/h</option><option value="50">coche · 50 km/h</option></select><button type="button" id="girosDesdeElPrincipio">▶ desde el principio</button></div><div id="girosLista" class="giros-lista" role="list"></div><p id="girosAyuda" class="save-status"></p></section></div><div id="saveDialog" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="saveTitle"><section class="sheet"><div class="sheet-header"><h2 id="saveTitle">Guardar ruta</h2><button type="button" class="close" id="closeSave" aria-label="Cerrar opciones de guardado">✕</button></div><p id="saveSummary" class="save-summary"></p><div class="save-choices"><button type="button" class="go" id="saveToMine">Guardar en Mis rutas</button><button type="button" class="blue" id="downloadFromDialog">Descargar GPX</button><button type="button" class="amber hidden" id="shareFromDialog">Compartir GPX</button><button type="button" class="go hidden" id="navigateSavedFromDialog">Abrir ruta</button></div><p id="saveStatus" class="save-status" role="status" aria-live="polite"></p></section></div><script src="vendor/leaflet/leaflet.js"></script><script src="vendor/trabakutik-navegacion-nucleo/geometria.js"></script><script src="vendor/trabakutik-navegacion-nucleo/cruces.js"></script><script>
+</div><div id="visorAviso" class="visor-aviso hidden" role="group" aria-label="Revisar los avisos de la ruta"><div class="visor-cab"><b id="visorKm">—</b><span id="visorCuenta"></span><button type="button" id="visorLista" aria-label="Volver a la lista de giros">Lista</button><button type="button" id="visorCierra" aria-label="Cerrar la revisión de avisos">✕</button></div><p id="visorTexto" aria-live="polite"></p><div class="visor-fila" id="visorNavegar"><button type="button" id="visorAnt">‹ Anterior</button><button type="button" id="visorSig">Siguiente ›</button></div><div id="visorMarcas" class="visor-fila"><button type="button" id="visorSobra" class="visor-mal">✋ Sobra</button><button type="button" id="visorFalta" class="visor-mal">✋ Falta aquí</button></div><p id="visorEstado" role="status" aria-live="polite"></p></div><div id="avisosDialogo" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="avisosTitulo"><section class="sheet"><div class="sheet-header"><h2 id="avisosTitulo">Avisos que sobraban</h2><button type="button" class="close" id="avisosCerrar" aria-label="Cerrar la lista de avisos">✕</button></div><p class="save-summary">Los que has marcado con ✋. Cópialos y pégalos en el chat para corregirlos.</p><textarea id="avisosTexto" readonly rows="8" aria-label="Lista de avisos marcados"></textarea><div class="save-choices"><button type="button" id="avisosSimular" hidden>Giros y simulación</button><button type="button" class="go" id="avisosCopiar">Copiar la lista</button><button type="button" class="red" id="avisosBorrar">Borrar la lista</button></div><p id="avisosEstado" class="save-status" role="status" aria-live="polite"></p></section></div><div id="girosDialogo" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="girosTitulo"><section class="sheet"><div class="sheet-header"><h2 id="girosTitulo">Giros de la ruta</h2><button type="button" class="close" id="girosCerrar" aria-label="Cerrar la lista de giros">✕</button></div><p id="girosNombre"></p><p id="girosResumen" class="save-summary" role="status"></p><div class="giros-sentido"><button type="button" id="girosIda" class="activo" aria-pressed="true">Ida</button><button type="button" id="girosVuelta" aria-pressed="false">Vuelta</button></div><button id="girosRetrocesos" class="revisa-retrocesos" type="button" aria-controls="visorAviso" hidden></button><div id="girosSimula" class="giros-simula hidden"><label for="girosVel">Simular a</label><select id="girosVel" aria-label="Velocidad de la simulación"><option value="5">andando · 5 km/h</option><option value="18" selected>bici · 18 km/h</option><option value="30">bici rápido · 30 km/h</option><option value="50">coche · 50 km/h</option></select><button type="button" id="girosDesdeElPrincipio">▶ desde el principio</button></div><div id="girosLista" class="giros-lista" role="list"></div><p id="girosAyuda" class="save-status"></p></section></div><div id="saveDialog" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="saveTitle"><section class="sheet"><div class="sheet-header"><h2 id="saveTitle">Guardar ruta</h2><button type="button" class="close" id="closeSave" aria-label="Cerrar opciones de guardado">✕</button></div><p id="saveSummary" class="save-summary"></p><div class="save-choices"><button type="button" class="go" id="saveToMine">Guardar en Mis rutas</button><button type="button" class="blue" id="downloadFromDialog">Descargar GPX</button><button type="button" class="amber hidden" id="shareFromDialog">Compartir GPX</button><button type="button" class="go hidden" id="navigateSavedFromDialog">Abrir ruta</button></div><p id="saveStatus" class="save-status" role="status" aria-live="polite"></p></section></div><script src="vendor/leaflet/leaflet.js"></script><script src="vendor/trabakutik-navegacion-nucleo/geometria.js"></script><script src="vendor/trabakutik-navegacion-nucleo/cruces.js"></script><script>
 (()=>{'use strict';
 // Los titulos de verdad de cada ruta. Sin esto la lista enseñaba el nombre
 // del archivo —«zengotitagarai», «askakosantakataline»— y no se sabia de que
@@ -8612,6 +8622,50 @@ function observaRamalLocal(cruce,confirmado,sentido,precision,t,real,simulado){
  try{if(cruce&&confirmado&&!puenteObservacionCruces())aprendizajeLocal()?.observa({maniobra:cruce,ramales:cruce.ramales,entrada:cruce.ramales?.entrada,confirmado,sentido,precision,t,real,simulado})}catch(e){}
 }
 if(typeof module==='object'&&module.exports)module.exports={creaMemoriaCruces,opinionRamalLocal,comparaRamalLocal,importaObservacionesCruces};
+// Revisión previa del track, independiente de la posición del usuario y de los
+// avisos de voz. Se comparan los dos lados de cada punta a la misma distancia
+// recorrida, aunque el GPX tenga muchos más puntos en un sentido que en otro.
+function detectaRetrocesos(pts,cum){
+ const n=pts.length,resultado=[];
+ if(n<4||cum.length!==n||!Number.isFinite(cum[n-1]))return resultado;
+ const total=cum[n-1],minimo=14,maximo=60;
+ function punto(m){
+  let a=0,b=n-1;
+  while(b-a>1){
+   const k=(a+b)>>1;
+   if(cum[k]<=m)a=k;else b=k;
+  }
+  const t=(m-cum[a])/(cum[b]-cum[a]||1);
+  return [pts[a][0]+t*(pts[b][0]-pts[a][0]),pts[a][1]+t*(pts[b][1]-pts[a][1])];
+ }
+ for(let i=1;i<n-1;i++){
+  const m=cum[i],margen=Math.min(m,total-m);
+  if(margen<minimo+12||m===cum[i-1])continue;
+  const escala=111195*Math.cos(pts[i][0]*Math.PI/180);
+  const distancia=(a,b)=>Math.hypot((a[0]-b[0])*111195,(a[1]-b[1])*escala);
+  const separacion=d=>distancia(punto(m-d),punto(m+d));
+  // Una curva cerrada conserva dos brazos separados. Exigimos que el
+  // trazado se vuelva a pisar y avance de verdad, sin quedarse oscilando.
+  if(separacion(6)>3||separacion(minimo)>3.5)continue;
+  let d=minimo;
+  while(d<=maximo&&d<=margen-12&&separacion(d)<=3.5)d++;
+  const metros=d-1;
+  if(metros>=maximo||distancia(pts[i],punto(m+metros))<metros*.85)continue;
+  // El recorrido tiene que continuar por otro camino. Excluye la vuelta
+  // completa de una ruta y los tramos que acaban en la propia punta.
+  if(!(separacion(metros+12)>=10))continue;
+  // Si el GPS oscila en la punta, conservar el solapamiento más largo.
+  // Unir los intervalos pintaría también metros que no se repiten.
+  const anterior=resultado[resultado.length-1];
+  if(anterior&&m-metros<=anterior.fin){
+   if(anterior.metros>=metros)continue;
+   resultado.pop();
+  }
+  resultado.push({i,m,metros,inicio:m-metros,fin:m+metros,centro:punto(m+metros/2)});
+ }
+ return resultado;
+}
+if(typeof module==='object'&&module.exports)module.exports={detectaRetrocesos};
 // DONDE ESTAS EN LA RUTA, SIN PERDER EL HILO. Esto cogia el tramo mas cercano
 // de TODA la ruta, sin mirar por donde ibas hace un segundo. En una ruta que
 // pasa dos veces por el mismo sitio -ida y vuelta, un circuito que repite un
@@ -8788,6 +8842,7 @@ function pintaTramoGiro(turn,lista,alReves,sentido){
  limpiaTramoGiro();
  const desde=turn.along;
  let hasta=desde+sg*(25+(alReves?0:turn.recorridoRotonda||0));
+ if(Number.isFinite(turn.finRevision))hasta=turn.finRevision;
  for(const siguiente of lista){
   if((siguiente.along-desde)*sg>0&&(hasta-siguiente.along)*sg>=0)
    hasta=siguiente.along;
@@ -9386,6 +9441,37 @@ function pintaSimulacion(){
  if(typeof muestraMandosSimulacion==='function')muestraMandosSimulacion(false);
 }
 
+// Los retrocesos solo se ven al preparar la salida. No son giros ni se
+// envían al servicio de voz. La referencia impide abrir un análisis viejo.
+let retrocesosRuta=[],puntosRevisados=null;
+function revisaRetrocesos(){
+ const esperando=typeof esperandoRutaFina==='function'&&esperandoRutaFina();
+ puntosRevisados=routePoints;
+ retrocesosRuta=[];
+ if(!esperando){
+  // Una incidencia en la revisión previa nunca debe detener el envío de giros.
+  try{retrocesosRuta=detectaRetrocesos(routePoints,routeCumulative)}
+  catch(error){console.warn('No se pudieron revisar los retrocesos',error)}
+ }
+ for(const id of ['tbRetrocesos','girosRetrocesos']){
+  const boton=$(id);
+  if(!boton)continue;
+  const n=retrocesosRuta.length;
+  boton.hidden=!n;
+  boton.textContent=n===1?'Revisar 1 posible desvío':'Revisar '+n+' posibles desvíos';
+ }
+}
+function abreRetrocesos(reves){
+ if(puntosRevisados!==routePoints||!retrocesosRuta.length||esperandoRutaFina())return;
+ const total=finDeLaRuta();
+ const filas=retrocesosRuta.map(r=>({
+  km:(reves?total-r.m:r.m)/1000,point:r.centro,retroceso:r,
+  texto:'Posible desvío de unos '+r.metros+' m'
+ }));
+ if(reves)filas.reverse();
+ visorQuita('girosDialogo',true);
+ abreVisorAviso(filas,0,reves);
+}
 function pintaGirosRuta(){
  if(typeof $!=='function')return;
  const hay=!!(junctions?.length||junctionsReves?.length);
@@ -9394,6 +9480,7 @@ function pintaGirosRuta(){
  // Al acabar el cálculo sustituye el estado de espera por los giros reales,
  // incluso cuando no hay avisos en el sentido elegido.
  if(revisionEnApp()){
+  revisaRetrocesos();
   if(visorActivo()&&vistaAntesDeGiro?.ruta!==selectedRouteRequest)cierraVisorAviso();
   if(routePoints.length>1){
    if(!$('girosDialogo').classList.contains('hidden'))abreGirosRuta(girosAlReves);
@@ -9450,11 +9537,18 @@ function muestraVisor(primera){
  if(typeof followGps!=='undefined'){followGps=false;manualMapUntil=Date.now()+60000}
  try{
   if(typeof map!=='undefined'&&map&&typeof map.setView==='function'&&Array.isArray(f.point)){
-   const z=primera||typeof map.getZoom!=='function'?17:Math.max(16,map.getZoom());
+   const z=f.retroceso?18:primera||typeof map.getZoom!=='function'?17:Math.max(16,map.getZoom());
    map.setView(f.point,z,{animate:false});
   }
  }catch(e){}
- try{if(f.turno)pintaTramoGiro(f.turno,visorReves&&Array.isArray(junctionsReves)?junctionsReves:(Array.isArray(junctions)?junctions:[]),visorReves,visorReves?-1:1)}catch(e){}
+ try{
+  if(f.retroceso)pintaTramoGiro({along:f.retroceso.inicio,finRevision:f.retroceso.fin},[],false,1);
+  else if(f.turno)pintaTramoGiro(f.turno,visorReves&&Array.isArray(junctionsReves)?junctionsReves:(Array.isArray(junctions)?junctions:[]),visorReves,visorReves?-1:1);
+ }catch(e){}
+ visorQuita('visorMarcas',!!f.retroceso||!botonAvisosActivo());
+ visorQuita('visorMira',!!f.retroceso);
+ visorQuita('visorNavegar',!!f.retroceso&&visorFilas.length===1);
+ visorPon('visorLista',f.retroceso?'Giros':'Lista');
  visorPon('visorKm','km '+f.km.toFixed(2).replace('.',','));
  visorPon('visorCuenta',(visorI+1)+' de '+visorFilas.length+(visorReves?' · vuelta':' · ida'));
  visorPon('visorTexto',(f.hito?'«'+f.hito+'». ':'')+f.texto+(f.grados?' · '+f.grados+'°':''));
@@ -9462,7 +9556,7 @@ function muestraVisor(primera){
  if(ant)ant.disabled=visorI<=0;
  if(sig)sig.disabled=visorI>=visorFilas.length-1;
  if(sobra){sobra.disabled=!f.turno;sobra.textContent=visorHecho.has(visorClave())?'✔ Apuntado':'✋ Sobra'}
- visorPon('visorEstado','');
+ visorPon('visorEstado',f.retroceso?'El tramo amarillo se recorre de ida y vuelta. Puede ser intencionado.':'');
 }
 function visorSobra(){
  const f=visorFilas[visorI];if(!visorActivo()||!f||!f.turno||visorHecho.has(visorClave()))return;
@@ -9619,6 +9713,8 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
  });
  pintaBotonAvisos();
  if($('girosDialogo')){
+  $('tbRetrocesos')?.addEventListener('click',()=>abreRetrocesos(false));
+  $('girosRetrocesos')?.addEventListener('click',()=>abreRetrocesos(girosAlReves));
   if($('girosCerrar'))$('girosCerrar').addEventListener('click',()=>{$('girosDialogo').classList.add('hidden');cierraVisorAviso()});
   if($('visorAnt'))$('visorAnt').addEventListener('click',()=>visorPaso(-1));
   if($('visorSig'))$('visorSig').addEventListener('click',()=>visorPaso(1));
@@ -9626,8 +9722,9 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
   if($('visorFalta'))$('visorFalta').addEventListener('click',visorFalta);
   if($('visorCierra'))$('visorCierra').addEventListener('click',cierraVisorAviso);
   if($('visorLista'))$('visorLista').addEventListener('click',()=>{
-   const indice=visorI;
+   const indice=visorI,retroceso=visorFilas[visorI]?.retroceso;
    abreGirosRuta(visorReves);
+   if(retroceso){$('girosRetrocesos')?.focus();return}
    const fila=$('girosLista').children[indice]?.querySelector('.giro-ver');
    if(fila instanceof HTMLButtonElement){
     fila.focus({preventScroll:true});
@@ -10124,7 +10221,7 @@ if(window.TrabakutikAndroid?.shareSos){$('sos').hidden=false;$('sos').onclick=()
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={guardaDiarioServicio,apuntaDesvio,textoDiario,olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,abreVisorAviso,cierraVisorAviso,visorPaso,visorSobra,visorFalta,apuntaSobra,pintaTramoGiro,limpiaTramoGiro,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
+ module.exports={guardaDiarioServicio,apuntaDesvio,textoDiario,olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,abreVisorAviso,cierraVisorAviso,visorPaso,visorSobra,visorFalta,apuntaSobra,pintaTramoGiro,limpiaTramoGiro,textoResumenGiros,pintaGirosRuta,abreGirosRuta,abreRetrocesos,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
  Object.defineProperty(module.exports,'avisoMarcable',{get:()=>avisoMarcable,set:v=>{avisoMarcable=v}});
  Object.defineProperty(module.exports,'estadoGuia',{get:()=>estadoGuia,set:v=>{estadoGuia=v}});
  Object.defineProperties(module.exports,{anclaRumbo:{get:()=>anclaRumbo,set:v=>{anclaRumbo=v},enumerable:true},refParado:{get:()=>refParado,set:v=>{refParado=v},enumerable:true},refParadoT:{get:()=>refParadoT,set:v=>{refParadoT=v},enumerable:true},listaCrucesActiva:{get:()=>listaCrucesActiva,set:v=>{listaCrucesActiva=v},enumerable:true}});
