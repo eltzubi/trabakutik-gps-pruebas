@@ -873,7 +873,8 @@ function navigationProfilePoints(){
  if(chosen<0&&perfilGuardado&&perfilGuardado.compacta===routePoints&&perfilGuardado.completa.length>1)return perfilGuardado.completa;
  if(chosen<0||!tracks[chosen]||routePoints===detailedProfilePoints&&routePoints.some(p=>Number.isFinite(p[2])))return routePoints;
  const track=tracks[chosen],slug=track.href?.replace(/\.html$/,'');
- const heights=profileHeights?.[slug];
+ const original=profileHeights?.[slug];
+ const heights=track.indicesAltura&&Array.isArray(original)?track.indicesAltura.map(i=>original[i]):original;
  return track.points.map((p,i)=>[p[0],p[1],Array.isArray(heights)&&heights.length===track.points.length&&Number.isFinite(heights[i])?heights[i]:null]);
 }
 function profileDistanceText(total,creating){

@@ -1176,6 +1176,38 @@ function completaOsmaConfirmado(lista,pts,cum,sentido){
  if(lista.some(j=>j.osmaConfirmado))lista.sort((a,b)=>sentido*(a.along-b.along));
  return lista;
 }
+// Mallukitoko. El autor confirmó que tomó por error el ramal izquierdo
+// y volvió al cruce. Coincidencia exacta con las dos versiones publicadas,
+// sin tocar grabaciones, GPX importados ni futuras variantes del recorrido.
+function puntoMallukitoko(p,lat,lon){return p?.[0]===lat&&p[1]===lon}
+function entradaMallukitoko(p){return puntoMallukitoko(p,43.264419,-2.522961)}
+function salidaMallukitoko(p){return puntoMallukitoko(p,43.264449,-2.523044)}
+function trazadoRevisado(slug,pts){
+ if(slug!=='mallukitoko'||!Array.isArray(pts))return pts;
+ const k=pts.findIndex(entradaMallukitoko);
+ if(k<1||!puntoMallukitoko(pts[k+1],43.264421,-2.523301))return pts;
+ const fin=puntoMallukitoko(pts[k+2],43.264428,-2.52312)?k+3:k+2;
+ if(!salidaMallukitoko(pts[fin])||fin>=pts.length-1)return pts;
+ return pts.slice(0,k+1).concat(pts.slice(fin));
+}
+function cruceMallukitoko(lista,pts,cum,reves){
+ if(!lista||typeof chosen!=='number'||typeof tracks==='undefined'||tracks[chosen]?.href!=='mallukitoko.html')return lista;
+ const i=pts.findIndex(entradaMallukitoko);
+ if(i<1||!salidaMallukitoko(pts[i+1])||!pts[i+2])return lista;
+ // El nodo del mapa puede clasificarlo como curva hacia el lado contrario
+ // incluso sin el retroceso. Sustituir solo la maniobra de esta bifurcación.
+ const cerca=j=>Math.abs(j.along-cum[i])<=15&&!j.rotonda;
+ const anterior=lista.find(cerca);
+ const lado=reves?'izquierda':'derecha';
+ let b=i+1;
+ while(b<pts.length-1&&cum[b]-cum[i]<25)b++;
+ const angulo=difRumbo(bearingBetween(pts[i],pts[b]),bearingBetween(pts[i-1],pts[i]));
+ if(angulo<=0||angulo>90)return lista;
+ const giro={i,point:pts[i],along:cum[i],direction:lado,hacia:lado,angle:Math.round(angulo),
+  cruce:true,mantente:!reves,retorno:false,manual:true,reves};
+ if(anterior?.nodo)giro.nodo=anterior.nodo;
+ return lista.filter(j=>!cerca(j)).concat(giro).sort((a,b)=>reves?b.along-a.along:a.along-b.along);
+}
 function computeJunctions(){
  const pts=routePoints,n=pts.length;
  const cum=[0];for(let k=1;k<n;k++)cum[k]=cum[k-1]+dist(pts[k-1],pts[k]);
@@ -1222,6 +1254,10 @@ function computeJunctions(){
  junctions=completaOsmaConfirmado(junctions,pts,cum,1);
  if(junctionsReves)junctionsReves=completaOsmaConfirmado(junctionsReves,pts,cum,-1);
  if(typeof aplicaAvisosManuales==="function")aplicaAvisosManuales(cum);   // el typeof: las pruebas de integracion recortan esta funcion sin la otra
+ if(typeof cruceMallukitoko==='function'){
+  junctions=cruceMallukitoko(junctions,pts,cum,false);
+  junctionsReves=cruceMallukitoko(junctionsReves,pts,cum,true);
+ }
  // Con la ruta general y esperando al fino no se avisa de nada (ver rutaFinaPendiente en 03-rutas.js).
  if(typeof esperandoRutaFina==='function'&&esperandoRutaFina()){junctions=[];junctionsReves=null}
  junctionWarned.clear();junctionZoomOnce.clear();
@@ -2046,7 +2082,7 @@ function resuelveRotondas(pts){
 }
 // Punto de avance sobre la ruta, no solo distancia en línea recta.
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports){module.exports={juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
+if(typeof module==='object'&&module&&module.exports){module.exports={trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
  Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});
  Object.defineProperty(module.exports,'velocidadSuave',{get:()=>velocidadSuave,set:v=>{velocidadSuave=v}});

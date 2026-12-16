@@ -66,3 +66,18 @@ test('la revisión previa separa los retrocesos de los avisos y descarta el aná
  c.pintaGirosRuta();
  assert.equal($('tbRetrocesos').hidden,true);
 });
+test('el ramal del búnker de Mallukitoko es una visita y en otro track sigue siendo revisable',()=>{
+ const pts=[[43.270268,-2.513855],[43.270363,-2.513983],[43.270392,-2.513979],[43.270488,-2.513888],
+  [43.270478,-2.513777],[43.270462,-2.513744],[43.270484,-2.513718],[43.270464,-2.513786],
+  [43.270491,-2.513909],[43.270515,-2.513918],[43.270904,-2.514332]];
+ const general=require('../data/trailhead.json').tracks.find(t=>t.href==='mallukitoko.html').points;
+ for(const p of [pts,general]){
+  const cum=[0];
+  for(let i=1;i<p.length;i++)cum.push(cum.at(-1)+111195*Math.hypot(p[i][0]-p[i-1][0],Math.cos(p[i][0]*Math.PI/180)*(p[i][1]-p[i-1][1])));
+  const r=detectaRetrocesos(p,cum,'mallukitoko').filter(t=>t.visita);
+  assert.equal(r.length,1);
+  assert.equal(r[0].visita,'búnker');
+  assert.equal(p[r[0].i][0],43.270484);
+  assert.ok(!detectaRetrocesos(p,cum,'otra').some(t=>t.visita));
+ }
+});

@@ -583,6 +583,14 @@ fetch('data/avisos-manuales-aprendizaje.json',{cache:'no-cache'}).then(r=>r.ok?r
 }).catch(()=>{});
 fetchRouteJson('data/trailhead.json',{cache:'no-cache'}).then(data=>{
  tracks=data.tracks.filter(t=>t.points?.length>1);
+ for(const t of tracks){
+  const puntos=trazadoRevisado(t.href?.replace(/\.html$/,''),t.points);
+  if(puntos!==t.points){
+   // Conservar los índices del fichero de alturas incluso sin la ficha fina.
+   t.indicesAltura=puntos.map(p=>t.points.indexOf(p));
+   t.points=puntos;
+  }
+ }
  const slug=new URLSearchParams(location.search).get('ruta');
  const n=slug?tracks.findIndex(t=>t.href.replace(/\.html$/,'')===slug.replace(/\.html$/,'')):-1;
  if(mode==='nav'&&routePoints.length<2){

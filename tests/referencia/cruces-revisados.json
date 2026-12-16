@@ -4,12 +4,22 @@
   {
    "ruta": "mallukitoko",
    "sentido": "ida",
-   "km": 3.24,
-   "llega": 30,
-   "sale": 77,
-   "lugar": [43.26762, -2.524],
+   "km": 2.534,
+   "llega": 302,
+   "sale": 324,
+   "lugar": [43.26442, -2.52296],
+   "debia": {"accion":"sigue-recto","lado":"derecha"},
+   "fuente": "El autor confirmó que salió por error hacia la izquierda y volvió. Se continúa de frente por la derecha."
+  },
+  {
+   "ruta": "mallukitoko",
+   "sentido": "ida",
+   "km": 3.201,
+   "llega": 32,
+   "sale": 81,
+   "lugar": [43.26764, -2.52398],
    "debia": "callar",
-   "fuente": "Revisión del autor con foto del cruce, 16 dic 2026. La ruta sigue por la pista principal, a la izquierda de la bifurcación. El ramal que sale más a la derecha queda fuera del recorrido."
+   "fuente": "Antiguo km 3,24, antes de retirar el retroceso. La pista principal continúa por la izquierda. El ramal de la derecha queda fuera del recorrido."
   },
   {
    "ruta": "mendibil",

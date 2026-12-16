@@ -782,7 +782,8 @@ function revisaRetrocesos(){
  retrocesosRuta=[];
  if(!esperando){
   // Una incidencia en la revisión previa nunca debe detener el envío de giros.
-  try{retrocesosRuta=detectaRetrocesos(routePoints,routeCumulative)}
+  const slug=typeof chosen==='number'&&chosen>=0?tracks[chosen]?.href?.replace(/\.html$/,''):'';
+  try{retrocesosRuta=detectaRetrocesos(routePoints,routeCumulative,slug)}
   catch(error){console.warn('No se pudieron revisar los retrocesos',error)}
  }
  for(const id of ['tbRetrocesos','girosRetrocesos']){
@@ -790,7 +791,9 @@ function revisaRetrocesos(){
   if(!boton)continue;
   const n=retrocesosRuta.length;
   boton.hidden=!n;
-  boton.textContent=n===1?'Revisar 1 posible desvío':'Revisar '+n+' posibles desvíos';
+  const visita=retrocesosRuta.find(r=>r.visita);
+  boton.textContent=visita?(n===1?'Ver desvío al '+visita.visita:'Ver visita y revisar desvíos'):
+   n===1?'Revisar 1 posible desvío':'Revisar '+n+' posibles desvíos';
  }
 }
 function abreRetrocesos(reves){
@@ -798,7 +801,7 @@ function abreRetrocesos(reves){
  const total=finDeLaRuta();
  const filas=retrocesosRuta.map(r=>({
   km:(reves?total-r.m:r.m)/1000,point:r.centro,retroceso:r,
-  texto:'Posible desvío de unos '+r.metros+' m'
+  texto:r.visita?'Visita al '+r.visita:'Posible desvío de unos '+r.metros+' m'
  }));
  if(reves)filas.reverse();
  visorQuita('girosDialogo',true);
@@ -888,7 +891,8 @@ function muestraVisor(primera){
  if(ant)ant.disabled=visorI<=0;
  if(sig)sig.disabled=visorI>=visorFilas.length-1;
  if(sobra){sobra.disabled=!f.turno;sobra.textContent=visorHecho.has(visorClave())?'✔ Apuntado':'✋ Sobra'}
- visorPon('visorEstado',f.retroceso?'El tramo amarillo se recorre de ida y vuelta. Puede ser intencionado.':'');
+ visorPon('visorEstado',f.retroceso?.visita?'El desvío amarillo forma parte de la ruta. Vuelve por el mismo camino para continuar.':
+  f.retroceso?'El tramo amarillo se recorre de ida y vuelta. Puede ser intencionado.':'');
 }
 function visorSobra(){
  const f=visorFilas[visorI];if(!visorActivo()||!f||!f.turno||visorHecho.has(visorClave()))return;

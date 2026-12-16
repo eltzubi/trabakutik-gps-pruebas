@@ -2580,7 +2580,11 @@ async function fetchRouteJson(url,options={}){
  try{
   const response=await fetch(url,{...options,signal:controller.signal});
   if(!response.ok)throw new Error('HTTP '+response.status);
-  return await response.json();
+  const data=await response.json();
+  // La ficha y el creador piden aquí la misma línea detallada.
+  const slug=String(url).match(/\/Rutas-Mallabia\/main\/data\/([a-z0-9_-]+)\.json$/i)?.[1];
+  if(slug&&data?.tracks?.[0])data.tracks[0].points=trazadoRevisado(slug,data.tracks[0].points);
+  return data;
  }finally{clearTimeout(timer)}
 }
 let selectedRouteRequest=0;
@@ -4127,7 +4131,8 @@ function navigationProfilePoints(){
  if(chosen<0&&perfilGuardado&&perfilGuardado.compacta===routePoints&&perfilGuardado.completa.length>1)return perfilGuardado.completa;
  if(chosen<0||!tracks[chosen]||routePoints===detailedProfilePoints&&routePoints.some(p=>Number.isFinite(p[2])))return routePoints;
  const track=tracks[chosen],slug=track.href?.replace(/\.html$/,'');
- const heights=profileHeights?.[slug];
+ const original=profileHeights?.[slug];
+ const heights=track.indicesAltura&&Array.isArray(original)?track.indicesAltura.map(i=>original[i]):original;
  return track.points.map((p,i)=>[p[0],p[1],Array.isArray(heights)&&heights.length===track.points.length&&Number.isFinite(heights[i])?heights[i]:null]);
 }
 function profileDistanceText(total,creating){
@@ -7559,6 +7564,38 @@ function completaOsmaConfirmado(lista,pts,cum,sentido){
  if(lista.some(j=>j.osmaConfirmado))lista.sort((a,b)=>sentido*(a.along-b.along));
  return lista;
 }
+// Mallukitoko. El autor confirmó que tomó por error el ramal izquierdo
+// y volvió al cruce. Coincidencia exacta con las dos versiones publicadas,
+// sin tocar grabaciones, GPX importados ni futuras variantes del recorrido.
+function puntoMallukitoko(p,lat,lon){return p?.[0]===lat&&p[1]===lon}
+function entradaMallukitoko(p){return puntoMallukitoko(p,43.264419,-2.522961)}
+function salidaMallukitoko(p){return puntoMallukitoko(p,43.264449,-2.523044)}
+function trazadoRevisado(slug,pts){
+ if(slug!=='mallukitoko'||!Array.isArray(pts))return pts;
+ const k=pts.findIndex(entradaMallukitoko);
+ if(k<1||!puntoMallukitoko(pts[k+1],43.264421,-2.523301))return pts;
+ const fin=puntoMallukitoko(pts[k+2],43.264428,-2.52312)?k+3:k+2;
+ if(!salidaMallukitoko(pts[fin])||fin>=pts.length-1)return pts;
+ return pts.slice(0,k+1).concat(pts.slice(fin));
+}
+function cruceMallukitoko(lista,pts,cum,reves){
+ if(!lista||typeof chosen!=='number'||typeof tracks==='undefined'||tracks[chosen]?.href!=='mallukitoko.html')return lista;
+ const i=pts.findIndex(entradaMallukitoko);
+ if(i<1||!salidaMallukitoko(pts[i+1])||!pts[i+2])return lista;
+ // El nodo del mapa puede clasificarlo como curva hacia el lado contrario
+ // incluso sin el retroceso. Sustituir solo la maniobra de esta bifurcación.
+ const cerca=j=>Math.abs(j.along-cum[i])<=15&&!j.rotonda;
+ const anterior=lista.find(cerca);
+ const lado=reves?'izquierda':'derecha';
+ let b=i+1;
+ while(b<pts.length-1&&cum[b]-cum[i]<25)b++;
+ const angulo=difRumbo(bearingBetween(pts[i],pts[b]),bearingBetween(pts[i-1],pts[i]));
+ if(angulo<=0||angulo>90)return lista;
+ const giro={i,point:pts[i],along:cum[i],direction:lado,hacia:lado,angle:Math.round(angulo),
+  cruce:true,mantente:!reves,retorno:false,manual:true,reves};
+ if(anterior?.nodo)giro.nodo=anterior.nodo;
+ return lista.filter(j=>!cerca(j)).concat(giro).sort((a,b)=>reves?b.along-a.along:a.along-b.along);
+}
 function computeJunctions(){
  const pts=routePoints,n=pts.length;
  const cum=[0];for(let k=1;k<n;k++)cum[k]=cum[k-1]+dist(pts[k-1],pts[k]);
@@ -7605,6 +7642,10 @@ function computeJunctions(){
  junctions=completaOsmaConfirmado(junctions,pts,cum,1);
  if(junctionsReves)junctionsReves=completaOsmaConfirmado(junctionsReves,pts,cum,-1);
  if(typeof aplicaAvisosManuales==="function")aplicaAvisosManuales(cum);   // el typeof: las pruebas de integracion recortan esta funcion sin la otra
+ if(typeof cruceMallukitoko==='function'){
+  junctions=cruceMallukitoko(junctions,pts,cum,false);
+  junctionsReves=cruceMallukitoko(junctionsReves,pts,cum,true);
+ }
  // Con la ruta general y esperando al fino no se avisa de nada (ver rutaFinaPendiente en 03-rutas.js).
  if(typeof esperandoRutaFina==='function'&&esperandoRutaFina()){junctions=[];junctionsReves=null}
  junctionWarned.clear();junctionZoomOnce.clear();
@@ -8429,7 +8470,7 @@ function resuelveRotondas(pts){
 }
 // Punto de avance sobre la ruta, no solo distancia en línea recta.
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports){module.exports={juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
+if(typeof module==='object'&&module&&module.exports){module.exports={trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
  Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});
  Object.defineProperty(module.exports,'velocidadSuave',{get:()=>velocidadSuave,set:v=>{velocidadSuave=v}});
@@ -8627,7 +8668,7 @@ if(typeof module==='object'&&module.exports)module.exports={creaMemoriaCruces,op
 // Revisión previa del track, independiente de la posición del usuario y de los
 // avisos de voz. Se comparan los dos lados de cada punta a la misma distancia
 // recorrida, aunque el GPX tenga muchos más puntos en un sentido que en otro.
-function detectaRetrocesos(pts,cum){
+function detectaRetrocesos(pts,cum,slug=''){
  const n=pts.length,resultado=[];
  if(n<4||cum.length!==n||!Number.isFinite(cum[n-1]))return resultado;
  const total=cum[n-1],minimo=14,maximo=60;
@@ -8664,6 +8705,20 @@ function detectaRetrocesos(pts,cum){
    resultado.pop();
   }
   resultado.push({i,m,metros,inicio:m-metros,fin:m+metros,centro:punto(m+metros/2)});
+ }
+ // El autor hizo esta salida para visitar el búnker. También se conserva
+ // en la línea general, donde la simplificación oculta el solapamiento.
+ if(slug==='mallukitoko'){
+  const i=pts.findIndex(p=>p[0]===43.270484&&p[1]===-2.513718);
+  const punto=(k,lat,lon)=>pts[k]?.[0]===lat&&pts[k][1]===lon;
+  const a=punto(i-3,43.270488,-2.513888)?i-3:i-1;
+  const b=punto(i+1,43.270491,-2.513909)?i+1:i+2;
+  if(i>0&&(a===i-3||punto(a,43.270392,-2.513979))&&punto(b,43.270491,-2.513909)){
+   const m=cum[i],inicio=cum[a],fin=cum[b];
+   const visita={visita:'búnker',i,m,inicio,fin,centro:pts[i].slice(0,2),metros:Math.round((fin-inicio)/2)};
+   const previos=resultado.filter(t=>t.m<inicio||t.m>fin);
+   return previos.concat(visita).sort((x,y)=>x.m-y.m);
+  }
  }
  return resultado;
 }
@@ -9452,7 +9507,8 @@ function revisaRetrocesos(){
  retrocesosRuta=[];
  if(!esperando){
   // Una incidencia en la revisión previa nunca debe detener el envío de giros.
-  try{retrocesosRuta=detectaRetrocesos(routePoints,routeCumulative)}
+  const slug=typeof chosen==='number'&&chosen>=0?tracks[chosen]?.href?.replace(/\.html$/,''):'';
+  try{retrocesosRuta=detectaRetrocesos(routePoints,routeCumulative,slug)}
   catch(error){console.warn('No se pudieron revisar los retrocesos',error)}
  }
  for(const id of ['tbRetrocesos','girosRetrocesos']){
@@ -9460,7 +9516,9 @@ function revisaRetrocesos(){
   if(!boton)continue;
   const n=retrocesosRuta.length;
   boton.hidden=!n;
-  boton.textContent=n===1?'Revisar 1 posible desvío':'Revisar '+n+' posibles desvíos';
+  const visita=retrocesosRuta.find(r=>r.visita);
+  boton.textContent=visita?(n===1?'Ver desvío al '+visita.visita:'Ver visita y revisar desvíos'):
+   n===1?'Revisar 1 posible desvío':'Revisar '+n+' posibles desvíos';
  }
 }
 function abreRetrocesos(reves){
@@ -9468,7 +9526,7 @@ function abreRetrocesos(reves){
  const total=finDeLaRuta();
  const filas=retrocesosRuta.map(r=>({
   km:(reves?total-r.m:r.m)/1000,point:r.centro,retroceso:r,
-  texto:'Posible desvío de unos '+r.metros+' m'
+  texto:r.visita?'Visita al '+r.visita:'Posible desvío de unos '+r.metros+' m'
  }));
  if(reves)filas.reverse();
  visorQuita('girosDialogo',true);
@@ -9558,7 +9616,8 @@ function muestraVisor(primera){
  if(ant)ant.disabled=visorI<=0;
  if(sig)sig.disabled=visorI>=visorFilas.length-1;
  if(sobra){sobra.disabled=!f.turno;sobra.textContent=visorHecho.has(visorClave())?'✔ Apuntado':'✋ Sobra'}
- visorPon('visorEstado',f.retroceso?'El tramo amarillo se recorre de ida y vuelta. Puede ser intencionado.':'');
+ visorPon('visorEstado',f.retroceso?.visita?'El desvío amarillo forma parte de la ruta. Vuelve por el mismo camino para continuar.':
+  f.retroceso?'El tramo amarillo se recorre de ida y vuelta. Puede ser intencionado.':'');
 }
 function visorSobra(){
  const f=visorFilas[visorI];if(!visorActivo()||!f||!f.turno||visorHecho.has(visorClave()))return;
@@ -10813,6 +10872,14 @@ fetch('data/avisos-manuales-aprendizaje.json',{cache:'no-cache'}).then(r=>r.ok?r
 }).catch(()=>{});
 fetchRouteJson('data/trailhead.json',{cache:'no-cache'}).then(data=>{
  tracks=data.tracks.filter(t=>t.points?.length>1);
+ for(const t of tracks){
+  const puntos=trazadoRevisado(t.href?.replace(/\.html$/,''),t.points);
+  if(puntos!==t.points){
+   // Conservar los índices del fichero de alturas incluso sin la ficha fina.
+   t.indicesAltura=puntos.map(p=>t.points.indexOf(p));
+   t.points=puntos;
+  }
+ }
  const slug=new URLSearchParams(location.search).get('ruta');
  const n=slug?tracks.findIndex(t=>t.href.replace(/\.html$/,'')===slug.replace(/\.html$/,'')):-1;
  if(mode==='nav'&&routePoints.length<2){
@@ -11632,7 +11699,7 @@ async function recorridoPublicadoAlternativas(a,b,referencias,signal,radio=60){
   const data=await res.json(),pts=data.tracks?.[0]?.points;
   if(!Array.isArray(pts)||pts.length<2||pts.length>15000||
      !pts.every(p=>Array.isArray(p)&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180&&Number.isFinite(p[0])&&Number.isFinite(p[1])))return null;
-  const corte=recortaTrackPublicado(pts,a,b,dist,radio);
+  const corte=recortaTrackPublicado(trazadoRevisado(slug,pts),a,b,dist,radio);
   if(!corte)return null;
   return {ref,...corte};
  }));

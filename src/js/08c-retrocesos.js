@@ -1,7 +1,7 @@
 // Revisión previa del track, independiente de la posición del usuario y de los
 // avisos de voz. Se comparan los dos lados de cada punta a la misma distancia
 // recorrida, aunque el GPX tenga muchos más puntos en un sentido que en otro.
-function detectaRetrocesos(pts,cum){
+function detectaRetrocesos(pts,cum,slug=''){
  const n=pts.length,resultado=[];
  if(n<4||cum.length!==n||!Number.isFinite(cum[n-1]))return resultado;
  const total=cum[n-1],minimo=14,maximo=60;
@@ -38,6 +38,20 @@ function detectaRetrocesos(pts,cum){
    resultado.pop();
   }
   resultado.push({i,m,metros,inicio:m-metros,fin:m+metros,centro:punto(m+metros/2)});
+ }
+ // El autor hizo esta salida para visitar el búnker. También se conserva
+ // en la línea general, donde la simplificación oculta el solapamiento.
+ if(slug==='mallukitoko'){
+  const i=pts.findIndex(p=>p[0]===43.270484&&p[1]===-2.513718);
+  const punto=(k,lat,lon)=>pts[k]?.[0]===lat&&pts[k][1]===lon;
+  const a=punto(i-3,43.270488,-2.513888)?i-3:i-1;
+  const b=punto(i+1,43.270491,-2.513909)?i+1:i+2;
+  if(i>0&&(a===i-3||punto(a,43.270392,-2.513979))&&punto(b,43.270491,-2.513909)){
+   const m=cum[i],inicio=cum[a],fin=cum[b];
+   const visita={visita:'búnker',i,m,inicio,fin,centro:pts[i].slice(0,2),metros:Math.round((fin-inicio)/2)};
+   const previos=resultado.filter(t=>t.m<inicio||t.m>fin);
+   return previos.concat(visita).sort((x,y)=>x.m-y.m);
+  }
  }
  return resultado;
 }
