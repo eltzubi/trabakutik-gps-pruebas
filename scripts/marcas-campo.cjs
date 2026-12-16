@@ -247,7 +247,9 @@ for(const m of marcas){
  const fuera=lejos>CERCA_M?' · la marca se hizo a '+lejos.toFixed(0)+' m del trazado (ibas fuera de la ruta)':'';
  const lista=(m.sentido<0&&r.avisosReves)?r.avisosReves:r.avisos;
  const cerca=lista.filter(a=>Math.abs(a.m-aqui)<=MIRA_M);
- const suyo=cerca.filter(a=>Math.abs(a.m-aqui)<=CERCA_M);
+ // «lado» en una marca de FALTO (16 dic 2026, Elorrio): faltó la DERECHA y a 25 m había dos
+ // izquierdas; sin el lado, cualquier aviso cercano la daba por resuelta.
+ const suyo=cerca.filter(a=>Math.abs(a.m-aqui)<=CERCA_M&&!(m.que==='falto'&&m.lado&&!String(a.t).includes(m.lado)));
  const bien=m.que==='sobraba'?!suyo.length
   :m.que==='amontonado'?(suyo.length>0&&suyo.length<=(m.deja||1))
   :!!suyo.length;
