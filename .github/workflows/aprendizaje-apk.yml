@@ -19,12 +19,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Comprobar que nuevo.html incorpora todo src/
-        working-directory: ${{ github.workspace }}
-        run: node scripts/construye.cjs --comprueba
-      - name: Pruebas JavaScript
-        working-directory: ${{ github.workspace }}
-        run: node --test tests/*.test.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -37,78 +31,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Comprobar reposo y reanudación
+      # LA BATERIA ENTERA (16 dic 2026, el autor: «que pase la bateria»). La misma orden que se pasa antes de
+      # cada push (scripts/bateria.sh): si sale en rojo, no se compila el APK. Antes este flujo solo pasaba
+      # una parte, y la prueba del navegador y la foto de avisos estuvieron en rojo sin que nadie lo viera.
+      # Necesita los datos de Rutas-Mallabia (publicos; solo su carpeta data/) y Chromium para Playwright.
+      - name: Traer los datos de Rutas-Mallabia para la bateria
+        uses: actions/checkout@v4
+        with:
+          repository: eltzubi/Rutas-Mallabia
+          path: rutas-mallabia-bateria
+          fetch-depth: 1
+          sparse-checkout: data
+      - name: Instalar Playwright y Chromium
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Batería entera
         working-directory: ${{ github.workspace }}
-        run: python3 tests/background_lifecycle.py
-      - name: Comprobar los avisos de giro
+        env:
+          RUTAS_MALLABIA: ${{ github.workspace }}/rutas-mallabia-bateria
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: |
+          test -f "$RUTAS_MALLABIA/data/rutas.json"
+          bash scripts/bateria.sh
+      - name: Quitar los datos de la bateria antes de compilar
         working-directory: ${{ github.workspace }}
-        run: python3 scripts/test-native-turns.py
-      - name: Comprobar el aviso de quedarse sin señal GPS
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/sin_senal_gps.py
-      - name: Comprobar que Silencio calla en el acto
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/silencio.py
-      - name: Comprobar los giros, la ruta y el GPX guardado
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/regression_tracking.py
-      - name: Comprobar el tope de giros y el giro en el punto 0
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/giros_limite.py
-      - name: Comprobar que grabaciones se pueden borrar desde Mis rutas
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/grabaciones_borrar.py
-      - name: Comprobar el aviso de caida y los contactos del SOS
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/caida_sos.py
-      - name: Comprobar lo subido y bajado con el barometro
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/barometro.py
-      - name: Comprobar el aviso de llegada al final de la ruta
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/llegada.py
-      - name: Comprobar tolerancia localizada en rotondas
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/tolerancia_rotonda.py
-      - name: Comprobar que la pagina y el servicio deciden igual el fuera de ruta
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/fuera_ruta_igual.py
-      - name: Comprobar el tiempo en movimiento
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/tiempo_marcha.py
-      - name: Comprobar que una nota del mapa no borra el informe de fallo
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/informe_fallo.py
-      - name: Comprobar que el diagnostico lleva la ultima grabacion con recorrido
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/diagnostico_grabacion.py
-      - name: Comprobar que un GPX de fuera no abre los ficheros propios de la aplicacion
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/entrada_gpx.py
-      - name: Comprobar «Voz activada» sin servicio
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/voz_activada.py
-      - name: Comprobar que la voz se reinicia si falla y deja diario
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/voz_reintento.py
-      - name: Comprobar el aviso de caida (verdadera y de prueba)
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/caida_aviso.py
-      - name: Comprobar el desvio con vuelta
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/desvio_con_vuelta.py
-      - name: Comprobar el paso de la llave de firma
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/firma_flujo.py
-      - name: Comprobar que grabar para el simulacro
-        working-directory: ${{ github.workspace }}
-        run: python3 tests/simulacion_grabar.py
-      - name: Comprobar el resumen de bateria
-        working-directory: ${{ github.workspace }}
-        run: python3 scripts/test-gasto-bateria.py
-      - name: Comprobar el nombre de las descargas
-        working-directory: ${{ github.workspace }}
-        run: python3 scripts/test-nombre-descarga.py
+        run: rm -rf rutas-mallabia-bateria
       - name: Preparar la llave de firma
         env:
           FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}

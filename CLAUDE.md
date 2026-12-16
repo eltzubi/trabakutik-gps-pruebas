@@ -132,6 +132,13 @@ node scripts/avisos-referencia.cjs      # cruces revisados y foto de avisos
 
 Integración corre todo esto, pero se pasa **antes** de subir, no después.
 
+**En Pro, desde el 16 de diciembre de 2026**, el flujo «Compilar Trabakutik Pro»
+(`.github/workflows/aprendizaje-apk.yml`) pasa `scripts/bateria.sh` entera antes de
+compilar, con los datos públicos de Rutas-Mallabia (solo `data/`) y Chromium: si sale en
+rojo, no hay APK. Antes solo pasaba una parte, y la prueba del navegador y la foto de
+avisos estuvieron en rojo sin que se viera. Ojo: un cambio en Rutas-Mallabia que mueva un
+aviso también para la APK hasta que se revise la foto (`--escribe-foto`).
+
 ## Trampas que ya han mordido
 
 - **El código de salida de la batería, no su texto.** El 15 de noviembre de
