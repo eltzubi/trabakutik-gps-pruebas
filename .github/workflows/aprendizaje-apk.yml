@@ -82,6 +82,9 @@ jobs:
       - name: Comprobar que el diagnostico lleva la ultima grabacion con recorrido
         working-directory: ${{ github.workspace }}
         run: python3 tests/diagnostico_grabacion.py
+      - name: Comprobar que un GPX de fuera no abre los ficheros propios de la aplicacion
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/entrada_gpx.py
       - name: Comprobar «Voz activada» sin servicio
         working-directory: ${{ github.workspace }}
         run: python3 tests/voz_activada.py

@@ -155,6 +155,10 @@ public class MainActivity extends Activity {
   if(uri==null)return;
   String esquema=uri.getScheme();
   if(!"content".equals(esquema)&&!"file".equals(esquema))return;
+  // Un file:// de nuestra propia carpeta no es un GPX que te pasan: ver EntradaGpx.
+  if("file".equals(esquema)&&EntradaGpx.esPrivada(uri.getPath(),getApplicationInfo().dataDir)){
+   Toast.makeText(this,"No se puede abrir ese fichero",Toast.LENGTH_LONG).show();return;
+  }
   final android.net.Uri u=uri;final int id=++gpxPeticion;
   Thread lector=new Thread(()->{
    String nombre=null,texto=null,error=null;
