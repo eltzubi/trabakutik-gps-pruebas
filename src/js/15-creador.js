@@ -7,6 +7,8 @@
  dock.insertBefore(estado,$('creadorModo'));
  const perfiles=Array.from(cab.querySelectorAll('[data-perfil]'));
  const pendientes=L.layerGroup();
+ // MAS MAPA AL CREAR: el tipo (A pie, BTT, E-bike) se queda plegado en un boton; abierto al empezar.
+ let tipoAbierto=false;
  const icono=path=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
  $('creaDeshacer').innerHTML=icono('M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2');
  $('creaRehacer').innerHTML=icono('m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2');
@@ -26,6 +28,8 @@
   const sinAlturas=estado.textContent==='Faltan alturas en este tramo.';
   $('pasoCrea').classList.toggle('enCola',otros.length>0||sinAlturas);
   cab.dataset.bici=String(bici);
+  cab.classList.toggle('tipo-abierto',n===0||tipoAbierto);
+  dock.dataset.listo=String(n>=2&&!otros.length&&!sinAlturas);
   dock.dataset.bici=String(bici);
   for(const b of perfiles)b.setAttribute('aria-pressed',String(b.dataset.perfil===actividadCreador));
   $('letraCrea').textContent=n>=2&&!otros.length?'＋':letraPunto(n);
@@ -41,7 +45,7 @@
  window.pintaCreador=pinta;
  for(const b of perfiles)b.onclick=()=>{
   const tipo=b.dataset.perfil;
-  if(tipo===actividadCreador)return;
+  if(tipo===actividadCreador){tipoAbierto=!tipoAbierto;pinta();return}
   if(calculandoMapaGps||altControl){notice('Termina o cancela el cálculo para cambiar de actividad.');return}
   if(anclasGps.length>1){
    if(!confirm('¿Empezar otra ruta con esta actividad? Se quitará el trazado del borrador. Las rutas guardadas se conservan.'))return;
@@ -50,7 +54,7 @@
   cancelaAlternativas();cierraMenuCrea();
   rehacerPila=[];firmaTrasDeshacer=null;tramoSinCamino=null;unirPendiente=null;
   sincronizaCrea();
-  actividadCreador=tipo;estadoMapaGps('');pinta();
+  actividadCreador=tipo;tipoAbierto=false;estadoMapaGps('');pinta();
  };
  $('cuentaCrea').onclick=()=>{
   if(!drawLayer)return;
@@ -60,6 +64,7 @@
   map.fitBounds(drawLayer.getBounds(),{maxZoom:18,animate:false,paddingTopLeft:[x+23,y+techo+24],
    paddingBottomRight:[x+70,y+Math.min(suelo+24,Math.max(20,m.clientHeight-techo-92))]});
  };
+ if($('creaVerTodo'))$('creaVerTodo').addEventListener('click',()=>{cierraMenuCrea();$('cuentaCrea').click()});
  map.on('modoCreadorCambiado',()=>{cierraMenuCrea();pinta()});
  new MutationObserver(pinta).observe(estado,{childList:true});
  new MutationObserver(pinta).observe($('saveCreated'),{attributes:true,attributeFilter:['disabled']});

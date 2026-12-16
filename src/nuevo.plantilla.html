@@ -1751,6 +1751,40 @@ body.tbApp.creating-route #map #creadorDock .alternativa b{color:var(--accent)}
  body.tbApp.creating-route #map>#creadorDock #creadorModo button{font-size:12px}
  body.tbApp.creating-route #map>#creadorDock #creadorModo button svg{display:none}
 }
+/* MAS MAPA AL CREAR (16 dic 2026, captura del autor: «para cuando esté creando tenga más mapa»).
+   El mapa se quedaba en el 28 % de la pantalla, entre cinco bloques de mandos. Cuatro cambios:
+   1. Resumen plegado en una sola línea: distancia, subida, tiempo y Guardar; la ⌃ lo abre con la bajada y el perfil.
+   2. La ayuda «Añade puntos o guarda la ruta» se va con dos puntos o más; «ver todo» pasa al menú ⋮.
+   3. A pie · BTT · E-bike es un solo botón junto al título; al tocarlo se abre (y abierto al empezar).
+   4. Sin las pestañas de abajo mientras se crea: para salir está la flecha ←. */
+body.tbApp.creating-route #tbNav{display:none}
+body.tbApp.creating-route{--create-summary-height:58px}
+body.tbApp.creating-route #map #elevationPanel.collapsed{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:7px 8px 7px 12px}
+body.tbApp.creating-route #map #elevationPanel.collapsed .elevation-head{display:contents}
+body.tbApp.creating-route #map #elevationPanel.collapsed :is(#elevationTitle,#elevationSlope,#explorarRuta,#fotosRuta,#creaEsfuerzo,#profileLoss,#creaTiempo small,#elevationCuestas){display:none}
+body.tbApp.creating-route #map #elevationPanel.collapsed #toggleProfile{grid-column:4;grid-row:1;height:44px;min-height:44px;width:38px}
+body.tbApp.creating-route #map #elevationPanel.collapsed .elevation-stats{grid-column:1;grid-row:1;display:flex;gap:9px;align-items:baseline;font-size:16px;font-weight:750;white-space:nowrap}
+body.tbApp.creating-route #map #elevationPanel.collapsed .elevation-stats span::before{display:none}
+body.tbApp.creating-route #map #elevationPanel.collapsed .crea-resumen{grid-column:2;grid-row:1;margin:0;font-size:14px;white-space:nowrap;overflow:hidden}
+body.tbApp.creating-route #map #elevationPanel.collapsed .crea-botones{grid-column:3;grid-row:1;margin:0}
+body.tbApp.creating-route #map #elevationPanel.collapsed .crea-botones button{min-height:44px;padding:0 14px}
+body.tbApp.creating-route #map #elevationPanel.collapsed .crea-botones:not(:has(.crea-abrir.hidden)){grid-column:1/-1;grid-row:2}
+body.tbApp.creating-route:has(#elevationPanel.collapsed .crea-botones:not(:has(.crea-abrir.hidden))){--create-summary-height:110px}
+@media(max-width:380px){
+ body.tbApp.creating-route #map #elevationPanel.collapsed .crea-resumen{visibility:hidden}
+ body.tbApp.creating-route #map #elevationPanel.collapsed .crea-botones button{padding:0 9px;font-size:13px}
+ body.tbApp.creating-route #map #elevationPanel.collapsed .crea-botones button svg{display:none}
+}
+body.tbApp.creating-route #creadorDock[data-listo=true] #pasoCrea{display:none}
+#creaVerTodo{display:none}
+body.tbApp.creating-route #creaCab #creaVerTodo{display:block}
+body.tbApp.creating-route #creaCab:not(.tipo-abierto){grid-template-columns:minmax(0,1fr) auto;align-items:center}
+body.tbApp.creating-route #creaCab:not(.tipo-abierto) #tipoCrea button:not([aria-pressed=true]){display:none}
+body.tbApp.creating-route #creaCab:not(.tipo-abierto) #tipoCrea button{width:48px;min-height:44px;font-size:0;gap:0}
+body.tbApp.creating-route #creaCab:not(.tipo-abierto) #tipoCrea{padding:0;background:none}
+body.tbApp.creating-route #map:has(#creaCab:not(.tipo-abierto)):has(#simBanda.hidden)>#mandosMapa.tools{top:80px!important}
+body.tbApp.creating-route #map:has(#creaCab:not(.tipo-abierto))>#mapasPanel{top:77px!important;max-height:calc(100% - 91px)!important}
+@media(max-width:380px){body.tbApp.creating-route #creaCab:not(.tipo-abierto) #creadorBarra strong{display:none}}
 </style></head><body><div id="app">
 <header class="top"><div><strong>TRABAKUTIK <span style="color:#70eaff">GPS</span></strong><small id="title">Elige una ruta</small></div><a href="https://trabakutik.com/">← Volver a la web</a></header>
 <dialog id="explora" aria-label="Explorar la ruta">
@@ -1779,7 +1813,7 @@ body.tbApp.creating-route #map #creadorDock .alternativa b{color:var(--accent)}
   <div class="fila acciones"><button id="exEdit">Editar copia</button><button id="exStart" class="lima">Navegar track</button></div>
  </div>
 </dialog>
-<div id="map" aria-label="Mapa de todas las rutas"><div id="mapRot"></div><div id="visorMira" class="visor-mira hidden" aria-hidden="true"></div><div id="relieveMapa" hidden></div><div id="creaCab"><div id="creadorBarra"><strong>Crear ruta</strong><div class="crea-mandos"><div class="crea-pildora"><button type="button" id="creaDeshacer" aria-label="Deshacer el último tramo" title="Deshacer" disabled>&#8630;</button><button type="button" id="creaRehacer" aria-label="Rehacer" title="Rehacer" disabled>&#8631;</button></div><button type="button" id="creaMas" class="crea-mas" aria-label="Más opciones del trazado" aria-haspopup="menu" aria-expanded="false" aria-controls="creaMenu">&#8942;</button><div id="creaMenu" class="crea-menu hidden" role="menu"><button type="button" role="menuitem" id="creaCirculo">&#10227; Cerrar el círculo</button><button type="button" role="menuitem" id="creaIdaVuelta">&#8596; Ida y vuelta</button><button type="button" role="menuitem" id="creaBorrar" class="crea-borrar">&#10005; Borrar todo</button></div></div></div><div id="tipoCrea" role="group" aria-label="Actividad del recorrido">
+<div id="map" aria-label="Mapa de todas las rutas"><div id="mapRot"></div><div id="visorMira" class="visor-mira hidden" aria-hidden="true"></div><div id="relieveMapa" hidden></div><div id="creaCab"><div id="creadorBarra"><strong>Crear ruta</strong><div class="crea-mandos"><div class="crea-pildora"><button type="button" id="creaDeshacer" aria-label="Deshacer el último tramo" title="Deshacer" disabled>&#8630;</button><button type="button" id="creaRehacer" aria-label="Rehacer" title="Rehacer" disabled>&#8631;</button></div><button type="button" id="creaMas" class="crea-mas" aria-label="Más opciones del trazado" aria-haspopup="menu" aria-expanded="false" aria-controls="creaMenu">&#8942;</button><div id="creaMenu" class="crea-menu hidden" role="menu"><button type="button" role="menuitem" id="creaCirculo">&#10227; Cerrar el círculo</button><button type="button" role="menuitem" id="creaIdaVuelta">&#8596; Ida y vuelta</button><button type="button" role="menuitem" id="creaVerTodo">&#9974; Ver todo el trazado</button><button type="button" role="menuitem" id="creaBorrar" class="crea-borrar">&#10005; Borrar todo</button></div></div></div><div id="tipoCrea" role="group" aria-label="Actividad del recorrido">
  <button type="button" data-perfil="pie" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="M7 13V9l5-2 4 5 4 1m-8-6-2 7 5 3 1 5m-6-8-2 5-4 3"/></svg>A pie</button>
  <button type="button" data-perfil="btt" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="16" r="4"/><circle cx="19" cy="16" r="4"/><path d="M5 16l5-8h6l-5 8-3-11H6m5 11H5m14 0L15 4h3"/></svg>BTT</button>
  <button type="button" data-perfil="ebike" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg>E-bike</button>

@@ -1869,6 +1869,19 @@ async function setup(context, menuApp = false) {
       // queda cerrado y lo dice por el aviso, no en silencio.
       await p3d.locator('#tbNav button',{hasText:'Crear'}).click();
       await p3d.waitForFunction(()=>document.body.classList.contains('creating-route'));
+      // MAS MAPA AL CREAR (16 dic 2026): sin pestañas abajo, el tipo plegado en un boton
+      // y «ver todo el trazado» en el menú ⋮, que es donde queda cuando la ayuda se pliega.
+      assert(!(await p3d.locator('#tbNav').isVisible()),'al crear no hay pestañas abajo: se sale con ←');
+      // Aqui entra con una ruta abierta, que es el primer tramo: hay puntos y el tipo sale plegado en un boton.
+      const tiposVisibles=()=>p3d.locator('#tipoCrea button').filter({visible:true}).count();
+      assert.equal(await tiposVisibles(),1,'con puntos, el tipo es un solo boton junto al titulo');
+      await p3d.locator('#tipoCrea button[aria-pressed=true]').click();
+      assert.equal(await tiposVisibles(),3,'al tocarlo se abren A pie, BTT y E-bike');
+      await p3d.locator('#tipoCrea button[aria-pressed=true]').click();
+      assert.equal(await tiposVisibles(),1,'y al tocarlo otra vez se pliega');
+      await p3d.click('#creaMas',{force:true}).catch(()=>{});
+      assert.equal(await p3d.locator('#creaVerTodo').count(),1,'ver todo el trazado está en el menú');
+      await p3d.evaluate(()=>document.getElementById('creaMenu').classList.add('hidden'));
       await p3d.click('#mapasToggle');
       await p3d.waitForSelector('#mapasPanel:not([hidden])');
       await p3d.click('button[data-mapa="3d"]');
