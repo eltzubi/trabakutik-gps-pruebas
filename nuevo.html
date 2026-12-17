@@ -14098,7 +14098,6 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
   if(vista===3)return misRutas(q);
   if(vista!==1)return;
   [...filtros.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0?filtro===0:i===1?!nivel&&filtro===-1:b.textContent===nivel)));
-  if(q.length>=2)fila('Buscar lugar en el mapa',consulta.value,localizar);
   if(filtro===0){
    crear('p',lista,'notaNivel',estadoCerca||(origen?'Ordenadas por distancia al recorrido.':'Buscando tu posición…'));
    if(!origen){
@@ -14138,7 +14137,50 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
    });
   }
   if(indices.length)crear('p',lista,'notaNivel','Esfuerzo estimado por distancia y subida, sin valorar la dificultad técnica ni la asistencia eléctrica.');
-  if(!indices.length)crear('p',lista,'',rutasListas?'Sin rutas para esta búsqueda. Prueba otro filtro.':'Cargando rutas…');
+  if(!indices.length)crear('p',lista,'sinRutas',rutasListas?'Sin rutas para esta búsqueda. Prueba otro filtro.':'Cargando rutas…');
+  if(filtro!==0)pasanPor(consulta.value.trim(),new Set(indices.map(r=>r.i)));
+ }
+ // RUTAS QUE PASAN POR UN SITIO (17 dic 2026). Buscando «Mallabia» salian calles, poligonos y el consultorio de
+ // CartoCiudad, y solo 1 ruta (la que lo lleva en el nombre); por alli pasan 6. El autor: «sale demasiada informacion
+ // de Mallabia que no nos influye». El lugar ya no se lista: solo sirve para encontrar las rutas que pasan cerca.
+ // Solo pueblos, municipios y toponimos (montes, barrios); calles, carreteras y servicios no cuentan.
+ let turnoSitio=0,relojSitio=0;const sitios=new Map();
+ const TIPOS_SITIO=/^(municipio|poblacion|toponimo)$/i;
+ function pasanPor(texto,yaListadas){
+  clearTimeout(relojSitio);const turno=++turnoSitio;
+  const clave=sinTildes(texto);
+  if(clave.length<3||!rutasListas)return;
+  relojSitio=setTimeout(async()=>{
+   const ctl=new AbortController(),plazo=setTimeout(()=>ctl.abort(),8000);
+   try{
+    let sitio=sitios.get(clave);
+    if(sitio===undefined){
+     const locales=destinosTrabakutik(texto);
+     const lugar=(locales.length?locales:(await consultaCartoCiudad('candidates',{q:texto,limit:'7'},ctl.signal)||[])
+      .filter(l=>l&&TIPOS_SITIO.test(String(l.type||''))))[0];
+     let punto=lugar&&puntoCartoCiudad(lugar);
+     if(lugar&&!punto)punto=puntoCartoCiudad(await consultaCartoCiudad('find',{id:lugar.id,q:lugar.address,type:lugar.type},ctl.signal)||{});
+     sitio=punto?{nombre:String(lugar.address).split(',')[0].trim(),punto,radio:/toponimo/i.test(String(lugar.type))?300:600}:null;
+     sitios.set(clave,sitio);
+    }
+    if(turno!==turnoSitio||vista!==1||!sitio)return;
+    const cerca=tracks.map((t,i)=>({i,m:closestMeters(sitio.punto,t.points)}))
+     .filter(r=>r.m<=sitio.radio&&!yaListadas.has(r.i)&&(!nivel||nivelRuta(datosDeRuta[tracks[r.i].href])===nivel))
+     .sort((a,b)=>a.m-b.m);
+    if(!cerca.length)return;
+    lista.querySelector('.sinRutas')?.remove();
+    const cab=crear('div',lista,'proCab');
+    crear('h3',cab,'','Pasan por '+sitio.nombre+' · '+cerca.length);
+    const ver=crear('button',cab,'verSitio','Ver en el mapa');ver.type='button';
+    ver.onclick=()=>{volver();pin?.remove();map.setView(sitio.punto,14);
+     const t=document.createElement('span');t.textContent=sitio.nombre;
+     pin=L.marker(sitio.punto).addTo(map).bindPopup(t).openPopup();pin.on('popupclose',()=>pin.remove())};
+    const tira=crear('div',lista,'proFotos');tira.setAttribute('role','group');tira.setAttribute('aria-label','Pasan por '+sitio.nombre);
+    for(const {i} of cerca){catalogo(i);tira.append(lista.lastElementChild)}
+    const nota=[...lista.querySelectorAll(':scope>p.notaNivel')].find(p=>p.textContent.startsWith('Esfuerzo estimado'));if(nota)lista.append(nota);
+   }catch{}
+   finally{clearTimeout(plazo)}
+  },450);
  }
  [...filtros.children].forEach((b,i)=>b.onclick=()=>{
   if(i===1){
@@ -14157,32 +14199,8 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
    origen=p;estadoCerca=mensaje;render();
   });
  }
- async function localizar(lugar){
-  const q=consulta.value.trim();if(q.length<2)return;
-  consulta.blur();peticion?.abort();
-  const ctl=new AbortController();peticion=ctl;
-  const timeout=setTimeout(()=>ctl.abort(),9000);
-  lista.textContent='Buscando lugares…';
-  try{
-   if(lugar?.address){
-    const p=puntoCartoCiudad(lugar)||puntoCartoCiudad(await consultaCartoCiudad('find',{id:lugar.id,q:lugar.address,type:lugar.type},ctl.signal));
-    if(!p)throw Error();
-    if(ctl!==peticion||ctl.signal.aborted)return;
-    volver();pin?.remove();map.setView(p,15);
-    const texto=document.createElement('span');texto.textContent=lugar.address;
-    pin=L.marker(p).addTo(map).bindPopup(texto).openPopup();pin.on('popupclose',()=>pin.remove());return;
-   }
-   const locales=destinosTrabakutik(q);
-   const lugares=locales.length?locales:await consultaCartoCiudad('candidates',{q,limit:'7'},ctl.signal);
-   if(ctl!==peticion||ctl.signal.aborted)return;
-   lista.replaceChildren();
-   for(const l of lugares)if(l.address)fila(l.address,l.province,()=>localizar(l));
-   if(!lista.childElementCount)lista.textContent='No se encontraron lugares.';
-  }catch{if(ctl===peticion&&vista===1)lista.textContent='No se pudo localizar el lugar. Comprueba la conexión.'}
-  finally{clearTimeout(timeout)}
- }
  consulta.oninput=render;consulta.onfocus=()=>{if(vista===1)alto(true)};
- $('tbCampo').onsubmit=e=>{e.preventDefault();consulta.blur();if(vista===1&&consulta.value.trim().length>=2&&!lista.querySelector('[data-ruta]'))localizar()};
+ $('tbCampo').onsubmit=e=>{e.preventDefault();consulta.blur()};
  body.classList.add('tbApp');activo(0);
  if(!routePoints.length)$('distance').textContent='';
  map.on('modoCreadorCambiado',()=>activo(mode==='create'?2:0));

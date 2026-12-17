@@ -1867,6 +1867,19 @@ async function setup(context, menuApp = false) {
 
       // Mientras se crea una ruta, el 3D no puede sustituir el mapa 2D: se
       // queda cerrado y lo dice por el aviso, no en silencio.
+      // EXPLORAR: un sitio no lista calles ni servicios; sirve para encontrar las rutas que pasan por alli (17 dic 2026).
+      await ctx3d.route('https://www.cartociudad.es/geocoder/api/geocoder/**',r=>r.fulfill({json:r.request().url().includes('/find?')
+        ?{lat:43.1897,lng:-2.5303}
+        :[{address:'CARRETERA MALLABIA (Ermua)',province:'Bizkaia',type:'callejero',id:'9',lat:43.18,lng:-2.5},
+          {address:'Mallabia, Mallabia',province:'Bizkaia',type:'poblacion',id:'1',lat:0,lng:0},
+          {address:'CONSULTORIO DE MALLABIA',province:'Bizkaia',type:'ngbe',id:'3',lat:43.19,lng:-2.53}]}));
+      await p3d.locator('#tbNav button',{hasText:'Explorar'}).click();
+      await p3d.fill('#tbConsulta','Mallabia');
+      await p3d.waitForSelector('#tbLista h3:text-matches("^Pasan por Mallabia")');
+      const explorado=await p3d.locator('#tbLista').innerText();
+      assert(!/CARRETERA|CONSULTORIO|Buscar lugar en el mapa/.test(explorado),'ni calles ni servicios: solo rutas');
+      assert(await p3d.locator('#tbLista [data-ruta]').count()>1,'las que pasan por el pueblo, ademas de la que lo lleva en el nombre');
+      await p3d.click('#tbCerrar');
       await p3d.locator('#tbNav button',{hasText:'Crear'}).click();
       await p3d.waitForFunction(()=>document.body.classList.contains('creating-route'));
       // MAS MAPA AL CREAR (16 dic 2026): sin pestañas abajo, el tipo plegado en un boton
