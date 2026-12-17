@@ -6,6 +6,7 @@
  const dibujos={
   ficha:'M5 19 19 5M6.5 5H19v12.5',
   casa:'M3 10L12 3 21 10V21H15V14H9V21H3Z',
+  web:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M3 12h18M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9c2.5-2.6 3.8-5.6 3.8-9S14.5 5.6 12 3',
   mapa:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17',
   buscar:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6',
   crear:'M12 3v18 M3 12h18',
@@ -31,11 +32,11 @@
  const consulta=$('tbConsulta'),lista=$('tbLista'),filtros=$('tbFiltros'),tira=$('tbTira');
  const buscar=boton($('map'),'buscar','Buscar rutas o lugares',()=>{abrir(1);consulta.focus()});
  buscar.id='tbBuscar';L.DomEvent.disableClickPropagation(buscar);
- const titulos=['Mapa','Explorar','Crear','Mis rutas','Ajustes','Inicio'];
+ const titulos=['Mapa','Explorar','Crear','Mis rutas','Ajustes','Web'];
  let nivel="";
  let turnoCerca=0,estadoCerca="";
  let vista=0,filtro=-1,origen=null,peticion=null,pin=null,elegirParaAvisos=false;
- const tabs=titulos.map((t,i)=>boton(nav,['mapa','buscar','crear','rutas','ajustes','casa'][i],t,()=>i===5?inicioWeb():abrir(i)))
+ const tabs=titulos.map((t,i)=>boton(nav,['mapa','buscar','crear','rutas','ajustes','web'][i],t,()=>i===5?inicioWeb():abrir(i)))
  function inicioWeb(){
   const puente=window.TrabakutikAndroid;
   if(puente?.abrirInicioWeb)puente.abrirInicioWeb();
@@ -293,7 +294,12 @@
   fila('Mapas sin conexión','Descargar o gestionar mapas',()=>{volver();abreDialogoMapa()});
   // La versión original queda oculta en la app. Conserva aquí los cinco toques del autor.
   const version=crear('p',lista,'',$('appVersion').textContent.replace('Trabakutik GPS','Trabakutik'));
+  // Pulsacion larga: el informe de cierres de la app (antes se abria desde la barra de arriba, que ya no esta).
+  let relojInforme=0,informeAbierto=false;
+  version.onpointerdown=()=>{informeAbierto=false;relojInforme=setTimeout(()=>{informeAbierto=true;window.TrabakutikAndroid?.verInformeCierres?.()},700)};
+  version.onpointerup=version.onpointerleave=version.onpointercancel=()=>clearTimeout(relojInforme);
   version.onclick=()=>{
+   if(informeAbierto)return;
    const antes=botonAvisosActivo();
    $('appVersion').click();
    if(antes!==botonAvisosActivo())volver();

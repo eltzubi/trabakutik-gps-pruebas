@@ -1873,6 +1873,9 @@ async function setup(context, menuApp = false) {
         :[{address:'CARRETERA MALLABIA (Ermua)',province:'Bizkaia',type:'callejero',id:'9',lat:43.18,lng:-2.5},
           {address:'Mallabia, Mallabia',province:'Bizkaia',type:'poblacion',id:'1',lat:0,lng:0},
           {address:'CONSULTORIO DE MALLABIA',province:'Bizkaia',type:'ngbe',id:'3',lat:43.19,lng:-2.53}]}));
+      {const pestanas=await p3d.locator('#tbNav button').allInnerTexts();
+       assert(pestanas.some(t=>/^\s*Web\s*$/.test(t)),'la pestaña de la web se llama «Web»: '+pestanas);
+       assert(!pestanas.some(t=>/Inicio/.test(t)),'ya no hay pestaña «Inicio»: '+pestanas);}
       await p3d.locator('#tbNav button',{hasText:'Explorar'}).click();
       await p3d.fill('#tbConsulta','Mallabia');
       await p3d.waitForSelector('#tbLista h3:text-matches("^Pasan por Mallabia")');

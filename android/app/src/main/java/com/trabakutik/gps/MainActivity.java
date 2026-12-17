@@ -18,7 +18,7 @@ import android.widget.*;
 import java.io.*;
 import android.webkit.JavascriptInterface;
 public class MainActivity extends Activity {
- WebView web,webRoutes; FrameLayout pages; TextView switchPage; boolean showingGps=true; File exportFile; String pendingGpx=null; String pendingGpsAction=null; String lastWebUrl="https://trabakutik.com/"; long lastWebLoadAt=0; long lastRouteOpenAt=0; String lastRouteOpenUrl=""; ValueCallback<android.net.Uri[]> pendingFileChooser;
+ WebView web,webRoutes; FrameLayout pages; TextView switchPage; boolean barraWebPropia=false; boolean showingGps=true; File exportFile; String pendingGpx=null; String pendingGpsAction=null; String lastWebUrl="https://trabakutik.com/"; long lastWebLoadAt=0; long lastRouteOpenAt=0; String lastRouteOpenUrl=""; ValueCallback<android.net.Uri[]> pendingFileChooser;
  @Override public void onCreate(Bundle b) {
   super.onCreate(b);
   CrashReport.install(this);
@@ -38,34 +38,25 @@ public class MainActivity extends Activity {
   getWindow().setStatusBarColor(0xff1a1b22);
   getWindow().setNavigationBarColor(0xff1a1b22);
   LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff1a1b22);
-  LinearLayout bar=new LinearLayout(this);
-  bar.setGravity(android.view.Gravity.CENTER_VERTICAL);
-  bar.setPadding(dp(12),dp(1),dp(9),dp(1));
-  bar.setBackgroundColor(0xff1a1b22);
-  android.widget.ImageView logo=new android.widget.ImageView(this);
-  logo.setImageResource(R.drawable.trabakutik_icon);
-  bar.addView(logo,new LinearLayout.LayoutParams(dp(36),dp(36)));
-  TextView title=new TextView(this);
-  title.setPadding(dp(6),0,0,0);title.setSingleLine(true);title.setText("Trabakutik");title.setTextColor(0xfffafafa);title.setTextSize(17);
-  title.setTypeface(null,android.graphics.Typeface.BOLD);title.setGravity(android.view.Gravity.CENTER_VERTICAL);
-  title.setOnLongClickListener(v->{CrashReport.show(MainActivity.this);return true;});
-  bar.addView(title,new LinearLayout.LayoutParams(0,dp(44),1));
-
-  switchPage=new TextView(this);switchPage.setText("Web");
-  switchPage.setTextColor(0xfffafaff);switchPage.setTextSize(13);
+  // SIN BARRA ARRIBA (17 dic 2026, el autor eligio la opcion 1 entre tres muestras). La barra «Trabakutik · Web»
+  // repetia la pestaña «Inicio» y quitaba mapa. Ahora «Web» es una pestaña del navegador y, ya en la web, se
+  // vuelve con un boton flotante abajo a la izquierda: el unico hueco libre en todas sus paginas (abajo tiene su
+  // barra fija y a la derecha el boton de subir). El informe de cierres, que se abria manteniendo pulsado el
+  // titulo de la barra, pasa a una pulsacion larga en la version, en Ajustes (verInformeCierres).
+  switchPage=new TextView(this);switchPage.setText("←  Navegador");
+  switchPage.setTextColor(0xffffffff);switchPage.setTextSize(16);
+  switchPage.setTypeface(null,android.graphics.Typeface.BOLD);
   switchPage.setGravity(android.view.Gravity.CENTER);
-  GradientDrawable outline=new GradientDrawable();
-  outline.setColor(0xff353641);outline.setCornerRadius(dp(10));
-  outline.setStroke(dp(1),0xff535562);
-  switchPage.setBackground(outline);
-  switchPage.setPadding(dp(9),0,dp(9),0);
+  GradientDrawable pildora=new GradientDrawable();
+  pildora.setColor(0xff493de0);pildora.setCornerRadius(dp(26));
+  pildora.setStroke(dp(1),0xff968cff);
+  switchPage.setBackground(pildora);
+  switchPage.setPadding(dp(18),0,dp(20),0);
   switchPage.setSingleLine(true);
-  switchPage.setEllipsize(null);
   switchPage.setIncludeFontPadding(false);
-  switchPage.setMinWidth(dp(96));
-  switchPage.setAutoSizeTextTypeUniformWithConfiguration(11,14,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-  switchPage.setMaxLines(1);
-  bar.addView(switchPage,new LinearLayout.LayoutParams(dp(136),dp(46)));
+  switchPage.setElevation(dp(6));
+  switchPage.setContentDescription("Volver al navegador");
+  switchPage.setVisibility(View.GONE);
   switchPage.setOnClickListener(v->{
    boolean volver=!showingGps;
    if(!volver){abrirPortada();return;}
@@ -77,10 +68,14 @@ public class MainActivity extends Activity {
    });
   });
 
-  root.addView(bar,new LinearLayout.LayoutParams(-1,dp(48)));
+  // Encima de la barra fija de la web (58 dp) y de la barra de Android, que con targetSdk 35 se dibuja encima.
+  FrameLayout.LayoutParams sitioBoton=new FrameLayout.LayoutParams(-2,dp(52),android.view.Gravity.BOTTOM|android.view.Gravity.START);
+  sitioBoton.leftMargin=dp(12);sitioBoton.bottomMargin=dp(74);
   if(Build.VERSION.SDK_INT>=30)root.setOnApplyWindowInsetsListener((v,insets)->{
    int top=insets.getInsets(WindowInsets.Type.statusBars()).top;
    root.setPadding(0,top,0,0);
+   sitioBoton.bottomMargin=dp(74)+insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
+   switchPage.setLayoutParams(sitioBoton);
    return insets;
   });
   pages=new FrameLayout(this);
@@ -90,6 +85,7 @@ public class MainActivity extends Activity {
   configureWebView(webRoutes,false);
   pages.addView(webRoutes,new FrameLayout.LayoutParams(-1,-1));
   pages.addView(web,new FrameLayout.LayoutParams(-1,-1));
+  pages.addView(switchPage,sitioBoton);
   root.addView(pages,new LinearLayout.LayoutParams(-1,0,1));
   setContentView(root);
   // Abrir primero Trabakutik.com. El navegador GPS queda cargado en la otra vista.
@@ -288,7 +284,7 @@ public class MainActivity extends Activity {
   webRoutes.setVisibility(gps?View.GONE:View.VISIBLE);
   web.setImportantForAccessibility(gps?View.IMPORTANT_FOR_ACCESSIBILITY_AUTO:View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
   webRoutes.setImportantForAccessibility(gps?View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS:View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-  switchPage.setText(gps?"Web":"Navegador");
+  colocaBotonVolver();
   if(!gps&&webRoutes!=null&&!inicioLista){
    // Sin esto, la pestana Web ensenaba para siempre la pagina que quedo en
    // memoria la primera vez que se abrio: solo se cargaba estando en blanco,
@@ -391,6 +387,11 @@ public class MainActivity extends Activity {
    }
   });
   w.setWebViewClient(new WebViewClient(){
+   @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap icono){
+    super.onPageStarted(view,url,icono);
+    // Pagina nueva: hasta que diga lo contrario, no lleva cajon propio.
+    if(!navigator){barraWebPropia=false;colocaBotonVolver();}
+   }
    @Override public boolean onRenderProcessGone(WebView view,android.webkit.RenderProcessGoneDetail detail){
     // Android puede matar el renderizador de WebView por falta de memoria.
     // Retirar el WebView muerto: si devolvemos false, se cierra toda la APK.
@@ -488,11 +489,25 @@ public class MainActivity extends Activity {
   try{if(vozPrueba!=null){vozPrueba.stop();vozPrueba.shutdown();vozPrueba=null;}}catch(Exception ignored){}
   super.onDestroy();
  }
+ /** El boton flotante «← Navegador» sale en la web salvo cuando la propia
+  *  pagina lleva su cajon «Navegador» en la barra de abajo (lo avisa la web
+  *  con TrabakutikRoutes.barraPropia; hoy, la portada en el movil). */
+ void colocaBotonVolver(){
+  switchPage.setVisibility(showingGps||barraWebPropia?View.GONE:View.VISIBLE);
+ }
  public class RouteBridge{
   /** Un GPX, un KML o el zip de todas las rutas, con el nombre que le pone la
    *  ficha. Llega del clic que intercepta el JavaScript de onPageFinished. */
   @JavascriptInterface public void descarga(String url,String nombre){
    runOnUiThread(()->bajaFichero(url,null,null,nombre));
+  }
+  /** El cajon «Navegador» de la barra de la web (solo dentro de la app). */
+  @JavascriptInterface public void volverAlNavegador(){
+   runOnUiThread(()->{if(!showingGps)switchPage.performClick();});
+  }
+  /** La web avisa de si su barra lleva ya el cajon «Navegador». */
+  @JavascriptInterface public void barraPropia(boolean si){
+   runOnUiThread(()->{barraWebPropia=si;colocaBotonVolver();});
   }
   @JavascriptInterface public void openNavigator(String url){
    if(url!=null&&url.startsWith("https://eltzubi.github.io/trabakutik-gps-pruebas/nuevo.html"))
@@ -582,6 +597,10 @@ public class MainActivity extends Activity {
  public class Bridge {
   @JavascriptInterface public void abrirInicioWeb(){
    runOnUiThread(MainActivity.this::abrirPortada);
+  }
+  // El informe de cierres (antes, pulsacion larga en el titulo de la barra que ya no esta).
+  @JavascriptInterface public void verInformeCierres(){
+   runOnUiThread(()->CrashReport.show(MainActivity.this));
   }
   // La version de la APK, para que la pagina la pueda ensenar. Se saca del
   // paquete instalado y no de una constante escrita a mano, que se queda vieja.
