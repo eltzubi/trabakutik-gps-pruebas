@@ -194,8 +194,10 @@ async function setup(context, menuApp = false) {
       assert(await p.evaluate(() => !window.__native.active && !window.__native.simulando &&
         !localStorage.getItem('avisos-mal-activo') && !localStorage.getItem('avisos-mal')));
       for (const selector of ['.tbNombreRuta', '.tbVerFicha']) {
-        // noWaitAfter: la ficha responde 204 y no hay navegación que esperar (en CI se quedaba esperándola).
         await Promise.all([p.waitForRequest(ficha), titulo.locator(selector).click({ noWaitAfter: true })]);
+        // En la app, la app se queda el enlace y no hay navegación; aquí se corta, que el Chrome
+        // de GitHub Actions se quedaba esperando la respuesta 204.
+        await p.evaluate(() => window.stop());
         await p.click('#toggleProfile');
         assert(await titulo.isVisible());
       }
