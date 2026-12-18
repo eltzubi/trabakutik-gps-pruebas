@@ -57,6 +57,9 @@ galerías…) se monta en **`nuevo-pro.html`** con el mismo `node scripts/constr
   `trabakutik-aspecto=pro` y, al abrir, `nuevo.html` pasa a `nuevo-pro.html` **solo si la APK tiene
   `aceptaPaginaPro()`** (desde la 1.0.55); una APK vieja se queda en la de siempre. En la Pro, Ajustes →
   «Aspecto · Volver al de siempre».
+- **18 dic 2026, noche: el de siempre QUITADO en la app.** Toda APK con `aceptaPaginaPro()` (1.0.55+) pasa a
+  `nuevo-pro.html`, sin opción de volver (ya no hay «Volver al de siempre»). `nuevo.html` queda solo para APK
+  anteriores y para el navegador del ordenador (y los tests). Lo siguiente: que `src-pro/` pase a ser `src/`.
 - **Desde el 18 dic 2026 (tarde), el de todos en la app 1.0.58 o más nueva** (tiene `pestanaWebPropia`, la que
   esconde la barra de arriba). Lo pidió el autor («apenas hay usuarios»). Se quedan en `nuevo.html`: quien eligió
   «Volver al de siempre» (`clasico`), las APK anteriores y el navegador del ordenador (salvo que lo encendieran).

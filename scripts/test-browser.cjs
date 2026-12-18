@@ -240,8 +240,8 @@ async function setup(context, aprendizaje = false) {
     }
     console.log('PASS Chromium: abrir una ficha no pregunta si salir');
     // Aspecto de la Pro (nuevo-pro.html) en la app publica, 18 dic 2026:
-    // solo se pasa si se encendio y la app sabe abrir esa pagina; desde
-    // Ajustes se vuelve a la de siempre.
+    // la app que sabe abrir esa pagina pasa siempre (el de siempre se quito
+    // por la tarde); una APK anterior se queda en nuevo.html.
     {
       const abre=async(conMetodo,flag)=>{
         const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -255,18 +255,7 @@ async function setup(context, aprendizaje = false) {
       let {ctx,p,err}=await abre(false,'pro');
       assert.match(p.url(),/\/nuevo\.html\?ruta=x$/,'una APK sin aceptaPaginaPro se queda en la de siempre');
       await ctx.close();
-      ({ctx,p,err}=await abre(true,null));
-      await p.waitForURL(/\/nuevo-pro\.html\?ruta=x$/);
-      assert(true,'sin elegir nada, una app 1.0.58+ pasa al aspecto nuevo');
-      await ctx.close();
       ({ctx,p,err}=await abre(true,'clasico'));
-      assert.match(p.url(),/\/nuevo\.html/,'quien eligió el de siempre se queda');
-      assert(await p.locator('#aspectoNuevo').isHidden(),'el interruptor no se ve fuera del modo de pruebas');
-      await p.evaluate(()=>{localStorage.setItem('avisos-mal-activo','1')});
-      await p.reload();await p.waitForSelector('.leaflet-container');
-      await p.waitForFunction(()=>!document.getElementById('aspectoNuevo').classList.contains('hidden'));
-      await ctx.close();
-      ({ctx,p,err}=await abre(true,'pro'));
       await p.waitForURL(/\/nuevo-pro\.html\?ruta=x$/);
       await p.waitForSelector('#tbNav');
       assert.deepEqual(err,[],'la pagina de la Pro carga sin errores');
@@ -279,9 +268,7 @@ async function setup(context, aprendizaje = false) {
       await p.locator('#tbNav button',{hasText:'Web'}).click();
       assert.equal(await p.evaluate(()=>window.__web),1,'con abrirInicioWeb, la app pasa a la web');
       await p.locator('#tbNav button',{hasText:'Ajustes'}).click();
-      await p.getByText('Volver al de siempre').click();
-      await p.waitForURL(/\/nuevo\.html\?ruta=x$/);
-      assert.equal(await p.evaluate(()=>localStorage.getItem('trabakutik-aspecto')),'clasico');
+      assert.equal(await p.getByText('Volver al de siempre').count(),0,'ya no se puede volver al de siempre');
       await ctx.close();
       console.log('PASS Chromium: aspecto de la Pro con interruptor');
     }

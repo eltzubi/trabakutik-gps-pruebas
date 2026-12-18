@@ -299,11 +299,6 @@
   });
   if(botonAvisosActivo())fila('Avisos y aprendizaje','Marcas, simulación y diagnóstico',accion('avisosMarcados'));
   fila('Mapas sin conexión','Descargar o gestionar mapas',()=>{volver();abreDialogoMapa()});
-  // Solo en la app publica: volver a la pantalla de siempre (nuevo.html).
-  if(paginaPro())fila('Aspecto','Nuevo · Volver al de siempre',()=>{
-   try{localStorage.setItem('trabakutik-aspecto','clasico')}catch{}
-   location.replace('nuevo.html'+location.search);
-  });
   // La versión original queda oculta en la app. Conserva aquí los cinco toques del autor.
   const version=crear('p',lista,'',$('appVersion').textContent.replace('Trabakutik GPS','Trabakutik'));
   // Pulsacion larga: el informe de cierres de la app (antes se abria desde la barra de arriba, que ya no esta).
