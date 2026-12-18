@@ -201,6 +201,26 @@ async function setup(context, aprendizaje = false) {
       await ctx.close();
       console.log('PASS Chromium: grabación cortada por un túnel, tramos unidos');
     }
+    // Rutas de fondo al crear (18 dic 2026): el ojo se ve en el creador y se
+    // enciende y apaga, para dibujar encima de las rutas, las de Mis rutas
+    // incluidas.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      await setup(ctx);
+      const p = await ctx.newPage();
+      await p.goto(base + 'nuevo.html');
+      await p.waitForSelector('.leaflet-container');
+      await p.evaluate(()=>document.getElementById('modeCreate').click());
+      await p.waitForFunction(()=>document.body.classList.contains('creating-route'));
+      assert(await p.locator('#eye').isVisible(),'al crear se ve el botón de rutas de fondo');
+      const antes=await p.locator('#eye').getAttribute('aria-pressed');
+      await p.click('#eye');
+      assert.notEqual(await p.locator('#eye').getAttribute('aria-pressed'),antes,'y se enciende');
+      await p.click('#eye');
+      assert.equal(await p.locator('#eye').getAttribute('aria-pressed'),antes,'y se apaga');
+      await ctx.close();
+      console.log('PASS Chromium: rutas de fondo al crear');
+    }
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
     });
