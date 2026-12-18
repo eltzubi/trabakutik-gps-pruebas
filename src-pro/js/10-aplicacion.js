@@ -543,7 +543,14 @@ window.trabakutikNativeGpxSaved=()=>{
   finishRecording();notice('GPX guardado en el móvil · navegación detenida');
  }
 };
-window.addEventListener('beforeunload',e=>{if(recording||recordingPendingSave||(drawPoints.length>1&&!createdSavedItem)){e.preventDefault();e.returnValue=''}});
+// «¿SEGURO QUE QUIERES SALIR?» AL ABRIR UNA FICHA (18 dic 2026, lo vio el autor). En la
+// app, un enlace a trabakutik.com no se va de esta página: la app lo abre en su pestaña
+// web y el navegador sigue aquí, con lo dibujado o grabado. El aviso sobraba y, con
+// «Salir», asustaba. Fuera de la app el aviso sigue igual.
+let saliendoAWeb=0;
+function vaALaWeb(){if(window.TrabakutikAndroid)saliendoAWeb=Date.now()}
+if(typeof document.addEventListener==='function')document.addEventListener('click',e=>{if(e.target?.closest?.('a[href^="https://trabakutik.com/"]'))vaALaWeb()},true);
+window.addEventListener('beforeunload',e=>{if(Date.now()-saliendoAWeb<3000)return;if(recording||recordingPendingSave||(drawPoints.length>1&&!createdSavedItem)){e.preventDefault();e.returnValue=''}});
 // 'no-cache' no quiere decir que no se guarde: quiere decir que antes de
 // usar lo guardado se le pregunta al servidor. GitHub Pages manda
 // max-age=600, asi que durante diez minutos el WebView daba por buena la

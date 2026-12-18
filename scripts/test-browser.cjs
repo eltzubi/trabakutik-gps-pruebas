@@ -221,6 +221,24 @@ async function setup(context, aprendizaje = false) {
       await ctx.close();
       console.log('PASS Chromium: rutas de fondo al crear');
     }
+    // Abrir una ficha desde el navegador, dentro de la app, no pregunta
+    // «¿Seguro que quieres salir?» aunque haya un dibujo sin guardar (18 dic 2026).
+    for (const pagina of ['nuevo.html','nuevo-pro.html']) {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      await setup(ctx);
+      await ctx.addInitScript(()=>{try{localStorage.setItem('trabakutik-aspecto','clasico')}catch(e){}});
+      const p = await ctx.newPage();
+      await p.goto(base + pagina);
+      await p.waitForSelector('.leaflet-container');
+      const pide=()=>p.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented});
+      await p.evaluate(()=>{window.__native.recording=true;window.__native.active=true});
+      await p.waitForFunction(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented},null,{timeout:8000});
+      assert.equal(await pide(),true,pagina+': grabando sí avisa al salir');
+      await p.evaluate(()=>{const a=document.createElement('a');a.href='https://trabakutik.com/goita.html';a.textContent='f';a.addEventListener('click',e=>e.preventDefault());document.body.append(a);a.click()});
+      assert.equal(await pide(),false,pagina+': abrir una ficha en la app no pregunta');
+      await ctx.close();
+    }
+    console.log('PASS Chromium: abrir una ficha no pregunta si salir');
     // Aspecto de la Pro (nuevo-pro.html) en la app publica, 18 dic 2026:
     // solo se pasa si se encendio y la app sabe abrir esa pagina; desde
     // Ajustes se vuelve a la de siempre.

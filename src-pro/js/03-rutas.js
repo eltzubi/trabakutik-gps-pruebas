@@ -187,6 +187,7 @@ $('mapTitle').onclick=()=>{
  const href=$('mapTitle').dataset.href;
  if(!href||!/^[a-z0-9_-]+\.html$/i.test(href))return;
  // La app Android intercepta el enlace y conserva el navegador GPS abierto.
+ if(typeof vaALaWeb==='function')vaALaWeb();
  window.location.href='https://trabakutik.com/'+href;
 };
 // EL NOMBRE DEL PANEL DE ABAJO TAMBIEN ABRE LA FICHA (16 nov 2026). El
