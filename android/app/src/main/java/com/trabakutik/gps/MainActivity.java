@@ -18,7 +18,7 @@ import android.widget.*;
 import java.io.*;
 import android.webkit.JavascriptInterface;
 public class MainActivity extends Activity {
- WebView web,webRoutes; FrameLayout pages; TextView switchPage; boolean showingGps=true; File exportFile; String pendingGpx=null; String pendingGpsAction=null; String lastWebUrl="https://trabakutik.com/"; long lastWebLoadAt=0; long lastRouteOpenAt=0; String lastRouteOpenUrl=""; ValueCallback<android.net.Uri[]> pendingFileChooser;
+ WebView web,webRoutes; FrameLayout pages; TextView switchPage; LinearLayout barraArriba; boolean barraWebPropia=false; boolean showingGps=true; File exportFile; String pendingGpx=null; String pendingGpsAction=null; String lastWebUrl="https://trabakutik.com/"; long lastWebLoadAt=0; long lastRouteOpenAt=0; String lastRouteOpenUrl=""; ValueCallback<android.net.Uri[]> pendingFileChooser;
  @Override public void onCreate(Bundle b) {
   super.onCreate(b);
   CrashReport.install(this);
@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
   getWindow().setStatusBarColor(0xff07131d);
   getWindow().setNavigationBarColor(0xff07131d);
   LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff07131d);
-  LinearLayout bar=new LinearLayout(this);
+  LinearLayout bar=new LinearLayout(this);barraArriba=bar;
   bar.setGravity(android.view.Gravity.CENTER_VERTICAL);
   bar.setPadding(dp(12),dp(1),dp(9),dp(1));
   bar.setBackgroundColor(0xff0b1e28);
@@ -275,6 +275,7 @@ public class MainActivity extends Activity {
   web.setImportantForAccessibility(gps?View.IMPORTANT_FOR_ACCESSIBILITY_AUTO:View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
   webRoutes.setImportantForAccessibility(gps?View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS:View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
   switchPage.setText(gps?"Web":"Navegador");
+  colocaBarra();
   if(!gps&&webRoutes!=null){
    // Sin esto, la pestana Web ensenaba para siempre la pagina que quedo en
    // memoria la primera vez que se abrio: solo se cargaba estando en blanco,
@@ -394,6 +395,10 @@ public class MainActivity extends Activity {
     Toast.makeText(MainActivity.this,"El mapa se ha recargado tras un problema de memoria",Toast.LENGTH_LONG).show();
     return true;
    }
+   @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap icono){
+    super.onPageStarted(view,url,icono);
+    if(!navigator){barraWebPropia=false;colocaBarra();}
+   }
    @Override public void onPageFinished(WebView view,String url){
     super.onPageFinished(view,url);
     if(navigator&&gpxEntrante!=null)entregaGpx();
@@ -441,6 +446,14 @@ public class MainActivity extends Activity {
   try{if(vozPrueba!=null){vozPrueba.stop();vozPrueba.shutdown();vozPrueba=null;}}catch(Exception ignored){}
   super.onDestroy();
  }
+ /** SIN «NAVEGADOR» ARRIBA EN LA WEB (18 dic 2026, lo pidio el autor). La barra de
+  *  arriba se esconde en la web cuando la propia pagina lleva «Navegador» en su
+  *  barra de abajo (la portada y las fichas en el movil, que lo avisan con
+  *  barraPropia). En las demas paginas, y en pantalla ancha, sigue: si no, no
+  *  habria boton para volver. En el navegador se ve siempre (lleva «Web»). */
+ void colocaBarra(){
+  if(barraArriba!=null)barraArriba.setVisibility(!showingGps&&barraWebPropia?View.GONE:View.VISIBLE);
+ }
  public class RouteBridge{
   /** Un GPX, un KML o el zip de todas las rutas, con el nombre que le pone la
    *  ficha. Llega del clic que intercepta el JavaScript de onPageFinished. */
@@ -451,6 +464,10 @@ public class MainActivity extends Activity {
    *  pone solo si este metodo existe; el autor lo echo en falta el 18 dic 2026. */
   @JavascriptInterface public void volverAlNavegador(){
    runOnUiThread(()->{if(!showingGps)showScreen(true);});
+  }
+  /** La web avisa de si su barra de abajo lleva ya «Navegador». */
+  @JavascriptInterface public void barraPropia(boolean si){
+   runOnUiThread(()->{barraWebPropia=si;colocaBarra();});
   }
   @JavascriptInterface public void openNavigator(String url){
    if(url!=null&&url.startsWith("https://eltzubi.github.io/trabakutik-gps-pruebas/nuevo.html"))
