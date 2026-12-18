@@ -57,3 +57,14 @@ test('Si la app no la deja borrar, lo dice',()=>{
  todos(t).find(n=>n.tag==='button').onclick();
  assert.equal(k.avisos[0],'No se ha podido borrar la grabación');
 });
+test('Una grabación cortada por un túnel se puede guardar en Mis rutas: se mide el mayor hueco',()=>{
+ // El autor, 18 dic 2026: el túnel partía la grabación y «Guardar en Mis
+ // rutas» se quedaba apagado. Hasta TRAMO_UNIBLE_M (3 km) se une en recta.
+ const {c}=contexto(null,false);
+ const a=[[43.19,-2.55],[43.1905,-2.55]],b=[[43.195,-2.55],[43.1955,-2.55]],lejos=[[43.37,-2.55],[43.3705,-2.55]];
+ assert.equal(c.huecoMayorGrabacion([...a,...b]),0,'sin cortes, sin hueco');
+ const tunel=c.huecoMayorGrabacion([...a,null,...b]);
+ assert(tunel>480&&tunel<520,'el túnel mide ~500 m: '+tunel);
+ assert(tunel<=c.TRAMO_UNIBLE_M);
+ assert(c.huecoMayorGrabacion([...a,null,...b,null,null,...lejos])>c.TRAMO_UNIBLE_M,'un corte de 20 km no se une');
+});

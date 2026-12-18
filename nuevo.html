@@ -4052,6 +4052,17 @@ async function enviaAlReloj(points,name,hitos,fuentes){
  }
  return shareGpx(points,name,hitos,fuentes);
 }
+// El mayor hueco, en metros, entre el final de un tramo y el principio del
+// siguiente de una grabacion (los cortes van como null entre puntos).
+function huecoMayorGrabacion(points){
+ let mayor=0,ultimo=null,corte=false;
+ for(const p of points){
+  if(!p){corte=true;continue}
+  if(corte&&ultimo)mayor=Math.max(mayor,metrosEntre(ultimo,p));
+  ultimo=p;corte=false;
+ }
+ return mayor;
+}
 function closeSaveDialog(){
  $('saveDialog').classList.add('hidden');
  pendingSave=null;savedFromDialog=null;
@@ -4068,8 +4079,15 @@ function openSaveDialog(points,name,kind){
  $('saveSummary').textContent=name+' · '+points.filter(Boolean).length+' puntos'+elevationText(points.filter(Boolean));
  $('saveStatus').textContent=kind==='created'?'Mis rutas se guarda en este dispositivo; no se publica en la web.'+(points.some(p=>p&&!Number.isFinite(p[2]))?' Hay tramos sin alturas.':''):'';
  const hasCuts=kind==='recording'&&(points.includes(null)||cortesGrabacion>0);
- $('saveToMine').disabled=hasCuts||!complete;
- if(hasCuts)$('saveStatus').textContent='La grabación tiene cortes. Descarga el GPX para conservar los tramos separados.';
+ // Una grabacion con cortes (tunel, sin cobertura, pausa) se puede guardar
+ // en Mis rutas con los tramos unidos en linea recta, si ningun hueco pasa
+ // de TRAMO_UNIBLE_M; antes no se podia y solo quedaba el GPX (el autor,
+ // 18 dic 2026). Con un hueco mayor sigue como estaba.
+ const hueco=hasCuts?huecoMayorGrabacion(points):0;
+ const unible=hasCuts&&hueco<=TRAMO_UNIBLE_M;
+ $('saveToMine').disabled=(hasCuts&&!unible)||!complete;
+ if(unible)$('saveStatus').textContent='La grabación tiene cortes (sin cobertura o pausa). En Mis rutas se guardará entera, con los cortes unidos en línea recta; el GPX los conserva separados.';
+ else if(hasCuts)$('saveStatus').textContent='La grabación tiene un corte de más de 3 km. Descarga el GPX para conservar los tramos separados.';
  if(!complete)$('saveStatus').textContent='La vista previa contiene solo el tramo final. Guarda el archivo GPX para conservar la grabación completa.';
  $('downloadFromDialog').textContent=kind==='recording'&&window.TrabakutikAndroid?'Guardar archivo GPX…':'Descargar GPX';
  $('shareFromDialog').classList.toggle('hidden',!complete||!canShareGpx(points,name)||(hasCuts&&window.TrabakutikAndroid));
@@ -4385,15 +4403,41 @@ $('clearActiveRoute').onclick=()=>{
  }
  clearActiveRoute();
 };
+// Hasta 3 km entre el final de un tramo y el principio del siguiente se
+// unen en linea recta (ver parseImportedGpx).
+const TRAMO_UNIBLE_M=3000;
+function metrosEntre(a,b){
+ if(![a[0],a[1],b[0],b[1]].every(Number.isFinite))return Infinity;
+ const r=Math.PI/180,dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r;
+ const h=Math.sin(dLa/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)**2;
+ return 2*6371000*Math.asin(Math.min(1,Math.sqrt(h)));
+}
 function parseImportedGpx(text,filename){
  const xml=new DOMParser().parseFromString(text,'application/xml');
  if(xml.getElementsByTagName('parsererror').length)throw new Error('El archivo GPX no tiene un XML válido');
  if(xml.documentElement?.localName?.toLowerCase()!=='gpx')throw new Error('El archivo no es un GPX');
  const els=(node,tag)=>Array.from(node.getElementsByTagNameNS('*',tag));
  const segments=els(xml,'trkseg').map(seg=>els(seg,'trkpt')).filter(x=>x.length>1);
- // Los GPX pueden contener varios tramos separados. No enlazar dos tramos
- // distintos con una línea recta: importar el tramo continuo más largo.
- let chosen=segments.sort((a,b)=>b.length-a.length)[0],excluded=Math.max(0,segments.length-1);
+ // Los GPX pueden traer varios tramos. Una grabacion los parte cuando se
+ // pierde el GPS (un tunel, un valle sin cobertura) o al hacer una pausa, y
+ // al guardarla se quedaba solo el tramo mas largo: el autor perdio medio
+ // track en un tunel (18 dic 2026) y pidio que se una todo, con el tunel en
+ // linea recta. Se unen los tramos SEGUIDOS (en el orden del fichero) cuyo
+ // hueco entre el final de uno y el principio del siguiente no pasa de
+ // TRAMO_UNIBLE_M. Mas lejos ya no es un corte de cobertura sino otro sitio
+ // (un traslado en coche, otro dia): ahi sigue valiendo lo de antes, se
+ // importa la cadena de tramos con mas puntos y se avisa de las que quedan.
+ const llaveDe=el=>[Number(el.getAttribute('lat')),Number(el.getAttribute('lon'))];
+ const huecoM=(a,b)=>metrosEntre(llaveDe(a),llaveDe(b));
+ const cadenas=[];
+ for(const seg of segments){
+  const ultima=cadenas[cadenas.length-1];
+  if(ultima&&huecoM(ultima.pts[ultima.pts.length-1],seg[0])<=TRAMO_UNIBLE_M){ultima.pts.push(...seg);ultima.tramos++;}
+  else cadenas.push({pts:seg.slice(),tramos:1});
+ }
+ const mejor=cadenas.slice().sort((a,b)=>b.pts.length-a.pts.length)[0];
+ let chosen=mejor?.pts,excluded=mejor?segments.length-mejor.tramos:0;
+ const unidos=mejor?mejor.tramos-1:0;
  if(!chosen){
   const trk=els(xml,'trkpt'),rte=els(xml,'rtept');
   chosen=trk.length>1?trk:rte;
@@ -4421,7 +4465,7 @@ function parseImportedGpx(text,filename){
    hitos.push({p:[Number(lat),Number(lon)],texto});
   if(hitos.length===50)break;
  }
- return hitos.length?{name,points,excluded,hitos}:{name,points,excluded};
+ return {name,points,excluded,...(unidos?{unidos}:{}),...(hitos.length?{hitos}:{})};
 }
 function decodificaArchivoTrack(buffer){
  const cabecera=new TextDecoder().decode(buffer.slice(0,256));
@@ -4473,7 +4517,7 @@ function importaTextoGpx(texto,nombre,abrir){
   if(formato==='GPX'&&!/<gpx[\s>]/i.test(cabecera))throw new Error('El archivo debe ser GPX o KML');
   const result=formato==='KML'?parseImportedKml(texto,nombre||'ruta.kml'):parseImportedGpx(texto,nombre||'ruta.gpx');
   if(result.excluded){
-   if(!confirm('El '+formato+' contiene '+(result.excluded+1)+' tramos separados. Se importará únicamente el tramo con más puntos, sin unirlo con otros. ¿Continuar?'))return false;
+   if(!confirm('El '+formato+' contiene '+(result.excluded+1)+' tramos lejos unos de otros. Se importará únicamente el que tiene más puntos'+(result.unidos?' (ya con sus cortes cercanos unidos)':'')+'. ¿Continuar?'))return false;
   }
   const item={name:result.name,points:result.points,created:Date.now(),imported:true,
    ...(formato==='KML'?{formato}:{}),...(result.hitos?{hitos:result.hitos}:{})};
@@ -4482,7 +4526,7 @@ function importaTextoGpx(texto,nombre,abrir){
   // el GPX en Descargas y tenerlo en el navegador. Desde el boton, la lista.
   if(abrir)loadSaved(item);
   else abreMisRutas();
-  notice(formato+' importado: '+item.name+' · '+item.points.length+' puntos');
+  notice(formato+' importado: '+item.name+' · '+item.points.length+' puntos'+(result.unidos?' · '+result.unidos+(result.unidos===1?' corte unido':' cortes unidos')+' en línea recta':''));
   return true;
  }catch(err){alert('No se pudo importar: '+err.message);notice('Error al importar GPX');return false}
 }
@@ -4617,7 +4661,7 @@ $('saveCreated').onclick=()=>{
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={importaTextoGpx,firmaTrazado,mismaFirma,puedeRehacer,rehaceGps,sincronizaCrea,cierraCirculoGps,idaYVueltaGps,mueveAnclaGps,mueveAnclaMapa,xmlEscape,gpx,download,savedList,putSaved,gpxFilename,canShareGpx,shareGpx,enviaAlReloj,closeSaveDialog,openSaveDialog,finishRecording,savePendingToMine,elevationText,compactRoutePoints,loadSaved,sameTrack,clearDraft,clearActiveRoute,parseImportedGpx,showSaved,describeGrabacion,textoBorrarGrabacion,pintaGrabaciones};
+ module.exports={huecoMayorGrabacion,TRAMO_UNIBLE_M,importaTextoGpx,firmaTrazado,mismaFirma,puedeRehacer,rehaceGps,sincronizaCrea,cierraCirculoGps,idaYVueltaGps,mueveAnclaGps,mueveAnclaMapa,xmlEscape,gpx,download,savedList,putSaved,gpxFilename,canShareGpx,shareGpx,enviaAlReloj,closeSaveDialog,openSaveDialog,finishRecording,savePendingToMine,elevationText,compactRoutePoints,loadSaved,sameTrack,clearDraft,clearActiveRoute,parseImportedGpx,showSaved,describeGrabacion,textoBorrarGrabacion,pintaGrabaciones};
  Object.defineProperties(module.exports,{rehacerPila:{get:()=>rehacerPila,set:v=>{rehacerPila=v},enumerable:true},firmaTrasDeshacer:{get:()=>firmaTrasDeshacer,set:v=>{firmaTrasDeshacer=v},enumerable:true},savedFromDialog:{get:()=>savedFromDialog,set:v=>{savedFromDialog=v},enumerable:true},pendingSave:{get:()=>pendingSave,set:v=>{pendingSave=v},enumerable:true},estadoBotonera:{get:()=>estadoBotonera,set:v=>{estadoBotonera=v},enumerable:true},ultimoVozEstado:{get:()=>ultimoVozEstado,set:v=>{ultimoVozEstado=v},enumerable:true},rutasListas:{get:()=>rutasListas,set:v=>{rutasListas=v},enumerable:true},ultimoParoNativo:{get:()=>ultimoParoNativo,set:v=>{ultimoParoNativo=v},enumerable:true},giraNativo:{get:()=>giraNativo,set:v=>{giraNativo=v},enumerable:true},savedLine:{get:()=>savedLine,set:v=>{savedLine=v},enumerable:true}});
 }
 // EL NUMERO DE VERSION, ABAJO. Lo pidio el autor: hasta ahora, para saber si
