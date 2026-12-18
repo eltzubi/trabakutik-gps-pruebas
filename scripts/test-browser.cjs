@@ -248,6 +248,13 @@ async function setup(context, aprendizaje = false) {
       await p.waitForURL(/\/nuevo-pro\.html\?ruta=x$/);
       await p.waitForSelector('#tbNav');
       assert.deepEqual(err,[],'la pagina de la Pro carga sin errores');
+      // La pestaña Web no se va de la página (antes salía «¿Seguro que quieres salir?»).
+      await p.locator('#tbNav button',{hasText:'Web'}).click();
+      await p.waitForTimeout(300);
+      assert.match(p.url(),/\/nuevo-pro\.html\?ruta=x$/,'Web sin abrirInicioWeb no sale de la página');
+      await p.evaluate(()=>{window.__web=0;window.TrabakutikAndroid.abrirInicioWeb=()=>{window.__web++}});
+      await p.locator('#tbNav button',{hasText:'Web'}).click();
+      assert.equal(await p.evaluate(()=>window.__web),1,'con abrirInicioWeb, la app pasa a la web');
       await p.locator('#tbNav button',{hasText:'Ajustes'}).click();
       await p.getByText('Volver al de siempre').click();
       await p.waitForURL(/\/nuevo\.html\?ruta=x$/);

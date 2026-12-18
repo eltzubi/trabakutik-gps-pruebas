@@ -447,6 +447,11 @@ public class MainActivity extends Activity {
   @JavascriptInterface public void descarga(String url,String nombre){
    runOnUiThread(()->bajaFichero(url,null,null,nombre));
   }
+  /** «Navegador» en la barra de abajo de la web (portada y fichas). La web lo
+   *  pone solo si este metodo existe; el autor lo echo en falta el 18 dic 2026. */
+  @JavascriptInterface public void volverAlNavegador(){
+   runOnUiThread(()->{if(!showingGps)showScreen(true);});
+  }
   @JavascriptInterface public void openNavigator(String url){
    if(url!=null&&url.startsWith("https://eltzubi.github.io/trabakutik-gps-pruebas/nuevo.html"))
     runOnUiThread(()->openRouteUrl(url));
@@ -594,6 +599,10 @@ public class MainActivity extends Activity {
   }
   // La pagina pregunta esto para no hablar ella tambien (se oiria doble).
   @JavascriptInterface public boolean vozPropia(){return true;}
+  /** La pestaña «Web» de nuevo-pro.html: pasa a la web sin salir de la pagina
+   *  del navegador. Sin esto, la pagina se iba a trabakutik.com y el WebView
+   *  preguntaba «¿Seguro que quieres salir de esta pagina?». */
+  @JavascriptInterface public void abrirInicioWeb(){runOnUiThread(()->showScreen(false));}
   // El aspecto de la Pro va en nuevo-pro.html, junto a nuevo.html (18 dic 2026). La pagina
   // pregunta esto antes de cambiar: una APK que no lo tiene se queda en nuevo.html.
   @JavascriptInterface public boolean aceptaPaginaPro(){return true;}

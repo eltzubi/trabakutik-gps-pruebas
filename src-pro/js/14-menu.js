@@ -40,6 +40,10 @@
  function inicioWeb(){
   const puente=window.TrabakutikAndroid;
   if(puente?.abrirInicioWeb)puente.abrirInicioWeb();
+  // En la app pública anterior a abrirInicioWeb, irse de la página lanzaba el aviso
+  // «¿Seguro que quieres salir?» y podía perder lo dibujado: allí la web ya está en
+  // el botón «Web» de arriba, así que no se sale.
+  else if(puente)return;
   else window.location.assign('https://trabakutik.com/');
  };
  function activo(i){tabs.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'))}
