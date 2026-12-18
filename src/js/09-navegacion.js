@@ -639,6 +639,15 @@ function pintaBotonAvisos(){
  // vistazo sin ningun aviso (lo pidio el autor). Va por clase y no por texto
  // porque pintaVersion reescribe el texto de la version.
  const v=$('appVersion');if(v&&v.classList)v.classList.toggle('con-mano',botonAvisosActivo());
+ // El aspecto de la Pro (nuevo-pro.html), solo con el modo de pruebas y si
+ // la app sabe abrir esa pagina; en el navegador del movil, siempre.
+ const asp=$('aspectoNuevo');
+ if(asp){
+  const app=typeof window!=='undefined'?window.TrabakutikAndroid:null;
+  let puede=!app;try{puede=puede||!!app.aceptaPaginaPro?.()}catch(e){}
+  asp.classList.toggle('hidden',!(pruebas&&puede));
+  asp.onclick=()=>{try{localStorage.setItem('trabakutik-aspecto','pro')}catch(e){}location.replace('nuevo-pro.html'+location.search)};
+ }
 }
 // El servicio apunta cada frase que dice o no puede decir (y por que). Va
 // al final del texto de las marcas para poder mirar, despues, si una marca

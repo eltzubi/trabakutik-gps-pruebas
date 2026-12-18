@@ -270,8 +270,17 @@ self.addEventListener('fetch', function (e) {
   if (esDato) {
     // Una navegacion sin copia exacta -por ejemplo con ?ruta=algo-: vale la
     // pagina guardada, que lee el parametro ella sola.
+    // nuevo-pro.html (el aspecto de la Pro) busca primero su propia copia,
+    // con cualquier parametro; si no hay, la pagina de siempre.
     e.respondWith(primeroLaRed(e, peticion, peticion.mode === 'navigate'
-      ? function () { return caches.match('nuevo.html'); } : null));
+      ? function () {
+          if (/\/nuevo-pro\.html$/.test(new URL(url).pathname)) {
+            return caches.match(peticion, { ignoreSearch: true }).then(function (r) {
+              return r || caches.match('nuevo.html');
+            });
+          }
+          return caches.match('nuevo.html');
+        } : null));
     return;
   }
 

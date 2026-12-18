@@ -221,6 +221,40 @@ async function setup(context, aprendizaje = false) {
       await ctx.close();
       console.log('PASS Chromium: rutas de fondo al crear');
     }
+    // Aspecto de la Pro (nuevo-pro.html) en la app publica, 18 dic 2026:
+    // solo se pasa si se encendio y la app sabe abrir esa pagina; desde
+    // Ajustes se vuelve a la de siempre.
+    {
+      const abre=async(conMetodo,flag)=>{
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        await setup(ctx);
+        await ctx.addInitScript(([m,f])=>{if(m)window.TrabakutikAndroid.aceptaPaginaPro=()=>true;if(f&&!sessionStorage.getItem('puesto')){sessionStorage.setItem('puesto','1');localStorage.setItem('trabakutik-aspecto',f)}},[conMetodo,flag]);
+        const p = await ctx.newPage();const err=[];p.on('pageerror',e=>err.push(e.message));
+        await p.goto(base + 'nuevo.html?ruta=x');
+        await p.waitForSelector('.leaflet-container');
+        return {ctx,p,err};
+      };
+      let {ctx,p,err}=await abre(false,'pro');
+      assert.match(p.url(),/\/nuevo\.html\?ruta=x$/,'una APK sin aceptaPaginaPro se queda en la de siempre');
+      await ctx.close();
+      ({ctx,p,err}=await abre(true,null));
+      assert.match(p.url(),/\/nuevo\.html/,'sin encenderlo, nada cambia');
+      assert(await p.locator('#aspectoNuevo').isHidden(),'el interruptor no se ve fuera del modo de pruebas');
+      await p.evaluate(()=>{localStorage.setItem('avisos-mal-activo','1')});
+      await p.reload();await p.waitForSelector('.leaflet-container');
+      await p.waitForFunction(()=>!document.getElementById('aspectoNuevo').classList.contains('hidden'));
+      await ctx.close();
+      ({ctx,p,err}=await abre(true,'pro'));
+      await p.waitForURL(/\/nuevo-pro\.html\?ruta=x$/);
+      await p.waitForSelector('#tbNav');
+      assert.deepEqual(err,[],'la pagina de la Pro carga sin errores');
+      await p.locator('#tbNav button',{hasText:'Ajustes'}).click();
+      await p.getByText('Volver al de siempre').click();
+      await p.waitForURL(/\/nuevo\.html\?ruta=x$/);
+      assert.equal(await p.evaluate(()=>localStorage.getItem('trabakutik-aspecto')),'clasico');
+      await ctx.close();
+      console.log('PASS Chromium: aspecto de la Pro con interruptor');
+    }
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
     });

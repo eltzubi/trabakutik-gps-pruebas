@@ -405,7 +405,7 @@ public class MainActivity extends Activity {
    }
    @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){
     android.net.Uri url=request.getUrl();String host=url.getHost();
-    if("eltzubi.github.io".equals(host)&&url.getPath().equals("/trabakutik-gps-pruebas/nuevo.html")){
+    if("eltzubi.github.io".equals(host)&&esPaginaNavegador(url.getPath())){
       if(!navigator){openRouteUrl(url.toString());return true;}
       return false;
     }
@@ -514,6 +514,10 @@ public class MainActivity extends Activity {
   String current=web.getUrl();
   if(current==null||!current.equals(url))web.loadUrl(url);
  }
+  // Las dos paginas del navegador: la de siempre y el aspecto de la Pro.
+  static boolean esPaginaNavegador(String ruta){
+   return "/trabakutik-gps-pruebas/nuevo.html".equals(ruta)||"/trabakutik-gps-pruebas/nuevo-pro.html".equals(ruta);
+  }
  public class Bridge {
   // La version de la APK, para que la pagina la pueda ensenar. Se saca del
   // paquete instalado y no de una constante escrita a mano, que se queda vieja.
@@ -590,11 +594,14 @@ public class MainActivity extends Activity {
   }
   // La pagina pregunta esto para no hablar ella tambien (se oiria doble).
   @JavascriptInterface public boolean vozPropia(){return true;}
+  // El aspecto de la Pro va en nuevo-pro.html, junto a nuevo.html (18 dic 2026). La pagina
+  // pregunta esto antes de cambiar: una APK que no lo tiene se queda en nuevo.html.
+  @JavascriptInterface public boolean aceptaPaginaPro(){return true;}
   @JavascriptInterface public void shareSos(){runOnUiThread(()->{
    if(!showingGps||web==null||appEnSegundoPlano||isFinishing()||isDestroyed())return;
    android.net.Uri page=android.net.Uri.parse(web.getUrl()==null?"":web.getUrl());
    if("https".equals(page.getScheme())&&"eltzubi.github.io".equals(page.getHost())
-      &&"/trabakutik-gps-pruebas/nuevo.html".equals(page.getPath()))startSosLocation();
+      &&esPaginaNavegador(page.getPath()))startSosLocation();
   });}
   @JavascriptInterface public String getPosition(){
    try{

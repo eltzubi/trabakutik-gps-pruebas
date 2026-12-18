@@ -48,6 +48,20 @@ El navegador GPS de Trabakutik, en dos piezas que se publican juntas:
 `TrabakutikGPS.apk` en la raíz es deliberado: es lo que se descarga desde
 `instalar.html`.
 
+## nuevo-pro.html: el aspecto de la Pro, con interruptor (18 dic 2026)
+
+El autor quiere el aspecto de la Pro (rama `trabakutik-pro`) en la pública, **apagado para todos** hasta que
+le convenza. Va como **página aparte**: `src-pro/` (copia de `src/` de la rama Pro, con su menú, Explorar,
+galerías…) se monta en **`nuevo-pro.html`** con el mismo `node scripts/construye.cjs`. `nuevo.html` no cambia.
+- Se enciende con el modo de pruebas (5 toques en la versión): «✨ Probar el aspecto nuevo» guarda
+  `trabakutik-aspecto=pro` y, al abrir, `nuevo.html` pasa a `nuevo-pro.html` **solo si la APK tiene
+  `aceptaPaginaPro()`** (desde la 1.0.55); una APK vieja se queda en la de siempre. En la Pro, Ajustes →
+  «Aspecto · Volver al de siempre».
+- Los avisos de las dos páginas salen iguales en las 82 rutas (medido el 18 dic 2026); `nuevo-pro.html` lee
+  `data/avisos-manuales.json`, el mismo. **Un arreglo de avisos en `src/js/08-cruces.js` NO llega solo a
+  `src-pro/`**: hasta que una sustituya a la otra, se pasa a las dos.
+- La batería prueba el interruptor (bloque «aspecto de la Pro» de `test-browser.cjs`), no todo lo de la Pro.
+
 ## nuevo.html NO SE EDITA A MANO
 
 Se monta con las doce piezas de `src/js/` (más `src/nuevo.plantilla.html`):
