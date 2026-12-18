@@ -330,7 +330,11 @@ async function fetchRouteJson(url,options={}){
  try{
   const response=await fetch(url,{...options,signal:controller.signal});
   if(!response.ok)throw new Error('HTTP '+response.status);
-  return await response.json();
+  const data=await response.json();
+  // La ficha y el creador piden aquí la misma línea detallada.
+  const slug=String(url).match(/\/Rutas-Mallabia\/main\/data\/([a-z0-9_-]+)\.json$/i)?.[1];
+  if(slug&&data?.tracks?.[0])data.tracks[0].points=trazadoRevisado(slug,data.tracks[0].points);
+  return data;
  }finally{clearTimeout(timer)}
 }
 let selectedRouteRequest=0;

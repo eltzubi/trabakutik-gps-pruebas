@@ -353,7 +353,7 @@ async function recorridoPublicadoAlternativas(a,b,referencias,signal,radio=60){
   const data=await res.json(),pts=data.tracks?.[0]?.points;
   if(!Array.isArray(pts)||pts.length<2||pts.length>15000||
      !pts.every(p=>Array.isArray(p)&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180&&Number.isFinite(p[0])&&Number.isFinite(p[1])))return null;
-  const corte=recortaTrackPublicado(pts,a,b,dist,radio);
+  const corte=recortaTrackPublicado(trazadoRevisado(slug,pts),a,b,dist,radio);
   if(!corte)return null;
   return {ref,...corte};
  }));

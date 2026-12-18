@@ -2175,3 +2175,32 @@ test('Las correcciones por ruta añaden y quitan avisos solo en esa ruta, y al r
  assert.equal(q2.junctions.length,0,'el aviso quitado ya no esta');
 });
 
+
+test('Mallukitoko elimina solo el error confirmado y el servicio recibe derecha de frente en la ida',()=>{
+ const mensajes={},c=detector({tracks:[{href:'mallukitoko.html'}],chosen:0,
+  window:{TrabakutikAndroid:{setJunctions(s){mensajes.ida=JSON.parse(s)},setJunctionsReves(s){mensajes.vuelta=JSON.parse(s)}}}});
+ const general=require('../data/trailhead.json').tracks.find(t=>t.href==='mallukitoko.html').points;
+ const fino=[[43.264161,-2.52234,103],[43.264255,-2.522556,102],[43.264291,-2.522681,102],
+  [43.264419,-2.522961,102],[43.264421,-2.523301,103],[43.264428,-2.52312,102],
+  [43.264449,-2.523044,102],[43.264511,-2.523042,102],[43.26456,-2.523071,102],
+  [43.26462,-2.523216,102],[43.264705,-2.523347,103]];
+ const nodo=[43.26442,-2.52299,[[120,336],[270]]];
+ for(const original of [general,fino]){
+  const copia=structuredClone(original);
+  const pts=c.trazadoRevisado('mallukitoko',original);
+  assert.deepEqual(original,copia);
+  assert.equal(pts.length,original.length-(original===general?1:2));
+  assert.equal(c.trazadoRevisado('mallukitoko',pts),pts);
+  assert.equal(c.trazadoRevisado('otra',original),original);
+  const k=pts.findIndex(p=>p[0]===43.264419);
+  assert.equal(pts[k+1][0],43.264449);
+  for(const cruces of [[],[nodo]]){
+   c.detectCrudo(pts,cruces);
+   const cerca=({i})=>Math.abs(c.routeCumulative[i]-c.routeCumulative[k])<30;
+   assert.deepEqual(mensajes.ida.filter(cerca).map(j=>[j.i,j.dir,j.t,j.nr]),[[k,1,2,undefined]]);
+   assert.deepEqual(mensajes.vuelta.filter(cerca).map(j=>[j.i,j.dir]),[[k,-1]]);
+  }
+ }
+ const distinta=structuredClone(fino);distinta[4][1]-=.0001;
+ assert.equal(c.trazadoRevisado('mallukitoko',distinta),distinta);
+});

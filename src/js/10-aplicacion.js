@@ -582,7 +582,19 @@ const slugDeRuta=s=>String(s||'').replace(/\.html$/,'');
 function indiceDeRuta(lista,slug){
  return slug?lista.findIndex(t=>slugDeRuta(t.href)===slugDeRuta(slug)):-1;
 }
-function rutasDeTrailhead(data){return data.tracks.filter(t=>t.points?.length>1)}
+function rutasDeTrailhead(data){
+ const lista=data.tracks.filter(t=>t.points?.length>1);
+ // typeof: las pruebas cargan esta pieza sin la 08.
+ if(typeof trazadoRevisado==='function')for(const t of lista){
+  const puntos=trazadoRevisado(t.href?.replace(/\.html$/,''),t.points);
+  if(puntos!==t.points){
+   // Conservar los índices del fichero de alturas incluso sin la ficha fina.
+   t.indicesAltura=puntos.map(p=>t.points.indexOf(p));
+   t.points=puntos;
+  }
+ }
+ return lista;
+}
 async function rutaNuevaSinCopia(slug){
  try{
   const data=await fetchRouteJson('data/trailhead.json?ruta='+encodeURIComponent(slug)+'&t='+Date.now(),{cache:'no-store'});

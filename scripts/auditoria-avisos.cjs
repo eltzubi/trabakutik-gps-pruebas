@@ -96,11 +96,11 @@ function actividadDe(){
 }
 function trazado(slug){
  const t=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/trailhead.json'),'utf8'));
- const gruesa=(t.tracks||t).find(x=>x.href===slug+'.html')?.points||[];
+ const gruesa=c.trazadoRevisado(slug,(t.tracks||t).find(x=>x.href===slug+'.html')?.points||[]);
  const f=path.join(DATOS,'data/'+slug+'.json');
  if(!fs.existsSync(f))return {pts:gruesa.map(p=>[p[0],p[1]]),h:'sin-fino'};
  const {j,h}=leeJson(f),fina=j.tracks?.[0]?.points;
- const pts=Array.isArray(fina)&&fina.length>=2&&fina.length<=12000?fina:gruesa;
+ const pts=Array.isArray(fina)&&fina.length>=2&&fina.length<=12000?c.trazadoRevisado(slug,fina):gruesa;
  return {pts:pts.map(p=>[p[0],p[1],Number.isFinite(p[2])?p[2]:null]),h};
 }
 

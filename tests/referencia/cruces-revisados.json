@@ -764,6 +764,35 @@
     "lado": "izquierda"
    },
    "fuente": "marca ✋ del autor, 9 dic 2026 22:21 («faltó un aviso, había Gira a la derecha a -41 m»), y lo dijo él: «la última marca derecha y ya nada más, cuando falta izquierda para volver a Trabakua»; y con captura a las 23:26: «aquí marca derecha y derecha sobra, porque giramos a la izquierda»"
+  },
+  {
+   "ruta": "mallukitoko",
+   "sentido": "ida",
+   "km": 2.534,
+   "llega": 302,
+   "sale": 324,
+   "lugar": [
+    43.26442,
+    -2.52296
+   ],
+   "debia": {
+    "accion": "sigue-recto",
+    "lado": "derecha"
+   },
+   "fuente": "El autor confirmó que salió por error hacia la izquierda y volvió. Se continúa de frente por la derecha."
+  },
+  {
+   "ruta": "mallukitoko",
+   "sentido": "ida",
+   "km": 3.201,
+   "llega": 32,
+   "sale": 81,
+   "lugar": [
+    43.26764,
+    -2.52398
+   ],
+   "debia": "callar",
+   "fuente": "Antiguo km 3,24, antes de retirar el retroceso. La pista principal continúa por la izquierda. El ramal de la derecha queda fuera del recorrido."
   }
  ]
 }
