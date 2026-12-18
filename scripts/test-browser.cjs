@@ -155,7 +155,9 @@ async function setup(context, menuApp = false) {
       const p = await ctx.newPage();
       const ficha = 'https://trabakutik.com/barinagazuzen.html';
       // Como en Android, la ficha se abre aparte y se conserva el mapa.
-      await p.route(ficha, r => r.fulfill({ status: 204 }));
+      // Como descarga: la página no navega, como en la app, que se queda el enlace. Con 204
+      // el Chrome de GitHub Actions se quedaba esperando la navegación.
+      await p.route(ficha, r => r.fulfill({ status: 200, body: '', headers: { 'content-type': 'application/octet-stream', 'content-disposition': 'attachment; filename=ficha' } }));
       await p.goto(base + 'nuevo.html');
       const revisar = async () => {
         await p.locator('#tbNav button:text-is("Ajustes")').click();
@@ -195,9 +197,6 @@ async function setup(context, menuApp = false) {
         !localStorage.getItem('avisos-mal-activo') && !localStorage.getItem('avisos-mal')));
       for (const selector of ['.tbNombreRuta', '.tbVerFicha']) {
         await Promise.all([p.waitForRequest(ficha), titulo.locator(selector).click({ noWaitAfter: true })]);
-        // En la app, la app se queda el enlace y no hay navegación; aquí se corta, que el Chrome
-        // de GitHub Actions se quedaba esperando la respuesta 204.
-        await p.evaluate(() => window.stop());
         await p.click('#toggleProfile');
         assert(await titulo.isVisible());
       }
