@@ -145,6 +145,33 @@ async function setup(context) {
   const base = "http://127.0.0.1:" + server.address().port + "/";
   try {
     browser = await chromium.launch({ headless: true, executablePath:process.env.GPS_CHROMIUM_PATH||undefined, args: ["--no-sandbox","--disable-dev-shm-usage","--no-zygote"] });
+    // Grabacion partida por un tunel (18 dic 2026): los tramos seguidos con
+    // un hueco de hasta 3 km se unen en linea recta; uno lejano se deja
+    // fuera, con aviso, como antes.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      await setup(ctx);
+      const p = await ctx.newPage();
+      await p.goto(base + 'nuevo.html');
+      await p.waitForSelector('.leaflet-container');
+      const pt=(la,lo)=>`<trkpt lat="${la}" lon="${lo}"/>`;
+      const tramo=(la0,n)=>'<trkseg>'+Array.from({length:n},(_,i)=>pt((la0+i*0.0005).toFixed(5),'-2.55')).join('')+'</trkseg>';
+      const guardadas=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('trabakutik-gps-creadas-v1')||'[]'));
+      const gpxTunel='<gpx><trk><name>Tunel</name>'+tramo(43.1900,10)+tramo(43.1995,8)+tramo(43.4000,5)+'</trk></gpx>';
+      let dialogo='';p.once('dialog',d=>{dialogo=d.message();d.accept()});
+      assert(await p.evaluate(g=>window.trabakutikImportaGpx(g,'tunel.gpx'),gpxTunel));
+      assert.match(dialogo,/2 tramos lejos/);
+      assert.match(dialogo,/cortes cercanos unidos/);
+      assert.equal((await guardadas()).find(r=>r.name==='Tunel').points.length,18,'los dos tramos del tunel, juntos');
+      const gpxSolo='<gpx><trk><name>Tunel2</name>'+tramo(43.1900,10)+tramo(43.1995,8)+'</trk></gpx>';
+      let pregunta=false;const oye=d=>{pregunta=true;d.accept()};p.on('dialog',oye);
+      assert(await p.evaluate(g=>window.trabakutikImportaGpx(g,'tunel2.gpx'),gpxSolo));
+      p.off('dialog',oye);
+      assert(!pregunta,'dos tramos cercanos no preguntan nada');
+      assert.equal((await guardadas()).find(r=>r.name==='Tunel2').points.length,18);
+      await ctx.close();
+      console.log('PASS Chromium: grabación cortada por un túnel, tramos unidos');
+    }
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
     });
