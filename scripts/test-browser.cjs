@@ -194,7 +194,8 @@ async function setup(context, menuApp = false) {
       assert(await p.evaluate(() => !window.__native.active && !window.__native.simulando &&
         !localStorage.getItem('avisos-mal-activo') && !localStorage.getItem('avisos-mal')));
       for (const selector of ['.tbNombreRuta', '.tbVerFicha']) {
-        await Promise.all([p.waitForRequest(ficha), titulo.locator(selector).click()]);
+        // noWaitAfter: la ficha responde 204 y no hay navegación que esperar (en CI se quedaba esperándola).
+        await Promise.all([p.waitForRequest(ficha), titulo.locator(selector).click({ noWaitAfter: true })]);
         await p.click('#toggleProfile');
         assert(await titulo.isVisible());
       }
