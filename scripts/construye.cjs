@@ -15,9 +15,9 @@
 // La comprobacion de integracion falla si los dos no cuadran.
 const fs=require('node:fs'),path=require('node:path');
 const raiz=path.resolve(__dirname,'..');
-// DOS PAGINAS (18 dic 2026): nuevo.html, la de siempre, sale de src/; y
-// nuevo-pro.html, el aspecto de la Pro para quien lo encienda en la app
-// publica, sale de src-pro/ (copia de la rama trabakutik-pro).
+// UNA SOLA PAGINA (18 dic 2026): src/ es el aspecto nuevo (el de la Pro) y la
+// de siempre se quito. Sale dos veces, igual: nuevo.html y nuevo-pro.html, el
+// nombre que tuvo unas horas (APK 1.0.55-1.0.58 y copias sin conexion).
 function monta(carpeta,fichero){
  const dir=path.join(raiz,carpeta,'js');
  const piezas=fs.readdirSync(dir).filter(f=>f.endsWith('.js')).sort();
@@ -42,4 +42,4 @@ function monta(carpeta,fichero){
  console.log('%s montado con %d piezas%s',fichero,piezas.length,antes===salida?' · sin cambios':'');
 }
 monta('src','nuevo.html');
-if(fs.existsSync(path.join(raiz,'src-pro')))monta('src-pro','nuevo-pro.html');
+monta('src','nuevo-pro.html');

@@ -48,26 +48,24 @@ El navegador GPS de Trabakutik, en dos piezas que se publican juntas:
 `TrabakutikGPS.apk` en la raíz es deliberado: es lo que se descarga desde
 `instalar.html`.
 
-## nuevo-pro.html: el aspecto de la Pro, con interruptor (18 dic 2026)
+## Un solo navegador: el aspecto nuevo (18 dic 2026)
 
-El autor quiere el aspecto de la Pro (rama `trabakutik-pro`) en la pública, **apagado para todos** hasta que
-le convenza. Va como **página aparte**: `src-pro/` (copia de `src/` de la rama Pro, con su menú, Explorar,
-galerías…) se monta en **`nuevo-pro.html`** con el mismo `node scripts/construye.cjs`. `nuevo.html` no cambia.
-- Se enciende con el modo de pruebas (5 toques en la versión): «✨ Probar el aspecto nuevo» guarda
-  `trabakutik-aspecto=pro` y, al abrir, `nuevo.html` pasa a `nuevo-pro.html` **solo si la APK tiene
-  `aceptaPaginaPro()`** (desde la 1.0.55); una APK vieja se queda en la de siempre. En la Pro, Ajustes →
-  «Aspecto · Volver al de siempre».
-- **18 dic 2026, noche: el de siempre QUITADO en la app.** Toda APK con `aceptaPaginaPro()` (1.0.55+) pasa a
-  `nuevo-pro.html`, sin opción de volver (ya no hay «Volver al de siempre»). `nuevo.html` queda solo para APK
-  anteriores y para el navegador del ordenador (y los tests). Lo siguiente: que `src-pro/` pase a ser `src/`.
-- **Desde el 18 dic 2026 (tarde), el de todos en la app 1.0.58 o más nueva** (tiene `pestanaWebPropia`, la que
-  esconde la barra de arriba). Lo pidió el autor («apenas hay usuarios»). Se quedan en `nuevo.html`: quien eligió
-  «Volver al de siempre» (`clasico`), las APK anteriores y el navegador del ordenador (salvo que lo encendieran).
-  Para apagarlo para todos basta quitar la rama `tbAsp!=="clasico"&&…` del script de la cabecera de la plantilla.
-- Los avisos de las dos páginas salen iguales en las 82 rutas (medido el 18 dic 2026); `nuevo-pro.html` lee
-  `data/avisos-manuales.json`, el mismo. **Un arreglo de avisos en `src/js/08-cruces.js` NO llega solo a
-  `src-pro/`**: hasta que una sustituya a la otra, se pasa a las dos.
-- La batería prueba el interruptor (bloque «aspecto de la Pro» de `test-browser.cjs`), no todo lo de la Pro.
+La pantalla de siempre se quitó: lo pidió el autor («¿para qué queremos tantos navegadores?»). **`src/` es el
+aspecto nuevo** (el de la rama `trabakutik-pro`: menú de abajo, Explorar, Mis rutas, galerías…) y es la única
+copia. `node scripts/construye.cjs` monta **dos ficheros iguales**: `nuevo.html` y `nuevo-pro.html` (el nombre
+que tuvo unas horas; lo siguen pidiendo las APK 1.0.55–1.0.58 y las copias sin conexión). No hay interruptor ni
+«Volver al de siempre».
+- Al juntarlo se pasó al aspecto nuevo lo que solo tenía la pública: la ruta recién publicada (`rutaNuevaSinCopia`),
+  el SOS de las APK antiguas (`#sosAnterior`), la memoria de aprendizaje cerrada sin puente de la APK de
+  aprendizaje, y «Desvíate ligeramente» / «Mantente a la…» (`matizRamal`) y `recorridoRotonda` en el motor.
+  Se quitó el botón «solo carretera» del creador viejo: el nuevo hace la bici de carretera a su manera.
+- **Mapa de cruces**: la página pide primero `data/cruces-zona-btb.json` (el de la web más los caminos 1:5000 de
+  la Diputación) y, si no está, el de la web. Los jueces (`avisos-referencia`, `marcas-campo`, `auditoria`) usan
+  el de la web: con el de la Diputación salen 17 avisos distintos de 9.638, los 54 cruces revisados bien y las
+  mismas 20 marcas resueltas (medido el 18 dic 2026).
+- **Pruebas del navegador** (`scripts/test-browser.cjs`, la de la rama Pro): las que miran los mandos de debajo
+  van sin menú con `TrabakutikAndroid.pruebasSinMenu()` (ninguna APK lo tiene; ver `14-menu.js`); las del menú
+  lo encienden con `setup(ctx,true)` o `window.__conMenu`.
 
 ## nuevo.html NO SE EDITA A MANO
 

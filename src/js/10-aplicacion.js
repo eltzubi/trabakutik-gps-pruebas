@@ -89,7 +89,6 @@ function datosRelieve(){
  const features=[];
  function linea(points,tipo){if(!Array.isArray(points))return;const c=points.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])).map(p=>[p[1],p[0]]);if(c.length>1)features.push({type:'Feature',properties:{tipo},geometry:{type:'LineString',coordinates:c}})}
  linea(routePoints,'ruta');linea(recorded,'grabacion');
- if(typeof tramoGiroMapa!=='undefined')linea(tramoGiroMapa,'tramoGiro');
  if(indiceVistaRuta>=0)linea(tracks[indiceVistaRuta]?.points,'vistaRuta');
  const cursor=cursorPerfilMarca?.getLatLng();
  if(cursor)features.push({type:'Feature',properties:{tipo:'cursorPerfil'},geometry:{type:'Point',coordinates:[cursor.lng,cursor.lat]}});
@@ -116,7 +115,6 @@ function actualizaCatalogoRelieve(){
 map.on('rutasDeFondoCambiadas',()=>{relieveCatalogoDirty=true;if(relieveActivo)actualizaCatalogoRelieve()});
 map.on('vistaRutaCambiada',()=>{if(relieveActivo){relieveManual=false;actualizaRelieve()}});
 map.on('cursorPerfilCambiado',()=>{if(relieveActivo){if(cursorPerfilMarca)relieveManual=false;actualizaRelieve()}});
-map.on('tramoGiroCambiado',()=>{if(relieveActivo)actualizaRelieve()});
 function actualizaRelieve(){
  if(!relieveActivo)return;
  if(mode==='create'){cierraRelieve();changeBase(relieveBase);return}
@@ -171,9 +169,6 @@ async function abreRelieve(){
   {id:'cursorPerfilPunto',type:'circle',source:'datos',filter:['==',['get','tipo'],'cursorPerfil'],
    paint:{'circle-radius':7,'circle-color':'#ffb341'}}
  );
- const antesDeGps=style.layers.findIndex(capa=>capa.id==='gps');
- style.layers.splice(antesDeGps,0,{id:'tramoGiro',type:'line',source:'datos',filter:['==',['get','tipo'],'tramoGiro'],
-  layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffd34e','line-width':8}});
  const antesDeActiva=style.layers.findIndex(capa=>capa.id==='halo');
  style.layers.splice(antesDeActiva,0,
   {...capaVista,id:'vistaRutaHalo',paint:{'line-color':'#071822','line-width':10}},
@@ -201,6 +196,7 @@ function pintaMapas(){
  const clave=$('basemap').value;
  for(const boton of botonesMapa)boton.setAttribute('aria-pressed',String(boton.dataset.mapa===clave));
 }
+// Usar el espacio hasta los mandos, incluso si la ficha solo contiene el estado GPS.
 function colocaMapasBajoFicha(){
  if(typeof document==='undefined'||typeof getComputedStyle!=='function')return;
  const p=$('mapasPanel'),f=document.querySelector('#map>.info'),c=$('mandosMapa'),m=$('map');
@@ -208,11 +204,12 @@ function colocaMapasBajoFicha(){
  p.style.top=p.style.left=p.style.right=p.style.width=p.style.maxHeight='';
  if(p.hidden||!m)return;
  const visible=e=>e&&e.offsetHeight&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden';
- let arriba,izquierda,ancho;
- if(visible(f)){arriba=f.offsetTop+f.offsetHeight+6;izquierda=f.offsetLeft;ancho=f.offsetWidth}
- else if(visible(c)){arriba=8;izquierda=8;ancho=c.offsetLeft-16}
- else return;
- p.style.top=arriba+'px';p.style.left=izquierda+'px';p.style.right='auto';p.style.width=Math.min(224,ancho)+'px';
+ const izquierda=8;
+ const limite=visible(c)?c.offsetLeft:m.clientWidth;
+ const ancho=Math.min(360,limite-izquierda-8);
+ const debajo=visible(f)?f.offsetTop+f.offsetHeight+6:8;
+ const arriba=Math.max(4,Math.min(debajo,m.clientHeight-68));
+ p.style.top=arriba+'px';p.style.left=izquierda+'px';p.style.right='auto';p.style.width=ancho+'px';
  p.style.maxHeight=Math.max(60,m.clientHeight-arriba-6)+'px';
 }
 function abreMapas(abierto){
@@ -563,11 +560,12 @@ window.addEventListener('beforeunload',e=>{if(Date.now()-saliendoAWeb<3000)retur
 // lo nuevo. Importa sobre todo en trailhead.json, que son 500 kB.
 fetch('data/rutas.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
  const es=d.es||{};
+ indexaIdiomas(es,d.eu);
  for(const k in es) if(es[k]&&es[k].h){ if(es[k].n)nombresDeRuta[es[k].h]=es[k].n; if(es[k].s)datosDeRuta[es[k].h]=es[k].s; }
  // Puede llegar despues de que se haya pintado algo: se repinta.
  if(chosen>=0&&tracks[chosen]){$('title').textContent=toName(tracks[chosen]);setRouteTitle(toName(tracks[chosen]),tracks[chosen].href)}
  updateElevation();
- showRoutesIfOpen();
+ showRoutesIfOpen();window.refrescaCatalogo?.();
 }).catch(e=>console.warn('No se han podido cargar los nombres de las rutas',e));
 // Correcciones por ruta de los avisos (ver aplicaAvisosManuales en 08-cruces.js). Si llegan con una ruta ya elegida,
 // se recalculan los avisos; si no llegan, todo sigue como siempre.
@@ -575,6 +573,20 @@ fetch('data/avisos-manuales.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null
  if(!d||!d.rutas)return;
  avisosManuales=d;
  if(chosen>=0&&routePoints.length>2&&!esperandoRutaFina())computeJunctions();
+}).catch(()=>{}).then(()=>{
+ // SOLO LA APK DE APRENDIZAJE (9 dic 2026, el autor: «hace falta una APK nueva cada vez que haga un cambio, ¿no se puede
+ // hacer por la web?»). Las correcciones por ruta se piden tambien a la rama, para no recompilar por cada una (GitHub
+ // las guarda unos 5 minutos). Va DESPUES de la copia que lleva la APK, para que no la pise una vieja. Sin red, o si el
+ // fichero no vale, se queda lo que lleva la APK. En plena guia no se recalcula: se aplica al abrir la ruta otra vez.
+ if(!window.TrabakutikAndroid?.esAprendizajePrueba?.())return;
+ const ctl=new AbortController(),plazo=setTimeout(()=>ctl.abort(),5000);
+ return fetch('https://raw.githubusercontent.com/eltzubi/trabakutik-gps-pruebas/motor-aprendizaje-seguro/data/avisos-manuales-aprendizaje.json',{cache:'no-cache',signal:ctl.signal})
+  .then(r=>r.ok?r.json():null).then(d=>{
+   clearTimeout(plazo);
+   if(!d||!d.rutas||typeof d.rutas!=='object'||Array.isArray(d.rutas))return;
+   avisosManuales=d;
+   if(chosen>=0&&routePoints.length>2&&!esperandoRutaFina()&&!guiaIniciada())computeJunctions();
+  });
 }).catch(()=>{});
 // UNA RUTA RECIEN PUBLICADA LLEGABA SIN TRAZADO (9 dic 2026). El autor, al
 // darle a «Navegar con la app» en la ficha nueva: «abre la aplicacion pero no
@@ -624,10 +636,10 @@ fetchRouteJson('data/trailhead.json',{cache:'no-cache'}).then(data=>{
    if(slug&&/^[a-z0-9_-]+$/i.test(slug)){
     notice('Cargando la ruta…');
     rutaNuevaSinCopia(slug).then(ok=>{if(!ok)notice('Esta ruta todavía no ha llegado al móvil: abre la app con cobertura y vuelve a darle a Navegar')});
-   }else notice('Elige una ruta, o pulsa Empezar para solo grabar por donde vas');
+   }else notice('Elige una ruta o pulsa Iniciar grabación');
   }
  }else refreshRouteLayers();
- rutasListas=true;showRoutesIfOpen();
+ rutasListas=true;showRoutesIfOpen();window.refrescaCatalogo?.();
 }).catch(e=>notice('No se han podido cargar las rutas: '+e.message));
 // Guardar la pagina en el movil para poder abrirla SIN COBERTURA. Ver sw.js.
 // La aplicacion de Android no lleva la pagina dentro: la carga de GitHub
@@ -646,6 +658,7 @@ document.addEventListener('keydown',e=>{
 
 if('serviceWorker' in navigator){
  addEventListener('load',()=>{
+  if(window.TrabakutikAndroid?.esAprendizajePrueba?.())return;
   navigator.serviceWorker.register('sw.js')
    .catch(e=>console.warn('Sin copia guardada para usar sin cobertura',e));
  });
@@ -843,7 +856,7 @@ mapaGuardadoInfo().then(info=>{
  if(hayMapaGuardado)changeBase($('basemap').value);
 });
 pintaBotonMapa();
-// Las APK nuevas abren directamente la vista previa nativa, incluso sin ruta.
+// El usuario confirma en la aplicación que elige en Android.
 function abreSos(){
  const app=window.TrabakutikAndroid;
  if(!app?.shareSos)return;

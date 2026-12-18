@@ -65,6 +65,29 @@ function applyNearbyPosition(p){
 function showRoutesIfOpen(){
  if(!$('savedDialog').classList.contains('hidden')&&!$('routeDialog').classList.contains('hidden'))showRoutes();
 }
+let errorCerca='',peticionCerca=0;
+function posicionParaRutas(respuesta){
+ const reciente=quickNativePosition()||(fixVisualGps&&Date.now()-fixVisualGps.time<120000&&fixVisualGps.accuracy<=150?position:null);
+ if(reciente){respuesta(reciente,'');return}
+ let fin=false;
+ function termina(p,mensaje=''){
+  if(fin)return;
+  fin=true;clearTimeout(limite);respuesta(p,mensaje);
+ }
+ function error(e){
+  const ultima=quickNativePosition();
+  if(ultima)return termina(ultima);
+  termina(null,e?.code===1?'Permite la ubicación precisa en Ajustes de Android → Trabakutik → Permisos.':'No se pudo obtener tu posición. Activa la ubicación y vuelve a intentarlo.');
+ }
+ const limite=setTimeout(error,13000);
+ try{
+  navigator.geolocation.getCurrentPosition(({coords:c})=>{
+   if(!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude))return error();
+   if(c.accuracy>1500)return termina(null,'Ubicación demasiado imprecisa. Activa la ubicación precisa y reintenta.');
+   termina([c.latitude,c.longitude],c.accuracy>150?'Ubicación aproximada (±'+Math.round(c.accuracy)+' m).':'');
+  },error,{timeout:12000,maximumAge:30000,enableHighAccuracy:true});
+ }catch{error()}
+}
 function quickNativePosition(){
  try{
   if(!window.TrabakutikAndroid?.getLastLocation)return null;
@@ -178,7 +201,7 @@ if($('tripRuta')){
  $('tripRuta').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abre()}};
 }
 function haloRutaActiva(base){
- return base==='pnoa'?'#ffffff':'#071822';
+ return base==='pnoa'||(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))?'#ffffff':'#071822';
 }
 function verdeSenderismo(base){
  return base==='pnoa'?'#76ff03':'#2ecc71';
@@ -187,7 +210,7 @@ function trazoRutaActiva(puntos){
  const estilo={pane:'rutaActiva',opacity:1,interactive:false,lineCap:'round',lineJoin:'round'};
  return L.featureGroup([
   L.polyline(puntos,{...estilo,color:haloRutaActiva($('basemap')?.value),weight:9}),
-  L.polyline(puntos,{...estilo,color:'#00e5ff',weight:6})
+  L.polyline(puntos,{...estilo,color:(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))?'#0063da':'#00e5ff',weight:6})
  ]);
 }
 function actividadVisible(t){
@@ -214,11 +237,18 @@ function cierraVistaRuta(){
  indiceVistaRuta=-1;
  capaVistaRuta?.remove();
  capaVistaRuta=null;
+ clearTimeout(relojVistaRuta);relojVistaRuta=0;
  $('vistaRuta').hidden=true;
  map.fire('vistaRutaCambiada');
 }
+// Tambien en marcha (9 dic 2026, lo pidio el autor): tocar otra ruta solo la
+// marca; cambiar exige el boton. Guiando, el mapa no se mueve de tu posicion,
+// la marca se va sola a los VISTA_EN_MARCHA_MS y no cuenta el toque que va
+// pegado a un zoom, un arrastre o un doble toque. La grabacion sigue.
+const VISTA_EN_MARCHA_MS=10000,GESTO_RECIENTE_MS=600,ESPERA_DOBLE_TOQUE_MS=320;
+let relojVistaRuta=0,ultimoGestoMapa=0,toqueVistaPendiente=0,pellizco=false;
 function puedeVerRutaEnMapa(){
- return mode==='nav'&&!guiaIniciada()&&!recording&&!recordingPendingSave&&otherTracksVisible;
+ return mode==='nav'&&!recordingPendingSave&&otherTracksVisible;
 }
 function muestraVistaRuta(i){
  const ruta=tracks[i];
@@ -236,6 +266,13 @@ function muestraVistaRuta(i){
  enlace.hidden=!/^[a-z0-9_-]+\.html$/i.test(ruta.href||'');
  if(!enlace.hidden)enlace.href='https://trabakutik.com/'+ruta.href;
  $('vistaRuta').hidden=false;
+ const enMarcha=guiaIniciada();
+ $('vistaRutaElegir').textContent=enMarcha?'Cambiar a esta ruta':'Elegir ruta';
+ if(enMarcha){
+  relojVistaRuta=setTimeout(cierraVistaRuta,VISTA_EN_MARCHA_MS);
+  map.fire('vistaRutaCambiada');
+  return;
+ }
  const lienzo=$('map'),tam=map.getSize();
  const margen=Math.min(lienzo.clientWidth,lienzo.clientHeight)/(2*Math.SQRT2);
  const padding=[Math.max(28,tam.x/2-margen+26),Math.max(28,tam.y/2-margen+26)];
@@ -252,11 +289,25 @@ function rutaDeFondoEnPunto(punto){
  }
  return indice;
 }
-map.on('click',e=>{
+function gestoMapa(){ultimoGestoMapa=Date.now()}
+function tocaRutaEnMapa(e){
  if(!puedeVerRutaEnMapa()||$('mapasPanel')?.hidden===false||!e.layerPoint)return;
  const i=rutaDeFondoEnPunto(e.layerPoint);
  if(i>=0)muestraVistaRuta(i);
+}
+map.on('click',e=>{
+ if(!guiaIniciada()){tocaRutaEnMapa(e);return}
+ if(Date.now()-ultimoGestoMapa<GESTO_RECIENTE_MS)return;
+ clearTimeout(toqueVistaPendiente);
+ toqueVistaPendiente=setTimeout(()=>{toqueVistaPendiente=0;tocaRutaEnMapa(e)},ESPERA_DOBLE_TOQUE_MS);
 });
+map.on('dblclick',()=>{clearTimeout(toqueVistaPendiente);toqueVistaPendiente=0;gestoMapa()});
+map.on('dragend zoomstart',gestoMapa);
+{
+ const lienzoToques=map.getContainer?.();
+ lienzoToques?.addEventListener?.('touchstart',e=>{if(e.touches.length>1)pellizco=true},{passive:true});
+ lienzoToques?.addEventListener?.('touchend',e=>{if(pellizco){gestoMapa();if(!e.touches.length)pellizco=false}},{passive:true});
+}
 $('vistaRutaCerrar')?.addEventListener('click',cierraVistaRuta);
 $('vistaRutaElegir')?.addEventListener('click',()=>{
  if(indiceVistaRuta>=0&&puedeVerRutaEnMapa())selectRoute(indiceVistaRuta);
@@ -290,10 +341,11 @@ function drawAll(){
  layers.forEach(l=>{if(l)map.removeLayer(l)});layers=[];
  refreshRouteLayers();
  if(chosen>=0){
-  map.fitBounds(layers[chosen].getBounds(),{padding:[35,35]});
+  if(typeof window!=='undefined'&&window.encuadraRutaTb)window.encuadraRutaTb(layers[chosen].getBounds());
+ else map.fitBounds(layers[chosen].getBounds(),{padding:[35,35]});
   $('title').textContent=toName(tracks[chosen]);
   setRouteTitle(toName(tracks[chosen]),tracks[chosen].href);
-  $('distance').textContent='Ruta activa en cian';
+  $('distance').textContent=(typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp'))?(datosDeRuta[tracks[chosen].href]||fmt(routeLength(chosen))):'Ruta activa en cian';
  }
  if(savedLine) savedLine.bringToFront();
  syncScopeMap();
@@ -397,7 +449,7 @@ async function loadDetailedSelected(i,request){
    aplicaCruces();   // y los cruces de OSM sobre la linea fina, que es la buena
   }
   liberaRutaFina(i,request);   // con mas de 12.000 puntos el fino no se usa: se avisa con la general
-  notice(guiaIniciada()?'Ruta Garmin con detalle · grabando y avisando de los giros':'Ruta Garmin cargada · pulsa Empezar');
+  notice(guiaIniciada()?'Ruta Garmin con detalle · grabando y avisando de los giros':'Ruta Garmin cargada · pulsa Navegar track');
  }catch(e){
   if(chosen===i&&selectedRouteRequest===request)notice('Ruta cargada · detalle original no disponible, usando trazado general');
   liberaRutaFina(i,request);
@@ -413,7 +465,7 @@ function selectRoute(i){
  resetOffRoute(guiaIniciada()&&routePoints.length>1);resetJunctionView();junctionWarned.clear();junctionZoom=null;
  if(savedLine){map.removeLayer(savedLine);savedLine=null}
  chosen=i;
- navProfileCollapsed=false;
+ navProfileCollapsed=true;
  profileHeightsError=false;
  updateNativeLaunchLink();
 
@@ -421,8 +473,11 @@ function selectRoute(i){
  // cruces, y computeJunctions solo avisa de curvas de herradura.
  crucesOsm=[];
  routePoints=tracks[i].points.map(p=>[p[0],p[1]]);pintaBotonMapa();
+ // Ocultar el análisis anterior antes de pintar, sin esperar al cálculo diferido de giros.
+ if(typeof revisaRetrocesos==='function'&&revisionEnApp())revisaRetrocesos();
  updateElevation();
  drawAll();
+ if(typeof window!=='undefined')window.proRutaAbierta?.(tracks[i].href);
  $('savedDialog').classList.add('hidden');
  notice('Ruta seleccionada · preparando recorrido');
  // Primero devolver control al navegador y pintar; calcular los giros
@@ -456,21 +511,28 @@ function showRoutes(){
  document.querySelectorAll('#routeListScope button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===routeListScope)));
  $('routeListActivity').classList.toggle('hidden',routeListScope==='current');
  document.querySelectorAll('#routeListActivity button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.activity===actividadRutas)));
- if(routeListScope==='near'&&!nearbyOrigin){list.textContent='Buscando tu posición GPS…';return}
+ if(routeListScope==='near'&&!nearbyOrigin){list.textContent=errorCerca||'Buscando tu posición GPS…';return}
  if(routeListScope==='current'&&chosen<0){list.textContent=routePoints.length>1?'Ruta propia activa: '+$('mapTitle').textContent:'No hay una ruta activa';return}
  let n=0;
  const indices=routeListScope==='near'?indicesCercanos(actividadRutas)
   :routeListScope==='current'?[chosen]:tracks.map((t,i)=>i).filter(i=>coincideActividad(tracks[i],actividadRutas));
+ if(routeListScope==='near'&&nearbyOrigin&&!indices.length){
+  const otras=tracks.map((t,i)=>({i,d:distanciaCerca(i)}))
+   .filter(({i,d})=>Number.isFinite(d)&&coincideActividad(tracks[i],actividadRutas)&&resultadoRuta(tracks[i],q))
+   .sort((a,b)=>a.d-b.d).slice(0,10);
+  if(otras.length)list.textContent='Sin rutas próximas. Estas son las más cercanas del catálogo.';
+  indices.push(...otras.map(r=>r.i));
+ }
  indices.forEach(i=>{
   const t=tracks[i];
-  if(!sinTildes(toName(t)).includes(sinTildes(q)))return;
+  const resultado=resultadoRuta(t,q);if(!resultado)return;
   n++;const b=document.createElement('button');b.className='routeitem';
   // Titulo arriba y, debajo, los kilometros y el desnivel: eligiendo ruta en
   // el monte es lo primero que uno mira. Salen de rutas.json, el mismo sitio
   // que los titulos; si no estan, la fila se queda solo con el nombre.
   const txt=document.createElement('span');txt.className='ri-txt';
-  const nom=document.createElement('span');nom.className='ri-name';nom.textContent=toName(t);txt.append(nom);
-  if(datosDeRuta[t.href]){const km=document.createElement('span');km.className='ri-km';km.textContent=datosDeRuta[t.href];txt.append(km)}
+  const nom=document.createElement('span');nom.className='ri-name';nom.textContent=resultado;txt.append(nom);
+  if(datosDeRuta[t.href]){const km=document.createElement('span');km.className='ri-km';const nivel=nivelRuta(datosDeRuta[t.href]);km.textContent=datosDeRuta[t.href]+(nivel?' · Esfuerzo '+nivel.toLowerCase():'');txt.append(km)}
   const actividad=document.createElement('span');actividad.className='ri-km';actividad.textContent=actividadVisible(t);
   txt.append(actividad);
   if(routeListScope==='near'){
@@ -482,19 +544,23 @@ function showRoutes(){
    }
   }
   b.append(txt);
-  const mark=document.createElement('span');mark.textContent=i===chosen?'Seleccionada':'Ver';b.append(mark);b.onclick=()=>selectRoute(i);list.append(b);
+  const mark=document.createElement('span');const uniendo=typeof modoUnirActivo==='function'&&modoUnirActivo();mark.textContent=uniendo?'Añadir':i===chosen?'Seleccionada':'Ver';b.append(mark);b.onclick=()=>uniendo?eligeRutaParaUnir(i):selectRoute(i);list.append(b);
  });
- if(!n)list.textContent=routeListScope==='near'?'No hay ninguna ruta cerca de ti':'Sin coincidencias';
+ if(!n)list.textContent=routeListScope==='near'?'Sin coincidencias a 1,5 km del recorrido o 4 km de la salida.':'Sin coincidencias';
+ if(routeListScope==='near'&&errorCerca)list.prepend(errorCerca);
 }
 document.querySelectorAll('#routeListScope button').forEach(b=>b.onclick=()=>{
  routeListScope=b.dataset.scope;
- const cached=routeListScope==='near'?
-  (fixVisualGps&&Date.now()-fixVisualGps.time<=120000&&fixVisualGps.accuracy<=150?position:quickNativePosition()):null;
- if(routeListScope==='near'&&!cached)nearbyOrigin=null;
+ const turno=++peticionCerca;
+ errorCerca='';
+ if(routeListScope==='near')nearbyOrigin=null;
  syncScopeMap();
- if(routeListScope==='near'){
-  if(cached){applyNearbyPosition(cached)}else if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{if(routeListScope!=='near'||p.coords.accuracy>150)return;position=[p.coords.latitude,p.coords.longitude];applyNearbyPosition(position);syncScopeMap();showRoutes()},warnGps,{enableHighAccuracy:true,timeout:12000,maximumAge:5000});else warnGps();
- }
+ if(routeListScope==='near')posicionParaRutas((p,mensaje)=>{
+  if(turno!==peticionCerca||routeListScope!=='near')return;
+  errorCerca=mensaje;
+  if(p)applyNearbyPosition(p);
+  showRoutes();
+ });
  showRoutes();
 });
 document.querySelectorAll('#routeListActivity button').forEach(b=>b.onclick=()=>{
@@ -509,6 +575,7 @@ function changeMode(m){
  if(m!=='create'){cancelaMapaGps();$('saveCreated').disabled=drawPoints.length<2}
 
  const creating=m==='create';
+ $('modeNav').textContent=creating?'← Salir':'⌖ Navegar';
  const actions=$('createActions'),profile=$('elevationPanel'),modes=document.querySelector('.modes');
  if(creating){$('map').appendChild(actions);$('creadorBarra').prepend(modes)}else{document.querySelector('footer.bottom').prepend(modes);modes.after(actions)}
  if(creating)$('map').appendChild(profile);else document.querySelector('footer.bottom').before(profile);
@@ -528,8 +595,8 @@ function changeMode(m){
  $('recordActions').classList.toggle('hidden',m!=='nav'||!enLaApp);
  $('soloApp').classList.toggle('hidden',enLaApp||m!=='nav');
  if(m==='create'&&!calculandoMapaGps)estadoMapaGps('');$('createActions').classList.toggle('hidden',m!=='create');$('drawTip').hidden=m!=='create';if(m==='create')cargaCaminosOsm();   // para poder calcular sin cobertura
- if(m==='create'&&!redGps){notice('Preparando caminos y alturas…');fetch('data/alturas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(alt=>{alturasGps=alt;if(!anclasGps.length&&!calculandoMapaGps)redGps=construyeRed(tracks,alturasGps);notice(alt?'Red y desniveles disponibles. Marca el inicio.':'Red lista; no se han podido cargar las alturas.');}).catch(()=>notice('No se pudo preparar la red.'))}notice(m==='create'?'Marca puntos sobre las rutas. En un cruce, elige la bolita azul de continuación':routePoints.length>1?(guiaIniciada()?'Siguiendo la ruta seleccionada':'Ruta cargada · pulsa Empezar'):'Elige una ruta para empezar a navegar');map.closePopup();updateElevation();map.fire('modoCreadorCambiado');setTimeout(()=>map.invalidateSize(),60)}
-$('modeNav').onclick=()=>changeMode('nav');$('modeCreate').onclick=()=>changeMode('create');$('crearDesdeRuta').onclick=()=>changeMode('create');
+ if(m==='create'&&!redGps){notice('Preparando caminos y alturas…');fetch('data/alturas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(alt=>{alturasGps=alt;if(!anclasGps.length&&!calculandoMapaGps)redGps=construyeRed(tracks,alturasGps);notice(alt?'Red y desniveles disponibles. Marca el inicio.':'Red lista; no se han podido cargar las alturas.');}).catch(()=>notice('No se pudo preparar la red.'))}notice(m==='create'?'Marca puntos sobre las rutas. En un cruce, elige la bolita azul de continuación':routePoints.length>1?(guiaIniciada()?'Siguiendo la ruta seleccionada':'Ruta cargada · pulsa Navegar track'):'Elige una ruta para empezar a navegar');map.closePopup();updateElevation();map.fire('modoCreadorCambiado');setTimeout(()=>map.invalidateSize(),60)}
+$('modeNav').onclick=()=>changeMode('nav');$('modeCreate').onclick=()=>changeMode('create');$('crearDesdeRuta').onclick=()=>{changeMode('create');if(typeof creaDesdeRutaAbierta==='function')creaDesdeRutaAbierta()};
 const CELDA_M=15,PASO_M=5,MAX_ENGANCHE_M=120,MARCA_LARGA=120,LAT0=43.2,KX=111320*Math.cos(LAT0*Math.PI/180);
 let redGps=null,anclasGps=[],tramosGps=[],alturasGps=null,createdSavedItem=null;
 // Los puntos manuales solo pertenecen al borrador: nunca se añaden a las

@@ -123,7 +123,7 @@ async function eligeDestinoAlternativas(lugar){
 }
 function destinosTrabakutik(consulta){
  const nombre=sinTildes(consulta).replace(/\s+/g,' ');
- if(!/^(?:(?:la )?cima (?:de |del )?|(?:el )?monte )?oiz$/.test(nombre)&&nombre!=='oiz cima')return [];
+ if(!/^(?:(?:la )?cima (?:de |del )?|(?:el )?monte )?oiz$/.test(nombre)&&nombre!=='oiz cima'&&!/^(oiz(ko)? (mendia|gailurra|tontorra)|oiz mendiko gailurra)$/.test(nombre))return [];
  // Punto de la cresta en el track publicado a pie de Trabakua a Oiz.
  return [{address:'Oiz (cima)',province:'Bizkaia',lat:43.227608,lng:-2.591572}];
 }
@@ -285,7 +285,7 @@ function buscaTramosDocumentados(recorridos,referencias,{radio=8,minimo=100,long
 function encuadraAlternativa(bounds){
  const alto=map.getSize().y;
  const abajo=Math.min($('creadorDock').offsetHeight+20,Math.round(alto*.68));
- const arriba=Math.min(90,Math.round(alto*.2));
+ const arriba=Math.min(($('creaCab')?.offsetHeight||70)+26,Math.round(alto*.3));
  map.fitBounds(bounds,{paddingTopLeft:[25,arriba],paddingBottomRight:[68,abajo],maxZoom:18,animate:false});
 }
 
@@ -571,14 +571,6 @@ function comparteMediaRuta(a,b){
  });
 }
 function eligeAlternativas(catalogo,motor){
- if(!catalogo.length&&motor.length&&motor.every(r=>r.carretera)){
-  const distintas=[];
-  for(const ruta of motor){
-   if(!distintas.some(otra=>comparteMediaRuta(otra,ruta)))distintas.push(ruta);
-   if(distintas.length===3)break;
-  }
-  return distintas;
- }
  const aPie=[...catalogo,...motor.filter(r=>!r.carretera)];
  const principal=aPie.shift();
  const carretera=motor.find(r=>r.carretera&&(!principal||!comparteMediaRuta(principal,r)));
@@ -591,41 +583,47 @@ function eligeAlternativas(catalogo,motor){
  return elegidas;
 }
 async function calculaAlternativas(a,b){
- const soloCarretera=$('altCarretera').getAttribute('aria-pressed')==='true';
- const permiteCalculo=confirm(soloCarretera
-  ?'¿Calcular para bici de carretera? Los puntos se enviarán a Valhalla.'
-  :'¿Buscar también rutas de mapa? Para calcularlas se enviarán los puntos a Valhalla y OSRM.');
- if(soloCarretera&&!permiteCalculo){pasoAlternativas('Cálculo cancelado. Marca el destino para reintentarlo.',2);return;}
+ const bici=typeof enBici==='function'&&enBici();
+ const permiteCalculo=bici?confirm('¿Enviar inicio y destino a Valhalla para buscar rutas ciclistas y calcular su desnivel?'):confirm('¿Buscar también rutas de mapa? Para calcularlas se enviarán los puntos a Valhalla y OSRM.');
+ if(bici&&!permiteCalculo){pasoAlternativas('Cálculo cancelado. Marca otro destino o vuelve a Puntos.',2);return}
  const gen=++altGeneracion,ctl=new AbortController();
  altControl=ctl;
  const lista=$('alternativasLista');
- pasoAlternativas(soloCarretera?'Calculando por carretera…':permiteCalculo?'Buscando en los catálogos y calculando opciones…':'Buscando en los catálogos de rutas…');
+ pasoAlternativas(bici?'Buscando opciones para bicicleta…':permiteCalculo?'Buscando en los catálogos y calculando opciones…':'Buscando en los catálogos de rutas…');
  altCapas.push(L.circleMarker(b,{radius:8,color:'#ffad4a',fillOpacity:1,interactive:false}).addTo(map));
  try{
-  const referencias=tracks.filter(t=>coincideActividad(t,'senderismo'));
-  const trackControl=new AbortController(),motorControl=new AbortController();
-  const cancelaPeticiones=()=>{trackControl.abort();motorControl.abort()};
-  ctl.signal.addEventListener('abort',cancelaPeticiones,{once:true});
-  const esperaTrack=setTimeout(()=>trackControl.abort(),6500);
-  let esperaMotor;
-  const catalogos=soloCarretera?Promise.resolve([null,null]):Promise.all([
-   recorridoPublicadoAlternativas(a,b,referencias,trackControl.signal).catch(()=>null),
-   recorridoOficialAlternativas(a,b,trackControl.signal).catch(()=>null),
-  ]).then(([propio,oficial])=>{
-   if((propio||oficial)&&permiteCalculo)esperaMotor=setTimeout(()=>motorControl.abort(),4500);
-   return [propio,oficial];
-  });
-  const [[publicado,oficial],motor]=await Promise.all([
-   catalogos,
-   permiteCalculo?MotorSenderismo.fetchAlternatives(a,b,motorControl.signal,soloCarretera).catch(()=>[]):[],
-  ]).finally(()=>{
-   clearTimeout(esperaTrack);
-   clearTimeout(esperaMotor);
-   ctl.signal.removeEventListener('abort',cancelaPeticiones);
-  });
-  if(gen!==altGeneracion)return;
-  const catalogadas=[publicado,oficial].filter(Boolean);
-  const raw=eligeAlternativas(catalogadas,soloCarretera?motor.filter(r=>r.carretera):motor);
+  const referencias=tracks.filter(t=>coincideActividad(t,bici?'bici':'senderismo'));
+  let raw;
+  if(bici){
+   const limite=setTimeout(()=>ctl.abort(),25000);
+   try{raw=eligeAlternativas([],await rutasEnBici([a,b],ctl.signal,true))}
+   finally{clearTimeout(limite)}
+   if(gen!==altGeneracion)return;
+  }else{
+   const trackControl=new AbortController(),motorControl=new AbortController();
+   const cancelaPeticiones=()=>{trackControl.abort();motorControl.abort()};
+   ctl.signal.addEventListener('abort',cancelaPeticiones,{once:true});
+   const esperaTrack=setTimeout(()=>trackControl.abort(),6500);
+   let esperaMotor;
+   const catalogos=Promise.all([
+    recorridoPublicadoAlternativas(a,b,referencias,trackControl.signal).catch(()=>null),
+    recorridoOficialAlternativas(a,b,trackControl.signal).catch(()=>null),
+   ]).then(([propio,oficial])=>{
+    if((propio||oficial)&&permiteCalculo)esperaMotor=setTimeout(()=>motorControl.abort(),4500);
+    return [propio,oficial];
+   });
+   const [[publicado,oficial],motor]=await Promise.all([
+    catalogos,
+    permiteCalculo?MotorSenderismo.fetchAlternatives(a,b,motorControl.signal).catch(()=>[]):[],
+   ]).finally(()=>{
+    clearTimeout(esperaTrack);
+    clearTimeout(esperaMotor);
+    ctl.signal.removeEventListener('abort',cancelaPeticiones);
+   });
+   if(gen!==altGeneracion)return;
+   const catalogadas=[publicado,oficial].filter(Boolean);
+   raw=eligeAlternativas(catalogadas,motor);
+  }
   const opciones=raw.map(r=>{
    const parts=r.parts.map(p=>p.map(q=>q.slice()));
    return {...r,parts,anchors:[parts[0][0],parts[0].at(-1)],medidas:null};
@@ -634,11 +632,6 @@ async function calculaAlternativas(a,b){
    if(!permiteCalculo){
     altCapas.pop().remove();
     pasoAlternativas('Sin track publicado entre estos puntos. Marca el destino de nuevo para calcular.',2);
-    return;
-   }
-   if(soloCarretera){
-    altCapas.pop().remove();
-    pasoAlternativas('No hay una ruta de bici de carretera disponible. Prueba otro destino.',2);
     return;
    }
    throw Error('No hay recorridos válidos');
@@ -652,7 +645,7 @@ async function calculaAlternativas(a,b){
   });
   // A igual porcentaje redondeado se conserva el orden del motor.
   const prioridad=r=>r.publicado?2:r.oficial?1:0;
-  opciones.sort((a,b)=>Number(!!a.carretera)-Number(!!b.carretera)||prioridad(b)-prioridad(a)||Math.round(b.documentado.fraccion*100)-Math.round(a.documentado.fraccion*100));
+  if(!bici)opciones.sort((a,b)=>Number(!!a.carretera)-Number(!!b.carretera)||prioridad(b)-prioridad(a)||Math.round(b.documentado.fraccion*100)-Math.round(a.documentado.fraccion*100));
   limpiaCapasAlternativas();
   lista.replaceChildren();
   lista.classList.remove('hidden');
@@ -676,7 +669,7 @@ async function calculaAlternativas(a,b){
     const texto=opciones.length===1?'':metros<10?'Más corta':'+'+fmt(metros)+' de recorrido';
     const sube=subidas[i];
     fichas[i].datos.textContent=(Number.isFinite(sube)?'↑ '+Math.round(sube)+' m':'Desnivel —')+
-     (!r.carretera&&r.medidas?' · ≈ '+textoHoras(r.medidas.tiempo):'');
+     (!bici&&!r.carretera&&r.medidas?' · ≈ '+textoHoras(r.medidas.tiempo):'');
     fichas[i].detalle.textContent=texto;
     fichas[i].subida.textContent=menorSubida!==null&&opciones.length>1?
      (Math.round(sube-menorSubida)===0?'Menos subida':'↑ '+Math.round(sube-menorSubida)+' m más'):'';
@@ -735,17 +728,22 @@ async function calculaAlternativas(a,b){
    encuadraAlternativa(altCapas[i].getBounds());
   };
   opciones.forEach((r,i)=>{
-   const [nombre,color]=r.carretera?['Carretera · bici',soloCarretera&&opciones.length>1?insignias[i][1]:'#c084fc']:insignias[i];
+   const [nombre,color]=r.carretera?['Carretera · bici','#c084fc']:insignias[i];
    const trazado=L.polyline(r.parts[0].map(p=>p.slice(0,2)),{color,interactive:false});
    altCapas.push(trazado);
    const button=document.createElement('button');button.type='button';button.className='alternativa';
    button.style.setProperty('--alt-color',color);
-   const title=document.createElement('b');title.textContent=(i+1)+' · '+nombre;
+   const title=document.createElement('b');title.textContent=bici?(i?'Opción '+(i+1):'Principal'):(i+1)+' · '+nombre;
    const distancia=document.createElement('strong');distancia.textContent=(r.comparison.distance/1000).toFixed(2).replace('.',',')+' km';
    const datos=document.createElement('small'),detalle=document.createElement('small');
    const subida=document.createElement('small');
    detalle.className='alternativaDetalle';
    button.append(title,distancia,datos,detalle,subida);
+   if(r.localDetours){
+    const revision=document.createElement('small');
+    revision.textContent='Revisar posibles desvíos cortos';
+    button.append(revision);
+   }
    if(r.documentado.metros||r.oficial){
     const coincidente=document.createElement('small');
     coincidente.className='alternativaCoincidencia';
@@ -811,7 +809,7 @@ async function calculaAlternativas(a,b){
   altInicio=null;
   lista.classList.add('hidden');
   lista.classList.remove('compact-preview');
-  pasoAlternativas('No se pudo calcular. Vuelve a marcar el inicio.',1);
+  pasoAlternativas(bici?mensajeBici(e)+' Marca el inicio.':'No se pudo calcular. Vuelve a marcar el inicio.',1);
  }finally{if(gen===altGeneracion)altControl=null;}
 }
 if(typeof document!=='undefined'){
@@ -831,10 +829,6 @@ if(typeof document!=='undefined'){
    pasoAlternativas('Marca el inicio en el mapa',1);
   };
   $('alternativasCerrar').onclick=cancelaAlternativas;
-  $('altCarretera').onclick=()=>{
-   const control=$('altCarretera');
-   control.setAttribute('aria-pressed',String(control.getAttribute('aria-pressed')!=='true'));
-  };
   $('altMiPosicion').onclick=usaPosicionAlternativas;
   $('altBuscarDestino').onclick=()=>{
    const form=$('destinoForm');

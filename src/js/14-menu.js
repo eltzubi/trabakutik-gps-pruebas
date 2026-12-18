@@ -1,7 +1,9 @@
 
 // El APK de Aprendizaje conserva los controles originales durante la marcha.
 (()=>{
- if(!window.TrabakutikAndroid?.esAprendizajePrueba?.()&&!paginaPro())return;
+ // Solo para las pruebas del navegador: prueban los mandos de debajo del menú
+ // (navegar, grabar, avisos) sin él. Ninguna APK tiene este método.
+ if(window.TrabakutikAndroid?.pruebasSinMenu?.())return;
  const app=$('app'),body=document.body;
  const dibujos={
   ficha:'M5 19 19 5M6.5 5H19v12.5',

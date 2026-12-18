@@ -36,12 +36,18 @@ function comparaRamalLocal(turn,opinion){
  if(!/^(gira|mantente)_(izquierda|derecha)$/.test(opinion))return 'no_comparable';
  return opinion.endsWith('_'+lado)?'diferencia_tipo':'diferencia_lado';
 }
-function creaMemoriaCruces(storage){
+function creaMemoriaCruces(storage,activarInicial=false){
  const LIMITE=500,PAUSA=120000;
  const punto=p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180;
  const clave=p=>p.slice(0,2).map(x=>x.toFixed(5)).join(',');
  const carga=()=>{
-  try{const x=JSON.parse(storage.getItem(APRENDIZAJE_CLAVE)||'null');
+  try{const bruto=storage.getItem(APRENDIZAJE_CLAVE);
+   if(bruto==null&&activarInicial){
+    const inicial={v:2,activo:true,cruces:[]};
+    storage.setItem(APRENDIZAJE_CLAVE,JSON.stringify(inicial));
+    return inicial;
+   }
+   const x=JSON.parse(bruto||'null');
    if(x&&x.v===2&&Array.isArray(x.cruces))return {v:2,activo:x.activo===true,cruces:x.cruces.filter(c=>c&&typeof c.id==='string'&&Number.isFinite(c.ultimo)&&Number.isSafeInteger(c.pasos)&&Number.isSafeInteger(c.alternativos)).slice(0,LIMITE)};
   }catch(e){}
   return {v:2,activo:false,cruces:[]};
@@ -89,21 +95,30 @@ function puenteObservacionCruces(){
   &&typeof app.observacionesCrucesPendientes==='function'
   &&typeof app.confirmaObservacionesCruces==='function'?app:null;
 }
-function importaObservacionesCruces(memoria,puente){
+// Los desvios con vuelta del servicio (DesvioConVuelta.java) van a la lista de marcas ✋ como
+// «falto un aviso» automatica; si la pagina aun no sabe apuntarlos, se dejan en la cola.
+function importaObservacionesCruces(memoria,puente,apunta){
  const pendientes=JSON.parse(puente.observacionesCrucesPendientes());
+ const alApuntar=apunta||(typeof apuntaDesvio==='function'?apuntaDesvio:null);
  let hasta=0;
  for(const evento of pendientes){
-  memoria.observa(evento,true);
+  if(evento&&evento.tipo==='desvio'){
+   if(!alApuntar)break;
+   alApuntar(evento);
+  }else memoria.observa(evento,true);
   hasta=evento.seq;
  }
  if(hasta>0)puente.confirmaObservacionesCruces(hasta);
 }
 function aprendizajeLocal(){
+ // La web y la APK publica no tienen memoria de cruces: es solo de la APK de
+ // aprendizaje (separado el 5 dic 2026).
  if(!puenteObservacionCruces())return null;
  try{
   if(!memoriaCrucesLocal){
-   memoriaCrucesLocal=creaMemoriaCruces(localStorage);
-   puenteObservacionCruces()?.activaObservacionCruces(memoriaCrucesLocal.resumen().activo);
+   const puente=puenteObservacionCruces();
+   memoriaCrucesLocal=creaMemoriaCruces(localStorage,!!puente);
+   if(puente&&!puente.activaObservacionCruces(memoriaCrucesLocal.resumen().activo))memoriaCrucesLocal.activar(false);
   }
   const puente=puenteObservacionCruces();
   if(puente&&memoriaCrucesLocal.resumen().activo)importaObservacionesCruces(memoriaCrucesLocal,puente);
@@ -123,14 +138,7 @@ function borraAprendizajeLocal(){
  const m=aprendizajeLocal(),puente=puenteObservacionCruces();
  return !!m&&(!puente||puente.borraObservacionCruces())&&m.borrar();
 }
-// NO HAY OBSERVACION DESDE LA PAGINA, Y NO ES UN OLVIDO. Hubo aqui un
-// observaRamalLocal() que no registraba nada nunca: corria solo si NO habia
-// puente nativo -«if(...&&!puenteObservacionCruces())»- y aprendizajeLocal()
-// devuelve null justo en ese caso, asi que las dos condiciones no podian ser
-// ciertas a la vez. Quedo muerto al separar el aprendizaje privado de la APK
-// publica (5 dic 2026), que es cuando el aprendizaje paso a depender del
-// puente. Se quita porque aparentaba funcionar. Si alguna vez se quiere
-// observar tambien desde la pagina, no basta con quitar ese «!»: hay que
-// decidir que hace aprendizajeLocal() sin puente, y eso es justo lo que la
-// separacion del 5 de diciembre dejo cerrado a proposito.
+function observaRamalLocal(cruce,confirmado,sentido,precision,t,real,simulado){
+ try{if(cruce&&confirmado&&!puenteObservacionCruces())aprendizajeLocal()?.observa({maniobra:cruce,ramales:cruce.ramales,entrada:cruce.ramales?.entrada,confirmado,sentido,precision,t,real,simulado})}catch(e){}
+}
 if(typeof module==='object'&&module.exports)module.exports={creaMemoriaCruces,opinionRamalLocal,comparaRamalLocal,importaObservacionesCruces};

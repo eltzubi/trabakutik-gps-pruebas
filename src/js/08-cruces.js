@@ -134,11 +134,15 @@ if(typeof map!=='undefined')map.on('zoomstart',()=>{
 // cruces, 127 KB -49 KB por el cable-, y se guardan en el movil para cuando no
 // haya cobertura, que es cuando mas falta hacen. Lo genera
 // scripts/make_cruces.py del repo Rutas-Mallabia.
-const URL_CRUCES='https://raw.githubusercontent.com/eltzubi/Rutas-Mallabia/main/data/cruces-zona.json';
+// APK DE APRENDIZAJE (9 dic 2026): el mapa de cruces es el de la web MAS los caminos de la
+// cartografia 1:5000 de la Diputacion de Bizkaia (scripts/btb-cruces.py), y va dentro de la APK
+// (data/*.json se sirve desde assets). Si no esta -la pagina abierta fuera de la APK-, el de la web.
+const URL_CRUCES='data/cruces-zona-btb.json';
+const URL_CRUCES_WEB='https://raw.githubusercontent.com/eltzubi/Rutas-Mallabia/main/data/cruces-zona.json';
 let zonaCruces=null,zonaPide=null,crucesPeticion=0,zonaRefrescada=false;
 // Las rotondas de cruces-zona.json pegadas al track cargado: [lat,lon,radio].
 let rotondasOsm=[];
-// Correcciones por ruta (data/avisos-manuales.json): la pagina las carga al abrir. Ver aplicaAvisosManuales.
+// Correcciones por ruta (data/avisos-manuales-aprendizaje.json, las de esta rama; main tiene las suyas): la pagina las carga al abrir. Ver aplicaAvisosManuales.
 let avisosManuales=null;
 // Se guarda TAL COMO VIENE -en diferencias-, no descifrado: en pares de
 // grados sueltos ocupa 338 KB del movil y asi 127, y ahi dentro estan tambien
@@ -269,9 +273,10 @@ function descifraZona(j){
  return {bbox:Array.isArray(j.bbox)?j.bbox:null,fecha:j.fecha_osm||'',puntos,ramas:!!ramas,rotondas,salidas:!!sal,carreteras:typeof j.cruces_carretera==='string'?j.cruces_carretera:''};
 }
 function bajaZona(){
- return fetch(URL_CRUCES,{cache:'default'})
+ const baja=url=>fetch(url,{cache:'default'})
   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
   .then(j=>{const z=descifraZona(j);guardaZona(j);return z});
+ return baja(URL_CRUCES).catch(()=>baja(URL_CRUCES_WEB));
 }
 function cargaZonaCruces(){
  if(zonaCruces){
@@ -523,6 +528,7 @@ function enviaGirosNativos(){
    // Rotonda: «sal a la derecha» en la APK que lo sepa decir; la anterior
    // ignora «ro» y dice «cruce a la derecha», que es el mismo lado.
    if(j.rotonda)o.ro=1;
+   if(j.rotonda&&Array.isArray(j.anillo))o.ra=j.anillo;
    // El numero de la salida, en «rs» (16 nov 2026). Una APK anterior lo
    // ignora y dice «sal a la derecha/izquierda», el lado bueno.
    if(j.rotonda&&j.salida)o.rs=j.salida;
@@ -1146,27 +1152,42 @@ function quitaPicos(pts,idx){
  }
  return queda.map(k=>idx[k]);
 }
-// ZIGZAG (16 dic 2026, marca ✋ del autor en Elorrio, en coche): «me dice izquierda, pero seguido hay que
-// girar derecha, ya que casi va de frente»; queria «izquierda y enseguida a la derecha». A 25 m de la
-// izquierda hay un cruce de cuatro calles y la salida tuerce 25° a la derecha: decideCruce lo da por
-// seguir la calle (no hay rama de frente y la otra es una izquierda cerrada) y callaba. Tras un «gira» a
-// un lado, un cruce de verdad a muy pocos metros donde la ruta tuerce al lado CONTRARIO -y hay otra rama
-// hacia el primer lado, por donde uno se equivocaria siguiendo el giro- se dice tambien. Los metros son
-// geometria (que dos cruces sean una sola maniobra), no tiempo: cuando hablar lo decide el servicio.
-// Medido en las 82 rutas: 27 avisos nuevos, ninguno quitado; con 50 m y 15° eran 91.
-const ZIGZAG_M=25,ZIGZAG_GIRO=20;
-function zigzagTrasGiro(pv,cruce,ruta,metro){
- if(!pv||!pv.cruce||pv.mantente||(pv.direction!=='izquierda'&&pv.direction!=='derecha')||!Array.isArray(cruce?.[2]))return null;
- const ramas=cruce[2].flat();
- if(ramas.length<3||!(metro-pv.along>0&&metro-pv.along<=ZIGZAG_M))return null;
- const rel=r=>((r%360)+540)%360-180;
- const llega=bearingBetween(ruta.llegada,cruce),giro=rel(bearingBetween(cruce,ruta.d25)-llega);
- const lado=giro>0?'derecha':'izquierda';
- if(lado===pv.direction||Math.abs(giro)<ZIGZAG_GIRO)return null;
- if(!ramas.some(r=>{const x=rel(r-llega);return Math.abs(x)>=45&&Math.abs(x)<=135&&(x>0?'derecha':'izquierda')!==lado}))return null;
- return {grados:Math.abs(giro),lado,mantente:false,recto:true,zigzag:true};
+// Osma, subida a Zengotitagane: marca de campo del 6-12-2026.
+// Falta el nodo en el mapa de cruces. Ancla en el trazado publicado,
+// no en el km de una grabacion ni en coordenadas privadas del usuario.
+// Solo el ramal confirmado (llegada sur, salida suroeste); la vuelta
+// y las otras ramas conservan exactamente las decisiones del motor.
+function completaOsmaConfirmado(lista,pts,cum,sentido){
+ const ancla=[43.198813,-2.553243],candidatos=[];
+ for(let i=1;i<pts.length-1;i++){
+  const d=dist(pts[i],ancla);
+  if(d<=12)candidatos.push({i,d});
+ }
+ // Elegir el punto mas cercano de cada paso por el lugar, no un punto
+ // cualquiera dentro del radio ni dos avisos en una misma pasada.
+ const grupos=[];
+ for(const q of candidatos){
+  const g=grupos[grupos.length-1];
+  if(!g||cum[q.i]-cum[g.ultimo]>40)grupos.push({mejor:q,ultimo:q.i});
+  else {g.ultimo=q.i;if(q.d<g.mejor.d)g.mejor=q;}
+ }
+ for(const {mejor:{i}} of grupos){
+  let a=i,b=i;
+  while(a>=0&&a<pts.length&&dist(pts[a],pts[i])<40)a-=sentido;
+  while(b>=0&&b<pts.length&&dist(pts[b],pts[i])<40)b+=sentido;
+  if(a<0||a>=pts.length||b<0||b>=pts.length)continue;
+  const entra=(bearingBetween(pts[a],pts[i])+360)%360;
+  const sale=(bearingBetween(pts[i],pts[b])+360)%360;
+  const ang=difRumbo(sale,entra);
+  if(entra<160||entra>210||sale<220||sale>270||ang<30||ang>100)continue;
+  if(lista.some(j=>Math.abs(j.along-cum[i])<=40))continue;
+  lista.push({i,point:pts[i],along:cum[i],direction:'derecha',hacia:'derecha',
+   angle:Math.round(ang),cruce:true,mantente:false,osmaConfirmado:true,...(sentido<0?{reves:true}:{})});
+ }
+ if(lista.some(j=>j.osmaConfirmado))lista.sort((a,b)=>sentido*(a.along-b.along));
+ return lista;
 }
-// Mallukitoko (traído de la Pro el 18 dic 2026). El autor confirmó que tomó por error el ramal izquierdo
+// Mallukitoko. El autor confirmó que tomó por error el ramal izquierdo
 // y volvió al cruce. Coincidencia exacta con las dos versiones publicadas,
 // sin tocar grabaciones, GPX importados ni futuras variantes del recorrido.
 function puntoMallukitoko(p,lat,lon){return p?.[0]===lat&&p[1]===lon}
@@ -1197,6 +1218,26 @@ function cruceMallukitoko(lista,pts,cum,reves){
   cruce:true,mantente:!reves,retorno:false,manual:true,reves};
  if(anterior?.nodo)giro.nodo=anterior.nodo;
  return lista.filter(j=>!cerca(j)).concat(giro).sort((a,b)=>reves?b.along-a.along:a.along-b.along);
+}
+// ZIGZAG (16 dic 2026, marca ✋ del autor en Elorrio, en coche): «me dice izquierda, pero seguido hay que
+// girar derecha, ya que casi va de frente»; queria «izquierda y enseguida a la derecha». A 25 m de la
+// izquierda hay un cruce de cuatro calles y la salida tuerce 25° a la derecha: decideCruce lo da por
+// seguir la calle (no hay rama de frente y la otra es una izquierda cerrada) y callaba. Tras un «gira» a
+// un lado, un cruce de verdad a muy pocos metros donde la ruta tuerce al lado CONTRARIO -y hay otra rama
+// hacia el primer lado, por donde uno se equivocaria siguiendo el giro- se dice tambien. Los metros son
+// geometria (que dos cruces sean una sola maniobra), no tiempo: cuando hablar lo decide el servicio.
+// Medido en las 82 rutas: 27 avisos nuevos, ninguno quitado; con 50 m y 15° eran 91.
+const ZIGZAG_M=25,ZIGZAG_GIRO=20;
+function zigzagTrasGiro(pv,cruce,ruta,metro){
+ if(!pv||!pv.cruce||pv.mantente||(pv.direction!=='izquierda'&&pv.direction!=='derecha')||!Array.isArray(cruce?.[2]))return null;
+ const ramas=cruce[2].flat();
+ if(ramas.length<3||!(metro-pv.along>0&&metro-pv.along<=ZIGZAG_M))return null;
+ const rel=r=>((r%360)+540)%360-180;
+ const llega=bearingBetween(ruta.llegada,cruce),giro=rel(bearingBetween(cruce,ruta.d25)-llega);
+ const lado=giro>0?'derecha':'izquierda';
+ if(lado===pv.direction||Math.abs(giro)<ZIGZAG_GIRO)return null;
+ if(!ramas.some(r=>{const x=rel(r-llega);return Math.abs(x)>=45&&Math.abs(x)<=135&&(x>0?'derecha':'izquierda')!==lado}))return null;
+ return {grados:Math.abs(giro),lado,mantente:false,recto:true,zigzag:true};
 }
 function computeJunctions(){
  const pts=routePoints,n=pts.length;
@@ -1241,6 +1282,8 @@ function computeJunctions(){
  const limpia=l=>juntaAvisosDelMismoSitio(juntaAvisosPegados(l.filter(j=>!j.entradaLateral)));
  junctions=limpia(ida);routeCumulative=cum;
  junctionsReves=vuelta?limpia(vuelta):null;
+ junctions=completaOsmaConfirmado(junctions,pts,cum,1);
+ if(junctionsReves)junctionsReves=completaOsmaConfirmado(junctionsReves,pts,cum,-1);
  if(typeof aplicaAvisosManuales==="function")aplicaAvisosManuales(cum);   // el typeof: las pruebas de integracion recortan esta funcion sin la otra
  if(typeof cruceMallukitoko==='function'){
   junctions=cruceMallukitoko(junctions,pts,cum,false);
@@ -2058,7 +2101,7 @@ function resuelveRotondas(pts){
    let i=1;while(i+1<n&&cum[i+1]<=mIn)i++;
    const lado=neto<0?'izquierda':'derecha',vuelta=!salida&&Math.abs(neto)>=ROT_VUELTA;
    const aviso={i,point:pts[i],along:cum[i],direction:vuelta?'vuelta':lado,hacia:lado,
-    angle:Math.round(Math.abs(neto)),cruce:true,mantente:false,retorno:vuelta,rotonda:true,recorridoRotonda:mOut-cum[i]};
+    angle:Math.round(Math.abs(neto)),cruce:true,mantente:false,retorno:vuelta,rotonda:true,recorridoRotonda:mOut-cum[i],anillo:[c[0],c[1],rot[2]]};
    if(salida){aviso.salida=salida;if(recto)aviso.recto=true}
    // LAS BOCAS DE LA ROTONDA, relativas a tu marcha al entrar, para que la
    // pantalla del cruce dibuje el anillo con sus salidas en su sitio. Se

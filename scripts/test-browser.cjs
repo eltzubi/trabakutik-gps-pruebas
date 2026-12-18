@@ -33,8 +33,8 @@ const server = http.createServer((req, res) => {
 });
 // El cuadrito «⋯» (sonido, mapa sin cobertura y zoom) se abre antes de tocar lo de dentro.
 const abreMas = async p => { if (!(await p.locator('#masPanel').isVisible())) await p.click('#masMandos'); };
-async function setup(context, aprendizaje = false) {
-  await context.addInitScript((aprendizaje) => {
+async function setup(context, menuApp = false) {
+  await context.addInitScript(conMenu => {
     window.__native = {
       active: false,
       navigating: false,
@@ -46,6 +46,8 @@ async function setup(context, aprendizaje = false) {
       complete: true,
     };
     window.TrabakutikAndroid = {
+      // Las pruebas sin menú miran los mandos de debajo (ver 14-menu.js).
+      pruebasSinMenu: () => !conMenu && !window.__conMenu && !window.TrabakutikAndroid.esAprendizajePrueba?.(),
       getAppVersion: () => "4.9.3",
       getPosition: () =>
         JSON.stringify({
@@ -54,7 +56,6 @@ async function setup(context, aprendizaje = false) {
           navigating: window.__native.navigating,
           guiando: window.__native.navigating,
           simulando: window.__native.simulando,
-          simulacionGiros: !!window.__native.simulacionGiros,
           locationEnabled: window.__native.locationEnabled !== false,
           lat: 43.2,
           lon: -2.5,
@@ -99,14 +100,6 @@ async function setup(context, aprendizaje = false) {
       clearRoute() {},
       simulaRuta(kmh, desde, reves) {
         window.__native.simulaciones.push([kmh, Math.round(desde), reves]);
-        window.__native.simulacionGiros = false;
-        window.__native.simulando = true;
-      },
-      simulaGiros(kmh, reves) {
-        window.__native.girosEnCadena = [kmh, reves];
-        window.__native.simulacionGiros = true;
-        window.__native.active = true;
-        window.__native.navigating = true;
         window.__native.simulando = true;
       },
       paraSimulacion() {
@@ -117,26 +110,7 @@ async function setup(context, aprendizaje = false) {
       resumeRecording() {},
       discardRecording() {},
     };
-    if (aprendizaje) {
-      window.__native.observaciones = [];
-      Object.assign(window.TrabakutikAndroid, {
-        esAprendizajePrueba: () => true,
-        activaObservacionCruces(activo) {
-          window.__native.observacionActiva = activo;
-          return true;
-        },
-        borraObservacionCruces() {
-          window.__native.observaciones = [];
-          return true;
-        },
-        observacionesCrucesPendientes() {
-          return JSON.stringify(window.__native.observaciones);
-        },
-        confirmaObservacionesCruces(seq) {
-          window.__native.observaciones = window.__native.observaciones.filter(evento => evento.seq > seq);
-        },
-      });
-    }
+    if (conMenu) window.TrabakutikAndroid.esAprendizajePrueba = () => true;
     if(location.search==='?sosManual'){
       window.peticionesSos=0;
       window.TrabakutikAndroid.shareSos=()=>{window.peticionesSos++};
@@ -148,7 +122,7 @@ async function setup(context, aprendizaje = false) {
         getCurrentPosition() {},
       },
     });
-  }, aprendizaje);
+  }, menuApp);
   // Evitar que la disponibilidad de mapas externos decida una prueba de UI.
   await context.route("https://**/*", async (route) => {
     const url = route.request().url();
@@ -174,6 +148,97 @@ async function setup(context, aprendizaje = false) {
   const base = "http://127.0.0.1:" + server.address().port + "/";
   try {
     browser = await chromium.launch({ headless: true, executablePath:process.env.GPS_CHROMIUM_PATH||undefined, args: ["--no-sandbox","--disable-dev-shm-usage","--no-zygote"] });
+    // Accesos de la ruta elegida en Explorar, con el puente del APK.
+    {
+      const ctx = await browser.newContext({ viewport: { width: 360, height: 710 } });
+      await setup(ctx, true);
+      const p = await ctx.newPage();
+      const ficha = 'https://trabakutik.com/barinagazuzen.html';
+      // Como en Android, la ficha se abre aparte y se conserva el mapa.
+      await p.route(ficha, r => r.fulfill({ status: 204 }));
+      await p.goto(base + 'nuevo.html');
+      const revisar = async () => {
+        await p.locator('#tbNav button:text-is("Ajustes")').click();
+        await p.locator('#tbLista button:has-text("Avisos del recorrido")').click();
+      };
+      await revisar();
+      assert.equal(await p.locator('#tbTitulo').innerText(), 'Elegir ruta');
+      await p.click('#tbLista [data-ruta="barinagazuzen.html"]');
+      await p.locator('#girosLista .giro-ver').first().waitFor();
+      assert(await p.locator('#girosSimula').isHidden());
+      assert.equal(await p.locator('#girosLista .giro-play').count(), 0);
+      await p.click('#girosCerrar');
+      const titulo = p.locator('#tbRutaActiva');
+      assert.match(await titulo.getAttribute('aria-label'), /Ver ficha de .*Barinaga/);
+      assert.equal(await p.locator('#explorarRuta').innerText(), 'Analizar ruta');
+      await revisar();
+      await p.locator('#girosLista .giro-ver').first().waitFor();
+      assert(await p.locator('#avisosDialogo').isHidden());
+      assert.equal(await p.locator('#girosIda').getAttribute('aria-pressed'), 'true');
+      await p.click('#girosVuelta');
+      await p.locator('#girosLista .giro-ver').first().click();
+      assert.match(await p.locator('#visorCuenta').innerText(), /1 de .*vuelta/);
+      assert(await p.locator('#visorSobra').isHidden());
+      assert(await p.locator('#visorFalta').isHidden());
+      await p.click('#visorSig');
+      assert.match(await p.locator('#visorCuenta').innerText(), /2 de /);
+      await p.click('#visorAnt');
+      await p.click('#visorLista');
+      assert.equal(await p.locator('#girosVuelta').getAttribute('aria-pressed'), 'true');
+      assert(await p.locator('#girosLista .giro-ver').first().evaluate(b => b === document.activeElement));
+      await p.locator('#girosLista .giro-ver').last().click();
+      assert(await p.evaluate(() => window.volverExplorar()));
+      assert(await p.locator('#girosLista .giro-ver').last().evaluate(b => b === document.activeElement));
+      await p.click('#girosCerrar');
+      assert(await titulo.isVisible());
+      assert(await p.evaluate(() => !window.__native.active && !window.__native.simulando &&
+        !localStorage.getItem('avisos-mal-activo') && !localStorage.getItem('avisos-mal')));
+      for (const selector of ['.tbNombreRuta', '.tbVerFicha']) {
+        await Promise.all([p.waitForRequest(ficha), titulo.locator(selector).click()]);
+        await p.click('#toggleProfile');
+        assert(await titulo.isVisible());
+      }
+      await p.click('#explorarRuta');
+      assert(await p.locator('#explora').isVisible());
+      assert(await p.locator('#exAlbum').isHidden());
+      await p.click('#exVolver');
+      await p.click('#fotosRuta');
+      assert(await p.locator('#exAlbum').isVisible());
+      await p.click('#exVolver');
+      const gpx = '<gpx><trk><name>Ruta propia</name><trkseg><trkpt lat="43.19" lon="-2.55"/><trkpt lat="43.20" lon="-2.55"/></trkseg></trk></gpx>';
+      assert(await p.evaluate(g => window.trabakutikImportaGpx(g, 'local.gpx'), gpx));
+      assert(await titulo.locator('.tbVerFicha').isHidden());
+      await revisar();
+      assert(await p.locator('#girosDialogo').isVisible());
+      assert.match(await p.locator('#girosLista').innerText(), /Sin avisos/);
+      assert(await p.evaluate(() => window.volverExplorar()));
+      assert(await p.locator('#girosDialogo').isHidden());
+      await titulo.click();
+      assert.equal(await p.locator('#exNombre').textContent(), 'Ruta propia');
+      {
+       // Grabacion partida por un tunel (18 dic 2026): los tramos seguidos con
+       // un hueco de hasta 3 km se unen en linea recta; uno lejano se deja
+       // fuera, con aviso, como antes.
+       const pt=(la,lo)=>`<trkpt lat="${la}" lon="${lo}"/>`;
+       const tramo=(la0,n)=>'<trkseg>'+Array.from({length:n},(_,i)=>pt((la0+i*0.0005).toFixed(5),'-2.55')).join('')+'</trkseg>';
+       // A: 10 puntos; tunel de ~550 m; B: 8 puntos; C: 5 puntos a 20 km.
+       const gpxTunel='<gpx><trk><name>Tunel</name>'+tramo(43.1900,10)+tramo(43.1995,8)+tramo(43.4000,5)+'</trk></gpx>';
+       let dialogo='';p.once('dialog',d=>{dialogo=d.message();d.accept()});
+       assert(await p.evaluate(g=>window.trabakutikImportaGpx(g,'tunel.gpx'),gpxTunel));
+       assert.match(dialogo,/2 tramos lejos/);
+       assert.match(dialogo,/cortes cercanos unidos/);
+       assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('trabakutik-gps-creadas-v1')).find(r=>r.name==='Tunel').points.length),18,'los dos tramos del tunel, juntos');
+       // Sin tramo lejano: sin pregunta y con todo dentro.
+       const gpxSolo='<gpx><trk><name>Tunel2</name>'+tramo(43.1900,10)+tramo(43.1995,8)+'</trk></gpx>';
+       let pregunta=false;const oye=d=>{pregunta=true;d.accept()};p.on('dialog',oye);
+       assert(await p.evaluate(g=>window.trabakutikImportaGpx(g,'tunel2.gpx'),gpxSolo));
+       p.off('dialog',oye);
+       assert(!pregunta,'dos tramos cercanos no preguntan nada');
+       assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('trabakutik-gps-creadas-v1')).find(r=>r.name==='Tunel2').points.length),18);
+      }
+      await ctx.close();
+      console.log('PASS Chromium: revisión de giros, ficha, perfil, análisis, galería y GPX sin avisos');
+    }
     // Grabacion partida por un tunel (18 dic 2026): los tramos seguidos con
     // un hueco de hasta 3 km se unen en linea recta; uno lejano se deja
     // fuera, con aviso, como antes.
@@ -239,39 +304,29 @@ async function setup(context, aprendizaje = false) {
       await ctx.close();
     }
     console.log('PASS Chromium: abrir una ficha no pregunta si salir');
-    // Aspecto de la Pro (nuevo-pro.html) en la app publica, 18 dic 2026:
-    // la app que sabe abrir esa pagina pasa siempre (el de siempre se quito
-    // por la tarde); una APK anterior se queda en nuevo.html.
-    {
-      const abre=async(conMetodo,flag)=>{
-        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-        await setup(ctx);
-        await ctx.addInitScript(([m,f])=>{if(m){window.TrabakutikAndroid.aceptaPaginaPro=()=>true;window.TrabakutikAndroid.pestanaWebPropia=v=>{window.__pwp=v}}if(f&&!sessionStorage.getItem('puesto')){sessionStorage.setItem('puesto','1');localStorage.setItem('trabakutik-aspecto',f)}},[conMetodo,flag]);
-        const p = await ctx.newPage();const err=[];p.on('pageerror',e=>err.push(e.message));
-        await p.goto(base + 'nuevo.html?ruta=x');
-        await p.waitForSelector('.leaflet-container');
-        return {ctx,p,err};
-      };
-      let {ctx,p,err}=await abre(false,'pro');
-      assert.match(p.url(),/\/nuevo\.html\?ruta=x$/,'una APK sin aceptaPaginaPro se queda en la de siempre');
-      await ctx.close();
-      ({ctx,p,err}=await abre(true,'clasico'));
-      await p.waitForURL(/\/nuevo-pro\.html\?ruta=x$/);
+    // Un solo navegador (18 dic 2026): nuevo.html y nuevo-pro.html son la misma
+    // página, la del aspecto nuevo, con su menú; la pestaña Web no se va de la
+    // página y avisa a la app de que lleva su propia pestaña Web.
+    for (const pagina of ['nuevo.html?ruta=x','nuevo-pro.html?ruta=x']) {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      await setup(ctx);
+      await ctx.addInitScript(()=>{window.__conMenu=true;window.TrabakutikAndroid.pestanaWebPropia=v=>{window.__pwp=v}});
+      const p = await ctx.newPage();const err=[];p.on('pageerror',e=>err.push(e.message));
+      await p.goto(base + pagina);
       await p.waitForSelector('#tbNav');
-      assert.deepEqual(err,[],'la pagina de la Pro carga sin errores');
+      assert.deepEqual(err,[],pagina+' carga sin errores');
       assert.equal(await p.evaluate(()=>window.__pwp),true,'avisa a la app de que lleva su pestaña Web');
-      // La pestaña Web no se va de la página (antes salía «¿Seguro que quieres salir?»).
       await p.locator('#tbNav button',{hasText:'Web'}).click();
       await p.waitForTimeout(300);
-      assert.match(p.url(),/\/nuevo-pro\.html\?ruta=x$/,'Web sin abrirInicioWeb no sale de la página');
+      assert(p.url().endsWith(pagina),'Web sin abrirInicioWeb no sale de la página');
       await p.evaluate(()=>{window.__web=0;window.TrabakutikAndroid.abrirInicioWeb=()=>{window.__web++}});
       await p.locator('#tbNav button',{hasText:'Web'}).click();
       assert.equal(await p.evaluate(()=>window.__web),1,'con abrirInicioWeb, la app pasa a la web');
       await p.locator('#tbNav button',{hasText:'Ajustes'}).click();
-      assert.equal(await p.getByText('Volver al de siempre').count(),0,'ya no se puede volver al de siempre');
+      assert.equal(await p.getByText('Volver al de siempre').count(),0,'ya no hay navegador de siempre');
       await ctx.close();
-      console.log('PASS Chromium: aspecto de la Pro con interruptor');
     }
+    console.log('PASS Chromium: un solo navegador, con su menú');
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
     });
@@ -343,7 +398,11 @@ async function setup(context, aprendizaje = false) {
     await page.click('#mapasToggle');
     assert(await page.locator('#mapasPanel').isVisible(),'mapas accesibles durante navegación');
     assert.equal(await page.locator('#mapasOpciones button').count(),5);
-    assert((await page.locator('#mapasPanel').boundingBox()).width <= 224, 'selector compacto');
+    // Debajo de la ficha y en una sola fila (9 dic 2026, el autor eligio ese sitio): no la tapa.
+    { const pan=await page.locator('#mapasPanel').boundingBox(), fi=await page.locator('#map>.info').boundingBox();
+      const legibles=await page.$$eval('#mapasOpciones button',botones=>botones.every(b=>
+        b.scrollWidth<=b.clientWidth && b.scrollHeight<=b.clientHeight && b.offsetHeight>=44));
+      assert(pan.y >= fi.y + fi.height && legibles, 'selector bajo la ficha con nombres completos y botones táctiles'); }
     await page.click('#mapasToggle');
     assert(await page.locator('#mapasPanel').isHidden(),'el mismo botón cierra mapas');
     await page.click('#mapasToggle');
@@ -365,7 +424,7 @@ async function setup(context, aprendizaje = false) {
     // Controles utilizables incluso cuando la columna no cabe completa.
     for (const size of [{width:320,height:568},{width:568,height:320},{width:390,height:844}]) {
       await page.setViewportSize(size);
-      for (const id of ['eye','locate','orient','pantallaCompleta','audioMode','mapasToggle']) {
+      for (const id of ['eye','locate','orient','audioMode','mapasToggle']) {
         const box=await page.locator('#'+id).boundingBox();
         assert(box.width>=40&&box.height>=26,'zona táctil de '+id+' '+JSON.stringify(box)+' a '+size.width+'x'+size.height);
       }
@@ -376,17 +435,19 @@ async function setup(context, aprendizaje = false) {
       await page.evaluate(()=>{document.getElementById('sos').hidden=false});
       const sosb=await page.locator('#sos').boundingBox();
       assert(sosb.x>=0&&sosb.x+sosb.width<=size.width&&sosb.y>=0&&sosb.y+sosb.height<=size.height,'el SOS cabe en pantalla');
-      for(const id of ['mandosCapas','mandosMapa']){
+      for(const id of ['mandosMapa']){
         const colu=await page.locator('#'+id).boundingBox();
         const choca=!(sosb.x+sosb.width<=colu.x||colu.x+colu.width<=sosb.x||sosb.y+sosb.height<=colu.y||colu.y+colu.height<=sosb.y);
         assert(!choca,'el SOS no pisa '+id+' a '+size.width+'x'+size.height);
       }
     }
     await page.setViewportSize({width:390,height:844});
-    const izquierda = await page.locator('#mandosCapas').boundingBox();
+    // Opcion A (9 dic 2026): todos los mandos en UNA columna a la derecha y la ficha a su izquierda, sin tocarse.
+    assert.equal(await page.locator('#mandosCapas').count(),0,'sin columna izquierda');
     const derecha = await page.locator('#mandosMapa').boundingBox();
-    assert(izquierda.x < 10 && derecha.x > 330 && derecha.x - izquierda.x - izquierda.width > 250,
-      'los mandos dejan libre el centro del mapa');
+    const ficha = await page.locator('#map>.info').boundingBox();
+    assert(derecha.x > 300 && ficha.x < 20 && ficha.x + ficha.width <= derecha.x,
+      'la columna de mandos a la derecha y la ficha a su izquierda: '+JSON.stringify([ficha,derecha]));
     assert.equal(await page.locator('#sateliteDirecto').count(),0);
     await page.click('#mapasToggle');
     await page.click('#mapasOpciones [data-mapa="pnoa"]');
@@ -394,14 +455,11 @@ async function setup(context, aprendizaje = false) {
     await page.click('#mapasOpciones [data-mapa="osm"]');
     await page.click('#mapasToggle');
     const mapaAntes=await page.locator('#map').boundingBox();
-    await page.locator('#pantallaCompleta').click();
-    assert.equal(await page.locator('#pantallaCompleta').getAttribute('aria-pressed'),'true');
-    assert(await page.locator('footer.bottom').isHidden(),'pantalla completa oculta pie');
-    assert((await page.locator('#map').boundingBox()).height>=mapaAntes.height,'mapa ampliado');
-    await page.locator('#pantallaCompleta').click();
-    assert.equal(await page.locator('#pantallaCompleta').getAttribute('aria-pressed'),'false');
-    assert(await page.locator('footer.bottom').isVisible(),'recupera pie');
-    assert.deepEqual(await page.locator('#navActions > button').allTextContents(),['Mis rutas','Importar GPX o KML','Crear ruta']);
+    // «Pantalla completa» se quito (el autor, 9 dic 2026).
+    assert.equal(await page.locator('#pantallaCompleta').count(),0,'sin pantalla completa');
+    assert((await page.locator('#map').boundingBox()).height>=mapaAntes.height);
+    assert(await page.locator('footer.bottom').isVisible(),'el pie sigue');
+    assert.deepEqual(await page.locator('#navActions > button').allTextContents(),['Mis rutas','Importar','Crear ruta']);
     await page.click('#savedRoutes');
     assert(await page.locator('#savedItems').isVisible());
     assert.equal(await page.locator('#tabSaved').getAttribute('aria-selected'),'true');
@@ -437,14 +495,10 @@ async function setup(context, aprendizaje = false) {
     // Con el perfil desplegado el recuadro de información se esconde a
     // propósito (más mapa mientras no se está navegando): hay que recogerlo
     // para ver la leyenda, igual que haría alguien mirando el mapa.
-    // Antes hay que esperar a que lleguen las alturas (data/alturas.json se pide al elegir
-    // la ruta): sin ellas el perfil sale vacio, la prueba no lo plegaba, y al llegar se
-    // desplegaba solo y escondia la leyenda. En GitHub fallaba una de cada dos pasadas
-    // desde el 4 dic 2026 (siempre aqui); reproducido en local reteniendo las alturas.
-    await page.waitForFunction(() => !document.getElementById('elevationPanel').classList.contains('profile-empty'));
-    if (await page.locator('#elevationSvg').isVisible()) await page.click('#toggleProfile');
+    const perfilAbierto=page.locator('#toggleProfile[aria-expanded=true]');
+    if (await perfilAbierto.isVisible()) await perfilAbierto.click();
     await page.click('#eye');
-    assert(await page.locator('#backgroundRouteLegend').isVisible());
+    await page.locator('#backgroundRouteLegend').waitFor({state:'visible'});
     await abreCatalogo();
     await page.locator('[data-scope="near"]').click();
     assert.match(await page.locator('#items .routeitem').first().textContent(), /0 m hasta el trazado/);
@@ -557,7 +611,7 @@ async function setup(context, aprendizaje = false) {
     for(const width of [320,390,768,1280]){
       await page.setViewportSize({width,height:844});
       const gpsBox=await page.locator('#gpsState').boundingBox();
-      for(const id of ['mandosCapas','mandosMapa']){
+      for(const id of ['mandosMapa']){
         const toolsBox=await page.locator('#'+id).boundingBox();
         assert(gpsBox.x>=0&&(gpsBox.x+gpsBox.width<=toolsBox.x||toolsBox.x+toolsBox.width<=gpsBox.x||gpsBox.y+gpsBox.height<=toolsBox.y||toolsBox.y+toolsBox.height<=gpsBox.y),'estado GPS sin tapar '+id+' a '+width);
       }
@@ -704,7 +758,7 @@ async function setup(context, aprendizaje = false) {
       await setup(ctxVista);
       const html=fs.readFileSync(path.join(root,'nuevo.html'),'utf8');
       await ctxVista.route('**/nuevo.html',r=>r.fulfill({contentType:'text/html',body:
-        html.replace('})();\n</script>','window.__vistaMapa={map,get elegida(){return chosen},pruebaGps(){followGps=true;manualMapUntil=0;onFix({coords:{latitude:43.2,longitude:-2.5,accuracy:5,heading:null,speed:0}})}};})();\n</script>')}));
+        html.replace('})();\n</script>','window.__vistaMapa={map,get elegida(){return chosen},guiar(){navegaNativo=true;followGps=false},get guia(){return guiaIniciada()},pruebaGps(){followGps=true;manualMapUntil=0;onFix({coords:{latitude:43.2,longitude:-2.5,accuracy:5,heading:null,speed:0}})}};})();\n</script>')}));
       const rutas=[
         {href:'prueba-oeste.html',color:'teal',points:[[43.17,-2.556],[43.19,-2.556],[43.21,-2.556]]},
         {href:'prueba-este.html',color:'violet',points:[[43.17,-2.548],[43.19,-2.548],[43.21,-2.548]]},
@@ -737,8 +791,7 @@ async function setup(context, aprendizaje = false) {
         return centro.equals(vista.map.getCenter());
       }),'el GPS no mueve el mapa mientras se previsualiza');
 
-      // Leaflet ajusta el tamaño al abrir la ficha y al terminar el redibujado.
-      await pv.waitForFunction(()=>{
+      const completa=await pv.evaluate(()=>{
         let n=0,vista=false;
         const {map:m}=window.__vistaMapa;
         m.eachLayer(l=>{if(l.options?.color==='#ff4faa'){
@@ -752,15 +805,38 @@ async function setup(context, aprendizaje = false) {
           });
         }});
         return n===1&&vista;
-      },null,{timeout:5000});
+      });
+      assert(completa,'el trazo completo queda dentro del mapa visible');
       await tocaRuta(-2.548);
       await pv.waitForFunction(oeste=>document.querySelector('#vistaRutaNombre').textContent!==oeste,oeste);
       assert.match(await pv.locator('#vistaRutaFicha').getAttribute('href'),/prueba-este/);
       await pv.click('#vistaRutaElegir');
       await pv.waitForFunction(()=>window.__vistaMapa.elegida===1);
       assert(await pv.locator('#vistaRuta').isHidden());
+
+      // Guiando (9 dic 2026): tocar otra ruta la marca sin mover el mapa ni
+      // cambiar nada; cambiar exige el botón, y un doble toque no la abre.
+      await pv.evaluate(()=>window.__vistaMapa.guiar());
+      assert(await pv.evaluate(()=>window.__vistaMapa.guia),'la prueba guía de verdad');
+      await pv.evaluate(()=>window.__vistaMapa.map.setView([43.19,-2.552],14,{animate:false}));
+      await pv.waitForTimeout(700);
+      const centroAntes=await pv.evaluate(()=>window.__vistaMapa.map.getCenter());
+      const puntoOeste=await pv.evaluate(()=>{const m=window.__vistaMapa.map;const p=m.latLngToContainerPoint([43.19,-2.556]),r=m.getContainer().getBoundingClientRect();return {x:r.left+p.x,y:r.top+p.y}});
+      await pv.mouse.dblclick(puntoOeste.x,puntoOeste.y);
+      await pv.waitForTimeout(500);
+      assert(await pv.locator('#vistaRuta').isHidden(),'un doble toque para acercar no abre la vista previa');
+      await pv.evaluate(c=>window.__vistaMapa.map.setView(c,14,{animate:false}),centroAntes);
+      await pv.waitForTimeout(700);
+      await tocaRuta(-2.556);
+      await pv.waitForSelector('#vistaRuta:not([hidden])');
+      assert.equal(await pv.locator('#vistaRutaElegir').textContent(),'Cambiar a esta ruta');
+      assert.equal(await pv.evaluate(()=>window.__vistaMapa.elegida),1,'tocar no cambia la ruta guiada');
+      assert(await pv.evaluate(c=>{const a=window.__vistaMapa.map.getCenter();return Math.abs(a.lat-c.lat)<1e-9&&Math.abs(a.lng-c.lng)<1e-9},centroAntes),'guiando, la vista previa no mueve el mapa');
+      await pv.click('#vistaRutaElegir');
+      await pv.waitForFunction(()=>window.__vistaMapa.elegida===0);
+      assert(await pv.evaluate(()=>window.__vistaMapa.guia),'cambiar de ruta sigue guiando');
       await ctxVista.close();
-      console.log('PASS Chromium: tocar otra línea cambia la vista previa y Elegir ruta confirma');
+      console.log('PASS Chromium: tocar otra línea cambia la vista previa y Elegir ruta confirma; guiando, marca sin mover el mapa');
     }
 
     // SIN SERVICE WORKER EN ESTE CONTEXTO. El puente window.__creator se
@@ -881,7 +957,7 @@ async function setup(context, aprendizaje = false) {
     await opciones.goto(base+'nuevo.html');
     await opciones.click('#crearDesdeRuta');
     await opciones.waitForFunction(()=>window.__creator?.redGps);
-    assert.deepEqual(await opciones.locator('#creadorModo button').allTextContents(),['Punto a punto','Ir de A a B']);
+    assert.deepEqual(await opciones.locator('#creadorModo button').allTextContents(),['Puntos','De A a B','＋ Ruta mía']);
     assert.doesNotMatch(await opciones.locator('#creadorDock').textContent(),/Senderismo/);
     assert.equal(await opciones.locator('#creadorDock select').count(),0);
     await opciones.evaluate(()=>{
@@ -1150,6 +1226,13 @@ async function setup(context, aprendizaje = false) {
     assert.match(await creator.locator('#distance').textContent(),/m aprox/);
     assert(!/sin alturas/.test(await creator.locator('#distance').textContent()));
     await creator.click('#crearDesdeRuta');
+    // «Crear ruta» con una ruta abierta la carga ENTERA como primer tramo (Unir tus
+    // rutas, 7 dic 2026, c6d3d2b: «deberia ser facil crear rutas entre mis rutas»):
+    // dos anclas, sus extremos. La prueba de abajo edita desde un borrador vacio,
+    // asi que despues se borra con «Borrar» (su pregunta la acepta el manejador de dialogos de esta pagina).
+    await creator.waitForFunction(()=>window.__creator.anclasGps.length===2);
+    await creator.click('#creaMas');await creator.click('#creaBorrar');
+    await creator.waitForFunction(()=>window.__creator.anclasGps.length===0);
 
     // Editar con un solo creador: puntos nuevos, arrastre, cierre y guardado.
     await creator.evaluate(()=>window.__creator.map.fire('click',{latlng:L.latLng(43.01,-2.01)}));
@@ -1205,6 +1288,33 @@ async function setup(context, aprendizaje = false) {
     assert.deepEqual(creatorErrors,[],'errores del creador');
     await personal.close();
     console.log('PASS Chromium: creador único sin selector ni aviso fijo, perfil, 4 anchos, deshacer, arrastrar, cerrar, ida y vuelta y guardar/reabrir con alturas');
+    {
+      // ABRIR UNA GRABACION desde «Mis rutas» (9 dic 2026, el autor): se guarda con nombre claro, se abre, y la
+      // segunda vez se abre la guardada sin volver a leerla ni duplicarla.
+      const ctxG = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      await setup(ctxG);
+      await ctxG.addInitScript(() => {
+        const pts = []; for (let k = 0; k < 60; k++) pts.push('<trkpt lat="' + (43.2 + k * 0.0003).toFixed(6) + '" lon="-2.5"><ele>100</ele></trkpt>');
+        const gpx = '<?xml version="1.0"?><gpx version="1.1"><trk><name>Grabacion</name><trkseg>' + pts.join('') + '</trkseg></trk></gpx>';
+        window.__leidas = 0;
+        const A = window.TrabakutikAndroid;
+        A.listRecordings = () => JSON.stringify([{ nombre: 'trabakutik-20261208-210552.gpx', km: 16.7, inicio: '2026-12-08T20:05:53Z', fin: '2026-12-08T20:25:13Z', puntos: 60, grabando: false }]);
+        A.deleteRecording = () => false;
+        A.readRecording = n => { window.__leidas++; return n === 'trabakutik-20261208-210552.gpx' ? gpx : ''; };
+      });
+      const pg = await ctxG.newPage();
+      await pg.goto(base + 'nuevo.html');
+      await pg.click('#savedRoutes');
+      await pg.click('.grab-item .btn-abrir');
+      await pg.waitForFunction(() => /^Grabación /.test(document.getElementById('title').textContent));
+      assert(await pg.locator('#savedDialog').evaluate(e => e.classList.contains('hidden')), 'abrir cierra Mis rutas');
+      await pg.click('#savedRoutes');
+      await pg.click('.grab-item .btn-abrir');
+      assert.equal(await pg.evaluate(() => window.__leidas), 1, 'la segunda vez no se vuelve a leer');
+      assert.equal(await pg.evaluate(() => JSON.parse(localStorage.getItem('trabakutik-gps-creadas-v1') || '[]').filter(x => x.grabacion).length), 1, 'ni se duplica');
+      await ctxG.close();
+      console.log('PASS Chromium: abrir una grabación desde Mis rutas, una sola copia');
+    }
     // LA FLECHA DEL CRUCE EN EL MAPA, EN LA PANTALLA. El 17 nov 2026 el autor la
     // vio dada la vuelta: ruta hacia el sur y el mapa girado con la marcha. La
     // prueba de la cuenta no basta: aqui se mide hacia donde apunta de verdad
@@ -1258,32 +1368,13 @@ async function setup(context, aprendizaje = false) {
       // en Chromium de verdad, que es donde se vio que el boton no cabia a 320
       // px y que la fila no se puede pintar sin document.createElement.
       const ctxGiros = await browser.newContext({ viewport: { width: 360, height: 740 } });
-      await setup(ctxGiros, true);
+      await setup(ctxGiros);
       const p = await ctxGiros.newPage();
       const errores = [];
       p.on("pageerror", (e) => errores.push(e.message));
       await p.goto(base + "nuevo.html");
       await p.waitForFunction(() => document.querySelector(".leaflet-container"));
       assert.equal(await p.isVisible('#girosRuta'), false, 'sin ruta no hay giros que listar');
-      assert(await p.locator('#avisosMarcados').isHidden());
-      for(let toque=0;toque<5;toque++)await p.locator('#appVersion').click();
-      await p.waitForSelector('#avisosDialogo:not(.hidden)');
-      assert(await p.locator('#avisosSimular').isHidden());
-
-      const aprendizaje=p.getByRole('button', {name:/^Aprendizaje local/});
-      assert.equal(await aprendizaje.getAttribute('aria-pressed'),'false');
-      await aprendizaje.click();
-      assert.equal(await p.evaluate(()=>window.__native.observacionActiva),true);
-      await p.evaluate(()=>{
-        const real={seq:1,real:true,simulado:false,precision:5,t:Date.now(),sentido:1,
-          entrada:[42.9998,-2],ramales:[[43,-2],[43.0002,-2],[43.0001,-1.9998]],confirmado:1};
-        window.__native.observaciones=[real,{...real,seq:2,simulado:true,entrada:[42.9998,-2.0002]}];
-      });
-      await p.getByRole('button',{name:'Ver informe de aprendizaje'}).click();
-      const informe=JSON.parse(await p.locator('#avisosTexto').inputValue());
-      assert.equal(informe.pasos,1,'la app guarda el cruce real y descarta el simulado');
-      assert.equal(await p.evaluate(()=>window.__native.observaciones.length),0,'confirma la recepción en Android');
-      await p.click('#avisosCerrar');
       // Un zigzag con cuatro esquinas de 90 grados: avisos seguro.
       const pts = [];
       let la = 43.05, lo = -2.05;
@@ -1294,11 +1385,17 @@ async function setup(context, aprendizaje = false) {
         '</trkseg></trk></gpx>';
       assert.equal(await p.evaluate((g) => window.trabakutikImportaGpx(g, 'zigzag.gpx'), gpx), true, 'entra el zigzag');
       assert.equal(await p.locator('#girosRuta').count(),0);
+      assert(await p.locator('#avisosMarcados').isHidden());
+      for(let toque=0;toque<5;toque++)await p.locator('#appVersion').click();
+      await p.waitForSelector('#avisosDialogo:not(.hidden)');
+      await p.click('#avisosSimular');
       const abreSimulador=async()=>{
+        // Tocar una fila abre la ficha de revisar avisos uno a uno (41147ca, 8 dic 2026), que ocupa la
+        // parte de abajo y se cierra con su ✕: se cierra antes de volver a «Avisos y pruebas».
+        if(await p.locator('#visorAviso').isVisible())await p.click('#visorCierra');
         await p.click('#avisosMarcados');
         await p.click('#avisosSimular');
       };
-      await abreSimulador();
       const ida = await p.$$eval('#girosLista .giro-ver', (e) => e.map((f) => f.textContent));
       assert(ida.length >= 2, 'el zigzag da varios avisos: ' + JSON.stringify(ida));
       assert.match(await p.textContent('#girosResumen'), /\d+ avisos? en [\d,]+ km/, 'el resumen cuenta los avisos y los km');
@@ -1315,40 +1412,10 @@ async function setup(context, aprendizaje = false) {
       // la ruta entera de lejos a tenerlo delante, a zoom 17.
       const zoom = () => p.evaluate(() => ((document.querySelector('.leaflet-tile-pane img') || {}).src || '').split('/').slice(-3)[0]);
       assert.notEqual(await zoom(), '17', 'la ruta entera se ve de lejos');
-      const amarillo = () => [...document.querySelectorAll('.leaflet-tramoGiro-pane canvas')].some((c) => {
-        try {
-          const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-          for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && Math.abs(d[i + 1] - 211) < 6 && Math.abs(d[i + 2] - 78) < 6 && d[i + 3] > 200) return true;
-        } catch (e) { /* canvas sin leer */ }
-        return false;
-      });
-      assert.equal(await p.evaluate(amarillo), false, 'antes de tocar el aviso no hay trozo amarillo');
       await p.click('#girosLista .giro-fila:last-child .giro-ver');
       await p.waitForFunction(() => document.getElementById('girosDialogo').classList.contains('hidden'));
       await p.waitForFunction(() => ((document.querySelector('.leaflet-tile-pane img') || {}).src || '').split('/').slice(-3)[0] === '17');
-      // y el trozo de ruta de ese aviso sale en otro color (el amarillo de la navegacion)
-      await p.waitForFunction(amarillo, null, { timeout: 8000 });
-      // y esta ENCIMA de la ruta activa (en la capa por defecto quedaba debajo del cian y no se veia)
-      assert(await p.evaluate(() => Number(getComputedStyle(document.querySelector('.leaflet-tramoGiro-pane')).zIndex) > Number(getComputedStyle(document.querySelector('.leaflet-rutaActiva-pane')).zIndex)), 'el tramo amarillo va por encima de la ruta activa');
-      // LA FICHA DE REVISAR (7 dic 2026): anterior/siguiente sin volver a la lista, y ✋ sobra / falta aqui, que se guardan.
-      await p.waitForSelector('#visorAviso:not(.hidden)');
-      assert.equal(await p.locator('#visorSig').isDisabled(), true, 'en el ultimo aviso no hay siguiente');
-      const kmVisor = await p.textContent('#visorKm');
-      await p.click('#visorAnt');
-      assert.notEqual(await p.textContent('#visorKm'), kmVisor, 'anterior cambia de aviso sin volver a la lista');
-      assert.equal(await p.locator('#visorSig').isDisabled(), false);
-      await p.click('#visorSobra');
-      await p.waitForFunction(() => /Apuntado/.test(document.getElementById('visorEstado').textContent));
-      let marcas = await p.evaluate(() => JSON.parse(localStorage.getItem('avisos-mal') || '[]'));
-      assert.equal(marcas.length, 1, 'una marca de sobra: ' + JSON.stringify(marcas));
-      assert.equal(marcas[0].visor, true); assert(marcas[0].dicho && marcas[0].dicho.length > 3, 'con lo que decia');
-      assert.equal(await p.textContent('#visorSobra'), '✔ Apuntado', 'no se puede apuntar dos veces el mismo');
-      await p.click('#visorFalta');
-      await p.waitForFunction(() => JSON.parse(localStorage.getItem('avisos-mal') || '[]').length === 2);
-      marcas = await p.evaluate(() => JSON.parse(localStorage.getItem('avisos-mal') || '[]'));
-      assert.equal(marcas[1].tipo, 'falta'); assert.equal(marcas[1].visor, true);
-      await p.click('#visorCierra');
-      assert.equal(await p.locator('#visorAviso').isHidden(), true, 'la ficha se cierra');
+      assert(await p.locator('#visorAviso').isVisible(), 'tocar una fila abre la ficha de revisar avisos');
       // EL SIMULADOR: cada giro tiene su ▶ y arranca la ruta 280 m ANTES de ese
       // giro, que a 50 km/h son 18 s: entra hasta el primer aviso de todos. A
       // la vuelta se anda la linea hacia atras, asi que el arranque va al otro
@@ -1367,7 +1434,6 @@ async function setup(context, aprendizaje = false) {
       assert.equal(desde, Math.max(0, Math.round(kmIda * 1000) - 280), 'empieza 280 m antes del giro: ' + desde);
       // Y la banda roja sale sola en cuanto el servicio dice que simula.
       await p.waitForSelector('#simBanda:not(.hidden)');
-      assert.match(await p.locator('#simBanda').textContent(), /Tiempo real/);
       await p.click('#simBanda');
       await p.waitForFunction(() => document.getElementById('simBanda').classList.contains('hidden'));
       assert.equal(await p.evaluate(() => window.__native.simulando), false, 'la banda para la simulacion');
@@ -1394,34 +1460,6 @@ async function setup(context, aprendizaje = false) {
       const atras = await p.evaluate(() => window.__native.simulaciones[1]);
       assert.equal(atras[2], true, 'la vuelta se simula hacia atras');
       assert(atras[1] > 0, 'y empieza pasado el giro, no en el metro cero: ' + atras[1]);
-      await p.evaluate(() => window.TrabakutikAndroid.paraSimulacion());
-      await p.waitForSelector('#simBanda.hidden', {state:'attached'});
-      await abreSimulador();
-      await p.click('#girosEnCadena');
-      await p.waitForFunction(() => Array.isArray(window.__native.girosEnCadena));
-      assert.deepEqual(await p.evaluate(() => window.__native.girosEnCadena), [18, true]);
-      assert.equal(await p.evaluate(() => window.__native.simulaciones.length), 2);
-      await p.waitForSelector('#simBanda:not(.hidden)');
-      assert.match(await p.locator('#simBanda').textContent(), /Giro a giro/);
-      await p.click('#simBanda');
-      await p.waitForSelector('#simBanda.hidden', {state:'attached'});
-      await p.evaluate(() => {
-        window.TrabakutikAndroid.simulaGirosDesde = (kmh, indice, reves) => {
-          window.__native.giroElegido = {kmh, indice, reves};
-          window.TrabakutikAndroid.simulaGiros(kmh, reves);
-        };
-      });
-      await abreSimulador();
-      const primero = p.locator('#girosLista .giro-fila:first-child .giro-play');
-      assert.match(await primero.getAttribute('aria-label'), /Simular giro a giro desde/);
-      await primero.click();
-      await p.waitForFunction(() => !!window.__native.giroElegido);
-      const elegido = await p.evaluate(() => window.__native.giroElegido);
-      assert.equal(elegido.reves, true);
-      assert.equal(elegido.kmh, 18);
-      assert(elegido.indice > 0, 'la simulación recibe el punto del giro seleccionado');
-      assert.equal(await p.evaluate(() => window.__native.simulaciones.length), 2);
-
       assert.deepEqual(errores, [], 'errores de la pagina');
       await ctxGiros.close();
       console.log('PASS Chromium: la lista de giros de la ruta, ida y vuelta, cada fila lleva a su sitio en el mapa y cada giro se simula con su ▶');
@@ -1470,9 +1508,9 @@ async function setup(context, aprendizaje = false) {
       const mapaSimulado = await pr.locator('#map').boundingBox();
       assert(mapaSimulado.height > mapaNormal.height, 'el mapa gana altura durante el simulacro');
       const parar = await pr.locator('#simBanda').boundingBox();
-      assert(await pr.locator('#mandosMapa').isHidden() && await pr.locator('#mandosCapas').isHidden(), 'mandos ocultos al simular');
+      assert(await pr.locator('#mandosMapa').isHidden(), 'mandos ocultos al simular');
       await pr.click('#simMandosToggle');
-      const mandosSimulados = await pr.locator('#pantallaCompleta').boundingBox();
+      const mandosSimulados = await pr.locator('#mandosMapa').boundingBox();
       assert(parar.height < parar.width && parar.y + parar.height <= mandosSimulados.y,
         'el botón de parar es bajo y queda por encima de los mandos');
       await pr.click('#mapasToggle');
@@ -1480,11 +1518,7 @@ async function setup(context, aprendizaje = false) {
       await pr.click('#simMandosToggle');
       assert(await pr.locator('#mandosMapa').isHidden() && await pr.locator('#mapasPanel').isHidden(),
         'ocultar mandos también cierra el selector');
-      // El ✕ pegado al «Parar simulación» solo para la simulación: la ruta sigue cargada (el autor, 7 dic 2026).
-      await pr.click('#clearActiveRoute');
-      assert(await pr.evaluate(() => !document.getElementById('clearActiveRoute').classList.contains('hidden')), 'el ✕ simulando NO quita la ruta');
-      await pr.evaluate(() => { window.__native.active = false; window.__native.navigating = false; window.__native.simulando = false; });
-      await pr.click('#clearActiveRoute'); await reglas('quitar la ruta simulando');
+      await pr.click('#clearActiveRoute'); await pr.evaluate(() => { window.__native.active = false; window.__native.navigating = false; window.__native.simulando = false; }); await reglas('quitar la ruta simulando');
       await carga(); await reglas('volver a cargarla');
       await dedo(); await reglas('el dedo en el perfil');
       await pr.click('#toggleProfile'); await reglas('plegar el perfil');
@@ -1514,7 +1548,7 @@ async function setup(context, aprendizaje = false) {
         await ps.evaluate((h) => { const m = document.getElementById('map'); m.style.height = h ? h + 'px' : ''; m.style.flex = h ? 'none' : ''; }, tam.mapa || 0);
         const m = await ps.evaluate(() => {
           const g = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
-          return { sos: g('#sos'), mapa: g('#map'), columnas: [g('#mandosCapas'),g('#mandosMapa')] };
+          return { sos: g('#sos'), mapa: g('#map'), columnas: [g('#mandosMapa')] };
         });
         const dentro = (a, b) => a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.w <= b.x + b.w + 1 && a.y + a.h <= b.y + b.h + 1;
         assert(m.sos.w>=48&&m.sos.h>=48,'área táctil del SOS');
@@ -1611,9 +1645,20 @@ async function setup(context, aprendizaje = false) {
     // EL MAPA GUARDADO PARA EL MONTE, de principio a fin y SIN RED al final:
     // se baja el pasillo de teselas del IGN con la ruta cargada, se corta la
     // red y el mapa tiene que seguir pintandose.
-    {
-      const ctx = await browser.newContext({ serviceWorkers: "allow" });
+    for(const aprendizaje of [false,true]){
+      const ctx = await browser.newContext({ serviceWorkers: aprendizaje ? "block" : "allow" });
       await setup(ctx);
+      if(aprendizaje)await ctx.route(base+'**',r=>{
+        const archivo=new URL(r.request().url()).pathname.slice(1);
+        if(!/^(nuevo\.html|data\/[a-z0-9-]+\.json|vendor\/(leaflet\/leaflet\.(js|css)|trabakutik-navegacion-nucleo\/(geometria|cruces)\.js))$/.test(archivo))
+          return r.abort();
+        // Un fichero que la APK no lleva dentro no revienta la prueba: la APK lo pediria a la red, y aqui no hay.
+        if(!fs.existsSync(path.join(root,archivo)))return r.abort();
+        let body=fs.readFileSync(path.join(root,archivo));
+        if(archivo==='nuevo.html')body=String(body).replace('<script src="vendor/leaflet/leaflet.js">',
+          '<script>window.TrabakutikAndroid.esAprendizajePrueba=()=>true;</script><script src="vendor/leaflet/leaflet.js">');
+        return r.fulfill({contentType:types[path.extname(archivo)],body});
+      });
       const p = await ctx.newPage();
       const pedidas = new Set();
       const tile = Buffer.from(
@@ -1631,7 +1676,7 @@ async function setup(context, aprendizaje = false) {
         });
       });
       await p.goto(base + "nuevo.html");
-      await p.waitForFunction(() => navigator.serviceWorker.controller);
+      if(!aprendizaje)await p.waitForFunction(() => navigator.serviceWorker.controller);
       // Sin ruta el boton no deja entrar: lo que se guarda es el pasillo.
       assert(await p.locator("#guardaMapa").isHidden());
       const slug = JSON.parse(
@@ -1667,9 +1712,21 @@ async function setup(context, aprendizaje = false) {
         { timeout: 15000 },
       );
       assert.match(await p.locator("#mapCredit").textContent(), /guardado en el teléfono/);
+      if(aprendizaje){
+        const gpx='<gpx><trk><name>Guardada sin datos</name><trkseg><trkpt lat="43.19" lon="-2.55"/><trkpt lat="43.20" lon="-2.55"/></trkseg></trk></gpx>';
+        assert(await p.evaluate(g=>window.trabakutikImportaGpx(g,'local.gpx'),gpx));
+      }
       // Y ahora sin red: la tesela tiene que salir de lo guardado.
       await ctx.unroute(ign);
       await ctx.setOffline(true);
+      if(aprendizaje){
+        await p.goto(base+'nuevo.html?ruta='+slug);
+        await p.waitForFunction(()=>document.querySelector('img.leaflet-tile-loaded[src^="blob:"]'),null,{timeout:30000});
+        // En la interfaz nueva (1.0.58) los botones de abajo van ocultos: «Mis rutas» se abre desde la barra.
+        await p.locator('#tbNav button',{hasText:'Mis rutas'}).click();
+        await p.locator('#tbLista button',{hasText:'Guardadas'}).click();
+        await p.getByRole('button',{name:/Guardada sin datos/}).waitFor();
+      }else{
       await p.click("#closeMapa");
       await p.evaluate(()=>{const mapa=window.__creator?.map;if(mapa)mapa.zoomIn(1,{animate:false});else document.getElementById('mapRot').dispatchEvent(new WheelEvent('wheel',{deltaY:-120,bubbles:true,clientX:160,clientY:180}));});
       await p.waitForFunction(
@@ -1677,6 +1734,7 @@ async function setup(context, aprendizaje = false) {
         null,
         { timeout: 30000 },
       );
+      }
       await ctx.close();
       console.log(
         "PASS Chromium: el mapa de la ruta se baja del IGN, se niega con OSM y se pinta sin red",
@@ -1831,6 +1889,8 @@ async function setup(context, aprendizaje = false) {
         const fallos = [];
         q.on('pageerror', e => fallos.push(e.message));
         await q.goto(base + 'nuevo.html');
+        // Con el aspecto nuevo se abre la portada; el aviso está en el mapa.
+        await q.getByText('Ver mapa').click();
         await q.waitForSelector('#soloApp:not(.hidden)', { timeout: 30000 });
         const visto = await q.evaluate(() => ({
           titulo: document.querySelector('#soloAppTitulo').textContent,
@@ -1860,6 +1920,9 @@ async function setup(context, aprendizaje = false) {
     {
       const ctx3d = await browser.newContext({ viewport: { width: 390, height: 844 } });
       await setup(ctx3d);
+      // Trabakutik Pro es siempre la interfaz de la aplicacion (APRENDIZAJE_PRUEBA fijo a true): el creador se
+      // abre desde la pestaña «Crear» y los mandos del mapa bajan por debajo de su cabecera.
+      await ctx3d.addInitScript(()=>{window.TrabakutikAndroid.esAprendizajePrueba=()=>true;});
       const maplibreStub = `
         function MapaFalso(opts){
           this._opts=opts;this._layers={};this._sources=opts.style.sources||{};
@@ -1917,7 +1980,45 @@ async function setup(context, aprendizaje = false) {
 
       // Mientras se crea una ruta, el 3D no puede sustituir el mapa 2D: se
       // queda cerrado y lo dice por el aviso, no en silencio.
-      await p3d.click('#crearDesdeRuta');
+      // EXPLORAR: un sitio no lista calles ni servicios; sirve para encontrar las rutas que pasan por alli (17 dic 2026).
+      await ctx3d.route('https://www.cartociudad.es/geocoder/api/geocoder/**',r=>r.fulfill({json:r.request().url().includes('/find?')
+        ?{lat:43.1897,lng:-2.5303}
+        :[{address:'CARRETERA MALLABIA (Ermua)',province:'Bizkaia',type:'callejero',id:'9',lat:43.18,lng:-2.5},
+          {address:'Mallabia, Mallabia',province:'Bizkaia',type:'poblacion',id:'1',lat:0,lng:0},
+          {address:'CONSULTORIO DE MALLABIA',province:'Bizkaia',type:'ngbe',id:'3',lat:43.19,lng:-2.53}]}));
+      {const pestanas=await p3d.locator('#tbNav button').allInnerTexts();
+       assert(pestanas.some(t=>/^\s*Web\s*$/.test(t)),'la pestaña de la web se llama «Web»: '+pestanas);
+       assert(!pestanas.some(t=>/Inicio/.test(t)),'ya no hay pestaña «Inicio»: '+pestanas);}
+      await p3d.locator('#tbNav button',{hasText:'Explorar'}).click();
+      await p3d.fill('#tbConsulta','Mallabia');
+      await p3d.waitForSelector('#tbLista h3:text-matches("^Pasan por Mallabia")');
+      const explorado=await p3d.locator('#tbLista').innerText();
+      assert(!/CARRETERA|CONSULTORIO|Buscar lugar en el mapa/.test(explorado),'ni calles ni servicios: solo rutas');
+      assert(await p3d.locator('#tbLista [data-ruta]').count()>1,'las que pasan por el pueblo, ademas de la que lo lleva en el nombre');
+      await p3d.click('#tbCerrar');
+      await p3d.locator('#tbNav button',{hasText:'Crear'}).click();
+      await p3d.waitForFunction(()=>document.body.classList.contains('creating-route'));
+      // MAS MAPA AL CREAR (16 dic 2026): sin pestañas abajo, el tipo plegado en un boton
+      // y «ver todo el trazado» en el menú ⋮, que es donde queda cuando la ayuda se pliega.
+      assert(!(await p3d.locator('#tbNav').isVisible()),'al crear no hay pestañas abajo: se sale con ←');
+      // Aqui entra con una ruta abierta, que es el primer tramo: hay puntos y el tipo sale plegado en un boton.
+      const tiposVisibles=()=>p3d.locator('#tipoCrea button').filter({visible:true}).count();
+      assert.equal(await tiposVisibles(),1,'con puntos, el tipo es un solo boton junto al titulo');
+      await p3d.locator('#tipoCrea button[aria-pressed=true]').click();
+      assert.equal(await tiposVisibles(),3,'al tocarlo se abren A pie, BTT y E-bike');
+      await p3d.locator('#tipoCrea button[aria-pressed=true]').click();
+      assert.equal(await tiposVisibles(),1,'y al tocarlo otra vez se pliega');
+      await p3d.click('#creaMas',{force:true}).catch(()=>{});
+      assert.equal(await p3d.locator('#creaVerTodo').count(),1,'ver todo el trazado está en el menú');
+      await p3d.evaluate(()=>document.getElementById('creaMenu').classList.add('hidden'));
+      // RUTAS DE FONDO AL CREAR (18 dic 2026): el ojo se queda junto a «Mapas»
+      // para dibujar encima de las rutas, las de Mis rutas incluidas.
+      assert(await p3d.locator('#eye').isVisible(),'al crear se ve el botón de rutas de fondo');
+      {const antes=await p3d.locator('#eye').getAttribute('aria-pressed');
+       await p3d.click('#eye');
+       assert.notEqual(await p3d.locator('#eye').getAttribute('aria-pressed'),antes,'y se enciende y apaga');
+       await p3d.click('#eye');
+       assert.equal(await p3d.locator('#eye').getAttribute('aria-pressed'),antes);}
       await p3d.click('#mapasToggle');
       await p3d.waitForSelector('#mapasPanel:not([hidden])');
       await p3d.click('button[data-mapa="3d"]');
@@ -1948,7 +2049,8 @@ async function setup(context, aprendizaje = false) {
       await p3d.click('#relieveSat');
       assert.equal(await p3d.getAttribute('#relieveSat', 'aria-pressed'), 'true');
       assert.match(await p3d.locator('#relieveEstado').textContent(), /PNOA/);
-      await p3d.locator('#relieveMapa').click({position:{x:300,y:150}});
+      // En la interfaz de la aplicacion el selector de mapas tapa la parte de arriba: se toca el relieve por debajo de el.
+      await p3d.locator('#relieveMapa').click({position:{x:200,y:530}});
       assert(await p3d.locator('#mapasPanel').isHidden(),'tocar el relieve cierra el selector');
       await p3d.click('#mapasToggle');
 
@@ -1960,6 +2062,8 @@ async function setup(context, aprendizaje = false) {
 
       // Reabrirlo recuerda el satélite y los 30° de antes, igual que el resto
       // de la aplicación recuerda el mapa base elegido: no es un reinicio.
+      // (En la interfaz de la aplicacion, elegir un mapa 2D cierra el selector: se vuelve a abrir.)
+      if(await p3d.locator('#mapasPanel').isHidden())await p3d.click('#mapasToggle');
       await p3d.click('button[data-mapa="3d"]');
       await p3d.waitForFunction(() => !document.getElementById('relieveMapa').hidden);
       assert.equal(await p3d.getAttribute('#relieveSat', 'aria-pressed'), 'true',

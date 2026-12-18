@@ -174,6 +174,7 @@ function pintaTramoGiro(turn,lista,alReves,sentido){
  limpiaTramoGiro();
  const desde=turn.along;
  let hasta=desde+sg*(25+(alReves?0:turn.recorridoRotonda||0));
+ if(Number.isFinite(turn.finRevision))hasta=turn.finRevision;
  for(const siguiente of lista){
   if((siguiente.along-desde)*sg>0&&(hasta-siguiente.along)*sg>=0)
    hasta=siguiente.along;
@@ -328,7 +329,6 @@ function junctionGuidance(p,accuracy,progress){
   // norte arriba y con el mapa girado.
   html:signoDelGiro(turn,gradosFlecha,sentido)});
   turnMarker=L.marker(turn.point,{icon:sign,zIndexOffset:1800,interactive:false,keyboard:false,turnIndex:j,lista}).addTo(map);
-  if(typeof pintaTramoGiro==='function')pintaTramoGiro(turn,lista,alReves);
  }
  // Un cruce y una curva de herradura no son lo mismo y no se dicen igual:
  // «cambio de sentido» en un sendero suena a «date la vuelta», y lo que pidio
@@ -412,16 +412,15 @@ function junctionGuidance(p,accuracy,progress){
   // Si la primera lectura entra en fase 1, aún queda margen para la voz.
   if(fase==='v'||fase==='3'||(fase==='1'&&!junctionWarned.has(j+':v'))){
    if(fase==='1')junctionWarned.add(j+':v');
-   if(turn.rotonda&&!giraNativo)avisoRutaHastaPag=Date.now()+4000;
    hablarGiro(fase==='3'
      ?(giroTxt.charAt(0).toUpperCase()+giroTxt.slice(1)+(turn.sigue||turn.deFrente?'':' ahora'))
      :'En '+Math.max(5,Math.round(ahead/10)*10)+' metros, '+(turn.hito?turn.hito+'. ':'')+giroTxt,
      fase==='3'?siguienteManiobra(lista,turn,progress.along,sentidoRuta):'');
   }
   if(fase!=='v')notice(fase==='3'
-        ?(esCruce?'En el cruce · sigue la línea azul':'En el giro · sigue la línea cian')
+        ?(esCruce?'En el cruce · sigue la línea de la ruta':'En el giro · sigue la línea de la ruta')
         :(turn.deFrente?'Sigue de frente':turn.rotonda?'Rotonda':turn.mantente?textoDeRamal(turn,lado,alReves):esCruce?'Gira a la '+lado:'Curva cerrada')
-         +' a '+Math.round(d1/5)*5+' m · sigue la línea azul');
+         +' a '+Math.round(d1/5)*5+' m · sigue la línea de la ruta');
  }
  if(ahead< -(d2+5))resetJunctionView();
 }
@@ -458,6 +457,10 @@ function queRotonda(turn,lado,alReves){
  if(turn.recto)return 'sigue recto';
  return lado==='vuelta'?'da la vuelta':'sal a la '+lado;
 }
+// LAS FRASES DICEN QUE HACER, NO QUE HAY (17 nov 2026, lo pidio el autor):
+// «gira a la izquierda», «sigue recto por la izquierda», «curva cerrada»; la
+// palabra «cruce» ya no se dice, que en una curva con una entrada al lado
+// confundia. Cuando hablar lo siguen decidiendo los cruces de OSM.
 // LAS FRASES DICEN QUE HACER, NO QUE HAY (17 nov 2026, lo pidio el autor):
 // «gira a la izquierda», «sigue recto por la izquierda», «curva cerrada»; la
 // palabra «cruce» ya no se dice, que en una curva con una entrada al lado
@@ -608,6 +611,26 @@ function marcaAvisoFalta(){
  const trazado=guardaTrazadoDeMarca(ruta);
  try{notice('Apuntado: aquí faltó un aviso · '+l.length+' en la lista'+(trazado?' · trazado guardado':''))}catch(err){}
 }
+// DESVIO CON VUELTA, apuntado por el servicio (APK de aprendizaje): te saliste, avanzaste unos
+// metros y volviste por donde dejaste la ruta. Entra como «falto un aviso», marcada AUTOMATICA para
+// que se distinga de un ✋ tuyo. Salir y seguir no llega aqui: es queriendo (regla del autor,
+// 9 dic 2026). El trozo de trazado solo si sigue abierta la misma ruta.
+function apuntaDesvio(e){
+ if(!e||e.tipo!=='desvio'||!Number.isFinite(+e.km))return false;
+ const l=avisosMarcados();
+ const actual=(typeof $==='function'?(($('tripRuta')&&$('tripRuta').textContent)||($('mapTitle')&&$('mapTitle').textContent)||''):'').trim();
+ const ruta=String(e.ruta||'').trim()||actual||'Ruta';
+ const lado=e.aviso&&(e.aviso.lado==='izquierda'||e.aviso.lado==='derecha')?e.aviso.lado:'';
+ l.push({tipo:'falta',auto:'desvio',ruta,km:Math.round(+e.km*1000)/1000,sentido:e.sentido<0?-1:1,
+  tramo:ruta===actual?tramoDeMarca(+e.km*1000):null,
+  cerca:lado&&Number.isFinite(+e.aviso.d)?{d:Math.round(+e.aviso.d),texto:'aviso a la '+lado}:null,
+  segundos:Number.isFinite(+e.segundos)?Math.round(+e.segundos):null,lejos:Number.isFinite(+e.lejos)?Math.round(+e.lejos):null,
+  lat:+(+e.lat).toFixed(5),lon:+(+e.lon).toFixed(5),fecha:new Date(Number.isFinite(+e.t)&&+e.t>0?+e.t:Date.now()).toISOString()});
+ while(l.length>300)l.shift();
+ guardaAvisos(l);
+ if(typeof pintaBotonAvisos==='function')pintaBotonAvisos();
+ return true;
+}
 // Apunta un aviso que SOBRABA y devuelve cuantas marcas hay. Lo usan el ✋ de la marcha (marcaAvisoMal) y la ficha de revisar avisos.
 function apuntaSobra(t,texto,sentido,extra){
  const l=avisosMarcados();
@@ -634,20 +657,12 @@ function pintaBotonAvisos(){
  const aprendizaje=typeof puenteObservacionCruces==='function'&&!!puenteObservacionCruces();
  const pruebas=botonAvisosActivo();
  b.classList.toggle('hidden',!pruebas);
- b.textContent=aprendizaje?'Avisos y aprendizaje':'Avisos y pruebas'+(n?' ('+n+')':'');
+ b.textContent='✋ Avisos'+(!aprendizaje&&n?' ('+n+')':'');
+ if(b.setAttribute)b.setAttribute('aria-label',aprendizaje?'Avisos y aprendizaje':'Avisos y pruebas'+(n?' ('+n+')':''));
  // Y una manita al final de la version mientras este activado: se ve de un
  // vistazo sin ningun aviso (lo pidio el autor). Va por clase y no por texto
  // porque pintaVersion reescribe el texto de la version.
  const v=$('appVersion');if(v&&v.classList)v.classList.toggle('con-mano',botonAvisosActivo());
- // El aspecto de la Pro (nuevo-pro.html), solo con el modo de pruebas y si
- // la app sabe abrir esa pagina; en el navegador del movil, siempre.
- const asp=$('aspectoNuevo');
- if(asp){
-  const app=typeof window!=='undefined'?window.TrabakutikAndroid:null;
-  let puede=!app;try{puede=puede||!!app.aceptaPaginaPro?.()}catch(e){}
-  asp.classList.toggle('hidden',!(pruebas&&puede));
-  asp.onclick=()=>{try{localStorage.setItem('trabakutik-aspecto','pro')}catch(e){}location.replace('nuevo-pro.html'+location.search)};
- }
 }
 // El servicio apunta cada frase que dice o no puede decir (y por que). Va
 // al final del texto de las marcas para poder mirar, despues, si una marca
@@ -660,6 +675,7 @@ function textoDiario(){
 function textoAvisos(){
  const km=a=>Number.isFinite(+a.km)&&a.km!==null?' · km '+(+a.km).toFixed(2).replace('.',','):'';
  return avisosMarcados().map(a=>(a.ruta||'Ruta')+km(a)+(a.sentido<0?' (al revés)':'')+(a.sim?' (SIMULADO, no es del terreno)':'')
+  +(a.auto==='desvio'?' (AUTOMÁTICA: te saliste y volviste'+(a.segundos!=null?' en '+a.segundos+' s':'')+(a.lejos!=null?', hasta '+a.lejos+' m':'')+')':'')
   +(a.tipo==='falta'
    ?' · faltó un aviso · '+(a.cerca?'había «'+a.cerca.texto+'» a '+a.cerca.d+' m':'no había ninguno a menos de 120 m')
     +(a.fuera?' · fuera de ruta':'')+(a.parado?' · parado':'')+(a.precision>60?' · GPS ±'+a.precision+' m':'')+(a.distancia>25?' · a '+a.distancia+' m del track':'')
@@ -701,43 +717,45 @@ function girosDeLaRuta(reves){
   // el servicio, vaya uno en el sentido que vaya: son los que recibe el
   // simulador. El kilometro de arriba es el que se lee, y a la vuelta va al
   // reves; estos no.
-  m:j.along,indice:j.i,
+  m:j.along,
   texto:textoDeGiro(j,cambia),
   clase:j.rotonda?'rotonda':j.cruce?'cruce':'curva',
   // Los grados de una rotonda son el barrido del anillo, que no dice nada
   // de lo que vas a hacer: ahi manda el numero de salida.
   grados:j.rotonda||!(j.angle>0)?0:Math.round(j.angle),
   point:j.point,turno:j,
-  // la frase que se dice antes del giro («Dejamos el asfalto»), para verla en la lista y en la simulacion
+  // la frase que se dice antes del giro («Dejamos el asfalto»), para verla en la lista
   ...(j.hito?{hito:j.hito}:{}),
  }));
 }
-function textoResumenGiros(filas){
+function textoResumenGiros(filas,compacto=false){
  const fin=finDeLaRuta();
- if(!filas.length)return 'Esta ruta no da ningún aviso de giro'+(fin>0?' en sus '+(fin/1000).toFixed(1).replace('.',',')+' km':'')+'.';
+ if(!filas.length)return compacto?'':'Esta ruta no da ningún aviso de giro'+(fin>0?' en sus '+(fin/1000).toFixed(1).replace('.',',')+' km':'')+'.';
  const cuenta=c=>filas.filter(f=>f.clase===c).length;
  const trozo=(c,uno,varios)=>{const n=cuenta(c);return n?n+' '+(n===1?uno:varios):''};
  const partes=[trozo('cruce','cruce','cruces'),trozo('curva','curva','curvas'),trozo('rotonda','rotonda','rotondas')].filter(Boolean);
- return filas.length+(filas.length===1?' aviso':' avisos')
+ const total=filas.length+(filas.length===1?' aviso':' avisos');
+ if(compacto)return partes.length>1?[total,...partes].join(' · '):total;
+ return total
   +(fin>0?' en '+(fin/1000).toFixed(1).replace('.',',')+' km':'')
   +(partes.length>1?': '+partes.join(', '):'')+'.';
 }
-let girosAlReves=false,simulandoNativo=false,simulacionRapidaNativa=false;
-// La ruta completa se comprueba en tiempo real. La revisión de maniobras
-// salta los enlaces y puede empezar en un giro de la lista.
+let girosAlReves=false,simulandoNativo=false;
+// EL SIMULADOR (25 de noviembre de 2026). Se le pide al SERVICIO, que es quien
+// habla: el mete posiciones de mentira sobre la ruta, una por segundo, y suena
+// exactamente lo que sonaria en la bici. Desde la pagina solo se arranca y se
+// para. Va en tiempo real a proposito -acelerarlo dejaria las distancias bien
+// y las frases mal, que es lo que mas falla-, y por eso cada giro de la lista
+// tiene su ▶: empieza ANTES_DE_SIMULAR metros antes de ese giro, que a 50 km/h
+// son 18 segundos, de sobra para el primer aviso de todos.
 const ANTES_DE_SIMULAR=280;
 function puedeSimular(){return typeof window!=='undefined'&&!!window.TrabakutikAndroid&&typeof window.TrabakutikAndroid.simulaRuta==='function'}
 function velocidadDeSimulacion(){
  const v=typeof $==='function'&&$('girosVel')?parseFloat($('girosVel').value):NaN;
  return Number.isFinite(v)&&v>0?v:18;
 }
-function simulaDesde(metros,reves,exacto,porGiros=false,indiceGiro=-1){
+function simulaDesde(metros,reves,exacto){
  if(!puedeSimular())return false;
- if(porGiros){
-  followGps=true;
-  manualMapUntil=0;
-  if($('vistaRuta')?.hidden===false)cierraVistaRuta();
- }
  // Los metros van SIEMPRE contados desde el principio de la ruta, que es como
  // los cuenta el servicio. Con «exacto» se empieza justo ahi (el principio o
  // el final de la ruta); si no, ANTES_DE_SIMULAR metros antes del giro, y al
@@ -748,18 +766,9 @@ function simulaDesde(metros,reves,exacto,porGiros=false,indiceGiro=-1){
  // no es un recorrido tuyo y no puede acabar en un GPX.
  const guiando=typeof navegaNativo!=='undefined'&&navegaNativo;
  if(!guiando&&typeof enciendeNavegacionNativa==='function')enciendeNavegacionNativa();
- const lanza=()=>{
-  try{
-   gpsApagadoPorTi=false;
-   apagadoHasta=0;
-   const app=window.TrabakutikAndroid,kmh=velocidadDeSimulacion();
-   if(porGiros&&indiceGiro>=0)app.simulaGirosDesde(kmh,indiceGiro,!!reves);
-   else if(porGiros)app.simulaGiros(kmh,!!reves);
-   else app.simulaRuta(kmh,desde,!!reves);
-  }catch(e){console.warn('No se pudo simular',e)}
- };
+ const lanza=()=>{try{window.TrabakutikAndroid.simulaRuta(velocidadDeSimulacion(),desde,!!reves)}catch(e){console.warn('No se pudo simular',e)}};
  if(guiando)lanza();else setTimeout(lanza,1500);
- try{notice(porGiros?'Simulando giro a giro'+(reves?' · vuelta':''):'Simulando'+(reves?' la vuelta':'')+' a '+velocidadDeSimulacion()+' km/h · lo que oirías en la bici')}catch(e){}
+ try{notice('Simulando'+(reves?' la vuelta':'')+' a '+velocidadDeSimulacion()+' km/h · lo que oirías en la bici')}catch(e){}
  return true;
 }
 function paraLaSimulacion(){
@@ -769,24 +778,59 @@ function paraLaSimulacion(){
 function pintaSimulacion(){
  if(typeof $!=='function')return;
  const b=$('simBanda');
- if(b&&b.classList){
-  b.classList.toggle('hidden',!simulandoNativo);
-  if(simulandoNativo)b.textContent=simulacionRapidaNativa?'Giro a giro · Parar':'Tiempo real · Parar';
- }
- // el ✕ pegado al «Parar» solo para la simulacion mientras dura (ver el onclick de clearActiveRoute)
- const x=$('clearActiveRoute');
- if(x&&typeof x.setAttribute==='function'){
-  x.setAttribute('aria-label',simulandoNativo?'Parar la simulación (la ruta sigue cargada)':'Quitar ruta activa del mapa');
-  x.title=simulandoNativo?'Parar la simulación':'Quitar ruta activa';
- }
+ if(b&&b.classList)b.classList.toggle('hidden',!simulandoNativo);
  if(typeof muestraMandosSimulacion==='function')muestraMandosSimulacion(false);
 }
 
+// Los retrocesos solo se ven al preparar la salida. No son giros ni se
+// envían al servicio de voz. La referencia impide abrir un análisis viejo.
+let retrocesosRuta=[],puntosRevisados=null;
+function revisaRetrocesos(){
+ const esperando=typeof esperandoRutaFina==='function'&&esperandoRutaFina();
+ puntosRevisados=routePoints;
+ retrocesosRuta=[];
+ if(!esperando){
+  // Una incidencia en la revisión previa nunca debe detener el envío de giros.
+  const slug=typeof chosen==='number'&&chosen>=0?tracks[chosen]?.href?.replace(/\.html$/,''):'';
+  try{retrocesosRuta=detectaRetrocesos(routePoints,routeCumulative,slug)}
+  catch(error){console.warn('No se pudieron revisar los retrocesos',error)}
+ }
+ for(const id of ['tbRetrocesos','girosRetrocesos']){
+  const boton=$(id);
+  if(!boton)continue;
+  const n=retrocesosRuta.length;
+  boton.hidden=!n;
+  const visita=retrocesosRuta.find(r=>r.visita);
+  boton.textContent=visita?(n===1?'Ver desvío al '+visita.visita:'Ver visita y revisar desvíos'):
+   n===1?'Revisar 1 posible desvío':'Revisar '+n+' posibles desvíos';
+ }
+}
+function abreRetrocesos(reves){
+ if(puntosRevisados!==routePoints||!retrocesosRuta.length||esperandoRutaFina())return;
+ const total=finDeLaRuta();
+ const filas=retrocesosRuta.map(r=>({
+  km:(reves?total-r.m:r.m)/1000,point:r.centro,retroceso:r,
+  texto:r.visita?'Visita al '+r.visita:'Posible desvío de unos '+r.metros+' m'
+ }));
+ if(reves)filas.reverse();
+ visorQuita('girosDialogo',true);
+ abreVisorAviso(filas,0,reves);
+}
 function pintaGirosRuta(){
  if(typeof $!=='function')return;
  const hay=!!(junctions?.length||junctionsReves?.length);
  const b=$('avisosSimular');
  if(b)b.hidden=!(hay&&botonAvisosActivo());
+ // Al acabar el cálculo sustituye el estado de espera por los giros reales,
+ // incluso cuando no hay avisos en el sentido elegido.
+ if(revisionEnApp()){
+  revisaRetrocesos();
+  if(visorActivo()&&vistaAntesDeGiro?.ruta!==selectedRouteRequest)cierraVisorAviso();
+  if(routePoints.length>1){
+   if(!$('girosDialogo').classList.contains('hidden'))abreGirosRuta(girosAlReves);
+   return;
+  }
+ }
  // Si la ruta se quita con la lista abierta, la lista se va con ella.
  if(!hay&&$('girosDialogo')&&$('girosDialogo').classList)$('girosDialogo').classList.add('hidden');
 }
@@ -796,11 +840,15 @@ function pintaGirosRuta(){
 // centro del mapa, que se pone sobre la ruta moviendo el mapa). Se guarda en la misma lista de marcas de siempre (avisos-mal), con
 // «visor:true» para distinguirlas de las del terreno.
 let visorFilas=[],visorI=-1,visorReves=false,visorHecho=new Set();
+let vistaAntesDeGiro=null;
 function visorActivo(){return visorI>=0&&visorI<visorFilas.length}
 function visorPon(id,texto){const e=$(id);if(e)e.textContent=texto}
 function visorQuita(id,quita){const e=$(id);if(e&&e.classList)e.classList.toggle('hidden',quita)}
 function abreVisorAviso(filas,i,reves){
  if(typeof $!=='function'||!Array.isArray(filas)||!filas[i])return false;
+ if(revisionEnApp()&&!visorActivo()){
+  vistaAntesDeGiro={centro:map.getCenter(),zoom:map.getZoom(),ruta:selectedRouteRequest,followGps,manualMapUntil};
+ }
  visorFilas=filas;visorI=i;visorReves=!!reves;visorHecho=new Set();
  visorQuita('visorAviso',false);visorQuita('visorMira',false);
  muestraVisor(true);
@@ -810,6 +858,15 @@ function cierraVisorAviso(){
  visorFilas=[];visorI=-1;visorHecho=new Set();
  if(typeof $==='function'){visorQuita('visorAviso',true);visorQuita('visorMira',true)}
  try{limpiaTramoGiro()}catch(e){}
+ const anterior=vistaAntesDeGiro;
+ vistaAntesDeGiro=null;
+ if(anterior){
+  followGps=anterior.followGps;manualMapUntil=anterior.manualMapUntil;
+  if(anterior.ruta===selectedRouteRequest){
+   dimensionaMapa();
+   map.setView(anterior.centro,anterior.zoom,{animate:false});
+  }
+ }
 }
 function visorPaso(d){
  if(!visorActivo())return;
@@ -824,11 +881,18 @@ function muestraVisor(primera){
  if(typeof followGps!=='undefined'){followGps=false;manualMapUntil=Date.now()+60000}
  try{
   if(typeof map!=='undefined'&&map&&typeof map.setView==='function'&&Array.isArray(f.point)){
-   const z=primera||typeof map.getZoom!=='function'?17:Math.max(16,map.getZoom());
+   const z=f.retroceso?18:primera||typeof map.getZoom!=='function'?17:Math.max(16,map.getZoom());
    map.setView(f.point,z,{animate:false});
   }
  }catch(e){}
- try{if(f.turno)pintaTramoGiro(f.turno,visorReves&&Array.isArray(junctionsReves)?junctionsReves:(Array.isArray(junctions)?junctions:[]),visorReves,visorReves?-1:1)}catch(e){}
+ try{
+  if(f.retroceso)pintaTramoGiro({along:f.retroceso.inicio,finRevision:f.retroceso.fin},[],false,1);
+  else if(f.turno)pintaTramoGiro(f.turno,visorReves&&Array.isArray(junctionsReves)?junctionsReves:(Array.isArray(junctions)?junctions:[]),visorReves,visorReves?-1:1);
+ }catch(e){}
+ visorQuita('visorMarcas',!!f.retroceso||!botonAvisosActivo());
+ visorQuita('visorMira',!!f.retroceso);
+ visorQuita('visorNavegar',!!f.retroceso&&visorFilas.length===1);
+ visorPon('visorLista',f.retroceso?'Giros':'Lista');
  visorPon('visorKm','km '+f.km.toFixed(2).replace('.',','));
  visorPon('visorCuenta',(visorI+1)+' de '+visorFilas.length+(visorReves?' · vuelta':' · ida'));
  visorPon('visorTexto',(f.hito?'«'+f.hito+'». ':'')+f.texto+(f.grados?' · '+f.grados+'°':''));
@@ -836,7 +900,8 @@ function muestraVisor(primera){
  if(ant)ant.disabled=visorI<=0;
  if(sig)sig.disabled=visorI>=visorFilas.length-1;
  if(sobra){sobra.disabled=!f.turno;sobra.textContent=visorHecho.has(visorClave())?'✔ Apuntado':'✋ Sobra'}
- visorPon('visorEstado','');
+ visorPon('visorEstado',f.retroceso?.visita?'El desvío amarillo forma parte de la ruta. Vuelve por el mismo camino para continuar.':
+  f.retroceso?'El tramo amarillo se recorre de ida y vuelta. Puede ser intencionado.':'');
 }
 function visorSobra(){
  const f=visorFilas[visorI];if(!visorActivo()||!f||!f.turno||visorHecho.has(visorClave()))return;
@@ -866,25 +931,33 @@ function visorFalta(){
  const trazado=guardaTrazadoDeMarca(ruta);
  visorPon('visorEstado','Apuntado: aquí faltó un aviso · km '+(Math.round(along)/1000).toFixed(2).replace('.',',')+(cerca?' · había «'+cerca.texto+'» a '+Math.abs(cerca.d)+' m':'')+' · '+l.length+' en la lista'+(trazado?' · trazado guardado':''));
 }
+function revisionEnApp(){
+ return typeof document!=='undefined'&&document.body?.classList?.contains?.('tbApp');
+}
 function abreGirosRuta(reves){
- if(typeof $!=='function'||!botonAvisosActivo())return[];
+ if(typeof $!=='function')return[];
+ const pruebas=botonAvisosActivo();
+ if(!pruebas&&(!revisionEnApp()||routePoints.length<2))return[];
  girosAlReves=!!reves;
  cierraVisorAviso();
- const girosEnPruebas=puedeSimular();
- const filas=girosDeLaRuta(girosAlReves);
- if($('girosResumen'))$('girosResumen').textContent=textoResumenGiros(filas);
+ const calculando=typeof esperandoRutaFina==='function'&&esperandoRutaFina();
+ const filas=calculando?[]:girosDeLaRuta(girosAlReves);
+ const simular=pruebas&&puedeSimular()&&filas.length>0;
+ if($('girosResumen'))$('girosResumen').textContent=calculando?'Calculando avisos…':textoResumenGiros(filas,revisionEnApp());
+ if($('girosNombre'))$('girosNombre').textContent=$('mapTitle').textContent;
+ if($('girosAyuda'))$('girosAyuda').textContent=filas.length?'Toca un giro para verlo en el mapa.'+(simular?' Pulsa ▶ para simularlo.':''):'';
+ visorQuita('visorMarcas',!pruebas);
  [['girosIda',!girosAlReves],['girosVuelta',girosAlReves]].forEach(([id,on])=>{
   const t=$(id);if(!t||!t.classList)return;
   t.classList.toggle('activo',on);
   if(typeof t.setAttribute==='function')t.setAttribute('aria-pressed',on?'true':'false');
  });
- const rapida=$('girosEnCadena');
- if(rapida)rapida.classList.toggle('hidden',!girosEnPruebas||!filas.length||typeof window==='undefined'||typeof window.TrabakutikAndroid?.simulaGiros!=='function');
  const lista=$('girosLista');
- if($('girosSimula')&&$('girosSimula').classList)$('girosSimula').classList.toggle('hidden',!girosEnPruebas);
+ visorQuita('girosSimula',!simular);
  if(lista&&typeof document!=='undefined'&&typeof document.createElement==='function'){
   lista.innerHTML='';
-  if(!filas.length){
+  lista.scrollTop=0;
+  if(!filas.length&&!calculando){
    const v=document.createElement('div');v.className='giro-vacio';
    v.textContent='Sin avisos en este sentido.';lista.appendChild(v);
   }
@@ -902,12 +975,11 @@ function abreGirosRuta(reves){
     abreVisorAviso(filas,idx,girosAlReves);
    });
    fila.appendChild(ver);
-   if(girosEnPruebas){
+   if(simular){
     const play=document.createElement('button');
     play.type='button';play.className='giro-play';play.textContent='▶';
-    const salta=typeof window.TrabakutikAndroid.simulaGirosDesde==='function'&&Number.isInteger(f.indice);
-    play.setAttribute('aria-label',(salta?'Simular giro a giro desde el km ':'Simular en tiempo real desde el km ')+f.km.toFixed(2).replace('.',','));
-    play.addEventListener('click',()=>simulaDesde(f.m,girosAlReves,salta,salta,f.indice));
+    play.setAttribute('aria-label','Simular el aviso del km '+f.km.toFixed(2).replace('.',','));
+    play.addEventListener('click',()=>simulaDesde(f.m,girosAlReves));
     fila.appendChild(play);
    }
    lista.appendChild(fila);
@@ -934,7 +1006,7 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
  });
  $('avisosCerrar').addEventListener('click',()=>$('avisosDialogo').classList.add('hidden'));
  // Control explícito en el panel existente: solo datos locales, sin envío.
- if(typeof puenteObservacionCruces==='function'&&puenteObservacionCruces()&&typeof document.createElement==='function'){
+ if(typeof aprendizajeLocal==='function'&&typeof document.createElement==='function'){
   const control=document.createElement('button'),limpiar=document.createElement('button'),exportar=document.createElement('button');
   control.type=limpiar.type=exportar.type='button';
   const pinta=()=>{const r=aprendizajeLocal()?.resumen();control.textContent='Aprendizaje local: '+(r?.activo?'activado':'desactivado')+' ('+(r?.cruces.length||0)+' cruces)';control.setAttribute('aria-pressed',String(!!r?.activo));control.title='Discrepancias de lado: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_lado').length||0)+' · de tipo: '+(r?.cruces.filter(c=>c.comparacion==='diferencia_tipo').length||0)};
@@ -948,16 +1020,19 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
    $('avisosTexto').value=JSON.stringify(informe,null,2);
    $('avisosEstado').textContent='Informe local: contiene coordenadas de cruces. Compártelo solo si quieres.';
   });
-  const texto=$('avisosTexto');
-  if(texto?.parentElement){
-   const cont=document.createElement('div');
-   cont.className='save-choices';
-   cont.append(control,exportar,limpiar);
-   texto.before(cont);
-   if(puenteObservacionCruces())$('avisosTitulo').textContent='Avisos y aprendizaje';
-   pinta();
-   $('avisosMarcados').addEventListener('click',pinta);
+  if(window.TrabakutikAndroid?.esAprendizajePrueba?.()&&typeof window.TrabakutikAndroid.comparteDiagnostico==='function'){
+   const compartir=document.createElement('button');compartir.type='button';compartir.textContent='Compartir diagnóstico';
+   compartir.addEventListener('click',()=>{
+    try{
+     const m=aprendizajeLocal();
+     const datos={version:1,exportado:new Date().toISOString(),memoria:m?.resumen()||null,informe:m?.informe()||null,marcas:avisosMarcados(),diario:textoDiario(),simulando:simulandoNativo};
+     window.TrabakutikAndroid.comparteDiagnostico(JSON.stringify(datos));
+    }catch(e){notice('No se pudo preparar el diagnóstico')}
+   });
+   $('avisosCopiar').parentElement.appendChild(compartir);
   }
+  const cont=$('avisosCerrar').parentElement;
+  if(cont){cont.appendChild(control);cont.appendChild(exportar);cont.appendChild(limpiar);pinta();$('avisosMarcados').addEventListener('click',pinta)}
  }
  $('avisosCopiar').addEventListener('click',()=>{
   const t=$('avisosTexto'),ok=()=>{$('avisosEstado').textContent='Copiada: pégala en el chat'};
@@ -983,16 +1058,26 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
  });
  pintaBotonAvisos();
  if($('girosDialogo')){
+  $('tbRetrocesos')?.addEventListener('click',()=>abreRetrocesos(false));
+  $('girosRetrocesos')?.addEventListener('click',()=>abreRetrocesos(girosAlReves));
   if($('girosCerrar'))$('girosCerrar').addEventListener('click',()=>{$('girosDialogo').classList.add('hidden');cierraVisorAviso()});
   if($('visorAnt'))$('visorAnt').addEventListener('click',()=>visorPaso(-1));
   if($('visorSig'))$('visorSig').addEventListener('click',()=>visorPaso(1));
   if($('visorSobra'))$('visorSobra').addEventListener('click',visorSobra);
   if($('visorFalta'))$('visorFalta').addEventListener('click',visorFalta);
   if($('visorCierra'))$('visorCierra').addEventListener('click',cierraVisorAviso);
-  if($('visorLista'))$('visorLista').addEventListener('click',()=>{const r=visorReves;cierraVisorAviso();abreGirosRuta(r)});
+  if($('visorLista'))$('visorLista').addEventListener('click',()=>{
+   const indice=visorI,retroceso=visorFilas[visorI]?.retroceso;
+   abreGirosRuta(visorReves);
+   if(retroceso){$('girosRetrocesos')?.focus();return}
+   const fila=$('girosLista').children[indice]?.querySelector('.giro-ver');
+   if(fila instanceof HTMLButtonElement){
+    fila.focus({preventScroll:true});
+    fila.scrollIntoView({block:'nearest'});
+   }
+  });
   if($('girosIda'))$('girosIda').addEventListener('click',()=>abreGirosRuta(false));
   if($('girosVuelta'))$('girosVuelta').addEventListener('click',()=>abreGirosRuta(true));
-  if($('girosEnCadena'))$('girosEnCadena').addEventListener('click',()=>simulaDesde(0,girosAlReves,true,true));
   if($('girosDesdeElPrincipio'))$('girosDesdeElPrincipio').addEventListener('click',()=>{
    // El principio de la VUELTA es el final de la ida. Cinco metros antes del
    // final de verdad: justo en el ultimo metro no hay tramo donde ponerse y
@@ -1110,17 +1195,10 @@ function onFix(pos){
  const course=rumboAndando(pos.coords,p,courseFix,lastCourse);
  lastCourse=course.rumbo;courseFix=course.ref;
  const fiable=pos.coords.accuracy<=35;
- const giroSimulado=simulandoNativo&&Number.isFinite(pos.simAlong);
- if(giroSimulado&&sentidoRuta!==pos.simDir){
-  sentidoRuta=pos.simDir;
-  updateDirectionArrows();
- }
- const progreso=mode!=='create'&&routePoints.length>1
-  ?giroSimulado?{along:pos.simAlong,distance:0,ambiguous:false}:progressOnRoute(p,fiable)
-  :null;
+ const progreso=mode!=='create'&&routePoints.length>1?progressOnRoute(p,fiable):null;
  let h=lastCourse;
  if(progreso&&guiaIniciada()&&!progreso.ambiguous&&progreso.distance<=30){
-  if(fiable&&!giroSimulado)decideSentido(progreso.along);
+  if(fiable)decideSentido(progreso.along);
   h=(fiable?course.nuevo:null)??rumboDeLaRuta(progreso)??h;
  }
  if(h!==null)h=rumboSuave=suavizaRumbo(rumboSuave,h);
@@ -1130,7 +1208,7 @@ function onFix(pos){
  pintaMandos();
  pintaPosicionGps(p,h);
  pintaProximoCruce(progreso);
- if(centrarEditorAlLocalizar||(mode!=='create'&&followGps&&$('vistaRuta')?.hidden!==false&&Date.now()>=manualMapUntil)){
+ if(centrarEditorAlLocalizar||(mode!=='create'&&followGps&&($('vistaRuta')?.hidden!==false||guiaIniciada())&&Date.now()>=manualMapUntil)){
   centrarEditorAlLocalizar=false;
   const center=map.getCenter();
   if(dist([center.lat,center.lng],p)>2)map.panTo(p,{animate:false});
@@ -1175,7 +1253,17 @@ function onFix(pos){
   if(!guiaIniciada())pintaEstadoTrack(d,false,false);
   if(guiaIniciada()){
    const ramal=compruebaRamalWeb(p,pos.coords.accuracy,progreso,Number.isFinite(pos.timestamp)?pos.timestamp:Date.now());
-   updateOffRoute(d,pos.coords.accuracy,p,ramal<0);
+   if(typeof observaRamalLocal==='function'&&typeof confirmaRamalWeb!=='undefined'){
+    const real=window.TrabakutikAndroid?pos.aprendizajeReal===true:Number.isFinite(pos.timestamp);
+    observaRamalLocal(confirmaRamalWeb.cruce,ramal,sentidoRuta,pos.coords.accuracy,pos.timestamp,real,simulandoNativo);
+   }
+   const girosAnillo=sentidoRuta<0&&Array.isArray(junctionsReves)?junctionsReves:junctions;
+   const enAnillo=!alerted&&onRouteSeen&&ramal>=0&&pos.coords.accuracy>0&&pos.coords.accuracy<=20&&
+    girosAnillo.some(j=>j.rotonda&&Array.isArray(j.anillo)&&j.anillo[2]>=6&&j.anillo[2]<=100&&
+     Math.abs(progreso.along-j.along)<=2*Math.PI*j.anillo[2]+35&&
+     Math.abs(dist(p,j.anillo)-j.anillo[2])<=Math.min(10,4+pos.coords.accuracy));
+   if(enAnillo){farSince=0;cercaDesdePag=0;ultimoDesvioPag=0}
+   else updateOffRoute(d,pos.coords.accuracy,p,ramal<0);
    pintaEstadoTrack(d,alerted,true);
    junctionGuidance(p,pos.coords.accuracy,progreso);
    if(alerted){liveProfileAlong=null;liveNativeMetrics=null;}
@@ -1183,7 +1271,7 @@ function onFix(pos){
   paintNavigationMetrics();
   // El que decidio updateOffRoute, no uno fijo: si no, el aviso bueno de
   // salida -«a 320 metros hacia el noreste esta la salida»- duraba un segundo.
-  if(alerted)notice(textoFuera||'Fuera del recorrido · vuelve a la línea cian')
+  if(alerted)notice(textoFuera||'Fuera del recorrido · vuelve a la línea de la ruta')
  }else if(mode==='nav')notice(recording?'Grabando · sin ruta activa para navegar':'Ubicación encontrada · selecciona una ruta')}
 // Recupera los puntos capturados por Android mientras la pantalla estuvo apagada.
 window.trabakutikSyncNative=()=>{
@@ -1236,7 +1324,13 @@ window.trabakutikSyncNative=()=>{
    // esto ese texto se quedaba con el GPS apagado y la salida terminada.
    notice((puntos>1?'Salida finalizada · Guardar GPX o Descartar':'Salida finalizada')+avisoDeCortes());
   }else reconciliaBotonera();
-  if(Array.isArray(data.points)){
+  // El fichero nativo puede conservar los puntos de una salida anterior.
+  // El mapa solo muestra el trazo rojo mientras se graba o queda por guardar.
+  if(!recording&&!recordingPendingSave){
+   recorded=[];
+   cortesGrabacion=0;
+   if(recordLayer){map.removeLayer(recordLayer);recordLayer=null}
+  }else if(Array.isArray(data.points)){
    // Los cortes se guardan tambien en «recorded» (como null, igual que la
    // grabacion del navegador): lo andado y lo subido no cruzan un corte.
    const segments=[[]],valid=[],conCortes=[];
@@ -1306,7 +1400,7 @@ function miraPosicionNativa(){
   // El servicio ya no esta: no hay simulacro ni ✋ que valgan. Antes esta rama
   // volvia SIN tocar «simulandoNativo» y la banda roja «SIMULANDO · toca para
   // parar» se quedaba para siempre (2 dic 2026, tras quitar la ruta).
-  if(simulandoNativo){simulandoNativo=false;simulacionRapidaNativa=false;pintaSimulacion()}
+  if(simulandoNativo){simulandoNativo=false;pintaSimulacion()}
   olvidaAvisosMarcables();
 
   if(fuenteNativa){fuenteNativa=false;ultimoTiempoNativo=0;if(mode!=='create')startGPS()}
@@ -1321,17 +1415,12 @@ function miraPosicionNativa(){
  // y entonces vale lo de antes.
  navegaNativo=d.guiando===undefined?!!d.navigating:!!d.guiando;
  // Un APK viejo no manda «simulando»: queda en false y no cambia nada.
- const rapida=!!d.simulando&&(d.simulacionGiros===true||Number.isFinite(d.metrics?.simDir));
- if(!!d.simulando!==simulandoNativo||rapida!==simulacionRapidaNativa){
-  simulandoNativo=!!d.simulando;
-  simulacionRapidaNativa=rapida;
-  pintaSimulacion();
- }
+ if(!!d.simulando!==simulandoNativo){simulandoNativo=!!d.simulando;pintaSimulacion()}
  // Callarse en los giros SOLO si el servicio tiene giros que avisar.
  // «guiando» mira la ruta, no los giros, asi que el servicio podia estar
  // guiando con cero giros cargados y la pagina callada: no avisaba nadie.
  // Un APK viejo manda -1 y entonces vale lo de siempre.
- giraNativo=navegaNativo&&(simulacionRapidaNativa||d.giros==null||d.giros<0||d.giros>0);
+ giraNativo=navegaNativo&&(d.giros==null||d.giros<0||d.giros>0);
 
  // El servicio se queda con SU copia de la ruta. Si la pagina se recarga
  // -cambiar de pestaña la recarga- o se quita la ruta y algo falla al
@@ -1367,8 +1456,7 @@ function miraPosicionNativa(){
  if(d.accuracy>100||Date.now()-d.time>30000)return;
  ultimoTiempoNativo=d.time;
  liveNativeMetrics=d.guiando&&d.metrics?.key===nativeRouteKey?{...d.metrics,time:d.time}:null;
- onFix({timestamp:d.time,aprendizajeReal:d.simulando===false,
-  simAlong:liveNativeMetrics?.simAlong,simDir:liveNativeMetrics?.simDir,coords:{latitude:d.lat,longitude:d.lon,accuracy:d.accuracy,
+ onFix({timestamp:d.time,aprendizajeReal:d.simulando===false,coords:{latitude:d.lat,longitude:d.lon,accuracy:d.accuracy,
   heading:Number.isFinite(d.bearing)&&d.bearing>=0?d.bearing:null,
   speed:Number.isFinite(d.speed)&&d.speed>=0?d.speed:null}});
 }
@@ -1478,7 +1566,7 @@ if(window.TrabakutikAndroid?.shareSos){$('sos').hidden=false;$('sos').onclick=()
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={guardaDiarioServicio,textoDiario,olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,abreVisorAviso,cierraVisorAviso,visorPaso,visorSobra,visorFalta,apuntaSobra,textoResumenGiros,pintaGirosRuta,abreGirosRuta,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,pintaTramoGiro,limpiaTramoGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
+ module.exports={guardaDiarioServicio,apuntaDesvio,textoDiario,olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,abreVisorAviso,cierraVisorAviso,visorPaso,visorSobra,visorFalta,apuntaSobra,pintaTramoGiro,limpiaTramoGiro,textoResumenGiros,pintaGirosRuta,abreGirosRuta,abreRetrocesos,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
  Object.defineProperty(module.exports,'avisoMarcable',{get:()=>avisoMarcable,set:v=>{avisoMarcable=v}});
  Object.defineProperty(module.exports,'estadoGuia',{get:()=>estadoGuia,set:v=>{estadoGuia=v}});
  Object.defineProperties(module.exports,{anclaRumbo:{get:()=>anclaRumbo,set:v=>{anclaRumbo=v},enumerable:true},refParado:{get:()=>refParado,set:v=>{refParado=v},enumerable:true},refParadoT:{get:()=>refParadoT,set:v=>{refParadoT=v},enumerable:true},listaCrucesActiva:{get:()=>listaCrucesActiva,set:v=>{listaCrucesActiva=v},enumerable:true}});

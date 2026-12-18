@@ -1838,7 +1838,7 @@ body.tbApp.creating-route #map:has(#creaCab:not(.tipo-abierto))>#mapasPanel{top:
  <div class="crea-botones"><button type="button" id="creaGuardar" class="crea-guardar" disabled>&#10003; Guardar</button><button type="button" id="creaAbrir" class="crea-abrir hidden" disabled>&#10148; Abrir ruta</button></div>
 </section>
 <footer class="bottom"><div id="appUpdate" class="app-update hidden"><a id="appUpdateTexto" href="https://eltzubi.github.io/trabakutik-gps-pruebas/instalar.html">Hay una versión nueva de la app</a><button type="button" id="appUpdateCerrar" aria-label="Cerrar el aviso de versión nueva">✕</button></div><div id="soloApp" class="solo-app hidden"><b id="soloAppTitulo">La navegación va solo en la aplicación</b><span id="soloAppTexto">En un navegador el móvil se bloquea y la página se duerme: no sonarían los avisos de giro ni el de fuera de ruta, y la grabación se cortaría. Aquí puedes ver el mapa y las rutas, y crear la tuya.</span><a id="soloAppBaja" class="solo-app-baja" href="instalar.html">Descargar la aplicación</a></div><div class="modes"><button id="modeNav" aria-label="Salir del creador y volver al mapa" aria-pressed="true" title="Salir del creador y volver a navegar">⌖ Navegar</button><button id="modeCreate" aria-pressed="false">✎ Crear ruta</button></div><div class="actions" id="navActions"><button id="savedRoutes" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l2 2h9v11H3z M3 7V4h8l2 2h6v3"/></svg>Mis rutas</button><button id="importGpxBtn" type="button" aria-label="Importar GPX o KML" title="Importar GPX o KML"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4 M4 16v5h16v-5"/></svg>Importar</button><button id="crearDesdeRuta" type="button"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17c3 0 3-10 7-10h3 M7 17a2 2 0 1 0-4 0 2 2 0 1 0 4 0 M21 7a2 2 0 1 0-4 0 2 2 0 1 0 4 0"/></svg>Crear ruta</button><div class="nav-route-tools"><button type="button" id="avisosMarcados" class="hidden" title="Avisos y aprendizaje">✋ Avisos marcados</button><a id="openNativeGps" class="open-native hidden" href="#" title="Grabar y seguir esta ruta con la pantalla bloqueada">↗ Abrir en la aplicación</a></div></div><input id="importGpxFile" type="file" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml,application/xml,text/xml,application/octet-stream" style="display:none" aria-label="Elegir archivo GPX o KML"><div class="actions hidden" id="createActions"><button id="undo" disabled>↶ Deshacer</button><button id="clearCreated" class="red" disabled>✕ Borrar</button><button class="blue" id="saveCreated" disabled>Guardar ruta</button><button class="go hidden" id="navCreated" disabled>Abrir ruta</button><button id="cerrarCirculo" class="hidden" title="Unir el último punto con el primero">⟳ Cerrar círculo</button><button id="idaVuelta" class="hidden" title="Volver por el mismo camino">↔ Ida y vuelta</button></div><div class="actions" id="recordActions"><button class="go" id="recordStart"><span id="accionInicio">Iniciar grabación</span><small id="ayudaInicio">graba tu recorrido</small></button><button class="amber hidden" id="recordPause">❙❙ Pausar</button><button class="go hidden" id="recordResume">▶ Reanudar</button><button class="red hidden" id="recordStop">■ Parar</button><button class="blue hidden" id="saveRecording" disabled>↓ Guardar / exportar</button><button class="red hidden" id="discardRecording">✕ Descartar</button></div><div class="status" role="status" aria-live="polite" id="status">Mapa listo · elige una ruta o pulsa Iniciar grabación</div><div class="version hidden" id="appVersion"></div></footer>
-<div id="savedDialog" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="rutasTitulo"><div class="sheet"><div class="sheet-header"><h2 id="rutasTitulo">Mis rutas</h2><button type="button" class="close" id="closeSaved" aria-label="Cerrar Mis rutas">✕</button></div>
+<div id="sosAnterior" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="sosAnteriorTitulo"><div class="sheet"><div class="sheet-header"><h2 id="sosAnteriorTitulo">SOS</h2><button type="button" class="close" id="sosCerrar" aria-label="Cerrar SOS">✕</button></div><p>Esta versión antigua tiene activado el aviso de caída. Actualiza la aplicación para usar solo el SOS manual.</p><button type="button" id="sosContinuar">Compartir mi ubicación</button> <button type="button" id="sosDesactivar">Desactivar aviso de caída</button></div></div><div id="savedDialog" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="rutasTitulo"><div class="sheet"><div class="sheet-header"><h2 id="rutasTitulo">Mis rutas</h2><button type="button" class="close" id="closeSaved" aria-label="Cerrar Mis rutas">✕</button></div>
 <div id="rutasTabs" class="rutas-tabs" role="tablist" aria-label="Mis rutas"><button type="button" id="tabSaved" role="tab" aria-selected="true" aria-controls="savedItems">Guardadas</button><button type="button" id="tabTrabakutik" role="tab" aria-selected="false" aria-controls="routeDialog" tabindex="-1">Trabakutik</button></div>
 <div id="savedItems" role="tabpanel" aria-labelledby="tabSaved"></div>
 <div id="routeDialog" class="hidden" role="tabpanel" aria-labelledby="tabTrabakutik"><input id="search" type="search" aria-label="Buscar por nombre" placeholder="Buscar por nombre…" autocomplete="off"><div id="routeListScope" class="route-list-scope" role="group" aria-label="Filtrar rutas"><button type="button" data-scope="all">Todas</button><button type="button" data-scope="near">Cerca de mí</button><button type="button" data-scope="current">Ruta actual</button></div><div id="routeListActivity" class="route-list-scope" role="group" aria-label="Actividad"><button type="button" data-activity="all">Todas las actividades</button><button type="button" data-activity="senderismo">Senderismo</button><button type="button" data-activity="bici">BTT/e-bike</button></div><div id="items"></div></div></div></div><div id="mapaDialog" class="popup hidden"><div class="sheet"><div class="sheet-header"><h2>Mapa sin cobertura</h2><button type="button" class="close" id="closeMapa" aria-label="Cerrar">✕</button></div><div class="mapa-cuerpo"><p id="mapaTexto">—</p><div id="mapaBarra" class="mapa-barra hidden"><i></i></div><p id="mapaGuardadoYa" class="mapa-ya"></p><div class="mapa-botones"><button type="button" id="mapaBajar">Guardar el mapa</button><button type="button" id="mapaParar" class="hidden">Parar</button><button type="button" id="mapaBorrar" class="mapa-borrar">Borrar lo guardado</button></div><p class="mapa-nota">Sólo se puede guardar el mapa del <b>IGN</b> y el de <b>satélite</b>: el Instituto Geográfico Nacional los publica con licencia CC-BY 4.0, que permite guardarlos citando el origen. OpenStreetMap lo prohíbe expresamente en sus teselas y OpenTopoMap no dice nada, así que esos dos no se bajan.</p></div></div></div>
@@ -1854,7 +1854,6 @@ body.tbApp.creating-route #map:has(#creaCab:not(.tipo-abierto))>#mapasPanel{top:
 // («Garai», «dolmenes») y no por trozos del nombre del archivo.
 // PAGINA PRO EN LA APP PUBLICA (18 dic 2026): nuevo-pro.html es el aspecto de la Pro servido junto a
 // nuevo.html. Ahi el menu nuevo se enciende aunque la APK no sea la de pruebas.
-function paginaPro(){return typeof location!=='undefined'&&/\/nuevo-pro\.html$/.test(location.pathname||'')}
 let nombresDeRuta={},datosDeRuta={};
 // Buscar sin tildes, como el buscador de la web (src/js/filters.js). Hasta
 // ahora daba igual porque se buscaba sobre el nombre del archivo, que no
@@ -2702,7 +2701,7 @@ function selectRoute(i){
  resetOffRoute(guiaIniciada()&&routePoints.length>1);resetJunctionView();junctionWarned.clear();junctionZoom=null;
  if(savedLine){map.removeLayer(savedLine);savedLine=null}
  chosen=i;
- navProfileCollapsed=!!window.TrabakutikAndroid?.esAprendizajePrueba?.()||paginaPro();
+ navProfileCollapsed=true;
  profileHeightsError=false;
  updateNativeLaunchLink();
 
@@ -6584,6 +6583,7 @@ function closestMeters(p,path){let best=Infinity;for(let i=1;i<path.length;i++){
 // Separar cruces identificados de giros cerrados calculados sobre el trazado.
 function resetJunctionView(){
  if(turnMarker){map.removeLayer(turnMarker);turnMarker=null}
+ if(typeof limpiaTramoGiro==='function')limpiaTramoGiro();
  $('turnHint').classList.add('hidden');
  $('map').classList.remove('con-giro');
  $('map').style.removeProperty('--turn-alto');
@@ -6997,6 +6997,7 @@ function enviaGirosNativos(){
    // izquierda», sin «recto» (18 nov 2026). Una APK anterior dice «sigue
    // recto por la izquierda», el lado bueno.
    if(j.mantente&&j.noRecto)o.nr=1;
+   if(j.mantente&&j.matizRamal)o.mr=j.matizRamal;
    // Rotonda: «sal a la derecha» en la APK que lo sepa decir; la anterior
    // ignora «ro» y dice «cruce a la derecha», que es el mismo lado.
    if(j.rotonda)o.ro=1;
@@ -7296,7 +7297,12 @@ function decideCrucePorCalle(cruce,ramas,ruta){
   // carretera casi recta y la otra salida es solo un camino: no hay donde
   // equivocarse.
   if(mia<CRUCE_RECTO&&m.clase===1&&f.clase===0)return null;
-  if(mia<CRUCE_RECTO||juntas)return {grados:Math.round(mia),lado,mantente:true,recto,porCalle:true};
+  if(mia<CRUCE_RECTO||juntas){
+   const dosRamales=otraValida(m)&&ramas.every(x=>x===a||x===m||x===f||!otraValida(x)
+    ||Math.abs(difRumbo(rumboDe(x),llega))>=90);
+   const matizRamal=recto&&juntas&&dosRamales&&mia<CRUCE_RECTO&&Math.abs(difRumbo(rumboDe(f),llega))<45?2:0;
+   return {grados:Math.round(mia),lado,mantente:true,recto,porCalle:true,matizRamal};
+  }
   return {grados:Math.round(mia),lado,mantente:false,sigue:true,via:m.clase|0,porCalle:true};
  }
  // Dos ramas casi juntas (una horquilla): «sigue recto por la izquierda o la
@@ -7310,9 +7316,13 @@ function decideCrucePorCalle(cruce,ramas,ruta){
  // Conserva la maniobra durante el cálculo para no alterar los avisos vecinos.
  const entradaLateral=recta?.clase===3&&m.clase!==3&&
   !ramas.some(x=>x!==a&&x!==m&&otraValida(x));
- if(recta&&Math.abs(difRumbo(rumboDe(m),rumboDe(recta)))<GEO_HORQUILLA&&Math.abs(desvio)<CRUCE_RECTO)
-  return {grados:Math.round(Math.abs(desvio)),lado:difRumbo(rumboDe(m),rumboDe(recta))<0?'izquierda':'derecha',mantente:true,entradaLateral,
+ if(recta&&Math.abs(difRumbo(rumboDe(m),rumboDe(recta)))<GEO_HORQUILLA&&Math.abs(desvio)<CRUCE_RECTO){
+  const matizRamal=otraValida(m)&&otraValida(recta)&&recta.g===a.g
+   &&Math.abs(difRumbo(rumboDe(recta),entra))<=8&&Math.abs(desvio)>=12
+   &&Math.abs(difRumbo(rumboDe(m),rumboDe(recta)))>=12?1:0;
+  return {grados:Math.round(Math.abs(desvio)),lado:difRumbo(rumboDe(m),rumboDe(recta))<0?'izquierda':'derecha',mantente:true,entradaLateral,matizRamal,
    recto:Math.abs(desvio)<=Math.abs(difRumbo(rumboDe(recta),entra)),porCalle:true};
+ }
  const masRecta=!!recta&&Math.abs(difRumbo(rumboDe(recta),entra))<Math.abs(desvio)-5;
  if(!masRecta&&Math.abs(desvio)<CRUCE_RECTO){
   // UN ENLACE SE AVISA (2 dic 2026, el autor, km 13,9 de «Grabacion», la entrada
@@ -8125,7 +8135,7 @@ function calculaCrucesDe(){
   // OSM y no de las propias rutas.
   const elCruce=cruceEn(b);
   const cruce=!!elCruce;
-  let grados=angle,ladoCruce=null,mantente=false,porElCruce=false,cruceAvisado=null,sigue=false,via=0,curvaCalle=false,iNodo=null,noRecto=false,nodoEnRuta=false,entradaLateral=false,ramales=null,cruceSinRamas=null,iHorquilla=null;
+  let grados=angle,ladoCruce=null,mantente=false,porElCruce=false,cruceAvisado=null,sigue=false,via=0,curvaCalle=false,iNodo=null,noRecto=false,nodoEnRuta=false,entradaLateral=false,matizRamal=0,ramales=null,cruceSinRamas=null,iHorquilla=null;
   if(cruce){
    // El trozo de ruta de 60 m antes y despues del CRUCE (cortado en el punto
    // de la ruta mas cercano a su nodo y empalmado en el nodo), para reconocer
@@ -8249,7 +8259,7 @@ function calculaCrucesDe(){
    }else if(d&&!(crucesDichos.has(elCruce)&&!haSalido(elCruce,crucesDichos.get(elCruce),i))){
     cruceAvisado=elCruce;
     porElCruce=true;
-    grados=d.grados;ladoCruce=d.lado;mantente=d.mantente;sigue=!!d.sigue;via=d.via|0;noRecto=d.mantente&&d.recto===false;entradaLateral=!!d.entradaLateral;
+    grados=d.grados;ladoCruce=d.lado;mantente=d.mantente;sigue=!!d.sigue;via=d.via|0;noRecto=d.mantente&&d.recto===false;entradaLateral=!!d.entradaLateral;matizRamal=d.matizRamal||0;
    }
   }
   // Que el cruce no pida aviso NO cierra el punto: encima de un cruce puede
@@ -8308,7 +8318,7 @@ function calculaCrucesDe(){
   const ultimo=junctions[junctions.length-1];
   const iA=nodoAqui&&iNodo!=null&&iNodo!==i&&(!ultimo||iNodo>ultimo.i)?iNodo
    :(iHorquilla!=null&&iHorquilla!==i&&pts[iHorquilla]?iHorquilla:i);
-  junctions.push(Object.assign({i:iA,point:pts[iA],along:routeCumulative[iA],direction,hacia,angle:Math.round(grados),cruce:esCruce,mantente,retorno},sigue?{sigue:true,via}:{},noRecto?{noRecto:true}:{},entradaLateral?{entradaLateral:true}:{},nodoEnRuta&&!curvaCalle?{nodo:elCruce,ramales}:{}));
+  junctions.push(Object.assign({i:iA,point:pts[iA],along:routeCumulative[iA],direction,hacia,angle:Math.round(grados),cruce:esCruce,mantente,retorno},sigue?{sigue:true,via}:{},noRecto?{noRecto:true}:{},entradaLateral?{entradaLateral:true}:{},matizRamal?{matizRamal}:{},nodoEnRuta&&!curvaCalle?{nodo:elCruce,ramales}:{}));
   if(nodoAqui)crucesDichos.set(nodoAqui,i);
  }
  // El detector de la app Android aporta curvas por pico y por lado.
@@ -8564,7 +8574,7 @@ function resuelveRotondas(pts){
    let i=1;while(i+1<n&&cum[i+1]<=mIn)i++;
    const lado=neto<0?'izquierda':'derecha',vuelta=!salida&&Math.abs(neto)>=ROT_VUELTA;
    const aviso={i,point:pts[i],along:cum[i],direction:vuelta?'vuelta':lado,hacia:lado,
-    angle:Math.round(Math.abs(neto)),cruce:true,mantente:false,retorno:vuelta,rotonda:true,anillo:[c[0],c[1],rot[2]]};
+    angle:Math.round(Math.abs(neto)),cruce:true,mantente:false,retorno:vuelta,rotonda:true,recorridoRotonda:mOut-cum[i],anillo:[c[0],c[1],rot[2]]};
    if(salida){aviso.salida=salida;if(recto)aviso.recto=true}
    // LAS BOCAS DE LA ROTONDA, relativas a tu marcha al entrar, para que la
    // pantalla del cruce dibuje el anillo con sus salidas en su sitio. Se
@@ -8735,7 +8745,11 @@ function creaMemoriaCruces(storage,activarInicial=false){
 let memoriaCrucesLocal=null;
 function puenteObservacionCruces(){
  const app=typeof window==='undefined'?null:window.TrabakutikAndroid;
- return app?.esAprendizajePrueba?.()&&app.observacionesCrucesPendientes?app:null;
+ return app?.esAprendizajePrueba?.()===true
+  &&typeof app.activaObservacionCruces==='function'
+  &&typeof app.borraObservacionCruces==='function'
+  &&typeof app.observacionesCrucesPendientes==='function'
+  &&typeof app.confirmaObservacionesCruces==='function'?app:null;
 }
 // Los desvios con vuelta del servicio (DesvioConVuelta.java) van a la lista de marcas ✋ como
 // «falto un aviso» automatica; si la pagina aun no sabe apuntarlos, se dejan en la cola.
@@ -8753,6 +8767,9 @@ function importaObservacionesCruces(memoria,puente,apunta){
  if(hasta>0)puente.confirmaObservacionesCruces(hasta);
 }
 function aprendizajeLocal(){
+ // La web y la APK publica no tienen memoria de cruces: es solo de la APK de
+ // aprendizaje (separado el 5 dic 2026).
+ if(!puenteObservacionCruces())return null;
  try{
   if(!memoriaCrucesLocal){
    const puente=puenteObservacionCruces();
@@ -9189,7 +9206,7 @@ function junctionGuidance(p,accuracy,progress){
    :lado==='vuelta'
    ?(turn.retorno?'Da la vuelta'
     :'Curva de herradura a la '+ladoHerradura)
-   :turn.mantente?(turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado
+   :turn.mantente?textoDeRamal(turn,lado,alReves)
    :(esCruce?'Gira a la '+lado:(turn.curvaNueva?'Curva a la ':'Curva cerrada a la ')+lado);
  $('turnAngle').textContent=turn.deFrente?'':turn.mantente?(turn.noRecto?'Lo de frente no es tu camino':'Dejas el camino que llevas')
    :'Giro de '+Math.round(grados)+'\u00b0';
@@ -9247,7 +9264,7 @@ function junctionGuidance(p,accuracy,progress){
     :lado==='vuelta'
     ?(turn.retorno?'da la vuelta'
      :'curva de herradura a la '+ladoHerradura)
-    :turn.mantente?(turn.noRecto?'sigue por la ':'sigue recto por la ')+lado
+    :turn.mantente?textoDeRamal(turn,lado,alReves).toLowerCase()
     :turn.sigue?'sigue el camino a la '+lado
     :(esCruce?'gira a la '+lado:'curva cerrada a la '+lado);
   // Si la primera lectura entra en fase 1, aún queda margen para la voz.
@@ -9260,7 +9277,7 @@ function junctionGuidance(p,accuracy,progress){
   }
   if(fase!=='v')notice(fase==='3'
         ?(esCruce?'En el cruce · sigue la línea de la ruta':'En el giro · sigue la línea de la ruta')
-        :(turn.deFrente?'Sigue de frente':turn.rotonda?'Rotonda':turn.mantente?(turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado:esCruce?'Gira a la '+lado:'Curva cerrada')
+        :(turn.deFrente?'Sigue de frente':turn.rotonda?'Rotonda':turn.mantente?textoDeRamal(turn,lado,alReves):esCruce?'Gira a la '+lado:'Curva cerrada')
          +' a '+Math.round(d1/5)*5+' m · sigue la línea de la ruta');
  }
  if(ahead< -(d2+5))resetJunctionView();
@@ -9302,13 +9319,22 @@ function queRotonda(turn,lado,alReves){
 // «gira a la izquierda», «sigue recto por la izquierda», «curva cerrada»; la
 // palabra «cruce» ya no se dice, que en una curva con una entrada al lado
 // confundia. Cuando hablar lo siguen decidiendo los cruces de OSM.
+// LAS FRASES DICEN QUE HACER, NO QUE HAY (17 nov 2026, lo pidio el autor):
+// «gira a la izquierda», «sigue recto por la izquierda», «curva cerrada»; la
+// palabra «cruce» ya no se dice, que en una curva con una entrada al lado
+// confundia. Cuando hablar lo siguen decidiendo los cruces de OSM.
+function textoDeRamal(turn,lado,alReves){
+ if(!alReves&&turn.matizRamal===1)return 'Desvíate ligeramente a la '+lado;
+ if(!alReves&&turn.matizRamal===2)return 'Mantente a la '+lado;
+ return (turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado;
+}
 function textoDeGiro(turn,alReves){
  if(turn.deFrente)return 'Sigue de frente';
  const cambia=l=>alReves?(l==='izquierda'?'derecha':l==='derecha'?'izquierda':l):l;
  const lado=cambia(turn.direction),hacia=cambia(turn.hacia||turn.direction);
  if(turn.rotonda)return 'Rotonda · '+queRotonda(turn,lado,alReves);
  if(turn.direction==='vuelta')return turn.retorno?'Da la vuelta':'Curva de herradura a la '+hacia;
- if(turn.mantente)return (turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado;
+ if(turn.mantente)return textoDeRamal(turn,lado,alReves);
  return (turn.cruce!==false?'Gira a la ':turn.curvaNueva?'Curva a la ':'Curva cerrada a la ')+lado;
 }
 // SOLO PARA EL AUTOR. Lo que marque otra persona se queda en su movil y no
@@ -10974,7 +11000,7 @@ fetch('data/rutas.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
 }).catch(e=>console.warn('No se han podido cargar los nombres de las rutas',e));
 // Correcciones por ruta de los avisos (ver aplicaAvisosManuales en 08-cruces.js). Si llegan con una ruta ya elegida,
 // se recalculan los avisos; si no llegan, todo sigue como siempre.
-fetch(paginaPro()?'data/avisos-manuales.json':'data/avisos-manuales-aprendizaje.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{
+fetch('data/avisos-manuales.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{
  if(!d||!d.rutas)return;
  avisosManuales=d;
  if(chosen>=0&&routePoints.length>2&&!esperandoRutaFina())computeJunctions();
@@ -10993,9 +11019,23 @@ fetch(paginaPro()?'data/avisos-manuales.json':'data/avisos-manuales-aprendizaje.
    if(chosen>=0&&routePoints.length>2&&!esperandoRutaFina()&&!guiaIniciada())computeJunctions();
   });
 }).catch(()=>{});
-fetchRouteJson('data/trailhead.json',{cache:'no-cache'}).then(data=>{
- tracks=data.tracks.filter(t=>t.points?.length>1);
- for(const t of tracks){
+// UNA RUTA RECIEN PUBLICADA LLEGABA SIN TRAZADO (9 dic 2026). El autor, al
+// darle a «Navegar con la app» en la ficha nueva: «abre la aplicacion pero no
+// veo ruta». trailhead.json pesa 500 kB y el service worker lo pide «primero
+// la red» con un plazo de 4 s: si tarda mas, entrega la copia de la ultima
+// vez, y en esa copia la ruta de ayer todavia no existe. Asi que, si viene
+// con ?ruta= y la ruta no esta en lo que ha llegado, se pide otra vez con un
+// parametro que no tiene copia guardada -el service worker no puede
+// contestar con la vieja y espera a la red- y se elige al llegar. Sin red,
+// se dice que la ruta aun no esta en el movil en vez de callar.
+const slugDeRuta=s=>String(s||'').replace(/\.html$/,'');
+function indiceDeRuta(lista,slug){
+ return slug?lista.findIndex(t=>slugDeRuta(t.href)===slugDeRuta(slug)):-1;
+}
+function rutasDeTrailhead(data){
+ const lista=data.tracks.filter(t=>t.points?.length>1);
+ // typeof: las pruebas cargan esta pieza sin la 08.
+ if(typeof trazadoRevisado==='function')for(const t of lista){
   const puntos=trazadoRevisado(t.href?.replace(/\.html$/,''),t.points);
   if(puntos!==t.points){
    // Conservar los índices del fichero de alturas incluso sin la ficha fina.
@@ -11003,11 +11043,32 @@ fetchRouteJson('data/trailhead.json',{cache:'no-cache'}).then(data=>{
    t.points=puntos;
   }
  }
+ return lista;
+}
+async function rutaNuevaSinCopia(slug){
+ try{
+  const data=await fetchRouteJson('data/trailhead.json?ruta='+encodeURIComponent(slug)+'&t='+Date.now(),{cache:'no-store'});
+  const lista=rutasDeTrailhead(data),n=indiceDeRuta(lista,slug);
+  if(n<0)return false;
+  tracks=lista;
+  if(mode==='nav'&&routePoints.length<2)selectRoute(n);else refreshRouteLayers();
+  showRoutesIfOpen();
+  return true;
+ }catch(e){return false}
+}
+fetchRouteJson('data/trailhead.json',{cache:'no-cache'}).then(data=>{
+ tracks=rutasDeTrailhead(data);
  const slug=new URLSearchParams(location.search).get('ruta');
- const n=slug?tracks.findIndex(t=>t.href.replace(/\.html$/,'')===slug.replace(/\.html$/,'')):-1;
+ const n=indiceDeRuta(tracks,slug);
  if(mode==='nav'&&routePoints.length<2){
   if(n>=0)selectRoute(n);
-  else{drawAll();notice('Elige una ruta o pulsa Iniciar grabación')}
+  else{
+   drawAll();
+   if(slug&&/^[a-z0-9_-]+$/i.test(slug)){
+    notice('Cargando la ruta…');
+    rutaNuevaSinCopia(slug).then(ok=>{if(!ok)notice('Esta ruta todavía no ha llegado al móvil: abre la app con cobertura y vuelve a darle a Navegar')});
+   }else notice('Elige una ruta o pulsa Iniciar grabación');
+  }
  }else refreshRouteLayers();
  rutasListas=true;showRoutesIfOpen();window.refrescaCatalogo?.();
 }).catch(e=>notice('No se han podido cargar las rutas: '+e.message));
@@ -11227,11 +11288,32 @@ mapaGuardadoInfo().then(info=>{
 });
 pintaBotonMapa();
 // El usuario confirma en la aplicación que elige en Android.
-function abreSos(){window.TrabakutikAndroid?.shareSos?.()}
+function abreSos(){
+ const app=window.TrabakutikAndroid;
+ if(!app?.shareSos)return;
+ // Una APK antigua puede cargar esta página desde la web mientras su
+ // servicio aún envía SMS. Mantener la opción de apagarlo hasta actualizar.
+ if(app.getSosConfig&&app.setFallDetection){
+  try{
+   const anterior=JSON.parse(app.getSosConfig());
+   const panel=$('sosAnterior');
+   if(anterior.activo&&anterior.contactos?.length&&panel){
+    const cierra=()=>{panel.classList.add('hidden');$('sos').focus()};
+    $('sosContinuar').onclick=()=>{cierra();app.shareSos()};
+    $('sosDesactivar').onclick=()=>{app.setFallDetection(false);cierra()};
+    $('sosCerrar').onclick=cierra;
+    panel.classList.remove('hidden');
+    $('sosContinuar').focus();
+    return;
+   }
+  }catch(e){/* Un ajuste antiguo no debe impedir pedir ayuda. */}
+ }
+ app.shareSos();
+}
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={muestraMas,ajustaCifras,compruebaBateria,pintaDespeja,actualizaDespeje,pintaBotonNavegar,reconciliaBotonera,recordingControls,pausaGrabacion,avisoDeCortes,confirmaParar,pideGasto,apagaGps,teselasDelMapa,urlTesela,cacheDeMapas,mapaGuardadoInfo,borraMapaGuardado,guardaMapaRuta,puntosDelMapa,pintaBotonMapa,pintaDialogoMapa,abreDialogoMapa,abreSos,bloquea,desbloquea,empiezaQuita,cancelaQuita};
+ module.exports={indiceDeRuta,rutaNuevaSinCopia,muestraMas,ajustaCifras,compruebaBateria,pintaDespeja,actualizaDespeje,pintaBotonNavegar,reconciliaBotonera,recordingControls,pausaGrabacion,avisoDeCortes,confirmaParar,pideGasto,apagaGps,teselasDelMapa,urlTesela,cacheDeMapas,mapaGuardadoInfo,borraMapaGuardado,guardaMapaRuta,puntosDelMapa,pintaBotonMapa,pintaDialogoMapa,abreDialogoMapa,abreSos,bloquea,desbloquea,empiezaQuita,cancelaQuita};
  Object.defineProperties(module.exports,{MAPA_Z_MIN:{get:()=>MAPA_Z_MIN,enumerable:true},MAPA_Z_MAX:{get:()=>MAPA_Z_MAX,enumerable:true},MAPA_MARGEN:{get:()=>MAPA_MARGEN,enumerable:true},CAPAS_GUARDABLES:{get:()=>CAPAS_GUARDABLES,enumerable:true},guiandoAntes:{get:()=>guiandoAntes,set:v=>{guiandoAntes=v},enumerable:true},pausado:{get:()=>pausado,set:v=>{pausado=v},enumerable:true},bajadaMapa:{get:()=>bajadaMapa,set:v=>{bajadaMapa=v},enumerable:true},bloqueada:{get:()=>bloqueada,enumerable:true}});
 }
 const MotorSenderismo=(()=>{
@@ -13857,7 +13939,9 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
 
 // El APK de Aprendizaje conserva los controles originales durante la marcha.
 (()=>{
- if(!window.TrabakutikAndroid?.esAprendizajePrueba?.()&&!paginaPro())return;
+ // Solo para las pruebas del navegador: prueban los mandos de debajo del menú
+ // (navegar, grabar, avisos) sin él. Ninguna APK tiene este método.
+ if(window.TrabakutikAndroid?.pruebasSinMenu?.())return;
  const app=$('app'),body=document.body;
  const dibujos={
   ficha:'M5 19 19 5M6.5 5H19v12.5',

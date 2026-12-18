@@ -90,7 +90,8 @@ function estadoMapaGps(texto,ofreceRecta){
   el.append(b);
  }
 }
-function cancelaMapaGps(){
+function cancelaMapaGps(enCola=false){
+ if(!enCola&&typeof vaciaColaCrea==='function')vaciaColaCrea();
  calculoMapaGps++;if(peticionMapaGps)peticionMapaGps.abort();
  peticionMapaGps=null;calculandoMapaGps=false;
 }
