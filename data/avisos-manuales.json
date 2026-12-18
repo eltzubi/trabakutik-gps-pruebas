@@ -334,6 +334,12 @@
      "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
      "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
+    },
+    {
+     "km": 29.47,
+     "lado": "izquierda",
+     "grados": 35,
+     "fuente": "marca ✋ del autor, 9 dic 2026 22:21 («faltó un aviso, había Gira a la derecha a -41 m»), y lo dijo él: «la última marca derecha y ya nada más, cuando falta izquierda para volver a Trabakua». Sin coordenadas."
     }
    ],
    "quitar": [
@@ -341,6 +347,26 @@
      "km": 1.74,
      "margen": 30,
      "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; queda el del cruce"
+    },
+    {
+     "km": 10.41,
+     "margen": 15,
+     "fuente": "marcas ✋ del autor, 9 dic 2026 22:19 (sobraban «Gira a la izquierda» 10,41, «Curva a la derecha» 10,46 y «Sigue por la derecha» 10,61), y lo dijo él: «tramo del 10,4 al 10,6, casi es línea recta». El track tiene ahí un ida y vuelta de unos 20 m (rumbo 146 → 330 → 148 en el km 10,44) que inventaba la izquierda y la curva. Se queda el giro del km 10,38. Sin coordenadas."
+    },
+    {
+     "km": 10.46,
+     "margen": 20,
+     "fuente": "marcas ✋ del autor, 9 dic 2026 22:19 (sobraban «Gira a la izquierda» 10,41, «Curva a la derecha» 10,46 y «Sigue por la derecha» 10,61), y lo dijo él: «tramo del 10,4 al 10,6, casi es línea recta». El track tiene ahí un ida y vuelta de unos 20 m (rumbo 146 → 330 → 148 en el km 10,44) que inventaba la izquierda y la curva. Se queda el giro del km 10,38. Sin coordenadas."
+    },
+    {
+     "km": 10.61,
+     "margen": 25,
+     "fuente": "marcas ✋ del autor, 9 dic 2026 22:19 (sobraban «Gira a la izquierda» 10,41, «Curva a la derecha» 10,46 y «Sigue por la derecha» 10,61), y lo dijo él: «tramo del 10,4 al 10,6, casi es línea recta». El track tiene ahí un ida y vuelta de unos 20 m (rumbo 146 → 330 → 148 en el km 10,44) que inventaba la izquierda y la curva. Se queda el giro del km 10,38. Sin coordenadas."
+    },
+    {
+     "km": 29.43,
+     "margen": 20,
+     "fuente": "el autor, 9 dic 2026 23:26, con captura en el km 29,4: «aquí marca derecha y derecha sobra, porque giramos a la izquierda». Sin coordenadas."
     }
    ]
   },
@@ -627,10 +653,23 @@
   "barinagazuzen": {
    "anadir": [
     {
+     "km": 1.376,
+     "lado": "derecha",
+     "grados": 13,
+     "mantente": true,
+     "fuente": "el autor, 9 dic 2026, marca «faltó un aviso» del km 1,38: «hay recta pero había un cruce a la izquierda; había que seguir recto por la derecha». Se añade «Sigue recto por la derecha»."
+    },
+    {
      "km": 3.925,
      "lado": "izquierda",
      "grados": 45,
      "fuente": "el autor, 10 dic 2026, marca de la aplicacion en el km 3,92 («falto un aviso · no habia ninguno a menos de 120 m») y «faltaba solo un giro a la izquierda, muy importante». Medido sobre su trazado de la marca y sobre un GPX denso que pasa a 0 m del punto: izquierda de 43-45 grados en 80-120 m, que en la ventana de 12 m mide 20-24 y por eso no llega a CRUCE_GIRO (45). En OSM hay bifurcacion de grado 3 a 4 m, o sea cruce y no curva. Ver tests/referencia/marcas-campo.json."
+    },
+    {
+     "km": 11.629,
+     "lado": "derecha",
+     "grados": 22,
+     "fuente": "el autor, 9 dic 2026, marca «faltó un aviso» del km 11,63: «faltaba un cruce, muy importante, por el lado izquierdo; si fuera por ahí iría a Barinaga; hay que girar a la derecha aunque parezca que vamos de frente». Se añade «Gira a la derecha»."
     },
     {
      "km": 15.04,
@@ -638,6 +677,63 @@
      "grados": 50,
      "fuente": "el autor, 9 dic 2026, captura de Wikiloc: en la curva bajan dos pistas a la izquierda y la ruta va por la de la derecha (la mas abierta); OSM solo tiene una de las dos y el cruce se quedaba sin aviso. Ver tests/referencia/cruces-revisados.json. Hito, el autor, 9 dic 2026: «Continúa por la de la derecha» (asuntzabira e iturreta bajan por la de la izquierda, la de las rodadas, y oyen el mismo «gira a la izquierda»)",
      "hito": "Continúa por la de la derecha"
+    }
+   ],
+   "quitar": [
+    {
+     "km": 0.2798,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Gira a la derecha» sobraba (marca del km 0,28). Un solo aviso, se quita."
+    },
+    {
+     "km": 1.8903,
+     "margen": 3,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Gira a la izquierda» sobraba (marca del km 1,88). Dos «sigue-curva izquierda» a 7 m en la misma curva (75° y 66°): el autor, mismo dia: «la misma curva indica dos veces, izquierda y giro izquierda, seguido; una se quita». Queda el de 75°, el mayor."
+    },
+    {
+     "km": 5.0605,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Gira a la izquierda» sobraba (marca del km 5,06). Misma curva a la izquierda que el «curva izquierda 142°» de 41 m antes; queda ese, el mayor."
+    },
+    {
+     "km": 5.8452,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Gira a la derecha» sobraba (marca del km 5,84). Se quita el «gira derecha 61°»; queda el «sigue-curva izquierda» de 34 m despues."
+    },
+    {
+     "km": 6.2982,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Gira a la derecha» sobraba (marca del km 6,30). Un solo aviso, se quita."
+    },
+    {
+     "km": 7.4349,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Gira a la izquierda» sobraba (marca del km 7,43). Un solo aviso, se quita."
+    },
+    {
+     "km": 8.3532,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Curva a la izquierda» sobraba (marca del km 8,35). Es la curva por la forma del trazado, sin cruce; el 8,35 y el 8,41 son la misma revuelta."
+    },
+    {
+     "km": 8.4101,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Curva a la derecha» sobraba (marca del km 8,41). Es la curva por la forma del trazado, sin cruce; el 8,35 y el 8,41 son la misma revuelta."
+    },
+    {
+     "km": 10.0825,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Sigue por la derecha» sobraba (marca del km 10,08). Un solo aviso («sigue derecha 19°»), se quita; el «gira izquierda 93°» de 60 m antes se queda."
+    },
+    {
+     "km": 15.8973,
+     "margen": 8,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Gira a la izquierda» sobraba (marca del km 15,92). Dos «gira izquierda» a 24 m en la misma curva (71° y 157°); queda el de 157°, el mayor."
+    },
+    {
+     "km": 19.2251,
+     "margen": 10,
+     "fuente": "el autor, 9 dic 2026, simulando la ruta en la APK de aprendizaje: «Curva de herradura a la izquierda» sobraba (marca del km 19,23). Un solo aviso (herradura 179°), se quita."
     }
    ]
   },

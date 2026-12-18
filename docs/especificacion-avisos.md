@@ -73,7 +73,8 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
 ## 5b. Correcciones por ruta (`data/avisos-manuales.json`, desde el 3 de diciembre de 2026)
 Un aviso que falta o sobra en **un sitio de una ruta** y que ninguna regla global resuelve sin tocar otros (un
 camino que no está en OSM, una curva suave con cruce en el campo) se corrige a mano, por kilómetro: `anadir`
-(`km`, `lado`, `grados`) y `quitar` (`km`, `margen`, 40 m por defecto). Se aplica **después** de las reglas y de la
+(`km`, `lado`, `grados`; con `"mantente": true` dice «Sigue recto por la derecha/izquierda» en vez de «Gira»,
+para un cruce al otro lado cuando tu camino sigue; desde el 18 dic 2026, traído de la Pro) y `quitar` (`km`, `margen`, 40 m por defecto). Se aplica **después** de las reglas y de la
 limpieza (`aplicaAvisosManuales`, `08-cruces.js`), solo a esa ruta; al revés, el lado de lo añadido se invierte.
 Cada corrección lleva su fuente fechada. Android recibe la lista ya corregida: no hace falta APK. Primera:
 `axmakurandikoa` km 1,95, «gira a la derecha» (marca del autor; el 1,77 no tiene nada que avisar).

@@ -749,6 +749,21 @@
    "llega": 237,
    "sale": 199,
    "fuente": "el autor, 14 dic 2026, captura en la APK de aprendizaje: «Aquí debería de marcar fin de la ruta. No gira a la izquierda». A 15 m del final; el final lo dice el aviso de llegada."
+  },
+  {
+   "ruta": "garaimatiena",
+   "sentido": "ida",
+   "km": 29.47,
+   "llega": 127,
+   "sale": 102,
+   "dijo": {
+    "texto": "callar",
+    "fecha": "2026-12-09"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "marca ✋ del autor, 9 dic 2026 22:21 («faltó un aviso, había Gira a la derecha a -41 m»), y lo dijo él: «la última marca derecha y ya nada más, cuando falta izquierda para volver a Trabakua»; y con captura a las 23:26: «aquí marca derecha y derecha sobra, porque giramos a la izquierda»"
   }
  ]
 }
