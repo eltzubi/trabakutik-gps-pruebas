@@ -213,6 +213,27 @@ async function setup(context, menuApp = false) {
       assert(await p.locator('#girosDialogo').isHidden());
       await titulo.click();
       assert.equal(await p.locator('#exNombre').textContent(), 'Ruta propia');
+      {
+       // Grabacion partida por un tunel (18 dic 2026): los tramos seguidos con
+       // un hueco de hasta 3 km se unen en linea recta; uno lejano se deja
+       // fuera, con aviso, como antes.
+       const pt=(la,lo)=>`<trkpt lat="${la}" lon="${lo}"/>`;
+       const tramo=(la0,n)=>'<trkseg>'+Array.from({length:n},(_,i)=>pt((la0+i*0.0005).toFixed(5),'-2.55')).join('')+'</trkseg>';
+       // A: 10 puntos; tunel de ~550 m; B: 8 puntos; C: 5 puntos a 20 km.
+       const gpxTunel='<gpx><trk><name>Tunel</name>'+tramo(43.1900,10)+tramo(43.1995,8)+tramo(43.4000,5)+'</trk></gpx>';
+       let dialogo='';p.once('dialog',d=>{dialogo=d.message();d.accept()});
+       assert(await p.evaluate(g=>window.trabakutikImportaGpx(g,'tunel.gpx'),gpxTunel));
+       assert.match(dialogo,/2 tramos lejos/);
+       assert.match(dialogo,/cortes cercanos unidos/);
+       assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('trabakutik-gps-creadas-v1')).find(r=>r.name==='Tunel').points.length),18,'los dos tramos del tunel, juntos');
+       // Sin tramo lejano: sin pregunta y con todo dentro.
+       const gpxSolo='<gpx><trk><name>Tunel2</name>'+tramo(43.1900,10)+tramo(43.1995,8)+'</trk></gpx>';
+       let pregunta=false;const oye=d=>{pregunta=true;d.accept()};p.on('dialog',oye);
+       assert(await p.evaluate(g=>window.trabakutikImportaGpx(g,'tunel2.gpx'),gpxSolo));
+       p.off('dialog',oye);
+       assert(!pregunta,'dos tramos cercanos no preguntan nada');
+       assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('trabakutik-gps-creadas-v1')).find(r=>r.name==='Tunel2').points.length),18);
+      }
       await ctx.close();
       console.log('PASS Chromium: revisión de giros, ficha, perfil, análisis, galería y GPX sin avisos');
     }
