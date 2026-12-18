@@ -1,0 +1,119 @@
+name: Compilar Trabakutik Pro
+# LA PRO SALE DE MAIN (18 dic 2026, el autor: «quiero mi aplicacion pro, para mi por lo menos, y una publica
+# para todos»). Antes salia de su propia rama, trabakutik-pro, con su propia copia de la pagina, que se iba
+# quedando atras. Ahora la pagina (nuevo.html) y los datos son los de main, los mismos que ve todo el mundo:
+# UN SOLO NAVEGADOR. Lo unico propio de la Pro es la parte nativa de Android, que vive en pro/ con las mismas
+# rutas que en la raiz (pro/android/..., pro/tests/...) y se copia encima antes de compilar. Ver CLAUDE.md,
+# «La Pro sale de main». Este flujo NO publica nada en la web ni toca la APK publica: deja la APK como
+# artefacto «Trabakutik-Pro» de la ejecucion.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pro/**'
+      - 'android/**'
+      - 'nuevo.html'
+      - 'data/**'
+      - 'vendor/**'
+      - '.github/workflows/pro-apk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pro-apk
+  cancel-in-progress: true
+jobs:
+  pro:
+    # El commit que deja la APK publica solo cambia su numero de version: nada nuevo para la Pro.
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Publicar TrabakutikGPS.apk')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Preparar SDK Android del servidor
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Montar la Pro encima de main
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          cp -r pro/. .
+          # El numero sube solo en cada compilacion: Android no deja instalar encima una version igual o menor.
+          # La ultima de la rama trabakutik-pro fue la 1.1.20 (versionCode 22).
+          CODE=$((22 + ${{ github.run_number }}))
+          sed -i -E "s/versionCode = [0-9]+; versionName = \"[^\"]*\"/versionCode = $CODE; versionName = \"1.2.${{ github.run_number }}\"/" android/app/build.gradle.kts
+          grep -o 'versionCode = [0-9]*; versionName = "[^"]*"' android/app/build.gradle.kts
+          echo "### Trabakutik Pro 1.2.${{ github.run_number }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Pruebas nativas de la Pro
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          python3 scripts/test-native-turns.py
+          for t in background_lifecycle sin_senal_gps silencio regression_tracking giros_limite grabaciones_borrar \
+                   caida_sos barometro llegada tolerancia_rotonda fuera_ruta_igual tiempo_marcha informe_fallo \
+                   voz_activada voz_reintento caida_aviso firma_flujo simulacion_grabar frase_info_giro diagnostico_grabacion; do
+            echo "== $t"; timeout 300 python3 "tests/$t.py"
+          done
+          python3 scripts/test-gasto-bateria.py
+          python3 scripts/test-nombre-descarga.py
+      - name: Preparar la llave de firma
+        env:
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+          FIRMA_P12_B64: ${{ secrets.FIRMA_P12_B64 }}
+        run: |
+          if [ -z "$FIRMA_CLAVE" ]; then
+            echo "::error::Falta el secreto FIRMA_CLAVE. Sin el, el APK no se podria instalar encima del anterior."
+            exit 1
+          fi
+          if [ -n "$FIRMA_P12_B64" ]; then
+            LLAVE="$RUNNER_TEMP/trabakutik.p12"
+            printf '%s' "$FIRMA_P12_B64" | base64 -d > "$LLAVE"
+            echo "FIRMA_P12=$LLAVE" >> "$GITHUB_ENV"
+          else
+            LLAVE=firma/trabakutik.p12
+            if [ ! -f "$LLAVE" ]; then
+              echo "::error::No hay llave de firma (secreto FIRMA_P12_B64)."
+              exit 1
+            fi
+            echo "::warning::Se firma con la llave antigua del repositorio."
+          fi
+          keytool -list -keystore "$LLAVE" -storetype PKCS12 -storepass "$FIRMA_CLAVE" -alias trabakutik >/dev/null \
+            || { echo "::error::FIRMA_CLAVE no abre la llave de firma"; exit 1; }
+          keytool -exportcert -keystore "$LLAVE" -storetype PKCS12 -storepass "$FIRMA_CLAVE" \
+            -alias trabakutik -file "$RUNNER_TEMP/llave.der"
+      - name: Compilar Pro
+        env:
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+        run: gradle :app:assembleDebug --no-daemon
+      - name: Verificar firma, paquete y que lleva la pagina de main
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$TOOLS/apksigner" verify "$APK"
+          python3 scripts/firma-apk.py "$APK" "$RUNNER_TEMP/llave.der"
+          "$TOOLS/aapt" dump badging "$APK" | grep "^package: name='com.trabakutik.gps.pro'"
+          unzip -p "$APK" assets/nuevo.html | cmp - nuevo.html
+          for archivo in vendor/leaflet/leaflet.css vendor/leaflet/leaflet.js vendor/trabakutik-navegacion-nucleo/{geometria,cruces}.js data/{trailhead,rutas,alturas,avisos-manuales,cruces-zona-btb}.json; do
+            unzip -p "$APK" "assets/$archivo" | cmp - "$archivo"
+          done
+          cp "$APK" Trabakutik-Pro.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Trabakutik-Pro
+          path: Trabakutik-Pro.apk
+          retention-days: 30
+          if-no-files-found: error

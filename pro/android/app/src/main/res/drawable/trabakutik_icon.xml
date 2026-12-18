@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp" android:height="36dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="@color/sendero_fondo"
+        android:pathData="M25,1H75A24,24 0,0 1,99 25V75A24,24 0,0 1,75 99H25A24,24 0,0 1,1 75V25A24,24 0,0 1,25 1Z"/>
+    <path android:fillColor="#FF9960" android:pathData="M62,27a10,10 0,1 0,20 0a10,10 0,1 0,-20 0Z"/>
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M9 77L42 20L59 49L66 39L92 77H56Q47 73 56 68C72 57 34 61 48 48C29 59 59 61 46 65Q34 70 35 77Z"/>
+</vector>
