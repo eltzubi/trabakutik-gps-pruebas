@@ -1249,7 +1249,9 @@ body:has(#simBanda:not(.hidden)) #recordStart{min-height:38px;padding:4px 10px;f
 #explora .hoja:has(#exAlbum:not([hidden])){padding-top:10px}
 body.creating-route #creadorBarra #modeNav{background:#bbff49!important;color:#081720!important;opacity:1!important;font-size:15px!important}
 body.creating-route #map:has(#simBanda.hidden)>#mandosMapa.tools{top:6px!important;transform:none!important}
-body.creating-route #map>#mandosMapa>.tool-stack>button:is(#eye,#orient,#audioMode,#guardaMapa){display:none!important}
+/* El ojo (rutas de fondo) se queda al crear: el autor quiere ver todas las
+   rutas, las suyas incluidas, para ir dibujando encima (18 dic 2026). */
+body.creating-route #map>#mandosMapa>.tool-stack>button:is(#orient,#audioMode,#guardaMapa){display:none!important}
 #explora .barra small{color:#bbff49;font-weight:700}
 #exMapa{flex:1;min-height:0;background:#d6e4cc;color:#102031}
 #exMapa .leaflet-control-layers-toggle{background:#102031;color:white;font:700 13px/40px system-ui;text-align:center;width:68px;height:40px;border-radius:12px}
@@ -2811,6 +2813,8 @@ function changeMode(m){
  if(creating){$('map').appendChild(actions);$('creadorBarra').prepend(modes)}else{document.querySelector('footer.bottom').prepend(modes);modes.after(actions)}
  if(creating)$('map').appendChild(profile);else document.querySelector('footer.bottom').before(profile);
  document.body.classList.toggle('creating-route',creating);
+ // Al crear, el fondo suma todas las rutas de Mis rutas (12-alternativas).
+ if(typeof map!=='undefined'&&otherTracksVisible)map.fire?.('rutasGuardadasCambiadas');
  if(m==='create'&&junctionActive>=0)resetJunctionView();mode=m;for(const [key,b] of [['nav','modeNav'],['create','modeCreate']])$(b).setAttribute('aria-pressed',String(m===key));
  // Dos pestanas, no tres. «Grabacion» era un modo aparte y no lo es: el
  // servicio navega y graba a la vez desde siempre, y desde que la guia
@@ -11871,12 +11875,18 @@ if(typeof map!=='undefined'){
   const mostrar=seVenSenderos();
   const vista=map.getBounds();
   const satelite=$('basemap').value==='pnoa';
-  if(mostrar&&!importadosParaMapa){
-   importadosParaMapa=savedList().filter(r=>r.imported&&Array.isArray(r.points)&&r.points.length>1)
-    .map(r=>({id:r.created,puntos:r.points,limites:L.latLngBounds(r.points)}));
+  // Navegando, de Mis rutas salen al fondo las importadas. Creando una ruta
+  // salen TODAS (creadas, grabadas, importadas): el autor quiere dibujar
+  // encima de lo suyo (18 dic 2026). La lista se rehace al entrar o salir.
+  const creando=typeof document!=='undefined'&&!!document.body?.classList?.contains?.('creating-route');
+  if(mostrar&&(!importadosParaMapa||importadosParaMapa.creando!==creando)){
+   importadosParaMapa=savedList().filter(r=>(r.imported||creando)&&Array.isArray(r.points)&&r.points.length>1)
+    .map(r=>({id:r.created,puntos:r.points.filter(Boolean),limites:L.latLngBounds(r.points.filter(Boolean))}));
+   importadosParaMapa.creando=creando;
   }
   const importados=mostrar?importadosParaMapa.filter(r=>r.id!==activeSavedId):[];
   leyendaImportados.hidden=!pintaTrazosDeFondo(trazosImportados,importados,vista,satelite?'#ffd6b3':'#9b542c');
+  leyendaImportados.textContent=creando?'Mis rutas':'Tracks importados';
 
   const catalogo=mostrar?await senderosBizkaia():[];
   if(revision!==revisionSenderos)return;

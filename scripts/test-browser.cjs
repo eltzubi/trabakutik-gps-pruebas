@@ -1919,6 +1919,14 @@ async function setup(context, menuApp = false) {
       await p3d.click('#creaMas',{force:true}).catch(()=>{});
       assert.equal(await p3d.locator('#creaVerTodo').count(),1,'ver todo el trazado está en el menú');
       await p3d.evaluate(()=>document.getElementById('creaMenu').classList.add('hidden'));
+      // RUTAS DE FONDO AL CREAR (18 dic 2026): el ojo se queda junto a «Mapas»
+      // para dibujar encima de las rutas, las de Mis rutas incluidas.
+      assert(await p3d.locator('#eye').isVisible(),'al crear se ve el botón de rutas de fondo');
+      {const antes=await p3d.locator('#eye').getAttribute('aria-pressed');
+       await p3d.click('#eye');
+       assert.notEqual(await p3d.locator('#eye').getAttribute('aria-pressed'),antes,'y se enciende y apaga');
+       await p3d.click('#eye');
+       assert.equal(await p3d.locator('#eye').getAttribute('aria-pressed'),antes);}
       await p3d.click('#mapasToggle');
       await p3d.waitForSelector('#mapasPanel:not([hidden])');
       await p3d.click('button[data-mapa="3d"]');
