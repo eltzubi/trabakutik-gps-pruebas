@@ -18,7 +18,7 @@ import android.widget.*;
 import java.io.*;
 import android.webkit.JavascriptInterface;
 public class MainActivity extends Activity {
- WebView web,webRoutes; FrameLayout pages; TextView switchPage; LinearLayout barraArriba; boolean barraWebPropia=false; boolean showingGps=true; File exportFile; String pendingGpx=null; String pendingGpsAction=null; String lastWebUrl="https://trabakutik.com/"; long lastWebLoadAt=0; long lastRouteOpenAt=0; String lastRouteOpenUrl=""; ValueCallback<android.net.Uri[]> pendingFileChooser;
+ WebView web,webRoutes; FrameLayout pages; TextView switchPage; LinearLayout barraArriba; boolean barraWebPropia=false,navWebPropia=false; boolean showingGps=true; File exportFile; String pendingGpx=null; String pendingGpsAction=null; String lastWebUrl="https://trabakutik.com/"; long lastWebLoadAt=0; long lastRouteOpenAt=0; String lastRouteOpenUrl=""; ValueCallback<android.net.Uri[]> pendingFileChooser;
  @Override public void onCreate(Bundle b) {
   super.onCreate(b);
   CrashReport.install(this);
@@ -397,7 +397,8 @@ public class MainActivity extends Activity {
    }
    @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap icono){
     super.onPageStarted(view,url,icono);
-    if(!navigator){barraWebPropia=false;colocaBarra();}
+    if(!navigator)barraWebPropia=false;else navWebPropia=false;
+    colocaBarra();
    }
    @Override public void onPageFinished(WebView view,String url){
     super.onPageFinished(view,url);
@@ -450,9 +451,12 @@ public class MainActivity extends Activity {
   *  arriba se esconde en la web cuando la propia pagina lleva «Navegador» en su
   *  barra de abajo (la portada y las fichas en el movil, que lo avisan con
   *  barraPropia). En las demas paginas, y en pantalla ancha, sigue: si no, no
-  *  habria boton para volver. En el navegador se ve siempre (lleva «Web»). */
+  *  habria boton para volver. En el navegador se esconde con el aspecto nuevo
+  *  (nuevo-pro.html), que lleva su pestaña «Web» abajo y lo avisa con
+  *  pestanaWebPropia; con el de siempre es el unico camino a la web y se queda. */
  void colocaBarra(){
-  if(barraArriba!=null)barraArriba.setVisibility(!showingGps&&barraWebPropia?View.GONE:View.VISIBLE);
+  boolean sobra=showingGps?navWebPropia:barraWebPropia;
+  if(barraArriba!=null)barraArriba.setVisibility(sobra?View.GONE:View.VISIBLE);
  }
  public class RouteBridge{
   /** Un GPX, un KML o el zip de todas las rutas, con el nombre que le pone la
@@ -620,6 +624,8 @@ public class MainActivity extends Activity {
    *  del navegador. Sin esto, la pagina se iba a trabakutik.com y el WebView
    *  preguntaba «¿Seguro que quieres salir de esta pagina?». */
   @JavascriptInterface public void abrirInicioWeb(){runOnUiThread(()->showScreen(false));}
+  /** El aspecto nuevo avisa de que lleva su propia pestaña «Web». */
+  @JavascriptInterface public void pestanaWebPropia(boolean si){runOnUiThread(()->{navWebPropia=si;colocaBarra();});}
   // El aspecto de la Pro va en nuevo-pro.html, junto a nuevo.html (18 dic 2026). La pagina
   // pregunta esto antes de cambiar: una APK que no lo tiene se queda en nuevo.html.
   @JavascriptInterface public boolean aceptaPaginaPro(){return true;}

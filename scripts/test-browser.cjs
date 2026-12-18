@@ -228,7 +228,7 @@ async function setup(context, aprendizaje = false) {
       const abre=async(conMetodo,flag)=>{
         const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
         await setup(ctx);
-        await ctx.addInitScript(([m,f])=>{if(m)window.TrabakutikAndroid.aceptaPaginaPro=()=>true;if(f&&!sessionStorage.getItem('puesto')){sessionStorage.setItem('puesto','1');localStorage.setItem('trabakutik-aspecto',f)}},[conMetodo,flag]);
+        await ctx.addInitScript(([m,f])=>{if(m){window.TrabakutikAndroid.aceptaPaginaPro=()=>true;window.TrabakutikAndroid.pestanaWebPropia=v=>{window.__pwp=v}}if(f&&!sessionStorage.getItem('puesto')){sessionStorage.setItem('puesto','1');localStorage.setItem('trabakutik-aspecto',f)}},[conMetodo,flag]);
         const p = await ctx.newPage();const err=[];p.on('pageerror',e=>err.push(e.message));
         await p.goto(base + 'nuevo.html?ruta=x');
         await p.waitForSelector('.leaflet-container');
@@ -248,6 +248,7 @@ async function setup(context, aprendizaje = false) {
       await p.waitForURL(/\/nuevo-pro\.html\?ruta=x$/);
       await p.waitForSelector('#tbNav');
       assert.deepEqual(err,[],'la pagina de la Pro carga sin errores');
+      assert.equal(await p.evaluate(()=>window.__pwp),true,'avisa a la app de que lleva su pestaña Web');
       // La pestaña Web no se va de la página (antes salía «¿Seguro que quieres salir?»).
       await p.locator('#tbNav button',{hasText:'Web'}).click();
       await p.waitForTimeout(300);

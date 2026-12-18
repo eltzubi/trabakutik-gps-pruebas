@@ -46,6 +46,9 @@
   else if(puente)return;
   else window.location.assign('https://trabakutik.com/');
  };
+ // La app pública esconde su barra «Trabakutik · Web» de arriba: esta pestaña ya
+ // lleva a la web (lo pidió el autor el 18 dic 2026).
+ try{window.TrabakutikAndroid?.pestanaWebPropia?.(true)}catch(e){}
  function activo(i){tabs.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'))}
  function cerrar(){
   turnoCerca++;
