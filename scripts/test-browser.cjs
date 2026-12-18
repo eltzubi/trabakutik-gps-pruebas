@@ -238,7 +238,11 @@ async function setup(context, aprendizaje = false) {
       assert.match(p.url(),/\/nuevo\.html\?ruta=x$/,'una APK sin aceptaPaginaPro se queda en la de siempre');
       await ctx.close();
       ({ctx,p,err}=await abre(true,null));
-      assert.match(p.url(),/\/nuevo\.html/,'sin encenderlo, nada cambia');
+      await p.waitForURL(/\/nuevo-pro\.html\?ruta=x$/);
+      assert(true,'sin elegir nada, una app 1.0.58+ pasa al aspecto nuevo');
+      await ctx.close();
+      ({ctx,p,err}=await abre(true,'clasico'));
+      assert.match(p.url(),/\/nuevo\.html/,'quien eligió el de siempre se queda');
       assert(await p.locator('#aspectoNuevo').isHidden(),'el interruptor no se ve fuera del modo de pruebas');
       await p.evaluate(()=>{localStorage.setItem('avisos-mal-activo','1')});
       await p.reload();await p.waitForSelector('.leaflet-container');

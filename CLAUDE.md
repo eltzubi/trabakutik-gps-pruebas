@@ -57,6 +57,10 @@ galerías…) se monta en **`nuevo-pro.html`** con el mismo `node scripts/constr
   `trabakutik-aspecto=pro` y, al abrir, `nuevo.html` pasa a `nuevo-pro.html` **solo si la APK tiene
   `aceptaPaginaPro()`** (desde la 1.0.55); una APK vieja se queda en la de siempre. En la Pro, Ajustes →
   «Aspecto · Volver al de siempre».
+- **Desde el 18 dic 2026 (tarde), el de todos en la app 1.0.58 o más nueva** (tiene `pestanaWebPropia`, la que
+  esconde la barra de arriba). Lo pidió el autor («apenas hay usuarios»). Se quedan en `nuevo.html`: quien eligió
+  «Volver al de siempre» (`clasico`), las APK anteriores y el navegador del ordenador (salvo que lo encendieran).
+  Para apagarlo para todos basta quitar la rama `tbAsp!=="clasico"&&…` del script de la cabecera de la plantilla.
 - Los avisos de las dos páginas salen iguales en las 82 rutas (medido el 18 dic 2026); `nuevo-pro.html` lee
   `data/avisos-manuales.json`, el mismo. **Un arreglo de avisos en `src/js/08-cruces.js` NO llega solo a
   `src-pro/`**: hasta que una sustituya a la otra, se pasa a las dos.
