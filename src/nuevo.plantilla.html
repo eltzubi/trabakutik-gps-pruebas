@@ -1231,7 +1231,9 @@ body:has(#simBanda:not(.hidden)) #recordStart{min-height:38px;padding:4px 10px;f
 #explora .hoja:has(#exAlbum:not([hidden])){padding-top:10px}
 body.creating-route #creadorBarra #modeNav{background:#bbff49!important;color:#131415!important;opacity:1!important;font-size:15px!important}
 body.creating-route #map:has(#simBanda.hidden)>#mandosMapa.tools{top:6px!important;transform:none!important}
-body.creating-route #map>#mandosMapa>.tool-stack>button:is(#eye,#orient,#audioMode,#guardaMapa){display:none!important}
+/* El ojo (rutas de fondo) se queda al crear: el autor quiere ver todas las
+   rutas, las suyas incluidas, para ir dibujando encima (18 dic 2026). */
+body.creating-route #map>#mandosMapa>.tool-stack>button:is(#orient,#audioMode,#guardaMapa){display:none!important}
 #explora .barra small{color:#bbff49;font-weight:700}
 #exMapa{flex:1;min-height:0;background:#d6e4cc;color:#1f2022}
 #exMapa .leaflet-control-layers-toggle{background:#1f2022;color:white;font:700 13px/40px system-ui;text-align:center;width:68px;height:40px;border-radius:12px}

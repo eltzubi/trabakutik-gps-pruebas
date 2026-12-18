@@ -552,6 +552,8 @@ function changeMode(m){
  if(creating){$('map').appendChild(actions);$('creadorBarra').prepend(modes)}else{document.querySelector('footer.bottom').prepend(modes);modes.after(actions)}
  if(creating)$('map').appendChild(profile);else document.querySelector('footer.bottom').before(profile);
  document.body.classList.toggle('creating-route',creating);
+ // Al crear, el fondo suma todas las rutas de Mis rutas (12-alternativas).
+ if(typeof map!=='undefined'&&otherTracksVisible)map.fire?.('rutasGuardadasCambiadas');
  if(m==='create'&&junctionActive>=0)resetJunctionView();mode=m;for(const [key,b] of [['nav','modeNav'],['create','modeCreate']])$(b).setAttribute('aria-pressed',String(m===key));
  // Dos pestanas, no tres. «Grabacion» era un modo aparte y no lo es: el
  // servicio navega y graba a la vez desde siempre, y desde que la guia
