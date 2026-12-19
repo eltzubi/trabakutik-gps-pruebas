@@ -397,7 +397,9 @@ public class MainActivity extends Activity {
    w.getSettings().setBuiltInZoomControls(true);
    w.getSettings().setDisplayZoomControls(false);
   }
-  if(navigator)w.addJavascriptInterface(pro?new BridgePro():new Bridge(),"TrabakutikAndroid");
+  // Con el tipo Bridge escrito: con un «?:» Lint lo ve como Object y no encuentra los @JavascriptInterface.
+  Bridge puente=pro?new BridgePro():new Bridge();
+  if(navigator)w.addJavascriptInterface(puente,"TrabakutikAndroid");
   else w.addJavascriptInterface(new RouteBridge(),"TrabakutikRoutes");
   // EL GPX Y EL KML DE LAS FICHAS. Un WebView no se baja nada por su cuenta:
   // el servidor manda el GPX como application/gpx+xml, que no sabe pintar, y
