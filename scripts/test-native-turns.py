@@ -45,7 +45,8 @@ public class NativeTurnsTest {
  void updateNotice(){}double posActual=Double.NaN,tresEn=Double.NaN;void pitidos(int n,int ms){beeps++;if(n==3&&Double.isNaN(tresEn))tresEn=posActual;}void pitidos(int n,int ms,int t){beeps++;}
  void pitidos(int n,int ms,int t,int volumen){require(t==ToneGenerator.TONE_PROP_BEEP&&volumen==100,"giro a volumen máximo");pitidos(n,ms);}
  ArrayList<String> dicho=new ArrayList<>();
- void habla(String s){dicho.add(s);try{spoken.add(Integer.parseInt(s.split("[ .]")[0]));}catch(NumberFormatException e){}}
+ boolean pro=false;boolean vozEncola=true;
+ boolean habla(String s){if(!vozEncola)return false;dicho.add(s);try{spoken.add(Integer.parseInt(s.split("[ .]")[0]));}catch(NumberFormatException e){}return true;}
  void hablaGiro(String s,String siguiente){habla(s);if(!siguiente.isEmpty())habla(siguiente);}
  // Lo mismo que hace onLocationChanged con cada posicion, en el mismo orden.
  void checkDeviation(Location l){checkDeviation(l,false);}
@@ -77,7 +78,7 @@ public class NativeTurnsTest {
  ' boolean confirmaMarchaCurva(double along,boolean fiable)',
  ' void checkTurns(Location l,NavigationMetrics.Projection position)',
  ' String siguienteManiobra(ArrayList<double[]> turns,int actual,boolean usaReves,double along)',
- ' String giroSeguido(ArrayList<double[]> turns,int actual,boolean usaReves)',' int seguidoDe(ArrayList<double[]> turns,int actual)',' double seguido()',' double desentenderse()',' double entrada(double v)',' double avisoLargo()',' double avisoCorto()',' double avisoVoz()',' double avisoYa()',' double avisoCurva()',
+ ' String giroSeguido(ArrayList<double[]> turns,int actual,boolean usaReves)',' String giroSeguidoPro(ArrayList<double[]> turns,int actual,boolean usaReves)',' int seguidoDe(ArrayList<double[]> turns,int actual)',' double seguido()',' double desentenderse()',' double entrada(double v)',' double avisoLargo()',' double avisoCorto()',' double avisoVoz()',' double avisoYa()',' double avisoCurva()',
  ' void decideSentido(double along,double lat,double lon)',' void decideSentido(double along)',' void ponSentido(int s)',
  ' void olvidaSentido()',' void tonoBien()',' void vuelveALaRuta()',
  ' static double[] puntoEn(ArrayList<double[]> ruta,double along)', ' static ArrayList<double[]> ventanasDeGiros(', ' static ArrayList<Double> posicionesDesdeGiro(',' void protegeAvisoRuta()',' String avisoSalida(Location l)',' void checkDeviation(Location l,boolean ramalEquivocado)',' double closest(double lat,double lon,double[] punto)', ' double closest(double lat,double lon)'))+'''
@@ -175,6 +176,38 @@ public class NativeTurnsTest {
   require(c.giroSeguido(c.turns,0,false).isEmpty(),"al reves, el primero ya es el ultimo");
   require(c.giroSeguido(c.turns,1,true).equals(" y enseguida a la izquierda"),"con la lista de vuelta, el lado ya viene puesto");
   c.sentido=1;
+  // Lo de las rotondas encadenadas es solo de la Pro (-Ppro=true); la publica no lo dice.
+  c.turns.set(1,new double[]{12,1,5,3,0});
+  require(c.giroSeguido(c.turns,0,false).isEmpty(),"la publica no anticipa la salida de una rotonda");
+  c.turns.set(1,new double[]{12,1,1});
+  c.pro=true;
+  c.turns.set(1,new double[]{12,1,5,3,0});
+  require(c.giroSeguido(c.turns,0,false).equals(" y enseguida, en la rotonda, toma la tercera salida"),
+    "si después del giro hay una rotonda, se anticipa su salida");
+  c.turns.set(0,new double[]{10,1,5,2,1});
+  c.turns.set(1,new double[]{12,-1,1});
+  require(c.giroSeguido(c.turns,0,false).equals(" y enseguida a la izquierda"),
+    "la rotonda conserva el giro que la sigue");
+  c.sentido=-1;
+  require(c.giroSeguido(c.turns,1,true).equals(" y enseguida, en la rotonda, toma la segunda salida"),
+    "en sentido inverso usa la salida calculada para ese sentido");
+  require(c.giroSeguido(c.turns,1,false).isEmpty(),
+    "la salida de ida no se anticipa al usar la lista de ida en sentido inverso");
+  c.sentido=1;
+  c.turns.set(0,new double[]{10,-1,1});
+  c.turns.set(1,new double[]{12,1,5,0,0});
+  c.checkTurns(new Location(5));
+  require(!c.warnedTurns.contains("1:v"),"si no se pudo anticipar la salida, no se marca como anunciada");
+  c.turns.set(1,new double[]{12,1,5,3,0});
+  c.warnedTurns.clear();
+  c.vozEncola=false;
+  c.checkTurns(new Location(5));
+  require(!c.warnedTurns.contains("1:v"),"si la voz rechaza la frase, la rotonda conserva su aviso");
+  c.warnedTurns.clear();
+  c.vozEncola=true;
+  c.checkTurns(new Location(5));
+  require(c.warnedTurns.contains("1:v"),"si se encola la frase completa, la rotonda ya tiene aviso previo");
+  c.pro=false;c.warnedTurns.clear();c.turns.set(1,new double[]{12,1,1});
   // «Siguiente cruce a X» va pegado al «... ahora», asi que solo se dice de
   // lo que NO se va a anunciar solo: con 80 m por delante y la voz avisando
   // a 200, en unos segundos suena su propia frase y serian dos seguidas.

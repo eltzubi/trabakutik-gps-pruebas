@@ -112,7 +112,7 @@ public class VozRutaTest {
  String modo="voz";String modoAudio(){return modo;}
  void protegeAvisoRuta(){avisoRutaHasta=SystemClock.reloj+4000;}
  String idFraseVoz(){return "prueba";}
-''' + metodo(' void habla(String texto)') + metodo(' void entregaAvisoRutaPendiente()') + '''
+''' + metodo(' boolean habla(String texto)') + metodo(' void entregaAvisoRutaPendiente()') + '''
  public static void main(String[] args){
   VozRutaTest v=new VozRutaTest();
   v.habla("De nuevo en la ruta");v.habla("Gira a la derecha");

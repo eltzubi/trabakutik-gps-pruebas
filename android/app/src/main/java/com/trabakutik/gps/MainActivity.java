@@ -18,7 +18,11 @@ import android.widget.*;
 import java.io.*;
 import android.webkit.JavascriptInterface;
 public class MainActivity extends Activity {
- WebView web,webRoutes; FrameLayout pages; TextView switchPage; LinearLayout barraArriba; boolean barraWebPropia=false,navWebPropia=false; boolean showingGps=true; File exportFile; String pendingGpx=null; String pendingGpsAction=null; String lastWebUrl="https://trabakutik.com/"; long lastWebLoadAt=0; long lastRouteOpenAt=0; String lastRouteOpenUrl=""; ValueCallback<android.net.Uri[]> pendingFileChooser;
+ WebView web,webRoutes; FrameLayout pages; TextView switchPage; LinearLayout barraArriba;
+ // LA PRO sale de este mismo codigo con -Ppro=true (19 dic 2026): sin barra arriba, boton flotante «← Navegador»,
+ // pagina y datos dentro del APK, diagnostico y aprendizaje. Con pro=false la publica hace exactamente lo de antes.
+ final boolean pro=BuildConfig.PRO; FrameLayout.LayoutParams sitioBoton; boolean inicioLista;
+ boolean barraWebPropia=false,navWebPropia=false; boolean showingGps=true; File exportFile; String pendingGpx=null; String pendingGpsAction=null; String lastWebUrl="https://trabakutik.com/"; long lastWebLoadAt=0; long lastRouteOpenAt=0; String lastRouteOpenUrl=""; ValueCallback<android.net.Uri[]> pendingFileChooser;
  @Override public void onCreate(Bundle b) {
   super.onCreate(b);
   CrashReport.install(this);
@@ -35,41 +39,88 @@ public class MainActivity extends Activity {
      ?"Se ha cerrado una grabación que quedó a medias"
      :"Se han cerrado "+cerrados+" grabaciones que quedaron a medias",Toast.LENGTH_LONG).show();
   }
-  getWindow().setStatusBarColor(0xff07131d);
-  getWindow().setNavigationBarColor(0xff07131d);
-  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff07131d);
-  LinearLayout bar=new LinearLayout(this);barraArriba=bar;
-  bar.setGravity(android.view.Gravity.CENTER_VERTICAL);
-  bar.setPadding(dp(12),dp(1),dp(9),dp(1));
-  bar.setBackgroundColor(0xff0b1e28);
-  TextView title=new TextView(this);
-  title.setText("Trabakutik");title.setTextColor(0xffd9edec);title.setTextSize(12);
-  title.setTypeface(null,android.graphics.Typeface.BOLD);title.setGravity(android.view.Gravity.CENTER_VERTICAL);
-  title.setOnLongClickListener(v->{CrashReport.show(MainActivity.this);return true;});
-  bar.addView(title,new LinearLayout.LayoutParams(0,dp(30),1));
+  final LinearLayout root;
+  if(pro){
+   getWindow().setStatusBarColor(0xff1a1b22);
+   getWindow().setNavigationBarColor(0xff1a1b22);
+   root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff1a1b22);
+   // SIN BARRA ARRIBA (17 dic 2026, el autor eligio la opcion 1 entre tres muestras). La barra «Trabakutik · Web»
+   // repetia la pestaña «Inicio» y quitaba mapa. Ahora «Web» es una pestaña del navegador y, ya en la web, se
+   // vuelve con un boton flotante abajo a la izquierda: el unico hueco libre en todas sus paginas (abajo tiene su
+   // barra fija y a la derecha el boton de subir). El informe de cierres, que se abria manteniendo pulsado el
+   // titulo de la barra, pasa a una pulsacion larga en la version, en Ajustes (verInformeCierres).
+   switchPage=new TextView(this);switchPage.setText("←  Navegador");
+   switchPage.setTextColor(0xffffffff);switchPage.setTextSize(16);
+   switchPage.setTypeface(null,android.graphics.Typeface.BOLD);
+   switchPage.setGravity(android.view.Gravity.CENTER);
+   GradientDrawable pildora=new GradientDrawable();
+   pildora.setColor(0xff493de0);pildora.setCornerRadius(dp(26));
+   pildora.setStroke(dp(1),0xff968cff);
+   switchPage.setBackground(pildora);
+   switchPage.setPadding(dp(18),0,dp(20),0);
+   switchPage.setSingleLine(true);
+   switchPage.setIncludeFontPadding(false);
+   switchPage.setElevation(dp(6));
+   switchPage.setContentDescription("Volver al navegador");
+   switchPage.setVisibility(View.GONE);
+   switchPage.setOnClickListener(v->{
+    boolean volver=!showingGps;
+    if(!volver){abrirPortada();return;}
+    showScreen(true);
+    if(volver)web.post(()->{
+     if(!showingGps)return;
+     web.requestFocus();
+     web.evaluateJavascript("window.volverAlNavegador && window.volverAlNavegador()",null);
+    });
+   });
 
-  switchPage=new TextView(this);switchPage.setText("Web");
-  switchPage.setTextColor(0xffb9eaf1);switchPage.setTextSize(10);
-  switchPage.setGravity(android.view.Gravity.CENTER);
-  GradientDrawable outline=new GradientDrawable();
-  outline.setColor(0xff122936);outline.setCornerRadius(dp(10));
-  outline.setStroke(dp(1),0xff375767);
-  switchPage.setBackground(outline);
-  switchPage.setPadding(dp(9),0,dp(9),0);
-  switchPage.setSingleLine(true);
-  switchPage.setEllipsize(null);
-  switchPage.setIncludeFontPadding(false);
-  switchPage.setMinWidth(dp(125));
-  switchPage.setMaxLines(1);
-  bar.addView(switchPage,new LinearLayout.LayoutParams(dp(138),dp(29)));
-  switchPage.setOnClickListener(v->showScreen(!showingGps));
+   // Encima de la barra fija de la web (58 dp) y de la barra de Android, que con targetSdk 35 se dibuja encima.
+   sitioBoton=new FrameLayout.LayoutParams(-2,dp(52),android.view.Gravity.BOTTOM|android.view.Gravity.START);
+   sitioBoton.leftMargin=dp(12);sitioBoton.bottomMargin=dp(74);
+   if(Build.VERSION.SDK_INT>=30)root.setOnApplyWindowInsetsListener((v,insets)->{
+    int top=insets.getInsets(WindowInsets.Type.statusBars()).top;
+    root.setPadding(0,top,0,0);
+    sitioBoton.bottomMargin=dp(74)+insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
+    switchPage.setLayoutParams(sitioBoton);
+    return insets;
+   });
+  }else{
+   getWindow().setStatusBarColor(0xff07131d);
+   getWindow().setNavigationBarColor(0xff07131d);
+   root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(0xff07131d);
+   LinearLayout bar=new LinearLayout(this);barraArriba=bar;
+   bar.setGravity(android.view.Gravity.CENTER_VERTICAL);
+   bar.setPadding(dp(12),dp(1),dp(9),dp(1));
+   bar.setBackgroundColor(0xff0b1e28);
+   TextView title=new TextView(this);
+   title.setText("Trabakutik");title.setTextColor(0xffd9edec);title.setTextSize(12);
+   title.setTypeface(null,android.graphics.Typeface.BOLD);title.setGravity(android.view.Gravity.CENTER_VERTICAL);
+   title.setOnLongClickListener(v->{CrashReport.show(MainActivity.this);return true;});
+   bar.addView(title,new LinearLayout.LayoutParams(0,dp(30),1));
 
-  root.addView(bar,new LinearLayout.LayoutParams(-1,dp(35)));
-  if(Build.VERSION.SDK_INT>=30)root.setOnApplyWindowInsetsListener((v,insets)->{
-   int top=insets.getInsets(WindowInsets.Type.statusBars()).top;
-   root.setPadding(0,top,0,0);
-   return insets;
-  });
+   switchPage=new TextView(this);switchPage.setText("Web");
+   switchPage.setTextColor(0xffb9eaf1);switchPage.setTextSize(10);
+   switchPage.setGravity(android.view.Gravity.CENTER);
+   GradientDrawable outline=new GradientDrawable();
+   outline.setColor(0xff122936);outline.setCornerRadius(dp(10));
+   outline.setStroke(dp(1),0xff375767);
+   switchPage.setBackground(outline);
+   switchPage.setPadding(dp(9),0,dp(9),0);
+   switchPage.setSingleLine(true);
+   switchPage.setEllipsize(null);
+   switchPage.setIncludeFontPadding(false);
+   switchPage.setMinWidth(dp(125));
+   switchPage.setMaxLines(1);
+   bar.addView(switchPage,new LinearLayout.LayoutParams(dp(138),dp(29)));
+   switchPage.setOnClickListener(v->showScreen(!showingGps));
+
+   root.addView(bar,new LinearLayout.LayoutParams(-1,dp(35)));
+   if(Build.VERSION.SDK_INT>=30)root.setOnApplyWindowInsetsListener((v,insets)->{
+    int top=insets.getInsets(WindowInsets.Type.statusBars()).top;
+    root.setPadding(0,top,0,0);
+    return insets;
+   });
+  }
   pages=new FrameLayout(this);
   web=new WebView(this);
   webRoutes=new WebView(this);
@@ -77,6 +128,7 @@ public class MainActivity extends Activity {
   configureWebView(webRoutes,false);
   pages.addView(webRoutes,new FrameLayout.LayoutParams(-1,-1));
   pages.addView(web,new FrameLayout.LayoutParams(-1,-1));
+  if(pro)pages.addView(switchPage,sitioBoton);
   root.addView(pages,new LinearLayout.LayoutParams(-1,0,1));
   setContentView(root);
   // Abrir primero Trabakutik.com. El navegador GPS queda cargado en la otra vista.
@@ -87,7 +139,9 @@ public class MainActivity extends Activity {
   // trabakutik.com, con la navegacion perdida de vista.
   String urlGps = b == null ? null : b.getString("url_gps");
   String urlWeb = b == null ? null : b.getString("url_web");
-  boolean verGps = b != null && b.getBoolean("ver_gps", false);
+  // La Pro abre el navegador si hay una salida en marcha, y si no la lista de rutas de la web.
+  boolean verGps = b == null ? pro&&TrackingService.ACTIVO : b.getBoolean("ver_gps", false);
+  inicioLista=pro&&b==null&&!verGps;
   showScreen(verGps);
   web.loadUrl(urlGps != null && urlGps.startsWith("https://eltzubi.github.io/trabakutik-gps-pruebas/nuevo.html")
     ? urlGps : "https://eltzubi.github.io/trabakutik-gps-pruebas/nuevo.html?appversion=20261110");
@@ -274,9 +328,9 @@ public class MainActivity extends Activity {
   webRoutes.setVisibility(gps?View.GONE:View.VISIBLE);
   web.setImportantForAccessibility(gps?View.IMPORTANT_FOR_ACCESSIBILITY_AUTO:View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
   webRoutes.setImportantForAccessibility(gps?View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS:View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-  switchPage.setText(gps?"Web":"Navegador");
+  if(!pro)switchPage.setText(gps?"Web":"Navegador");
   colocaBarra();
-  if(!gps&&webRoutes!=null){
+  if(!gps&&webRoutes!=null&&!inicioLista){
    // Sin esto, la pestana Web ensenaba para siempre la pagina que quedo en
    // memoria la primera vez que se abrio: solo se cargaba estando en blanco,
    // asi que una ruta nueva o un texto corregido no aparecian nunca. GitHub
@@ -327,7 +381,7 @@ public class MainActivity extends Activity {
   try{return c.moveToFirst()?c.getString(0):null;}finally{c.close();}
  }
  void configureWebView(WebView w,boolean navigator){
-  w.setBackgroundColor(0xff07131d);
+  w.setBackgroundColor(pro?0xff1a1b22:0xff07131d);
   w.getSettings().setJavaScriptEnabled(true);
   w.getSettings().setDomStorageEnabled(true);
    if(navigator)w.getSettings().setCacheMode(android.webkit.WebSettings.LOAD_NO_CACHE);
@@ -343,7 +397,7 @@ public class MainActivity extends Activity {
    w.getSettings().setBuiltInZoomControls(true);
    w.getSettings().setDisplayZoomControls(false);
   }
-  if(navigator)w.addJavascriptInterface(new Bridge(),"TrabakutikAndroid");
+  if(navigator)w.addJavascriptInterface(pro?new BridgePro():new Bridge(),"TrabakutikAndroid");
   else w.addJavascriptInterface(new RouteBridge(),"TrabakutikRoutes");
   // EL GPX Y EL KML DE LAS FICHAS. Un WebView no se baja nada por su cuenta:
   // el servidor manda el GPX como application/gpx+xml, que no sabe pintar, y
@@ -361,7 +415,9 @@ public class MainActivity extends Activity {
     try{
      Intent picker=new Intent(Intent.ACTION_OPEN_DOCUMENT);
      picker.addCategory(Intent.CATEGORY_OPENABLE);
-     picker.setType("*/*");
+     boolean fotos=pro&&params!=null && params.getAcceptTypes()!=null &&
+         java.util.Arrays.asList(params.getAcceptTypes()).contains("image/*");
+     picker.setType(fotos?"image/*":"*/*");
      // Mostrar todos los documentos: algunos proveedores marcan GPX con MIME desconocido.
      startActivityForResult(picker,302);
      return true;
@@ -400,14 +456,47 @@ public class MainActivity extends Activity {
     if(!navigator)barraWebPropia=false;else navWebPropia=false;
     colocaBarra();
    }
+   @Override public void onPageCommitVisible(WebView view,String url){
+    super.onPageCommitVisible(view,url);
+    if(pro&&!navigator)mostrarLista(view,url);
+   }
    @Override public void onPageFinished(WebView view,String url){
     super.onPageFinished(view,url);
     if(navigator&&gpxEntrante!=null)entregaGpx();
     if(!navigator&&url!=null&&url.startsWith("https://trabakutik.com/")){
+      if(pro)mostrarLista(view,url);
       lastWebUrl=url;
       lastWebLoadAt=System.currentTimeMillis();
       view.evaluateJavascript("(function(){if(window.__routeLinkFixed)return;window.__routeLinkFixed=1;document.addEventListener('click',function(e){var a=e.target.closest('a[href]');if(!a)return;if(a.href.indexOf('https://eltzubi.github.io/trabakutik-gps-pruebas/nuevo.html')===0){e.preventDefault();e.stopPropagation();TrabakutikRoutes.openNavigator(a.href);return;}if(a.hasAttribute('download')&&a.protocol&&a.protocol.indexOf('http')===0){e.preventDefault();e.stopPropagation();TrabakutikRoutes.descarga(a.href,a.getAttribute('download'));}},true)})()",null);
     }
+   }
+   @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){
+    if(!pro||!navigator||!"GET".equals(request.getMethod()))
+     return super.shouldInterceptRequest(view,request);
+    android.net.Uri url=request.getUrl();
+    String ruta=url.getPath(),prefijo="/trabakutik-gps-pruebas/";
+    if("https".equals(url.getScheme())&&"eltzubi.github.io".equals(url.getHost())
+       &&ruta!=null&&ruta.startsWith(prefijo)){
+     String archivo=ruta.substring(prefijo.length());
+     String mime=null;
+     // nuevo-pro.html es la misma pagina (la piden las APK 1.0.55-1.0.58 y la pagina vieja).
+     if(request.isForMainFrame()&&"nuevo-pro.html".equals(archivo))archivo="nuevo.html";
+     if(request.isForMainFrame()&&"nuevo.html".equals(archivo))mime="text/html";
+     else if(!request.isForMainFrame()){
+      if(archivo.matches("img/(?:trabakua)?astarlokoatxa-[0-9]{2}-800\\.jpg"))mime="image/jpeg";
+      else if("vendor/leaflet/leaflet.css".equals(archivo))mime="text/css";
+      else if(archivo.matches("vendor/(leaflet/leaflet|trabakutik-navegacion-nucleo/(geometria|cruces))\\.js"))mime="application/javascript";
+      else if(archivo.matches("data/[a-z0-9-]+\\.json"))mime="application/json";
+     }
+     if(mime!=null){
+      try{return new WebResourceResponse(mime,"image/jpeg".equals(mime)?null:"UTF-8",getAssets().open(archivo));}
+      catch(IOException e){
+       if(request.isForMainFrame())return new WebResourceResponse("text/plain","UTF-8",500,"Asset missing",null,
+        new ByteArrayInputStream("Falta el navegador de pruebas".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+      }
+     }
+    }
+    return super.shouldInterceptRequest(view,request);
    }
    @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){
     android.net.Uri url=request.getUrl();String host=url.getHost();
@@ -455,6 +544,8 @@ public class MainActivity extends Activity {
   *  (nuevo-pro.html), que lleva su pestaña «Web» abajo y lo avisa con
   *  pestanaWebPropia; con el de siempre es el unico camino a la web y se queda. */
  void colocaBarra(){
+  // La Pro no tiene barra: el boton flotante sale en la web salvo si la pagina lleva su «Navegador» abajo.
+  if(pro){switchPage.setVisibility(showingGps||barraWebPropia?View.GONE:View.VISIBLE);return;}
   boolean sobra=showingGps?navWebPropia:barraWebPropia;
   if(barraArriba!=null)barraArriba.setVisibility(sobra?View.GONE:View.VISIBLE);
  }
@@ -467,7 +558,7 @@ public class MainActivity extends Activity {
   /** «Navegador» en la barra de abajo de la web (portada y fichas). La web lo
    *  pone solo si este metodo existe; el autor lo echo en falta el 18 dic 2026. */
   @JavascriptInterface public void volverAlNavegador(){
-   runOnUiThread(()->{if(!showingGps)showScreen(true);});
+   runOnUiThread(()->{if(!showingGps){if(pro)switchPage.performClick();else showScreen(true);}});
   }
   /** La web avisa de si su barra de abajo lleva ya «Navegador». */
   @JavascriptInterface public void barraPropia(boolean si){
@@ -544,6 +635,23 @@ public class MainActivity extends Activity {
   static boolean esPaginaNavegador(String ruta){
    return "/trabakutik-gps-pruebas/nuevo.html".equals(ruta)||"/trabakutik-gps-pruebas/nuevo-pro.html".equals(ruta);
   }
+ void abrirPortada(){
+  inicioLista=true;
+  lastWebUrl="https://trabakutik.com/";
+  showScreen(false);
+  webRoutes.loadUrl(lastWebUrl);
+ }
+ void mostrarLista(WebView view,String url){
+  if(!inicioLista||view!=webRoutes||url==null||!url.startsWith("https://trabakutik.com/"))return;
+  String ruta=android.net.Uri.parse(url).getPath();
+  if(!"/".equals(ruta)&&!"/index.html".equals(ruta))return;
+  view.evaluateJavascript("(()=>{const lista=document.querySelector('.view-toggle-btn[data-view=list]');if(!lista||!document.querySelector('#routeResults'))return false;lista.click();document.querySelector('.finder .activity-chip[data-activity=all]')?.click();document.querySelector('[data-extra-reset]')?.click();if(document.querySelector('#routeResults').hidden||document.body.classList.contains('vista-mapa'))return false;window.scrollTo({top:0,behavior:'instant'});return true})()",ok->{
+   if(inicioLista&&view==webRoutes&&"true".equals(ok)){
+    inicioLista=false;
+    view.scrollTo(0,0);
+   }
+  });
+ }
  public class Bridge {
   // La version de la APK, para que la pagina la pueda ensenar. Se saca del
   // paquete instalado y no de una constante escrita a mano, que se queda vieja.
@@ -586,7 +694,7 @@ public class MainActivity extends Activity {
    try{startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,android.net.Uri.parse("package:"+getPackageName())));}
    catch(Exception e){
     try{startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));}
-    catch(Exception e2){Toast.makeText(MainActivity.this,"Abre Ajustes > Aplicaciones > Trabakutik GPS > Batería y elige «Sin restricciones».",Toast.LENGTH_LONG).show();}
+    catch(Exception e2){Toast.makeText(MainActivity.this,"Abre Ajustes > Aplicaciones > "+(pro?"Trabakutik":"Trabakutik GPS")+" > Batería y elige «Sin restricciones».",Toast.LENGTH_LONG).show();}
    }
   });}
   @JavascriptInterface public void clearLiveTrack(){new File(getFilesDir(),"trazado-vivo.tsv").delete();}
@@ -623,7 +731,7 @@ public class MainActivity extends Activity {
   /** La pestaña «Web» de nuevo-pro.html: pasa a la web sin salir de la pagina
    *  del navegador. Sin esto, la pagina se iba a trabakutik.com y el WebView
    *  preguntaba «¿Seguro que quieres salir de esta pagina?». */
-  @JavascriptInterface public void abrirInicioWeb(){runOnUiThread(()->showScreen(false));}
+  @JavascriptInterface public void abrirInicioWeb(){runOnUiThread(()->{if(pro)abrirPortada();else showScreen(false);});}
   /** El aspecto nuevo avisa de que lleva su propia pestaña «Web». */
   @JavascriptInterface public void pestanaWebPropia(boolean si){runOnUiThread(()->{navWebPropia=si;colocaBarra();});}
   // El aspecto de la Pro va en nuevo-pro.html, junto a nuevo.html (18 dic 2026). La pagina
@@ -940,7 +1048,7 @@ public class MainActivity extends Activity {
      java.io.Writer w=new java.io.OutputStreamWriter(new java.io.FileOutputStream(f),"UTF-8");
      try{w.write(xml);}finally{w.close();}
      android.net.Uri uri=androidx.core.content.FileProvider.getUriForFile(
-       MainActivity.this,"com.trabakutik.gps.fileprovider",f);
+       MainActivity.this,getPackageName()+".fileprovider",f);
      Intent envio=new Intent(Intent.ACTION_SEND)
        .setType("application/gpx+xml")
        .putExtra(Intent.EXTRA_STREAM,uri)
@@ -987,10 +1095,84 @@ public class MainActivity extends Activity {
  // grabando. ACTIVO es estatica del servicio, que va en el mismo proceso.
  void stopNativeRecording(){if(TrackingService.ACTIVO)startService(new Intent(this,TrackingService.class).setAction("STOP_RECORD"));}
  void discardLastRecording(){File dir=new File(getFilesDir(),"grabaciones");File[] files=dir.listFiles((d,n)->n.endsWith(".gpx"));if(files==null||files.length==0)return;File last=files[0];for(File f:files)if(f.lastModified()>last.lastModified())last=f;if(last.delete())Toast.makeText(this,"Grabación descartada",Toast.LENGTH_SHORT).show();}
+ /** Lo que solo tiene la Pro en el puente de la pagina. Con esta subclase, la publica no ve ni un metodo nuevo. */
+ public class BridgePro extends Bridge {
+  @JavascriptInterface public boolean esAprendizajePrueba(){return pro;}
+  // El informe de cierres (en la publica, pulsacion larga en el titulo de la barra, que la Pro no tiene).
+  @JavascriptInterface public void verInformeCierres(){runOnUiThread(()->CrashReport.show(MainActivity.this));}
+  @JavascriptInterface public String readRecording(String nombre){
+   try{String t=Grabaciones.lee(new File(getFilesDir(),"grabaciones"),nombre,TrackingService.ACTIVO?TrackingService.GRABANDO:null);return t==null?"":t;}
+   catch(Exception e){return "";}
+  }
+  // Exportación voluntaria, solo en la APK de aprendizaje. No hay subida a servidor.
+  @JavascriptInterface public void comparteDiagnostico(String json){
+   if(!pro||json==null||json.length()>8000000)return;
+   runOnUiThread(()->{
+    if(!showingGps||web==null||appEnSegundoPlano||isFinishing()||isDestroyed())return;
+    android.net.Uri page=android.net.Uri.parse(web.getUrl()==null?"":web.getUrl());
+    if(!"https".equals(page.getScheme())||!"eltzubi.github.io".equals(page.getHost())
+      ||!esPaginaNavegador(page.getPath()))return;
+    new AlertDialog.Builder(MainActivity.this).setTitle("Compartir diagnóstico")
+     .setMessage("Incluye coordenadas, horas, ruta activa y última grabación disponible. Pueden ser de recorridos distintos.")
+     .setNegativeButton("Cancelar",null).setPositiveButton("Preparar archivo",(dialog,which)->new Thread(()->{
+    File out=null;
+    try{
+     org.json.JSONObject datos=new org.json.JSONObject(json);
+     datos.put("apk",BuildConfig.VERSION_NAME);
+     datos.put("estadoGps",new org.json.JSONObject(getPosition()));
+     datos.put("observacionesPendientes",new org.json.JSONArray(new ObservacionesCruces(MainActivity.this).pendientes()));
+     datos.put("nota","Instantánea: la última grabación y la ruta activa pueden pertenecer a recorridos distintos. Diario limitado a los últimos avisos; no incluye coordenadas por aviso si no se registraron.");
+     File dir=new File(getCacheDir(),"compartir");
+     if(!dir.exists()&&!dir.mkdirs())throw new IOException("sin carpeta");
+     out=File.createTempFile("diagnostico-trabakutik-",".zip",dir);
+     try(java.util.zip.ZipOutputStream z=new java.util.zip.ZipOutputStream(new FileOutputStream(out))){
+      for(String n:new String[]{"ruta-activa.json","giros-activos.json","giros-reves.json","trazado-vivo.tsv"}){
+       adjuntaDiagnostico(z,new File(getFilesDir(),n),n,datos);
+      }
+      File ultima=ultimaGrabacionConPuntos(new File(getFilesDir(),"grabaciones").listFiles((d,n)->n.endsWith(".gpx")));
+      if(ultima!=null){datos.put("ultimaGrabacion",ultima.getName());adjuntaDiagnostico(z,ultima,"ultima-grabacion.gpx",datos);}
+      z.putNextEntry(new java.util.zip.ZipEntry("diagnostico.json"));
+      z.write(datos.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8));z.closeEntry();
+     }
+     android.net.Uri uri=androidx.core.content.FileProvider.getUriForFile(MainActivity.this,getPackageName()+".fileprovider",out);
+     Intent envio=new Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM,uri)
+      .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+     envio.setClipData(android.content.ClipData.newRawUri("Diagnóstico Trabakutik",uri));
+     runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())startActivity(Intent.createChooser(envio,"Compartir diagnóstico Trabakutik"));});
+    }catch(Exception e){if(out!=null)out.delete();runOnUiThread(()->Toast.makeText(MainActivity.this,"No se pudo preparar el diagnóstico",Toast.LENGTH_LONG).show());}
+    }).start()).show();
+   });
+  }
+  private void adjuntaDiagnostico(java.util.zip.ZipOutputStream z,File f,String nombre,org.json.JSONObject datos)throws Exception{
+   if(!f.isFile()||f.length()>25000000){datos.put(nombre,"ausente o supera 25 MB");return;}
+   long limite=f.length();
+   z.putNextEntry(new java.util.zip.ZipEntry(nombre));
+   try(java.io.InputStream in=new java.io.FileInputStream(f)){
+    byte[] b=new byte[8192];int n;
+    while(limite>0&&(n=in.read(b,0,(int)Math.min(b.length,limite)))>0){z.write(b,0,n);limite-=n;}
+   }
+   z.closeEntry();datos.put(nombre,limite==0?"incluido":"incompleto");
+  }
+ }
+  // LA ULTIMA GRABACION QUE TIENE RECORRIDO (14 dic 2026). Antes valia la mas nueva que no estuviera vacia,
+  // y una grabacion recien empezada ya tiene la cabecera del GPX: el diagnostico del autor del 14 dic salio
+  // con «ultima-grabacion.gpx» de 164 bytes y sin un punto, y la salida de verdad se quedo fuera.
+  static File ultimaGrabacionConPuntos(File[] grabaciones){
+   File ultima=null;
+   if(grabaciones!=null)for(File f:grabaciones)if(f.isFile()&&tienePuntos(f)&&(ultima==null||f.lastModified()>ultima.lastModified()))ultima=f;
+   return ultima;
+  }
+  static boolean tienePuntos(File f){
+   try(java.io.BufferedReader r=new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(f),java.nio.charset.StandardCharsets.UTF_8))){
+    char[] b=new char[8192];int n;String cola="";
+    while((n=r.read(b))>0){String t=cola+new String(b,0,n);if(t.contains("<trkpt"))return true;cola=t.substring(Math.max(0,t.length()-6));}
+   }catch(Exception e){}
+   return false;
+  }
  // Configuración inicial: Android concede cada permiso únicamente tras confirmación.
  void beginPermissionSetup(){
   if(getPreferences(MODE_PRIVATE).getBoolean("initial_permissions_guided_v1",false))return;
-  new AlertDialog.Builder(this).setTitle("Preparar Trabakutik GPS")
+  new AlertDialog.Builder(this).setTitle(pro?"Preparar Trabakutik":"Preparar Trabakutik GPS")
    .setMessage("Para navegar y grabar con la pantalla bloqueada, permite la ubicación precisa y las notificaciones.")
    .setPositiveButton("Configurar", (d,w)->requestStartupLocation())
    .setNegativeButton("Más tarde",(d,w)->getPreferences(MODE_PRIVATE).edit().putBoolean("initial_permissions_guided_v1",true).apply())
@@ -1179,5 +1361,12 @@ public class MainActivity extends Activity {
   return nombre;
  }
  @Override public void onActivityResult(int code,int result,Intent data){super.onActivityResult(code,result,data);if(code==302){if(pendingFileChooser!=null){android.net.Uri[] selection=result==RESULT_OK&&data!=null&&data.getData()!=null?new android.net.Uri[]{data.getData()}:null;pendingFileChooser.onReceiveValue(selection);pendingFileChooser=null;}return;}if(code==201&&result==RESULT_OK&&data!=null&&pendingGpx!=null){try(java.io.OutputStream out=getContentResolver().openOutputStream(data.getData())){out.write(pendingGpx.getBytes(java.nio.charset.StandardCharsets.UTF_8));}catch(Exception e){Toast.makeText(this,"No se pudo guardar el GPX",Toast.LENGTH_SHORT).show();pendingGpx=null;return;}try{String fin=aseguraExtensionGpx(data.getData());Toast.makeText(this,"Guardado como "+fin,Toast.LENGTH_LONG).show();}catch(Exception e){Toast.makeText(this,"GPX guardado",Toast.LENGTH_SHORT).show();}pendingGpx=null;}if(code==200&&result==RESULT_OK&&data!=null&&exportFile!=null){boolean copiado=true;try(java.io.InputStream in=new java.io.FileInputStream(exportFile);java.io.OutputStream out=getContentResolver().openOutputStream(data.getData())){byte[] buf=new byte[8192];int n;while((n=in.read(buf))>0)out.write(buf,0,n);}catch(Exception e){copiado=false;Toast.makeText(this,"No se pudo guardar",Toast.LENGTH_SHORT).show();}if(copiado){String fin;try{fin=aseguraExtensionGpx(data.getData());}catch(Exception e){fin="GPX";}Toast.makeText(this,"Guardado como "+fin,Toast.LENGTH_LONG).show();new File(getFilesDir(),"trazado-vivo.tsv").delete();web.evaluateJavascript("window.trabakutikNativeGpxSaved&&window.trabakutikNativeGpxSaved()",null);}}}
- @Override public void onBackPressed(){WebView current=showingGps?web:webRoutes;if(current.canGoBack())current.goBack();else if(!showingGps)showScreen(true);else super.onBackPressed();}
+ @Override public void onBackPressed(){
+  // La Pro deja que Explorar cierre su pantalla antes de volver atras.
+  if(showingGps && pro && web!=null){
+   web.evaluateJavascript("typeof window.volverExplorar==='function' && window.volverExplorar()",
+       result->{if(!"true".equals(result))volverAnterior();});
+  }else volverAnterior();
+ }
+ private void volverAnterior(){WebView current=showingGps?web:webRoutes;if(current.canGoBack())current.goBack();else if(!showingGps)showScreen(true);else super.onBackPressed();}
 }

@@ -28,6 +28,7 @@ final class AvisoLlegada {
     void reinicia() { avisado = false; andado = 0; lat = lon = Double.NaN; }
 
     double andado() { return andado; }
+    boolean avisado() { return avisado; }
 
     /** Una posicion; precision en metros. */
     void posicion(double la, double lo, double precision) {

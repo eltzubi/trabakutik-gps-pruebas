@@ -20,10 +20,13 @@ final class ObservacionesCruces {
   catch(JSONException e) { return new JSONArray(); }
  }
 
- boolean activo() { return false; } // La APK publica no registra aprendizaje.
+ // Solo la Pro registra aprendizaje (19 dic 2026: las dos salen del mismo codigo). En la publica, siempre apagado.
+ static final boolean PERMITIDO = BuildConfig.PRO;
+
+ boolean activo() { return PERMITIDO && prefs.getBoolean("activo", false); }
 
  boolean activa(boolean activo) {
-  if(activo)return false;
+  if(activo&&!PERMITIDO)return false;
   synchronized(ObservacionesCruces.class) {
    SharedPreferences.Editor cambio = prefs.edit().putBoolean("activo", activo);
    if(!activo) cambio.remove("cola");
@@ -51,6 +54,20 @@ final class ObservacionesCruces {
      .put("confirmado",ramal).put("sentido",sentido).put("precision",precision)
      .put("t",tiempo).put("real",true).put("simulado",false);
     nueva.put(evento);
+    return prefs.edit().putLong("seq",seq).putString("cola",nueva.toString()).commit();
+   }catch(JSONException e){return false;}
+  }
+ }
+
+ /** Un desvio con vuelta (ver DesvioConVuelta): va a la misma cola, con tipo «desvio». */
+ boolean guardaDesvio(JSONObject desvio) {
+  synchronized(ObservacionesCruces.class) {
+   if(!activo()||desvio==null||!"desvio".equals(desvio.optString("tipo")))return false;
+   try {
+    JSONArray cola=carga(), nueva=new JSONArray();
+    for(int i=Math.max(0,cola.length()-LIMITE+1);i<cola.length();i++)nueva.put(cola.getJSONObject(i));
+    long seq=prefs.getLong("seq",0)+1;
+    nueva.put(new JSONObject(desvio.toString()).put("seq",seq));
     return prefs.edit().putLong("seq",seq).putString("cola",nueva.toString()).commit();
    }catch(JSONException e){return false;}
   }

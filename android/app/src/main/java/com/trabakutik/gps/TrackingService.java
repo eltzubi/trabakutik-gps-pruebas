@@ -19,6 +19,9 @@ import android.hardware.SensorManager;
 public class TrackingService extends Service implements LocationListener {
  LocationManager manager;PowerManager.WakeLock gpsWakeLock;LocationListener red=null;File file;boolean entradaAvisada=false;boolean recording=false,navigating=false,active=false,routeReached=false,offRoute=false;int points=0;long lastRecordedTime=0;double lastRecordedLat=Double.NaN,lastRecordedLon=Double.NaN;long farSince=0,lastNotice=0;double velocidadSuave=0;final ArrayList<double[]> route=new ArrayList<>();final ArrayList<double[]> turns=new ArrayList<>();final ArrayList<double[]> turnsReves=new ArrayList<>();boolean hayReves=false;final HashSet<String> warnedTurns=new HashSet<>();String upcomingTurn="";int sentido=1;double alongPrevio=Double.NaN,alongAcum=0;long cercaDesde=0;boolean pausado=false,forzarCorte=false;long ultimoFixGpsElapsed=0;String ultimoEstadoAviso="";boolean sinGpsAvisado=false;final Handler pitidoHandler=new Handler(Looper.getMainLooper());ToneGenerator tonoEnCurso=null;String errorGrabacion="",errorRuta="";TextToSpeech voz=null;boolean vozLista=false;String audioModo="voz";String vozEstado="iniciando";final Handler avisoHandler=new Handler(Looper.getMainLooper());
  final NavigationMetrics metrics=new NavigationMetrics();
+ // LA PRO (com.trabakutik.gps.pro) sale de este mismo codigo con -Ppro=true (19 dic 2026). Todo lo que solo hace
+ // la Pro va detras de «pro»: con pro=false la publica hace exactamente lo de antes.
+ final boolean pro=BuildConfig.PRO;
  List<NavigationMetrics.Water> waterPoints;
  int metricsRouteKey;
  long lastImportantAudio=Long.MIN_VALUE/2;
@@ -167,17 +170,26 @@ public class TrackingService extends Service implements LocationListener {
     .setOnAudioFocusChangeListener(cambio->{if(cambio==AudioManager.AUDIOFOCUS_LOSS)sueltaFocoVoz();},avisoHandler).build();
   voz.setOnUtteranceProgressListener(new UtteranceProgressListener(){
    @Override public void onStart(String id){avisoHandler.post(()->iniciaFocoVoz(id));}
-   @Override public void onDone(String id){termina(id);}
+   @Override public void onDone(String id){termina(id,false);}
    @Override public void onError(String id){
-    termina(id);
+    termina(id,false);
     avisoHandler.post(()->{
      apuntaDiario("onError de la voz");
      if(id!=null&&id.equals(ultimaFraseId)&&ultimaFraseTexto!=null)guardaReintento(ultimaFraseTexto);
      reiniciaVoz("error al hablar");
     });
    }
-   @Override public void onStop(String id,boolean interrumpida){termina(id);}
-   private void termina(String id){avisoHandler.post(()->terminaFocoVoz(id));}
+   // onStop también se recibe si se vació la cola antes de empezar a hablar.
+   @Override public void onStop(String id,boolean interrumpida){termina(id,true);}
+   private void termina(String id,boolean parada){
+    avisoHandler.post(()->{
+     terminaFocoVoz(id);
+     // Solo la Pro: una subida cortada por un giro se vuelve a decir. callaYa cambia la generación al
+     // silenciar o cerrar el navegador.
+     boolean recuperar=pro&&parada&&navigating&&id!=null&&id.startsWith("voz-"+generacionVoz+"-")&&"voz".equals(modoAudio());
+     if(pro&&metrics.finishNotice(id,recuperar))apuntaDiario("Subida interrumpida. Se recalculará al quedar libre la voz");
+    });
+   }
   });
  }
 
@@ -251,9 +263,9 @@ public class TrackingService extends Service implements LocationListener {
   voz=null;
   arrancaVoz();
  }
- void habla(String texto){
-  if(texto==null)return;
-  if(!"voz".equals(modoAudio())){apuntaDiario("no dicho (modo "+modoAudio()+"): "+texto);return;}
+ boolean habla(String texto){
+  if(texto==null)return false;
+  if(!"voz".equals(modoAudio())){apuntaDiario("no dicho (modo "+modoAudio()+"): "+texto);return false;}
   // Normalmente manda el aviso nuevo. Tras entrar, salir o volver, el giro
   // se encola: no corta el estado de ruta ni se pierde la indicacion.
   boolean estadoRuta=texto.equals("Ya estás en la ruta")||texto.equals("De nuevo en la ruta")||texto.equals("Atención, fuera del recorrido")||texto.equals("Sigues fuera del recorrido")||texto.endsWith(" está la salida de la ruta")||texto.endsWith(" está la nueva ruta");
@@ -263,7 +275,7 @@ public class TrackingService extends Service implements LocationListener {
    apuntaDiario("NO dicho (voz no lista: "+vozEstado+"): "+texto);
    if(estadoRuta)avisoRutaPendiente=texto;else guardaReintento(texto);
    if(vozFallida())reiniciaVoz("no estaba lista");
-   return;
+   return false;
   }
   if(estadoRuta)avisoRutaPendiente=null;
   int cola=!estadoRuta&&SystemClock.elapsedRealtime()<avisoRutaHasta?TextToSpeech.QUEUE_ADD:TextToSpeech.QUEUE_FLUSH;
@@ -274,10 +286,11 @@ public class TrackingService extends Service implements LocationListener {
    apuntaDiario("FALLO al hablar (speak="+r+"): "+texto);
    if(estadoRuta)avisoRutaPendiente=texto;else guardaReintento(texto);
    reiniciaVoz("speak devolvio "+r);
-   return;
+   return false;
   }
   ultimaFraseId=id;ultimaFraseTexto=texto;
   apuntaDiario("dicho: "+texto);
+  return true;
  }
  void hablaGiro(String instruccion,String siguiente){
   if(!ventanasSim.isEmpty()){
@@ -286,7 +299,9 @@ public class TrackingService extends Service implements LocationListener {
    if("voz".equals(modoAudio())&&vozLista)esperaVozSim=SystemClock.elapsedRealtime();
    return;
   }
-  habla(instruccion);
+  boolean dicho=habla(instruccion);
+  // La Pro no encola la maniobra siguiente si la primera no se pudo decir.
+  if(pro&&!dicho)return;
   if(siguiente.isEmpty()||!"voz".equals(modoAudio())||!vozLista||voz==null)return;
   try{
    int cola=TextToSpeech.QUEUE_ADD;
@@ -611,10 +626,26 @@ public class TrackingService extends Service implements LocationListener {
   return sig<0||mejor>seguido()?-1:sig;
  }
  String giroSeguido(ArrayList<double[]> turns,int actual,boolean usaReves){
+  if(pro)return giroSeguidoPro(turns,actual,usaReves);
   if(actual>=0&&actual<turns.size()&&turns.get(actual).length>2&&turns.get(actual)[2]==5)return "";
   int sig=seguidoDe(turns,actual);
   if(sig<0||(turns.get(sig).length>2&&turns.get(sig)[2]==5))return "";
   int d=(int)turns.get(sig)[1],lado=usaReves?d:d*sentido;
+  if(lado==0)return "";
+  return " y enseguida a la "+(lado<0?"izquierda":"derecha");
+ }
+ // Solo la Pro: tras una rotonda se encadena el giro siguiente, y antes de una rotonda se adelanta su salida.
+ String giroSeguidoPro(ArrayList<double[]> turns,int actual,boolean usaReves){
+  int sig=seguidoDe(turns,actual);
+  if(sig<0)return "";
+  double[] giro=turns.get(sig);
+  if(giro.length>2&&giro[2]==5){
+   // La salida numerada solo es válida en el sentido de la lista.
+   int salida=giro.length>3&&(usaReves||sentido>0)?(int)giro[3]:0;
+   if(salida<1||salida>=ORDINALES.length)return "";
+   return " y enseguida, en la rotonda, toma la "+ORDINALES[salida]+" salida";
+  }
+  int d=(int)giro[1],lado=usaReves?d:d*sentido;
   if(lado==0)return "";
   return " y enseguida a la "+(lado<0?"izquierda":"derecha");
  }
@@ -763,7 +794,7 @@ public class TrackingService extends Service implements LocationListener {
  PendingIntent open=PendingIntent.getActivity(this,2,openIntent,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
  Intent intent=new Intent(this,TrackingService.class).setAction("STOP");PendingIntent stop=PendingIntent.getService(this,1,intent,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
  String estado=estadoGps();ultimoEstadoAviso=estado;
- return new Notification.Builder(this,channel).setSmallIcon(android.R.drawable.ic_menu_mylocation).setContentIntent(open).setContentTitle(recording?(pausado?"Trabakutik GPS · grabación en pausa":"Trabakutik GPS grabando"):navigating?"Trabakutik GPS navegando":"Trabakutik GPS").setContentText(estado).setOngoing(true).addAction(android.R.drawable.ic_media_pause,"Parar",stop).build();}
+ return new Notification.Builder(this,channel).setSmallIcon(android.R.drawable.ic_menu_mylocation).setContentIntent(open).setContentTitle(recording?(pausado?"Trabakutik GPS · grabación en pausa":"Trabakutik GPS grabando"):navigating?"Trabakutik GPS navegando":pro?"Trabakutik":"Trabakutik GPS").setContentText(estado).setOngoing(true).addAction(android.R.drawable.ic_media_pause,"Parar",stop).build();}
  @Override public int onStartCommand(Intent i,int flags,int id){
   String action=i==null?null:i.getAction();
   if(action==null){finish();return START_NOT_STICKY;}
@@ -996,6 +1027,8 @@ public class TrackingService extends Service implements LocationListener {
  private final Map<ConfirmaRamal.Cruce,JSONObject> crucesObservables=new IdentityHashMap<>();
  private final Map<ConfirmaRamal.Cruce,Long> ultimasObservaciones=new IdentityHashMap<>();
 
+ // Solo la Pro: el anillo de cada rotonda conocida (ver ToleranciaRotonda).
+ final Map<double[],double[]> anillosDeGiro=new IdentityHashMap<>();
  final Map<double[],String> hitosDeGiro=new IdentityHashMap<>();
  final Map<Integer,ConfirmaRamal.Cruce> ramalesIda=new LinkedHashMap<>(),ramalesVuelta=new LinkedHashMap<>();
  ConfirmaRamal.Cruce cruceProximo(double along){
@@ -1034,6 +1067,52 @@ public class TrackingService extends Service implements LocationListener {
    crucesObservables.put(cruce,new JSONObject().put("entrada",entrada).put("ramales",datos).put("maniobra",maniobra));
   }catch(JSONException ignored){}
  }
+ // DESVIO CON VUELTA (solo en la APK de aprendizaje y con el aprendizaje activo): te sales, avanzas
+ // unos metros y vuelves por donde dejaste la ruta. Es el unico fuera de ruta que cuenta como fallo
+ // del navegador -salir y seguir es queriendo-; ver DesvioConVuelta. Se guarda en la cola de
+ // ObservacionesCruces y la pagina lo pasa a la lista de marcas como «falto un aviso» automatica.
+ private final DesvioConVuelta desvio=new DesvioConVuelta();
+ private void notaDesvio(Location l,NavigationMetrics.Projection p,boolean wasOff){
+  if(observacionesCruces==null)return;
+  boolean simulada=simulando||(android.os.Build.VERSION.SDK_INT>=31?l.isMock():l.isFromMockProvider());
+  if(!observacionesCruces.activo()||simulada||!LocationManager.GPS_PROVIDER.equals(l.getProvider())){desvio.olvida();return;}
+  long ahora=l.getElapsedRealtimeNanos()/1_000_000L;
+  boolean sobreRuta=!p.ambiguous()&&p.distance()<=FUERA_M&&l.getAccuracy()<=35;
+  if(offRoute){
+   if(!wasOff)desvio.sale(ahora);
+   desvio.fuera(ahora,l.hasSpeed()?l.getSpeed():Double.NaN,p.distance(),l.getAccuracy());
+  }else if(wasOff){
+   DesvioConVuelta.Vuelta v=desvio.vuelve(sobreRuta?p.along():Double.NaN,sentido,ahora);
+   if(v!=null)guardaDesvio(l,v);
+  }else if(sobreRuta)desvio.enRuta(p.along(),sentido,ahora);
+ }
+ private void guardaDesvio(Location l,DesvioConVuelta.Vuelta v){
+  int n=Math.min(route.size(),metrics.distance.length);
+  if(n<2)return;
+  int a=0,b=n-1;
+  while(a<b){int m=(a+b)>>>1;if(metrics.distance[m]<v.along)a=m+1;else b=m;}
+  double[] punto=route.get(a);
+  // El aviso que habia donde saliste (el mas cercano a 40 m), para saber si falto o confundio.
+  ArrayList<double[]> lista=v.sentido<0&&hayReves?turnsReves:turns;
+  double[] cerca=null;double dCerca=Double.MAX_VALUE;
+  for(double[] giro:lista){
+   int i=(int)giro[0];
+   if(i<0||i>=metrics.distance.length)continue;
+   double d=(metrics.distance[i]-v.along)*v.sentido;
+   if(Math.abs(d)<=40&&Math.abs(d)<Math.abs(dCerca)){cerca=giro;dCerca=d;}
+  }
+  SharedPreferences rutaActiva=getSharedPreferences("ruta_activa",MODE_PRIVATE);
+  String nombre=rutaActiva.getInt("clave",0)==metricsRouteKey?rutaActiva.getString("nombre",""):"";
+  try{
+   JSONObject e=new JSONObject().put("tipo","desvio").put("ruta",nombre)
+    .put("km",Math.round(v.along)/1000.0).put("sentido",v.sentido)
+    .put("segundos",Math.round(v.ms/1000.0)).put("lejos",Math.round(v.lejos))
+    .put("lat",Math.round(punto[0]*1e5)/1e5).put("lon",Math.round(punto[1]*1e5)/1e5)
+    .put("t",l.getTime());
+   if(cerca!=null)e.put("aviso",new JSONObject().put("lado",cerca[1]<0?"izquierda":"derecha").put("d",Math.round(dCerca)));
+   observacionesCruces.guardaDesvio(e);
+  }catch(JSONException ignored){}
+ }
  private void observaCruceConfirmado(Location l,ConfirmaRamal.Cruce candidato){
   if(observacionesCruces==null)return;
   boolean simulada=simulando||(android.os.Build.VERSION.SDK_INT>=31?l.isMock():l.isFromMockProvider());
@@ -1054,7 +1133,7 @@ public class TrackingService extends Service implements LocationListener {
  }
 
  void loadTurns(){
-  confirmaRamal.reinicia();confirmaObservacion.reinicia();ramalesIda.clear();ramalesVuelta.clear();hitosDeGiro.clear();crucesObservables.clear();ultimasObservaciones.clear();
+  confirmaRamal.reinicia();confirmaObservacion.reinicia();ramalesIda.clear();ramalesVuelta.clear();hitosDeGiro.clear();anillosDeGiro.clear();crucesObservables.clear();ultimasObservaciones.clear();
   turns.clear();turnsReves.clear();warnedTurns.clear();upcomingTurn="";
   leeGiros(new File(getFilesDir(),"giros-activos.json"),turns);
   // Los calculados al reves (la pagina nueva los manda aparte): yendo al
@@ -1120,6 +1199,12 @@ public class TrackingService extends Service implements LocationListener {
      boolean curvaNueva=tipo==0&&direction!=0&&p.optInt("cn",0)==1;
      turns.add(curvaNueva?new double[]{at,direction,tipo,salida,recta,1}
                          :new double[]{at,direction,tipo,salida,recta});
+     JSONArray anillo=pro?p.optJSONArray("ra"):null;
+     if(tipo==5&&anillo!=null&&anillo.length()==3){
+      double la=anillo.optDouble(0,Double.NaN),lo=anillo.optDouble(1,Double.NaN),r=anillo.optDouble(2,Double.NaN);
+      if(ToleranciaRotonda.valido(la,lo,r)&&NavigationMetrics.meters(route.get(at)[0],route.get(at)[1],la,lo)<=r+30)
+       anillosDeGiro.put(turns.get(turns.size()-1),new double[]{la,lo,r});
+     }
      String hito=p.optString("ht","").trim();
      if(!hito.isEmpty())hitosDeGiro.put(turns.get(turns.size()-1),hito.substring(0,Math.min(45,hito.length())));
     }
@@ -1323,12 +1408,13 @@ public class TrackingService extends Service implements LocationListener {
          if(tipo==5)protegeAvisoRuta();
          String hito=hitosDeGiro.get(giro);
          String cola=giroSeguido(turns,mejor,usaReves);
-         habla((hito==null?"":hito+". ")+fraseGiro(lado,tipo,fase,ahead,salida)+cola);
+         boolean encolado=habla((hito==null?"":hito+". ")+fraseGiro(lado,tipo,fase,ahead,salida)+cola);
          // Dicho «y enseguida a la derecha», ese giro ya esta anunciado: se
          // le da por hablado para que no repita «en 60 metros, gira a la
          // derecha» dos segundos antes de su propio «... ahora». Sus
          // pitidos y su «ahora» siguen, que son los que avisan en el sitio.
-         if(!cola.isEmpty()){
+         // En la Pro, solo si la voz aceptó la frase entera.
+         if((encolado||!pro)&&!cola.isEmpty()){
           int sig=seguidoDe(turns,mejor);
           if(sig>=0)warnedTurns.add((usaReves?"r":"")+sig+":v");
          }
@@ -1395,11 +1481,15 @@ public class TrackingService extends Service implements LocationListener {
   ArrayList<double[]> lista=sentido<0&&hayReves?turnsReves:turns;
   double v=velocidadSuave>0?velocidadSuave:1.2;
   double limite=Math.max(avisoLargo(),avisoVoz())+8+v*SEGUNDOS_FRASE_INFO;
+  // Solo la Pro: antes de una rotonda se reserva otra ventana de frase, porque si se acelera tambien se
+  // adelanta el preaviso de voz. Solo se aplaza la informacion, sin tocar las distancias de checkTurns.
+  double limiteRotonda=pro?limite+v*SEGUNDOS_FRASE_INFO:limite;
   for(double[] g:lista){
    int i=(int)g[0];
    if(i<0||i>=metrics.distance.length)continue;
    double ahead=(metrics.distance[i]-along)*sentido;
-   if(ahead>=0&&ahead<=limite)return true;
+   boolean rotonda=g.length>2&&g[2]==5;
+   if(ahead>=0&&ahead<=(rotonda?limiteRotonda:limite))return true;
   }
   return false;
  }
@@ -1421,7 +1511,9 @@ public class TrackingService extends Service implements LocationListener {
     // suben y fuentes suenan con TONE_PROP_PROMPT, un tono suave que no se
     // parece a los pitidos de giro ni al «ti-ti» de que todo va bien; siguen
     // siendo 1 (subida) y 2 (fuente) para distinguirlas entre si.
-    pitidos(notice.beeps(),400,ToneGenerator.TONE_PROP_PROMPT);habla(notice.text());lastImportantAudio=now;
+    pitidos(notice.beeps(),400,ToneGenerator.TONE_PROP_PROMPT);
+    if(habla(notice.text())&&pro)metrics.noticeQueued(ultimaFraseId);
+    lastImportantAudio=now;
    }
   }
   try{
@@ -1520,6 +1612,18 @@ public class TrackingService extends Service implements LocationListener {
   String[] rumbos={"norte","noreste","este","sureste","sur","suroeste","oeste","noroeste"};
   int rumbo=(int)Math.floorMod(Math.round(Math.toDegrees(Math.atan2(este,norte))/45),8);
   return "Estás fuera de ruta. A "+metros+" metros hacia el "+rumbos[rumbo]+(acercarAlTrack?" está la nueva ruta":" está la salida de la ruta");
+ }
+ boolean enAnilloDeRuta(Location l,NavigationMetrics.Projection p){
+  if(!l.hasAccuracy()||l.getAccuracy()>20)return false;
+  ArrayList<double[]> lista=sentido<0&&hayReves?turnsReves:turns;
+  for(double[] giro:lista){
+   double[] a=anillosDeGiro.get(giro);
+   if(a==null)continue;
+   int i=(int)giro[0];
+   if(i<0||i>=metrics.distance.length)continue;
+   if(ToleranciaRotonda.enAnillo(a[0],a[1],a[2],l.getLatitude(),l.getLongitude(),l.getAccuracy(),p.along()-metrics.distance[i]))return true;
+  }
+  return false;
  }
  void checkDeviation(Location l,boolean ramalEquivocado){
   if(!navigating||route.size()<2||!l.hasAccuracy()){farSince=0;cercaDesde=0;ultimoDesvio=0;return;}
@@ -1723,6 +1827,8 @@ public class TrackingService extends Service implements LocationListener {
   // callarian justo el que se quiere oir.
   warnedTurns.clear();upcomingTurn="";offRoute=false;farSince=0;fueraDesde=0;cercaDesde=0;
   olvidaSentido();
+  // La Pro deja de vigilar tras la llegada: el simulacro vuelve a empezar.
+  if(pro)llegada.reinicia();
   confirmaObservacion.reinicia();
   simulando=true;
   publicaEstado();
@@ -1746,7 +1852,8 @@ public class TrackingService extends Service implements LocationListener {
   actualizaVelocidad(l);
   if(recording&&!pausado)bateriaFixes++;
   String liveMetrics="{}";
-  if(navigating&&route.size()>1){
+  // La Pro deja de vigilar la ruta en cuanto ha avisado de la llegada.
+  if(navigating&&route.size()>1&&!(pro&&llegada.avisado())){
    boolean entradaAnterior=entradaAvisada;
    boolean wasOff=offRoute;
    int previousWarnings=warnedTurns.size();
@@ -1756,7 +1863,11 @@ public class TrackingService extends Service implements LocationListener {
     int ramal=confirmaRamal.muestra(candidato,sentido,l.getLatitude(),l.getLongitude(),
      l.getAccuracy(),l.getElapsedRealtimeNanos()/1_000_000L);
     observaCruceConfirmado(l,candidato);
-    checkDeviation(l,ramal<0);
+    // Solo la Pro: la tolerancia no confirma un regreso ni perdona una salida equivocada. Solo evita
+    // iniciar una alarma estando en el anillo de una rotonda conocida.
+    if(pro&&!offRoute&&routeReached&&ramal>=0&&enAnilloDeRuta(l,position)){farSince=0;cercaDesde=0;ultimoDesvio=0;}
+    else checkDeviation(l,ramal<0);
+    if(pro)notaDesvio(l,position,wasOff);
     // Antes de los giros, que el lado de este mismo aviso ya salga bien.
     if(!offRoute&&!position.ambiguous()&&l.getAccuracy()<=35&&position.distance()<=30)decideSentido(position.along(),l.getLatitude(),l.getLongitude());
     if(entradaAnterior==entradaAvisada)checkTurns(l,position);

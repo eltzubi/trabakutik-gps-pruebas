@@ -52,7 +52,8 @@ public class LlegadaTest{
   AvisoLlegada r=new AvisoLlegada();boolean dicho=false;
   for(int m=0;m<=200;m+=5){r.posicion(lat(m),-2.5,5);if(r.llega(m,200))dicho=true;}
   require(dicho,"en una ruta creada de 200 m también se anuncia la llegada");
-  r.reinicia();require(!r.llega(200,200),"cambiar de ruta no permite llegar sin recorrerla");
+  require(r.avisado(),"la llegada queda confirmada hasta reiniciar");
+  r.reinicia();require(!r.avisado(),"la nueva ruta reactiva la vigilancia");require(!r.llega(200,200),"cambiar de ruta no permite llegar sin recorrerla");
   for(int m=0;m<=200;m+=5)r.posicion(lat(m),-2.5,5);
   require(r.llega(200,200),"la segunda ruta vuelve a avisar");
 

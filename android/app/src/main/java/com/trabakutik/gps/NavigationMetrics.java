@@ -69,6 +69,9 @@ final class NavigationMetrics {
     private int[] missing = new int[0];
     private final List<Event> events = new ArrayList<>();
     private final HashSet<Event> announced = new HashSet<>();
+    private final HashSet<Event> interruptedClimbs = new HashSet<>();
+    private Event spokenClimb;
+    private String climbVoiceId;
     private double reference = Double.NaN, lastLat, lastLon, heldWalked;
     private double anclaLat = Double.NaN, anclaLon = Double.NaN, rumboAncla = Double.NaN;
     private long anclaT = 0;
@@ -102,6 +105,9 @@ final class NavigationMetrics {
         resetPace();
         events.clear();
         announced.clear();
+        interruptedClimbs.clear();
+        spokenClimb = null;
+        climbVoiceId = null;
         // EL DESNIVEL SE CUENTA CON UN UMBRAL DE 5 M, como la pantalla. Sumar
         // cada metro de un punto al siguiente mete el ruido de las alturas: en
         // la ruta del autor del 14 de noviembre de 2026 daba 1732 m de subida
@@ -365,6 +371,22 @@ final class NavigationMetrics {
         return actual - height(inmediato) > .6 || actual - height(siguiente) > 1.5;
     }
 
+    // El servicio asocia la frase aceptada por Android con la subida concreta.
+    // Un giro puede cortar la voz aunque el motor aceptara la frase.
+    void noticeQueued(String id) {
+        if (spokenClimb != null) climbVoiceId = id;
+    }
+
+    boolean finishNotice(String id, boolean stopped) {
+        if (id == null || !id.equals(climbVoiceId)) return false;
+        Event climb = spokenClimb;
+        spokenClimb = null;
+        climbVoiceId = null;
+        // Se vuelve a evaluar desde la próxima posición válida, una sola vez.
+        // Nunca se encola el texto antiguo detrás del giro.
+        return stopped && interruptedClimbs.add(climb) && announced.remove(climb);
+    }
+
     Notice nextNotice(double along, int dir) {
         return nextNotice(along, dir, Double.NaN);
     }
@@ -395,13 +417,15 @@ final class NavigationMetrics {
             // Al volver al track, la voz cede primero al aviso de reincorporación.
             // Si el arranque estaba cerca entonces, aún se puede avisar hasta la cima.
             double atRejoin = (event.along - rejoinedAt) * dir;
-            boolean recoverClimb = !water && ahead < -CLIMB_LATE
+            boolean retry = !water && interruptedClimbs.contains(key);
+            boolean recoverClimb = !water && !retry && ahead < -CLIMB_LATE
                     && atRejoin >= -CLIMB_LATE && atRejoin <= CLIMB_NOTICE
                     && (event.end - along) * dir > 0;
             // Ya dentro de la subida y sin haberla oido: se dice lo que queda.
             boolean enCurso = false;
             double restoLength = 0, restoGain = 0;
-            if (!water && !recoverClimb && ahead < -CLIMB_LATE) {
+            double late = water ? .01 : retry ? 0 : CLIMB_LATE;
+            if (!water && !recoverClimb && ahead < -late) {
                 restoLength = (event.end - along) * dir;
                 if (restoLength >= CLIMB_RESTO_LENGTH) {
                     restoGain = dir > 0
@@ -410,10 +434,12 @@ final class NavigationMetrics {
                     enCurso = restoGain >= CLIMB_RESTO_GAIN;
                 }
             }
-            if (!recoverClimb && !enCurso && (ahead < (water ? -.01 : -CLIMB_LATE)
+            if (!recoverClimb && !enCurso && (ahead < -late
                     || ahead > (water ? WATER_NOTICE : CLIMB_NOTICE))) continue;
             if (!water) {
                 announced.add(key);
+                spokenClimb = key;
+                climbVoiceId = null;
                 return enCurso
                         ? new Notice(textoSubidaEnCurso(restoLength, restoGain), event.notice.beeps)
                         : event.notice;
@@ -422,6 +448,8 @@ final class NavigationMetrics {
         }
         if (best == null) return null;
         announced.add(best);
+        spokenClimb = null;
+        climbVoiceId = null;
         return new Notice(best.notice.text + ", a " + Math.round(nearest) + " metros por la ruta. Comprueba el acceso y el agua", best.notice.beeps);
     }
 

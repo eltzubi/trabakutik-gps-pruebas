@@ -94,6 +94,29 @@ final class Grabaciones {
         return f.isFile() && f.delete();
     }
 
+    /** Lo que la pagina puede abrir de una vez (importaTextoGpx no pasa de 4 MB). */
+    static final long MAX_ABRIR = 4L * 1024 * 1024;
+
+    /**
+     * El GPX de una grabacion, para ABRIRLA desde «Mis rutas» (el autor, 9 dic
+     * 2026: «las grabaciones se pueden borrar, pero opcion de abrir desde ese
+     * menu estaria bien»). Las mismas guardas que borra: nombre exacto, dentro
+     * de la carpeta, nunca la que se esta grabando. Y no mas de MAX_ABRIR.
+     * Devuelve null si no se puede.
+     */
+    static String lee(File dir, String nombre, String activa) {
+        if (nombre == null || !NOMBRE.matcher(nombre).matches()) return null;
+        if (nombre.equals(activa)) return null;
+        File f = new File(dir, nombre);
+        try {
+            if (!f.getCanonicalFile().getParentFile().equals(dir.getCanonicalFile())) return null;
+            if (!f.isFile() || f.length() > MAX_ABRIR) return null;
+            return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     private static String limpio(String s) {
         return s.replaceAll("[^0-9TZ:.+-]", "");
     }

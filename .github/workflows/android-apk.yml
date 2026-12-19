@@ -175,6 +175,12 @@ jobs:
       - name: Comprobar que grabar para el simulacro
         working-directory: ${{ github.workspace }}
         run: python3 tests/simulacion_grabar.py
+      - name: Comprobar la tolerancia en rotondas de la Pro
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/tolerancia_rotonda.py
+      - name: Comprobar el diagnostico de la Pro
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/diagnostico_grabacion.py
       - name: Comprobar el resumen de bateria
         working-directory: ${{ github.workspace }}
         run: python3 scripts/test-gasto-bateria.py

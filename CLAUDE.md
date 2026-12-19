@@ -67,24 +67,36 @@ que tuvo unas horas; lo siguen pidiendo las APK 1.0.55–1.0.58 y las copias sin
   van sin menú con `TrabakutikAndroid.pruebasSinMenu()` (ninguna APK lo tiene; ver `14-menu.js`); las del menú
   lo encienden con `setup(ctx,true)` o `window.__conMenu`.
 
-## La Pro sale de main (18 dic 2026)
+## La Pro sale de main, del mismo código (18 y 19 dic 2026)
 
-El autor: «quiero mi aplicación Pro, para mí por lo menos, y una pública para todos, del aspecto nuevo». **La APK
-Pro (`com.trabakutik.gps.pro`) ya no sale de la rama `trabakutik-pro`**: la compila `.github/workflows/pro-apk.yml`
-desde `main` y la deja como artefacto **«Trabakutik-Pro»** en Actions (30 días; no se publica en la web).
-- **La página y los datos son los de `main`**: el APK lleva dentro `nuevo.html` y `data/*.json` de esa subida.
-  Un solo navegador. Pero la Pro los lleva en el APK: para que le llegue un cambio de la página, hay que instalar la
-  Pro nueva (el flujo la compila en cada subida que toque `nuevo.html`, `data/`, `android/` o `pro/`).
-- **Lo nativo propio de la Pro vive en `pro/`**, con las mismas rutas que en la raíz (`pro/android/...`,
-  `pro/tests/...`, `pro/scripts/test-native-turns.py`). El flujo hace `cp -r pro/. .` y compila. Es la copia de la
-  rama `trabakutik-pro` del 18 dic 2026: sin barra arriba y con el botón flotante «← Navegador», el diagnóstico, el
-  aprendizaje encendido, la tolerancia en rotondas, el reintento de la subida, su icono y su nombre.
-- **La batería y la APK pública no leen `pro/`.** Tocar `pro/` no cambia nada a nadie más que al autor.
-- **Lo que queda doble**: `MainActivity.java`, `TrackingService.java`, `NavigationMetrics.java` y otras cinco clases
-  tienen una versión pública en `android/` y otra Pro en `pro/android/`. Un arreglo nativo de la pública no le llega
-  sola a la Pro: hay que llevarlo a mano a `pro/` (y al revés). A la Pro le falta, por ejemplo, la simulación de
-  giros (`simulaGiros`) de la pública. Juntarlas es el siguiente paso; no se ha hecho para no tocar la pública.
-- El número de versión de la Pro lo pone el flujo: `1.2.<número de ejecución>`, versionCode `22 + número`.
+El autor: «quiero mi aplicación Pro, para mí por lo menos, y una pública para todos, del aspecto nuevo», y el 19 dic,
+«junta». **La APK Pro (`com.trabakutik.gps.pro`) es la misma app compilada con `-Ppro=true`**: no hay rama ni carpeta
+aparte. La compila `.github/workflows/pro-apk.yml` desde `main` y la deja como artefacto **«Trabakutik-Pro»** en
+Actions (30 días; no se publica en la web). La rama `trabakutik-pro` está guardada en `archivo`.
+- **`android/app/build.gradle.kts`**: sin la propiedad, la pública de siempre (`com.trabakutik.gps`, «Trabakutik
+  GPS», `BuildConfig.PRO=false`). Con `-Ppro=true`: paquete `.pro`, «Trabakutik», icono del sendero
+  (`@mipmap/sendero_launcher`), `BuildConfig.PRO=true`, y dentro del APK `nuevo.html`, `data/*.json`, Leaflet y las
+  fotos de `android/app/src/pro/assets/img/` (la pública no las lleva). Número: `-PproVersionCode`/`-PproVersionName`,
+  que pone el flujo (`1.2.<ejecución>`, versionCode `22 + ejecución`). La línea `versionCode = …; versionName = …` de
+  la pública no se toca: el flujo público la busca con una expresión.
+- **En Java, todo lo que solo hace la Pro va detrás de `pro`** (`final boolean pro=BuildConfig.PRO` en
+  `TrackingService` y `MainActivity`; `ObservacionesCruces.PERMITIDO`). Con `pro=false` la pública hace exactamente lo
+  de antes. Lo de la Pro: sin barra arriba y botón flotante «← Navegador» (`abrirPortada`, `mostrarLista`), la página
+  desde los assets (`shouldInterceptRequest`), el aprendizaje y el desvío con vuelta (`DesvioConVuelta`), la
+  tolerancia en rotondas (`ToleranciaRotonda`, `anillosDeGiro`), el reintento de una subida cortada
+  (`finishNotice`), «y enseguida, en la rotonda, toma la X salida» (`giroSeguidoPro`), la ventana de frase antes de
+  una rotonda, dejar de vigilar tras la llegada, y en la página `esAprendizajePrueba`, `readRecording`,
+  `verInformeCierres` y `comparteDiagnostico` (en **`BridgePro`**, una subclase del puente: la pública no ve ni un
+  método nuevo).
+- **Las pruebas nativas prueban las dos**: los arneses llevan `boolean pro=false` y las partes de la Pro se ponen
+  `pro=true` (`test-native-turns.py`, `frase_info_giro.py`, `giros_limite.py`); `tolerancia_rotonda.py` y
+  `diagnostico_grabacion.py` están en la batería.
+- **Pasar algo de la Pro a la pública** es quitarle el `pro` a esa condición, como cualquier cambio: se mide, batería y
+  push. Y lo que se arregle fuera de esas condiciones les llega a las dos.
+- La Pro lleva la página dentro del APK: para que le llegue un cambio de la página, hay que instalar la Pro nueva.
+- **Comprobar que el Java compila sin el SDK**: `javac` contra `android-all` de Robolectric (Maven Central) con un
+  `BuildConfig` y un `FileProvider` de mentira compila las dos (`PRO=false` y `true`) sin un solo error. Así se miró
+  el 19 dic 2026, antes de subir.
 
 ## nuevo.html NO SE EDITA A MANO
 

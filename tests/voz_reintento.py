@@ -24,7 +24,7 @@ def cuerpo(src, firma):
     return src[a:i]
 
 
-h = cuerpo(svc, 'void habla(String texto)')
+h = cuerpo(svc, 'boolean habla(String texto)')
 assert 'int r;' in h and 'r=voz.speak(' in h and 'r!=TextToSpeech.SUCCESS' in h, 'mira lo que devuelve speak()'
 assert 'reiniciaVoz(' in h and 'guardaReintento(texto)' in h, 'si falla, reinicia y guarda la frase'
 assert 'NO dicho (voz no lista' in h and 'dicho: ' in h and 'no dicho (modo' in h, 'apunta lo dicho y lo no dicho con el motivo'

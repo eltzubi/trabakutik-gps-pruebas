@@ -1,16 +1,12 @@
 name: Compilar Trabakutik Pro
-# LA PRO SALE DE MAIN (18 dic 2026, el autor: «quiero mi aplicacion pro, para mi por lo menos, y una publica
-# para todos»). Antes salia de su propia rama, trabakutik-pro, con su propia copia de la pagina, que se iba
-# quedando atras. Ahora la pagina (nuevo.html) y los datos son los de main, los mismos que ve todo el mundo:
-# UN SOLO NAVEGADOR. Lo unico propio de la Pro es la parte nativa de Android, que vive en pro/ con las mismas
-# rutas que en la raiz (pro/android/..., pro/tests/...) y se copia encima antes de compilar. Ver CLAUDE.md,
-# «La Pro sale de main». Este flujo NO publica nada en la web ni toca la APK publica: deja la APK como
-# artefacto «Trabakutik-Pro» de la ejecucion.
+# LA PRO SALE DE MAIN, Y DEL MISMO CODIGO (19 dic 2026, el autor: «junta»). La pagina, los datos y la parte nativa
+# son los de main: la Pro es la misma app compilada con -Ppro=true (ver android/app/build.gradle.kts y CLAUDE.md,
+# «La Pro sale de main»). Este flujo NO publica nada en la web ni toca la APK publica: deja la APK como artefacto
+# «Trabakutik-Pro» de la ejecucion.
 on:
   push:
     branches: [main]
     paths:
-      - 'pro/**'
       - 'android/**'
       - 'nuevo.html'
       - 'data/**'
@@ -45,17 +41,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Montar la Pro encima de main
-        working-directory: ${{ github.workspace }}
-        run: |
-          set -euo pipefail
-          cp -r pro/. .
-          # El numero sube solo en cada compilacion: Android no deja instalar encima una version igual o menor.
-          # La ultima de la rama trabakutik-pro fue la 1.1.20 (versionCode 22).
-          CODE=$((22 + ${{ github.run_number }}))
-          sed -i -E "s/versionCode = [0-9]+; versionName = \"[^\"]*\"/versionCode = $CODE; versionName = \"1.2.${{ github.run_number }}\"/" android/app/build.gradle.kts
-          grep -o 'versionCode = [0-9]*; versionName = "[^"]*"' android/app/build.gradle.kts
-          echo "### Trabakutik Pro 1.2.${{ github.run_number }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Pruebas nativas de la Pro
         working-directory: ${{ github.workspace }}
         run: |
@@ -63,7 +48,7 @@ jobs:
           python3 scripts/test-native-turns.py
           for t in background_lifecycle sin_senal_gps silencio regression_tracking giros_limite grabaciones_borrar \
                    caida_sos barometro llegada tolerancia_rotonda fuera_ruta_igual tiempo_marcha informe_fallo \
-                   voz_activada voz_reintento caida_aviso firma_flujo simulacion_grabar frase_info_giro diagnostico_grabacion; do
+                   voz_activada voz_reintento caida_aviso firma_flujo simulacion_grabar frase_info_giro diagnostico_grabacion entrada_gpx; do
             echo "== $t"; timeout 300 python3 "tests/$t.py"
           done
           python3 scripts/test-gasto-bateria.py
@@ -96,7 +81,12 @@ jobs:
       - name: Compilar Pro
         env:
           FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
-        run: gradle :app:assembleDebug --no-daemon
+        run: |
+          # El numero sube solo en cada compilacion: Android no deja instalar encima una version igual o menor.
+          # La ultima de la rama trabakutik-pro fue la 1.1.20 (versionCode 22).
+          gradle :app:assembleDebug --no-daemon -Ppro=true \
+            -PproVersionCode=$((22 + ${{ github.run_number }})) -PproVersionName=1.2.${{ github.run_number }}
+          echo "### Trabakutik Pro 1.2.${{ github.run_number }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Verificar firma, paquete y que lleva la pagina de main
         working-directory: ${{ github.workspace }}
         run: |
@@ -110,7 +100,22 @@ jobs:
           for archivo in vendor/leaflet/leaflet.css vendor/leaflet/leaflet.js vendor/trabakutik-navegacion-nucleo/{geometria,cruces}.js data/{trailhead,rutas,alturas,avisos-manuales,cruces-zona-btb}.json; do
             unzip -p "$APK" "assets/$archivo" | cmp - "$archivo"
           done
+          unzip -l "$APK" | grep -q "assets/img/trabakuaastarlokoatxa-01-800.jpg"
+          "$TOOLS/aapt" dump badging "$APK" | grep "application-label:'Trabakutik'"
           cp "$APK" Trabakutik-Pro.apk
+      - name: Comprobar que la publica sigue saliendo igual del mismo codigo
+        # Sin -Ppro sale la publica: su paquete, su nombre y sin la pagina dentro. Solo se compila para
+        # comprobarlo; la que se publica la compila y la sube «Compilar Trabakutik GPS APK».
+        run: |
+          set -euo pipefail
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/pro.apk"
+          gradle :app:assembleDebug --no-daemon
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$TOOLS/aapt" dump badging "$APK" | grep "^package: name='com.trabakutik.gps' "
+          "$TOOLS/aapt" dump badging "$APK" | grep "application-label:'Trabakutik GPS'"
+          ! unzip -l "$APK" | grep -q "assets/nuevo.html"
+          ! unzip -l "$APK" | grep -q "assets/img/"
       - uses: actions/upload-artifact@v4
         with:
           name: Trabakutik-Pro
