@@ -81,3 +81,14 @@ test('el ramal del búnker de Mallukitoko es una visita y en otro track sigue si
   assert.ok(!detectaRetrocesos(p,cum,'otra').some(t=>t.visita));
  }
 });
+test('un salto atrás del GPS en zeta (ida, vuelta e ida por la misma línea) no es un desvío',()=>{
+ // El caso de la autovía del 21 dic 2026: 29 m atrás y otra vez adelante.
+ for(const pts of [
+  [[0,0],[100,0],[71,0],[250,0]],
+  [[0,0],[100,0],[71,1],[100,2],[250,2]],
+  [[0,0],[40,0],[60,0],[31,0],[45,0],[60,0],[200,0]]
+ ]){
+  assert.deepEqual(ruta(pts),[]);
+  assert.deepEqual(ruta(pts.slice().reverse()),[]);
+ }
+});

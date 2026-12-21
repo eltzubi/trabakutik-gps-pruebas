@@ -8914,6 +8914,14 @@ function detectaRetrocesos(pts,cum,slug=''){
   // El recorrido tiene que continuar por otro camino. Excluye la vuelta
   // completa de una ruta y los tramos que acaban en la propia punta.
   if(!(separacion(metros+12)>=10))continue;
+  // Un salto del GPS (o un trazo mal dibujado) va, vuelve y vuelve a ir por
+  // la misma linea: ida-vuelta-ida, en zeta. En un desvio de verdad, despues
+  // de volver se sigue por otro camino y no se pasa otra vez por la punta.
+  // Se mira a dos veces el tramo, por delante y por detras, porque la zeta
+  // tiene dos puntas (aviso del autor en plena autovia, 21 dic 2026).
+  const cerca=Math.max(8,metros*.3);
+  if(distancia(pts[i],punto(Math.min(total,m+2*metros)))<cerca||
+     distancia(pts[i],punto(Math.max(0,m-2*metros)))<cerca)continue;
   // Si el GPS oscila en la punta, conservar el solapamiento más largo.
   // Unir los intervalos pintaría también metros que no se repiten.
   const anterior=resultado[resultado.length-1];
