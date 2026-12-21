@@ -1370,5 +1370,18 @@ public class MainActivity extends Activity {
        result->{if(!"true".equals(result))volverAnterior();});
   }else volverAnterior();
  }
- private void volverAnterior(){WebView current=showingGps?web:webRoutes;if(current.canGoBack())current.goBack();else if(!showingGps)showScreen(true);else super.onBackPressed();}
+ private void volverAnterior(){
+  WebView current=showingGps?web:webRoutes;
+  // Al abrir una ruta en el navegador, la web se vacia (about:blank) para no
+  // tener dos paginas pesadas en memoria, y esa pagina en blanco queda en su
+  // historial. Volver atras la ensenaba: pantalla vacia con solo «← Navegador»
+  // (aviso del autor, 21 dic 2026). Si lo de atras es ese blanco, se vuelve al
+  // navegador, que es de donde se venia.
+  if(!showingGps&&current.canGoBack()){
+   android.webkit.WebBackForwardList h=current.copyBackForwardList();
+   int i=h.getCurrentIndex();
+   if(i>0&&"about:blank".equals(h.getItemAtIndex(i-1).getUrl())){showScreen(true);return;}
+  }
+  if(current.canGoBack())current.goBack();else if(!showingGps)showScreen(true);else super.onBackPressed();
+ }
 }
