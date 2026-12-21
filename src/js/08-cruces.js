@@ -887,6 +887,21 @@ function decideCruce(cruce,centro,antes,despues,ruta){
  if(!resto.length)return null;
  let mia=resto[0];
  for(const x of resto)if(Math.abs(difRumbo(x.r,sale))<Math.abs(difRumbo(mia.r,sale)))mia=x;
+ // POR UNA RAMA DE SENTIDO PROHIBIDO NO SE SALE, SI HAY OTRA LEGAL QUE CASA (21 dic 2026, el autor a la salida de
+ // Elorrio: «aquí ya había que bajar de frente», y se le dijo «sigue por la izquierda»). La ruta salia a 58°; la rama
+ // de 54° era la otra calzada, de sentido unico ENTRANDO al cruce, y la suya, de frente, salia a 72°. Si la mas
+ // parecida es prohibida y la continuacion legal del MISMO camino esta a PROHIBIDA_HOLGURA grados o menos de la salida,
+ // se sigue por el mismo camino (y se calla). Solo eso: sin la condicion del mismo camino salian «gira» nuevos en
+ // pistas sin cruce a la vista (San Cristobal km 2,25).
+ {
+  const PROHIBIDA_HOLGURA=20,esProhibida=x=>Array.isArray(cruce.prohibidas)&&!!cruce.prohibidas[ramas.indexOf(x)];
+  if(esProhibida(mia)){
+   let legal=null;
+   for(const x of resto)if(!esProhibida(x)&&x.g===atras.g&&Math.abs(difRumbo(x.r,sale))<=PROHIBIDA_HOLGURA
+     &&(!legal||Math.abs(difRumbo(x.r,sale))<Math.abs(difRumbo(legal.r,sale))))legal=x;
+   if(legal)mia=legal;
+  }
+ }
  // LAS RAMAS TIENEN QUE SER LAS DE LA RUTA. El cruce se busca a 25 m del
  // punto, y a veces el que sale es OTRO, uno de al lado. Lo vio el autor el 14
  // de noviembre de 2026: llegaba a 101 grados y salia a 161 -derecha-, el

@@ -22,6 +22,10 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
 - Cambias de vía con un giro de **25° o más** (`CRUCE_RECTO`) → **«gira a la derecha / izquierda»**.
 - Cambias de vía con menos de 25° y hay otra rama más recta → **«sigue por la derecha / izquierda»**.
 - Las ramas de sentido prohibido no cuentan como alternativa.
+- **Ni como salida, si el mismo camino sigue** (21 dic 2026, el autor a la salida de Elorrio: «había que bajar de
+  frente»): si la rama más parecida a tu salida es de sentido prohibido y la continuación legal de tu mismo camino
+  está a **20° o menos** (`PROHIBIDA_HOLGURA`) de la salida, se sigue por el mismo camino y se calla. Solo puede
+  callar un aviso, nunca añadirlo.
 - En un aviso que ya se daba por un giro suave, «desvíate ligeramente» si la vía de entrada
   sigue de frente (hasta 8°) y la ruta sale por otro camino entre 12° y menos de 25°,
   con al menos 12° entre ambas salidas. En una horquilla de dos ramales legales y próximos,
