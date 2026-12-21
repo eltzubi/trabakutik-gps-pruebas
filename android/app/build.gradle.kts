@@ -26,7 +26,7 @@ android {
  namespace = "com.trabakutik.gps"
  compileSdk = 35
  buildFeatures { buildConfig = true }
- defaultConfig { applicationId = "com.trabakutik.gps"; minSdk = 26; targetSdk = 35; versionCode = 185; versionName = "1.0.61" }
+ defaultConfig { applicationId = "com.trabakutik.gps"; minSdk = 26; targetSdk = 35; versionCode = 186; versionName = "1.0.62" }
  defaultConfig {
   manifestPlaceholders["nombreApp"] = "Trabakutik GPS"
   manifestPlaceholders["icono"] = "@drawable/trabakutik_icon"
