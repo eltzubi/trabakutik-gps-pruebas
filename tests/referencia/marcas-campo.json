@@ -987,6 +987,34 @@
    "sentido": 1,
    "fecha": "2026-12-21 04:28",
    "nota": "Contada por el autor, sin ✋ (21 dic 2026), sobre su grabación entera de ese día: «05:28:47 Sigue por la izquierda ahora… aquí ya había que bajar de frente, no continúe por la derecha. Para bajar al pueblo». Salida de Elorrio, en el ramal junto a la N-636: el aviso dice izquierda y la ruta sigue de frente por su calzada. La hora va en UTC."
+  },
+  {
+   "ruta": "Grabación 21/12/2026 05:37",
+   "grabacion": "marca-grabaci_n_21_12_2026_05_37-km22,16.gpx",
+   "porPunto": true,
+   "km": 22.16,
+   "que": "falto",
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 8,
+   "desvioM": 0.4,
+   "sentido": -1,
+   "fecha": "2026-12-21 13:02",
+   "nota": "Marca del autor, pegada tal cual sin su punto: «Grabación 21/12/2026 05:37 · km 22,16 (al revés) (AUTOMÁTICA: te saliste y volviste en 4 s, hasta 26 m) · faltó un aviso · había «aviso a la izquierda» a 0 m · 2026-12-21 13:02». Una grabación suya navegada al revés, en la vuelta a casa; la hora del ✋ va en UTC."
+  },
+  {
+   "ruta": "Grabación 21/12/2026 05:37",
+   "grabacion": "marca-grabaci_n_21_12_2026_05_37-km16,82.gpx",
+   "porPunto": true,
+   "km": 16.82,
+   "que": "falto",
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 4,
+   "desvioM": 11.4,
+   "sentido": -1,
+   "fecha": "2026-12-21 13:09",
+   "nota": "Marca del autor, pegada tal cual sin su punto: «Grabación 21/12/2026 05:37 · km 16,82 (al revés) · faltó un aviso · había «Gira a la izquierda» a -43 m · 2026-12-21 13:09». Una grabación suya navegada al revés, en la vuelta a casa; la hora del ✋ va en UTC."
   }
  ]
 }
