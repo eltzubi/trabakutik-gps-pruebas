@@ -915,6 +915,63 @@
    "lugar": null,
    "fecha": "2026-12-09 22:21",
    "nota": "Marca del autor en la APK de aprendizaje (con los cruces de la BTB). Faltó un aviso; sin decidir cuál."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "marca-grabacion-km2,295.gpx",
+   "porPunto": true,
+   "km": 2.29,
+   "que": "sobraba",
+   "aviso": "Da la vuelta",
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 4,
+   "desvioM": 0.5,
+   "sentido": 1,
+   "fecha": "2026-12-21 04:17",
+   "nota": "Marca del autor, pegada tal cual sin su punto: «Grabacion · km 2,29 · «Da la vuelta» sobraba · 2026-12-21 04:17». Una grabación suya navegada; la hora del ✋ va en UTC."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "marca-grabacion-km7,707.gpx",
+   "porPunto": true,
+   "km": 7.71,
+   "que": "falto",
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 8,
+   "desvioM": 24.7,
+   "sentido": 1,
+   "fecha": "2026-12-21 04:21",
+   "nota": "Marca del autor, pegada tal cual sin su punto: «Grabacion · km 7,71 · faltó un aviso · no había ninguno a menos de 120 m · 2026-12-21 04:21». Una grabación suya navegada; la hora del ✋ va en UTC."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "marca-grabacion-km7,721.gpx",
+   "porPunto": true,
+   "km": 7.72,
+   "que": "falto",
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 9,
+   "desvioM": 35.0,
+   "sentido": 1,
+   "fecha": "2026-12-21 04:22",
+   "nota": "Marca del autor, pegada tal cual sin su punto: «Grabacion · km 7,72 · faltó un aviso · no había ninguno a menos de 120 m · 2026-12-21 04:22». Una grabación suya navegada; la hora del ✋ va en UTC."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "marca-grabacion-km16,982.gpx",
+   "porPunto": true,
+   "km": 16.98,
+   "que": "falto",
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 4,
+   "desvioM": 9.9,
+   "sentido": 1,
+   "fecha": "2026-12-21 04:29",
+   "nota": "Marca del autor, pegada tal cual sin su punto: «Grabacion · km 16,98 · faltó un aviso · no había ninguno a menos de 120 m · 2026-12-21 04:29». Una grabación suya navegada; la hora del ✋ va en UTC."
   }
  ]
 }

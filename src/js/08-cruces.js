@@ -952,7 +952,41 @@ function espaciaParaGiros(pts){
  for(let k=0;k<pts.length;k++)
   if(!idx.length||dist(pts[idx[idx.length-1]],pts[k])>=ESPACIO_GIROS_M)idx.push(k);
  if(idx[idx.length-1]!==pts.length-1){if(idx.length>1)idx[idx.length-1]=pts.length-1;else idx.push(pts.length-1)}
- return quitaPicos(pts,idx);
+ return quitaPicos(pts,quitaRetrocesos(pts,idx));
+}
+// LOS SALTOS ATRAS DEL GPS NO SON «DA LA VUELTA» (21 dic 2026, marca ✋ del autor en una grabacion suya, en
+// coche: «Da la vuelta» sobraba). El GPX va 116 m hacia delante, vuelve 28 m por la misma linea y sigue hacia
+// delante: dos medias vueltas seguidas sobre la misma recta, y salia «da la vuelta, 173°» en plena carretera.
+// Se quita la punta cuando: en ella se da la vuelta (RETRO_VUELTA o mas) y en el punto siguiente se vuelve a dar
+// (otra media vuelta), el tramo de vuelta mide de RETRO_MIN_M a RETRO_MAX_M y como mucho la mitad del de ida, y los dos puntos de despues caen a
+// RETRO_LADO_M o menos de la recta por la que se llego, y el segundo ya mas alla de la punta (se sigue hacia
+// delante por la misma linea). Un zigzag de verdad en una cuesta tambien tiene dos herraduras seguidas, pero el
+// tercer tramo no pasa por delante de la primera punta sobre la misma recta, y ese no cae.
+function quitaRetrocesos(pts,idx){
+ const RETRO_VUELTA=165,RETRO_MIN_M=10,RETRO_MAX_M=60,RETRO_LADO_M=4;
+ if(idx.length<4)return idx;
+ const fuera=(q,a,b)=>{
+  const kx=111195*Math.cos(a[0]*R),ky=111195;
+  const ax=(q[1]-a[1])*kx,ay=(q[0]-a[0])*ky,dx=(b[1]-a[1])*kx,dy=(b[0]-a[0])*ky,nn=dx*dx+dy*dy;
+  if(!nn)return {lado:Infinity,t:0};
+  const t=(ax*dx+ay*dy)/nn;
+  return {lado:Math.hypot(ax-t*dx,ay-t*dy),t};
+ };
+ const giro=(a,b,c)=>Math.abs(difRumbo(bearingBetween(a,b),bearingBetween(b,c)));
+ const sale=[idx[0]];
+ for(let q=1;q<idx.length;q++){
+  if(q+2<idx.length){
+   const A=pts[sale[sale.length-1]],T=pts[idx[q]],V=pts[idx[q+1]],S=pts[idx[q+2]];
+   const vu=dist(T,V);
+   if(vu>=RETRO_MIN_M&&vu<=RETRO_MAX_M&&2*vu<=dist(A,T)&&giro(A,T,V)>=RETRO_VUELTA&&giro(T,V,S)>=RETRO_VUELTA
+    &&fuera(V,A,T).lado<=RETRO_LADO_M){
+    const s2=fuera(S,A,T);
+    if(s2.lado<=RETRO_LADO_M&&s2.t>1)continue;   // sigue por delante de la punta, en la misma recta: la punta fuera
+   }
+  }
+  sale.push(idx[q]);
+ }
+ return sale;
 }
 // LOS NUDOS DEL GPX TAMPOCO SON CURVAS. Quien grabo la ruta se paro -en el
 // coche, en una cima, en una fuente, a hacer una foto- y con el GPS encendido
@@ -2123,7 +2157,7 @@ function resuelveRotondas(pts){
 }
 // Punto de avance sobre la ruta, no solo distancia en línea recta.
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports){module.exports={zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
+if(typeof module==='object'&&module&&module.exports){module.exports={quitaRetrocesos,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
  Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});
  Object.defineProperty(module.exports,'velocidadSuave',{get:()=>velocidadSuave,set:v=>{velocidadSuave=v}});

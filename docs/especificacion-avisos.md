@@ -45,6 +45,11 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
 - **Herradura**: **160° o más** en 40 m (`HORQUILLA`); si vuelve por encima de lo andado (≤ 6 m),
   «da la vuelta» y no se dice lado.
 - Un aviso por sitio: dos a menos de **60 m** con otro nodo se unen; dos nodos a menos de **5 m**, uno.
+- **Saltos atrás del GPS** (desde el **21 dic 2026**, marca ✋ en una grabación en coche): `quitaRetrocesos` quita la
+  punta cuando hay **dos medias vueltas seguidas (≥ 165° cada una)**, el tramo de vuelta mide **de 10 a 60 m** y **como
+  mucho la mitad del de ida**, y los dos puntos
+  siguientes caen a **≤ 4 m** de la recta por la que se llegaba, el segundo ya **más allá de la punta** (el GPX va
+  hacia delante, vuelve por la misma línea y sigue). Salía «da la vuelta, 173°» en plena carretera. Un zigzag de cuesta no cae: cada tramo va por su lado.
 - **Ruido del GPS parado** (no son giros): `nudosDe` (30 m de track sin salir de 20 m) y, desde el **8 dic 2026**,
   `garabatosDe` (**8 a 40 m** de track sin salir de **10 m**, **3 o más pasos** de ≤ 6 m y de media ≤ 4 m, con **2 o más
   giros de ≥ 60° hacia los dos lados**, y solo si el rumbo con el que se llega (25 m antes, en línea recta) y con el que se
