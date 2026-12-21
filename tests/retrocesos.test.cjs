@@ -92,3 +92,22 @@ test('un salto atrás del GPS en zeta (ida, vuelta e ida por la misma línea) no
   assert.deepEqual(ruta(pts.slice().reverse()),[]);
  }
 });
+test('la fuente de Arantzazu-Aizkorri (km 12,8) es una visita, con su nota; en otro track, revisable',t=>{
+ // El trazado fino esta en Rutas-Mallabia (RUTAS_MALLABIA); sin el, solo la linea general.
+ const fino=require('path').join(process.env.RUTAS_MALLABIA||'../Rutas-Mallabia','data/arantzazuaizkorri.json');
+ const fuentes=[null];
+ if(require('fs').existsSync(fino))fuentes.unshift(JSON.parse(require('fs').readFileSync(fino)));
+ else t.diagnostic('sin '+fino+': solo la linea general');
+ for(const fuente of fuentes){
+  const p=fuente?fuente.tracks.flatMap(t=>t.points):require('../data/trailhead.json').tracks.find(t=>t.href==='arantzazuaizkorri.html').points;
+  const cum=[0];
+  for(let i=1;i<p.length;i++)cum.push(cum.at(-1)+111195*Math.hypot(p[i][0]-p[i-1][0],Math.cos(p[i][0]*Math.PI/180)*(p[i][1]-p[i-1][1])));
+  const r=detectaRetrocesos(p,cum,'arantzazuaizkorri');
+  if(!fuente&&!r.length)continue; // en la linea general puede no verse el solapamiento
+  const v=r.filter(t=>t.visita);
+  assert.equal(v.length,1);
+  assert.equal(v[0].visita,'fuente');assert.equal(v[0].a,'a la');assert.match(v[0].nota,/todo el año/);
+  assert.ok(Math.abs(v[0].m-12830)<60);
+  assert.ok(!detectaRetrocesos(p,cum,'otra').some(t=>t.visita));
+ }
+});

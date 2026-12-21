@@ -1,6 +1,9 @@
 // Revisión previa del track, independiente de la posición del usuario y de los
 // avisos de voz. Se comparan los dos lados de cada punta a la misma distancia
 // recorrida, aunque el GPX tenga muchos más puntos en un sentido que en otro.
+const VISITAS_RUTA={
+ arantzazuaizkorri:[{lat:42.934868,lon:-2.33787,visita:'fuente',a:'a la',nota:'No tiene agua todo el año.'}]
+};
 function detectaRetrocesos(pts,cum,slug=''){
  const n=pts.length,resultado=[];
  if(n<4||cum.length!==n||!Number.isFinite(cum[n-1]))return resultado;
@@ -47,6 +50,16 @@ function detectaRetrocesos(pts,cum,slug=''){
   }
   resultado.push({i,m,metros,inicio:m-metros,fin:m+metros,centro:punto(m+metros/2)});
  }
+ // SALIDAS A PROPOSITO QUE NO ESTAN EN OSM (21 dic 2026). En Arantzazu-Aizkorri,
+ // km 12,8, el ida y vuelta de 50 m es para ir a una fuente; el autor: «es una
+ // fuente, pero no tiene agua todo el año». Se reconoce por la punta, a menos
+ // de 25 m, y no por coordenadas exactas, para que valga con el trazado fino y
+ // el general.
+ for(const v of VISITAS_RUTA[slug]||[]){
+  const lejos=q=>Math.hypot((q[0]-v.lat)*111195,(q[1]-v.lon)*111195*Math.cos(v.lat*Math.PI/180));
+  const t=resultado.find(r=>!r.visita&&lejos(pts[r.i])<25);
+  if(t)Object.assign(t,{visita:v.visita,a:v.a,nota:v.nota});
+ }
  // El autor hizo esta salida para visitar el búnker. También se conserva
  // en la línea general, donde la simplificación oculta el solapamiento.
  if(slug==='mallukitoko'){
@@ -56,7 +69,7 @@ function detectaRetrocesos(pts,cum,slug=''){
   const b=punto(i+1,43.270491,-2.513909)?i+1:i+2;
   if(i>0&&(a===i-3||punto(a,43.270392,-2.513979))&&punto(b,43.270491,-2.513909)){
    const m=cum[i],inicio=cum[a],fin=cum[b];
-   const visita={visita:'búnker',i,m,inicio,fin,centro:pts[i].slice(0,2),metros:Math.round((fin-inicio)/2)};
+   const visita={visita:'búnker',a:'al',i,m,inicio,fin,centro:pts[i].slice(0,2),metros:Math.round((fin-inicio)/2)};
    const previos=resultado.filter(t=>t.m<inicio||t.m>fin);
    return previos.concat(visita).sort((x,y)=>x.m-y.m);
   }
