@@ -22,6 +22,12 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
 - Cambias de vía con un giro de **25° o más** (`CRUCE_RECTO`) → **«gira a la derecha / izquierda»**.
 - Cambias de vía con menos de 25° y hay otra rama más recta → **«sigue por la derecha / izquierda»**.
 - Las ramas de sentido prohibido no cuentan como alternativa.
+- **Horquilla de ramales de autovía** (21 dic 2026, el autor en el enlace de Matiena: «había dos ramales, uno para la
+  autopista y otro para la autovía… era muy importante»): solo en cruces marcados `cruces_autovia` (ninguno de los
+  caminos de la web pasa por ellos; `make_cruces.py --autovias`, 151 de 26.765), con **exactamente tres ramas**, la de
+  atrás de sentido prohibido, las dos salidas legales a **25° o menos** entre ellas y a **30° o menos** de la llegada
+  (`horquillaDeAutovia`) → «sigue recto por la derecha / izquierda» (el lado de la tuya respecto a la otra). Si sigues
+  por el mismo camino y es el más recto (pasas de largo una salida), se calla.
 - **Ni como salida, si el mismo camino sigue** (21 dic 2026, el autor a la salida de Elorrio: «había que bajar de
   frente»): si la rama más parecida a tu salida es de sentido prohibido y la continuación legal de tu mismo camino
   está a **20° o menos** (`PROHIBIDA_HOLGURA`) de la salida, se sigue por el mismo camino y se calla. Solo puede

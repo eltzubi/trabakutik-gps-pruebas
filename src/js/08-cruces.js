@@ -251,6 +251,12 @@ function descifraZona(j){
  if(typeof j.cruces_carretera==='string'&&j.cruces_carretera){
   try{const b=atob(j.cruces_carretera);for(let i=0;i<puntos.length;i++)if(b.charCodeAt(i>>3)&(1<<(i&7)))puntos[i].carretera=true}catch(e){}
  }
+ // Y LOS CRUCES DE ENLACE DE AUTOVIA (21 dic 2026, «cruces_autovia», make_cruces.py --autovias): los que no tienen
+ // ningun camino de la web encima, porque esos caminos dejan fuera las autopistas y sus ramales. Solo los usa
+ // horquillaDeAutovia. Un fichero sin el campo: todo sigue como antes.
+ if(typeof j.cruces_autovia==='string'&&j.cruces_autovia){
+  try{const b=atob(j.cruces_autovia);for(let i=0;i<puntos.length;i++)if(b.charCodeAt(i>>3)&(1<<(i&7)))puntos[i].autovia=true}catch(e){}
+ }
  // Las rotondas: centro en diferencias, como los cruces, y el radio en metros.
  // Un fichero viejo no las trae y todo sigue como antes.
  const rotondas=[];let sal=null;
@@ -870,6 +876,34 @@ function decideCrucePorCalle(cruce,ramas,ruta){
  const lado=mantente?(difRumbo(rumboDe(m),rumboDe(recta))<0?'izquierda':'derecha'):(desvio<0?'izquierda':'derecha');
  return {grados:Math.round(Math.abs(desvio)),lado,mantente,entradaLateral:mantente&&entradaLateral,recto:!mantente||!recta||Math.abs(desvio)<=Math.abs(difRumbo(rumboDe(recta),entra)),porCalle:true};
 }
+// UNA HORQUILLA DE RAMALES DE AUTOVIA (21 dic 2026, el autor en el enlace de Matiena: «nada más entrar tenía que
+// haberme dicho continúa por la de la derecha; había dos ramales, uno para la autopista y otro para la autovía
+// dirección Elorrio. Era muy importante»). En OSM: se llega por un ramal de sentido unico (la rama de atras es
+// prohibida) y se abren dos ramales legales a 334° y 341°, siete grados. El suyo seguia el mismo camino, y por eso
+// se callaba. SOLO en cruces de enlace de autovia (cruce.autovia): probado sin esa condicion, cambiaba mas de 40
+// avisos en la BI-633 y en entradas a rotondas. En el cruce: exactamente tres ramas, la de atras prohibida, las dos
+// salidas legales a HORQ_ABRE grados o menos entre ellas y a HORQ_FRENTE o menos de la llegada. Se dice de que lado
+// queda la tuya: «mantente a la derecha / izquierda». Pero pasar de largo una salida de la autovia -seguir por el
+// mismo camino, que ademas es el mas recto- no se dice (sin esto salian cinco «mantente» en la autovia de la misma
+// grabacion).
+function horquillaDeAutovia(cruce,ramas,centro,antes,despues){
+ const HORQ_ABRE=25,HORQ_FRENTE=30;
+ if(!cruce.autovia||ramas.length!==3||!Array.isArray(cruce.prohibidas)||cruce.prohibidas.length!==3)return null;
+ const entra=bearingBetween(antes,centro),sale=bearingBetween(centro,despues),detras=(entra+180)%360;
+ const pro=x=>!!cruce.prohibidas[ramas.indexOf(x)];
+ let atras=ramas[0];
+ for(const x of ramas)if(Math.abs(difRumbo(x.r,detras))<Math.abs(difRumbo(atras.r,detras)))atras=x;
+ if(!pro(atras)||Math.abs(difRumbo(atras.r,detras))>45)return null;
+ const dos=ramas.filter(x=>x!==atras);
+ if(dos.some(x=>pro(x)||Math.abs(difRumbo(x.r,entra))>HORQ_FRENTE))return null;
+ if(Math.abs(difRumbo(dos[0].r,dos[1].r))>HORQ_ABRE)return null;
+ const [mia,otra]=Math.abs(difRumbo(dos[0].r,sale))<=Math.abs(difRumbo(dos[1].r,sale))?dos:[dos[1],dos[0]];
+ if(Math.abs(difRumbo(mia.r,sale))>HORQ_FRENTE)return null;
+ // Si sigues por el mismo camino y ademas es el mas recto, pasas de largo una salida de la autovia: no se dice.
+ if(mia.g===atras.g&&Math.abs(difRumbo(mia.r,entra))<=Math.abs(difRumbo(otra.r,entra)))return null;
+ return {grados:Math.round(Math.abs(difRumbo(mia.r,entra))),lado:difRumbo(mia.r,otra.r)<0?'izquierda':'derecha',
+  mantente:true,recto:true,matizRamal:2};
+}
 function decideCruce(cruce,centro,antes,despues,ruta){
  const RAMA_ENCAJA=45;
  const grupos=cruce[2];
@@ -877,6 +911,7 @@ function decideCruce(cruce,centro,antes,despues,ruta){
  const ramas=[];
  for(let g=0;g<grupos.length;g++)for(const r of grupos[g])ramas.push({r,g});
  if(ramas.length<3)return {sinRamas:true};
+ {const h=horquillaDeAutovia(cruce,ramas,centro,antes,despues);if(h)return h}
  const porCalle=decideCrucePorCalle(cruce,ramas,ruta);
  if(porCalle!==undefined)return porCalle;
  const entra=bearingBetween(antes,centro),sale=bearingBetween(centro,despues);
