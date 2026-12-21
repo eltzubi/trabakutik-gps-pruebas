@@ -1015,6 +1015,50 @@
    "sentido": -1,
    "fecha": "2026-12-21 13:09",
    "nota": "Marca del autor, pegada tal cual sin su punto: «Grabación 21/12/2026 05:37 · km 16,82 (al revés) · faltó un aviso · había «Gira a la izquierda» a -43 m · 2026-12-21 13:09». Una grabación suya navegada al revés, en la vuelta a casa; la hora del ✋ va en UTC."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "marca-grabacion-km7,799.gpx",
+   "porPunto": true,
+   "km": 7.8,
+   "que": "sobraba",
+   "aviso": "Mantente a la derecha",
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 3,
+   "desvioM": 0.2,
+   "sentido": 1,
+   "fecha": "2026-12-21 20:42",
+   "nota": "Marca del autor en una SIMULACIÓN, pegada tal cual sin su punto: «Grabacion · km 7,80 · «Mantente a la derecha» sobraba · 2026-12-21 20:42». La hora del ✋ va en UTC."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "marca-grabacion-km13,664.gpx",
+   "porPunto": true,
+   "km": 13.66,
+   "que": "falto",
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 1,
+   "desvioM": 0.3,
+   "sentido": 1,
+   "fecha": "2026-12-21 20:43",
+   "nota": "Marca del autor en una SIMULACIÓN, pegada tal cual sin su punto: «Grabacion · km 13,66 · faltó un aviso · no había ninguno a menos de 120 m · 2026-12-21 20:43». La hora del ✋ va en UTC."
+  },
+  {
+   "ruta": "Grabacion",
+   "grabacion": "marca-grabacion-km16,881.gpx",
+   "porPunto": true,
+   "km": 16.88,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "veces": 1,
+   "lugar": null,
+   "iPunto": 3,
+   "desvioM": 0.2,
+   "sentido": 1,
+   "fecha": "2026-12-21 20:43",
+   "nota": "Marca del autor en una SIMULACIÓN, pegada tal cual sin su punto: «Grabacion · km 16,88 · «Gira a la izquierda» sobraba · 2026-12-21 20:43». La hora del ✋ va en UTC."
   }
  ]
 }
