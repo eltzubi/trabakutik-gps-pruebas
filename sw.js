@@ -47,6 +47,7 @@ const BASICOS = [
   'data/rutas.json',
   'data/avisos-manuales.json',
   'data/alturas.json',
+  'data/fuentes.json',
   'data/senderos-bizkaia.json',
   'data/senderos-urdaibai.json'
 ];

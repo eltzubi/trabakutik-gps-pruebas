@@ -44,6 +44,8 @@ jobs:
               # de las 70 rutas -sin lejarreta ni zengotitagarai- porque este
               # workflow no las traia.
               "data/alturas.json": "https://raw.githubusercontent.com/eltzubi/Rutas-Mallabia/main/data/alturas.json",
+              # Las fuentes de agua, para las gotas del mapa (21 dic 2026).
+              "data/fuentes.json": "https://raw.githubusercontent.com/eltzubi/Rutas-Mallabia/main/data/fuentes.json",
           }
 
           descargados = {}
@@ -65,6 +67,16 @@ jobs:
                       if not all(isinstance(x, (int, float)) for x in alturas):
                           raise SystemExit(f"alturas.json: {slug} tiene alturas que no son numeros")
                   resumen = f"{len(data)} perfiles"
+              elif nombre.endswith("fuentes.json"):
+                  lista = data.get("fuentes") if isinstance(data, dict) else None
+                  if not isinstance(lista, list) or not lista:
+                      raise SystemExit("fuentes.json sin fuentes; no se sustituye ningun archivo")
+                  for f in lista:
+                      if not isinstance(f, dict) or not all(isinstance(f.get(c), (int, float)) for c in ("lat", "lon")):
+                          raise SystemExit("fuentes.json: una fuente sin coordenadas")
+                      if not all(isinstance(f.get(l), dict) and isinstance(f[l].get("nombre"), str) for l in ("es", "eu")):
+                          raise SystemExit("fuentes.json: una fuente sin nombre en los dos idiomas")
+                  resumen = f"{len(lista)} fuentes"
               elif nombre.endswith("trailhead.json"):
                   tracks = data.get("tracks") if isinstance(data, dict) else None
                   if not isinstance(tracks, list) or not tracks:
@@ -131,12 +143,12 @@ jobs:
           PY
       - name: Publicar cambios en el navegador GPS
         run: |
-          if git diff --quiet -- data/trailhead.json data/rutas.json data/alturas.json; then
+          if git diff --quiet -- data/trailhead.json data/rutas.json data/alturas.json data/fuentes.json; then
             echo "Sin cambios en las rutas"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/trailhead.json data/rutas.json data/alturas.json
+          git add data/trailhead.json data/rutas.json data/alturas.json data/fuentes.json
           git commit -m "Sincronizar rutas, nombres y alturas desde Trabakutik"
           git push

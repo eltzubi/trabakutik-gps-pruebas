@@ -641,6 +641,31 @@ fetchRouteJson('data/trailhead.json',{cache:'no-cache'}).then(data=>{
  }else refreshRouteLayers();
  rutasListas=true;showRoutesIfOpen();window.refrescaCatalogo?.();
 }).catch(e=>notice('No se han podido cargar las rutas: '+e.message));
+// LAS FUENTES DE AGUA (21 dic 2026). El autor: «falta gota de agua en muchos
+// mapas; ¿se puede agregar en los navegadores también?». Las mismas fuentes que
+// el mapa de agua.html de la web (data/fuentes.json, que trae el flujo de
+// sincronizar rutas). Solo desde el zoom 13: mas lejos serian puntos encima
+// del trazado. Al tocar una, su nombre y su nota (si tiene agua todo el año).
+const FUENTES_ZOOM=13,capaFuentes=L.layerGroup();
+function gotaFuente(f){
+ const caja=document.createElement('div');
+ const nombre=document.createElement('b');nombre.textContent=f.es.nombre;caja.appendChild(nombre);
+ if(f.es.nota){const nota=document.createElement('div');nota.textContent=f.es.nota;caja.appendChild(nota)}
+ return L.marker([f.lat,f.lon],{keyboard:false,zIndexOffset:300,title:f.es.nombre,
+  icon:L.divIcon({className:'gota-fuente',iconSize:[24,24],iconAnchor:[12,12],
+   html:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1d6fd8" stroke="#fff" stroke-width="2"/><path d="M12 5.5c2.6 3.4 4 5.6 4 7.4a4 4 0 0 1-8 0c0-1.8 1.4-4 4-7.4z" fill="#fff"/></svg>'})})
+  .bindPopup(caja);
+}
+function muestraFuentes(){
+ const ver=map.getZoom()>=FUENTES_ZOOM;
+ if(ver&&!map.hasLayer(capaFuentes))capaFuentes.addTo(map);
+ else if(!ver&&map.hasLayer(capaFuentes))map.removeLayer(capaFuentes);
+}
+fetchRouteJson('data/fuentes.json',{cache:'no-cache'}).then(d=>{
+ for(const f of Array.isArray(d?.fuentes)?d.fuentes:[])
+  if(Number.isFinite(f?.lat)&&Number.isFinite(f?.lon)&&typeof f.es?.nombre==='string')gotaFuente(f).addTo(capaFuentes);
+ map.on('zoomend',muestraFuentes);muestraFuentes();
+}).catch(()=>{});
 // Guardar la pagina en el movil para poder abrirla SIN COBERTURA. Ver sw.js.
 // La aplicacion de Android no lleva la pagina dentro: la carga de GitHub
 // Pages y ademas con la cache del WebView desactivada, asi que sin esto, en
