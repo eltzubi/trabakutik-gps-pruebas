@@ -1719,9 +1719,10 @@ async function setup(context, menuApp = false) {
       if(!aprendizaje)await p.waitForFunction(() => navigator.serviceWorker.controller);
       // Sin ruta el boton no deja entrar: lo que se guarda es el pasillo.
       assert(await p.locator("#guardaMapa").isHidden());
-      const slug = JSON.parse(
-        fs.readFileSync(path.join(root, "data/trailhead.json")),
-      ).tracks[0].href.replace(/\.html$/, "");
+      // Ruta fija y corta: la prueba es de guardar y leer sin red, no del zoom.
+      // Con la ultima ruta (tracks[0]) cambiaba con cada ruta nueva, y una
+      // larga se abre a zoom 12, que no se guarda (MAPA_Z_MIN es 13).
+      const slug = "trabakuaastarlokoatxa";
       await p.goto(base + "nuevo.html?ruta=" + slug);
       await p.waitForFunction(() => !document.querySelector("#mapTitle").disabled);
       await p.waitForFunction(() => !document.querySelector("#guardaMapa").hidden && !document.querySelector("#guardaMapa").disabled);
