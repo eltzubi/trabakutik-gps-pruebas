@@ -488,7 +488,11 @@ public class MainActivity extends Activity {
       if(archivo.matches("img/(?:trabakua)?astarlokoatxa-[0-9]{2}-800\\.jpg"))mime="image/jpeg";
       else if("vendor/leaflet/leaflet.css".equals(archivo))mime="text/css";
       else if(archivo.matches("vendor/(leaflet/leaflet|trabakutik-navegacion-nucleo/(geometria|cruces))\\.js"))mime="application/javascript";
-      else if(archivo.matches("data/[a-z0-9-]+\\.json"))mime="application/json";
+      // LAS RUTAS DE HOY NO CARGABAN EN LA PRO (21 dic 2026). Los datos del APK son
+      // los del dia en que se compilo; la pagina, si no encuentra la ruta, vuelve a
+      // pedir trailhead.json con ?ruta=…&t=… para ir a la red (rutaNuevaSinCopia),
+      // y aqui se le contestaba otra vez con la copia del APK. Con parametros, a la red.
+      else if(archivo.matches("data/[a-z0-9-]+\\.json")&&url.getQuery()==null)mime="application/json";
      }
      if(mime!=null){
       try{return new WebResourceResponse(mime,"image/jpeg".equals(mime)?null:"UTF-8",getAssets().open(archivo));}
