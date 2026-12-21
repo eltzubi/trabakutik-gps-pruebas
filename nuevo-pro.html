@@ -11239,7 +11239,10 @@ if('serviceWorker' in navigator){
 // por encima (maxNativeZoom 17), asi que el 18 seria la del 17 ampliada y
 // costaria el doble que todo lo demas junto. Medido en galdaramiño, 36,6 km:
 // z13 26 teselas, z14 43, z15 96, z16 225, z17 488; 878 en total, unos 13 MB.
-const MAPA_Z_MIN=13,MAPA_Z_MAX=17,MAPA_MARGEN=1,MAPA_A_LA_VEZ=4;
+// Desde el 12: una ruta larga (urkiolaanboto, 5 km de alto) se abre a zoom 12
+// en el movil, y sin red salia en blanco hasta acercar. Cuesta poco: en
+// urkiolaanboto 15 teselas mas sobre 487 (3 %), en trabakuaastarlokoatxa 12 sobre 214.
+const MAPA_Z_MIN=12,MAPA_Z_MAX=17,MAPA_MARGEN=1,MAPA_A_LA_VEZ=4;
 const MAPA_CACHE='mapas-gps-1';
 const CAPAS_GUARDABLES={ign:'IGN',pnoa:'satélite'};
 let bajadaMapa=null;

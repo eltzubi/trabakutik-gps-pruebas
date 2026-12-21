@@ -41,7 +41,8 @@ test('Cada tesela sale una sola vez aunque el track pase dos veces',()=>{
 });
 test('Los zooms y el margen son los medidos: una ruta de 37 km cabe en unos 13 MB',()=>{
  const c=contexto();
- assert.equal(c.val('MAPA_Z_MIN'),13);
+ // Desde el 12: las rutas largas se abren a ese zoom y sin red salian en blanco.
+ assert.equal(c.val('MAPA_Z_MIN'),12);
  // Hasta el 17 y no mas: el IGN no tiene teselas propias por encima.
  assert.equal(c.val('MAPA_Z_MAX'),17);
  const t=c.teselasDelMapa(recta(37),c.val('MAPA_Z_MIN'),c.val('MAPA_Z_MAX'),c.val('MAPA_MARGEN'));

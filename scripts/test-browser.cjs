@@ -1721,7 +1721,7 @@ async function setup(context, menuApp = false) {
       assert(await p.locator("#guardaMapa").isHidden());
       // Ruta fija y corta: la prueba es de guardar y leer sin red, no del zoom.
       // Con la ultima ruta (tracks[0]) cambiaba con cada ruta nueva, y una
-      // larga se abre a zoom 12, que no se guarda (MAPA_Z_MIN es 13).
+      // larga se abre a zoom 12 (ya se guarda: MAPA_Z_MIN es 12).
       const slug = "trabakuaastarlokoatxa";
       await p.goto(base + "nuevo.html?ruta=" + slug);
       await p.waitForFunction(() => !document.querySelector("#mapTitle").disabled);
