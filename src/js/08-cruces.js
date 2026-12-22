@@ -1965,12 +1965,46 @@ function calculaCrucesDe(){
  for(const g of girosEnNodo(pts,routeCumulative))
   if(!junctions.some(j=>Math.abs(j.along-g.along)<NODO_HUECO))junctions.push(g);
  junctions.sort((p,q)=>p.i-q.i);
+ // LA CONTRACURVA (22 dic 2026). Una curva fuerte y, enseguida, otra fuerte
+ // al lado contrario: las dos se avisan, aunque la segunda no llegue sola a
+ // CURVA_SOLA. Marca ✋ del autor en el km 19,43 de su grabacion del 21 dic:
+ // curva a la izquierda de 105 grados (con nodo) y, a 80 m, otra a la derecha
+ // de unos 115 repartidos en 75 m, sin cruce. La segunda solo salia cuando la
+ // copia simplificada le dejaba una esquina marcada -en su grabacion del 16
+ // si, en la del 21 no-: «antes indicaba la otra curva también, no solo una».
+ // Se mide en CONTRA_VENTANA m a cada lado (no en 12: la curva va repartida)
+ // y solo hasta CONTRA_M despues de un aviso que ya existe, asi que unicamente
+ // AÑADE la segunda de una pareja; nunca una curva suelta.
+ for(const a of junctions.slice()){
+  if(a.rotonda||a.direction==='vuelta'||!(a.angle>=CONTRA_PRIMERA))continue;
+  let mejor=null;
+  for(let k=a.i+1;k<pts.length&&routeCumulative[k]-a.along<=CONTRA_M;k++){
+   if(routeCumulative[k]-a.along<CONTRA_SEPARA)continue;
+   const g=geometriaEn(k,CONTRA_VENTANA);
+   if(!g||g.angle<CONTRA_GIRO)continue;
+   const hacia=g.cross>0?'izquierda':'derecha';
+   if(hacia===a.hacia)continue;
+   if(!mejor||g.angle>mejor.angle)mejor={k,angle:g.angle,hacia};
+  }
+  if(!mejor)continue;
+  const at=routeCumulative[mejor.k];
+  // UNA PAREJA, NO UNA TANDA: con otro aviso a CONTRA_AISLADA m antes de la
+  // primera o despues de la segunda, serian tres seguidos y se amontonan
+  // (juntaAvisosPegados: «dos se distinguen; tres ya no»).
+  if(junctions.some(j=>j!==a&&j.along>=a.along-CONTRA_AISLADA&&j.along<=at+CONTRA_AISLADA))continue;
+  // «Curva a la X», como las del trazado (curvaNueva): no es cerrada, va repartida.
+  junctions.push({i:mejor.k,point:pts[mejor.k],along:at,direction:mejor.hacia,hacia:mejor.hacia,
+   angle:Math.round(mejor.angle),cruce:false,mantente:false,retorno:false,curvaNueva:true,contracurva:true});
+ }
+ junctions.sort((p,q)=>p.i-q.i);
  if(crucesOsm.length&&rotondasOsm.length)resuelveRotondas(pts);
 }
 // Medido sobre las 76 rutas publicadas, 1.725 km: con 35 grados salen 313
 // avisos nuevos, uno cada 5,5 km, y todos son de CRUCE, no de curva. Con 40
 // serian 232 y el caso del autor se quedaria fuera, que son 38.
 const NODO_GIRO=35,NODO_CERCA=20,NODO_HUECO=60,NODO_VENTANA=12,NODO_SEPARA=80,NODO_RAMA=35;
+// La contracurva: ver «LA CONTRACURVA» en calculaCrucesDe.
+const CONTRA_PRIMERA=75,CONTRA_GIRO=90,CONTRA_VENTANA=60,CONTRA_M=120,CONTRA_SEPARA=35,CONTRA_AISLADA=60;
 function girosEnNodo(pts,cum){
  const out=[];
  if(!Array.isArray(crucesOsm)||!crucesOsm.length||!Array.isArray(pts)||pts.length<3)return out;

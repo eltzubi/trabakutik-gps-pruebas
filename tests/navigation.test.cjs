@@ -812,6 +812,20 @@ function tortuga(tramos,paso=2){
  }
  return pts;
 }
+// LA CONTRACURVA (marca del autor del 22 dic 2026, km 19,43): una curva
+// fuerte y, enseguida, otra al lado contrario de 115 grados repartidos en
+// 50 m. Sola no llega a 130 en 12 m; en pareja se avisa como «curva».
+test('Tras una curva fuerte, la contracurva repartida tambien se avisa; suelta o suave, no',()=>{
+ const pareja=detector().detect(tortuga([[150,0],[10,135],[40,0],[50,-115],[150,0]]));
+ assert.deepEqual(pareja.map(t=>t.hacia),['izquierda','derecha'],'las dos curvas');
+ assert(pareja[1].contracurva&&pareja[1].curvaNueva&&pareja[1].cruce===false,'la segunda es «curva a la derecha»');
+ const suelta=detector().detect(tortuga([[150,0],[50,-115],[150,0]]));
+ assert.equal(suelta.length,0,'sin curva delante, la repartida sigue callada');
+ const suave=detector().detect(tortuga([[150,0],[10,135],[40,0],[50,-60],[150,0]]));
+ assert.equal(suave.length,1,'una contracurva suave no se avisa');
+ const lejos=detector().detect(tortuga([[150,0],[10,135],[200,0],[50,-115],[150,0]]));
+ assert.equal(lejos.length,1,'a mas de 120 m ya no es pareja');
+});
 test('Un giro redondeado en un cruce de ramas ajenas se avisa, medido en 30 m',()=>{
  // Giro real de 110 grados a la derecha repartido en 70 m: en 12 m parece
  // casi recto. Las ramas del cruce no son las suyas (como en una ruta del

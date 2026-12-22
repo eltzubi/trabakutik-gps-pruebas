@@ -55,6 +55,11 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
 - **Herradura**: **160° o más** en 40 m (`HORQUILLA`); si vuelve por encima de lo andado (≤ 6 m),
   «da la vuelta» y no se dice lado.
 - Un aviso por sitio: dos a menos de **60 m** con otro nodo se unen; dos nodos a menos de **5 m**, uno.
+- **Contracurva** (desde el **22 dic 2026**, marca ✋ del autor en el km 19,43 de su grabación del 21 dic): tras un aviso
+  de **75° o más** (no rotonda ni herradura), la curva al lado contrario que gire **90° o más** medida en **60 m** a cada
+  lado (`CONTRA_VENTANA`), entre **35 y 120 m** después, se avisa como «curva» aunque no llegue a 130°. Solo si la pareja
+  va sola: ningún otro aviso **60 m** antes de la primera ni después de la segunda (tres seguidos se amontonan). Solo
+  añade. Efecto medido: 12 avisos nuevos en 10.072 (80 rutas), todos parejas de curvas opuestas miradas a mano.
 - **Saltos atrás del GPS** (desde el **21 dic 2026**, marca ✋ en una grabación en coche): `quitaRetrocesos` quita la
   punta cuando hay **dos medias vueltas seguidas (≥ 165° cada una)**, el tramo de vuelta mide **de 10 a 60 m** y **como
   mucho la mitad del de ida**, y los dos puntos
