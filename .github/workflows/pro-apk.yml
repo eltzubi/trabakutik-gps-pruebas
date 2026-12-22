@@ -33,7 +33,8 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          # La libreria del mapa viene compilada para Java 21: con 17 javac no la lee.
+          java-version: '21'
       - name: Preparar SDK Android del servidor
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
