@@ -1753,6 +1753,13 @@ body.tbApp.creating-route #map #creadorDock .alternativa b{color:var(--accent)}
  body.tbApp.creating-route #map>#creadorDock #creadorModo button{font-size:12px}
  body.tbApp.creating-route #map>#creadorDock #creadorModo button svg{display:none}
 }
+/* El trazado activo de Navegar se recupera al salir. El borrador sigue visible. */
+body.tbApp.creating-route #map :is(.leaflet-rutaActiva-pane,.flecha-sentido){display:none}
+body.tbApp.creating-route #map #mandosMapa #eye small::after{content:'5 km';display:block;margin-top:2px}
+body.tbApp.creating-route #map #mandosMapa #eye svg{height:19px;width:19px}
+body.tbApp.creating-route #map #mandosMapa#mandosMapa#mandosMapa .tool-stack button#eye[aria-pressed=true]:enabled{
+ background:var(--action)!important;color:white!important
+}
 /* MAS MAPA AL CREAR (16 dic 2026, captura del autor: «para cuando esté creando tenga más mapa»).
    El mapa se quedaba en el 28 % de la pantalla, entre cinco bloques de mandos. Cuatro cambios:
    1. Resumen plegado en una sola línea: distancia, subida, tiempo y Guardar; la ⌃ lo abre con la bajada y el perfil.
@@ -2548,8 +2555,12 @@ $('vistaRutaCerrar')?.addEventListener('click',cierraVistaRuta);
 $('vistaRutaElegir')?.addEventListener('click',()=>{
  if(indiceVistaRuta>=0&&puedeVerRutaEnMapa())selectRoute(indiceVistaRuta);
 });
+let fondoCreadorVisible=false;
+function esEditorConRadio(){
+ return mode==='create'&&typeof document!=='undefined'&&!!document.body?.classList?.contains?.('tbApp');
+}
 function refreshRouteLayers(){
- const muestraFondo=otherTracksVisible&&routeListScope!=='current';
+ const muestraFondo=!esEditorConRadio()&&otherTracksVisible&&routeListScope!=='current';
  if(!muestraFondo||(indiceVistaRuta>=0&&nearbyOnly&&!nearTrack(indiceVistaRuta)))cierraVistaRuta();
  $('backgroundRouteLegend')?.classList.toggle('hidden',!muestraFondo);
  map.fire('rutasDeFondoCambiadas');
@@ -2587,12 +2598,24 @@ function drawAll(){
  syncScopeMap();
  updateDirectionArrows();
 }
+function pintaBotonFondo(){
+ const editor=esEditorConRadio(),visible=editor?fondoCreadorVisible:otherTracksVisible;
+ const texto=(visible?'Ocultar':'Mostrar')+(editor?' rutas a 5 km del centro del mapa':' rutas de fondo');
+ const boton=$('eye');
+ boton.setAttribute('aria-pressed',String(visible));
+ boton.setAttribute('aria-label',texto);
+ boton.title=texto;
+}
 $('eye').onclick=()=>{
+ if(esEditorConRadio()){
+  fondoCreadorVisible=!fondoCreadorVisible;
+  pintaBotonFondo();
+  map.fire('rutasDeFondoCambiadas');
+  return;
+ }
  otherTracksVisible=!otherTracksVisible;
  refreshRouteLayers();
- $('eye').setAttribute('aria-pressed',String(otherTracksVisible));
- $('eye').setAttribute('aria-label',otherTracksVisible?'Ocultar rutas de fondo':'Mostrar rutas de fondo');
- $('eye').title=otherTracksVisible?'Ocultar rutas de fondo':'Mostrar rutas de fondo';
+ pintaBotonFondo();
  // El numero de rutas cargadas y cual es la primera de la lista (la mas nueva): asi, si una ruta no sale en el
  // movil, se ve de un vistazo si la lista esta entera o es una copia vieja (3 dic 2026: «en la apk no esta»).
  const cuantas=tracks.length?' · '+tracks.length+' rutas'+(tracks[0]?' · la primera: '+toName(tracks[0]):''):'';
@@ -12369,7 +12392,8 @@ if(typeof map!=='undefined'){
  const trazosImportados=L.layerGroup();
  const leyendaOficial=$('senderosOficialesLeyenda');
  const leyendaImportados=$('senderosImportadosLeyenda');
- const seVenSenderos=()=>otherTracksVisible&&routeListScope!=='current'&&map.getZoom()>=13;
+ const seVenSenderos=()=>esEditorConRadio()?fondoCreadorVisible:
+  otherTracksVisible&&routeListScope!=='current'&&map.getZoom()>=13;
  let revisionSenderos=0;
  let importadosParaMapa=null;
 
@@ -12377,7 +12401,9 @@ if(typeof map!=='undefined'){
   grupo.clearLayers();
   for(const ref of referencias){
    if(!vista.intersects(ref.limites))continue;
-   L.polyline(ref.puntos,{
+   const puntos=esEditorConRadio()?recortaFondoCreador(ref.puntos,map.getCenter()):ref.puntos;
+   if(!puntos.length)continue;
+   L.polyline(puntos,{
     pane:'senderosOficiales',color,weight:2,opacity:.7,dashArray:'4 4',interactive:false,
    }).addTo(grupo);
   }
@@ -12398,14 +12424,14 @@ if(typeof map!=='undefined'){
   const creando=typeof document!=='undefined'&&!!document.body?.classList?.contains?.('creating-route');
   if(mostrar&&(!importadosParaMapa||importadosParaMapa.creando!==creando)){
    importadosParaMapa=savedList().filter(r=>(r.imported||creando)&&Array.isArray(r.points)&&r.points.length>1)
-    .map(r=>({id:r.created,puntos:r.points.filter(Boolean),limites:L.latLngBounds(r.points.filter(Boolean))}));
+    .map(r=>({id:r.created,puntos:esEditorConRadio()?r.points:r.points.filter(Boolean),limites:L.latLngBounds(r.points.filter(Boolean))}));
    importadosParaMapa.creando=creando;
   }
-  const importados=mostrar?importadosParaMapa.filter(r=>r.id!==activeSavedId):[];
+  const importados=mostrar?importadosParaMapa.filter(r=>esEditorConRadio()||r.id!==activeSavedId):[];
   leyendaImportados.hidden=!pintaTrazosDeFondo(trazosImportados,importados,vista,satelite?'#ffd6b3':'#9b542c');
   leyendaImportados.textContent=creando?'Mis rutas':'Tracks importados';
 
-  const catalogo=mostrar?await senderosBizkaia():[];
+  const catalogo=mostrar&&map.getZoom()>=13?await senderosBizkaia():[];
   if(revision!==revisionSenderos)return;
   const oficiales=catalogo.map(ref=>{
    const [sur,oeste,norte,este]=ref.limites;
@@ -12459,7 +12485,7 @@ if(typeof map!=='undefined'){
  async function actualizaBttDurango(){
   const revision=++revisionBtt;
   const vista=map.getBounds();
-  if(mode!=='create'||map.getZoom()<13||!vista.intersects(entornoDurango)){
+  if(mode!=='create'||(esEditorConRadio()&&!fondoCreadorVisible)||map.getZoom()<13||!vista.intersects(entornoDurango)){
    referenciasBtt.clearLayers().remove();
    leyendaBtt.hidden=true;
    leyendaBtt.open=false;
@@ -12467,7 +12493,10 @@ if(typeof map!=='undefined'){
   }
   const catalogo=await Promise.all(Object.entries(fichasBttDurango).map(([slug,nombre])=>cargaBttDurango(slug,nombre)));
   if(revision!==revisionBtt)return;
-  const visibles=catalogo.filter(r=>r&&vista.intersects(r.limites));
+  const visibles=catalogo.filter(r=>r&&vista.intersects(r.limites)).map(ref=>{
+   if(!esEditorConRadio())return ref;
+   return {...ref,puntos:recortaFondoCreador(ref.puntos,map.getCenter())};
+  }).filter(ref=>ref.puntos.length);
   referenciasBtt.clearLayers();
   const color=$('basemap').value==='pnoa'?'#d3dbe0':'#40596a';
   for(const ref of visibles){
@@ -12489,6 +12518,7 @@ if(typeof map!=='undefined'){
  }
 
  map.on('moveend fondoCambiado modoCreadorCambiado',actualizaBttDurango);
+ map.on('rutasDeFondoCambiadas',()=>{if(esEditorConRadio())actualizaBttDurango()});
 }
 
 function recortaSenderoOficial(a,b,referencias,distance,radio=20){
@@ -14869,5 +14899,70 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
  new MutationObserver(pinta).observe($('undo'),{attributes:true,attributeFilter:['disabled']});
  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.crea-mandos'))cierraMenuCrea()});
 })();
+// Referencias del editor. Proyección local en metros, como en closestMeters.
+// Conserva también un segmento que cruce el círculo con ambos extremos fuera.
+// La red del planificador, el borrador y los ficheros originales no se recortan.
+const radioCreadorMetros=5000;
+function recortaFondoCreador(puntos,centro){
+ const salida=[],r=radioCreadorMetros,sy=111195,sx=sy*Math.cos(centro.lat*Math.PI/180);
+ let tramo=null;
+ for(let i=1;i<puntos.length;i++){
+  const a=puntos[i-1],b=puntos[i];
+  if(!a||!b){tramo=null;continue}
+  const x=(a[1]-centro.lng)*sx,y=(a[0]-centro.lat)*sy;
+  const dx=(b[1]-a[1])*sx,dy=(b[0]-a[0])*sy,longitud2=dx*dx+dy*dy;
+  if(!Number.isFinite(x+y+longitud2)){tramo=null;continue}
+  if(!longitud2)continue;
+  const fueraA=x*x+y*y>r*r,fueraB=(x+dx)**2+(y+dy)**2>r*r;
+  let desde=0,hasta=1;
+  if(fueraA||fueraB){
+   // Intersección de la recta a + t(b-a) con el círculo.
+   const proyeccion=-(x*dx+y*dy);
+   const discriminante=r*r*longitud2-(x*dy-y*dx)**2;
+   if(discriminante<=0){tramo=null;continue}
+   const margen=Math.sqrt(discriminante);
+   desde=Math.max(0,(proyeccion-margen)/longitud2);
+   hasta=Math.min(1,(proyeccion+margen)/longitud2);
+   if(desde>=hasta){tramo=null;continue}
+  }
+  const interpolar=t=>[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];
+  if(!tramo){tramo=[desde?interpolar(desde):a];salida.push(tramo)}
+  tramo.push(hasta===1?b:interpolar(hasta));
+  if(fueraB)tramo=null;
+ }
+ return salida;
+}
+if(typeof module==='object'&&module.exports)module.exports={recortaFondoCreador};
+
+// En el editor se agrupan las líneas por actividad y se redibujan al soltar
+// el mapa. No se piden posiciones GPS ni se modifica el estado de Navegar.
+if(typeof map!=='undefined'){
+ const referenciasCreador=L.layerGroup();
+ let editando=false;
+ function pintaCatalogoCreador(){
+  referenciasCreador.clearLayers();
+  if(!editando||!fondoCreadorVisible){referenciasCreador.remove();return}
+  const centro=map.getCenter(),grupos=new Map();
+  for(const ruta of tracks){
+   const partes=recortaFondoCreador(ruta.points,centro);
+   if(!partes.length)continue;
+   const tipo=actividadVisible(ruta);
+   if(!grupos.has(tipo))grupos.set(tipo,{ruta,lineas:[]});
+   for(const parte of partes)grupos.get(tipo).lineas.push(parte);
+  }
+  for(const {ruta,lineas} of grupos.values()){
+   trazoRutaDeFondo(ruta,lineas).addTo(referenciasCreador);
+  }
+  referenciasCreador.addTo(map);
+ }
+ map.on('moveend fondoCambiado rutasDeFondoCambiadas',pintaCatalogoCreador);
+ map.on('modoCreadorCambiado',()=>{
+  if(editando===esEditorConRadio())return;
+  editando=esEditorConRadio();
+  fondoCreadorVisible=false;
+  pintaBotonFondo();
+  refreshRouteLayers();
+ });
+}
 })();
 </script></body></html>

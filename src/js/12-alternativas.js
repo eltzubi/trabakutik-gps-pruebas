@@ -394,7 +394,8 @@ if(typeof map!=='undefined'){
  const trazosImportados=L.layerGroup();
  const leyendaOficial=$('senderosOficialesLeyenda');
  const leyendaImportados=$('senderosImportadosLeyenda');
- const seVenSenderos=()=>otherTracksVisible&&routeListScope!=='current'&&map.getZoom()>=13;
+ const seVenSenderos=()=>esEditorConRadio()?fondoCreadorVisible:
+  otherTracksVisible&&routeListScope!=='current'&&map.getZoom()>=13;
  let revisionSenderos=0;
  let importadosParaMapa=null;
 
@@ -402,7 +403,9 @@ if(typeof map!=='undefined'){
   grupo.clearLayers();
   for(const ref of referencias){
    if(!vista.intersects(ref.limites))continue;
-   L.polyline(ref.puntos,{
+   const puntos=esEditorConRadio()?recortaFondoCreador(ref.puntos,map.getCenter()):ref.puntos;
+   if(!puntos.length)continue;
+   L.polyline(puntos,{
     pane:'senderosOficiales',color,weight:2,opacity:.7,dashArray:'4 4',interactive:false,
    }).addTo(grupo);
   }
@@ -423,14 +426,14 @@ if(typeof map!=='undefined'){
   const creando=typeof document!=='undefined'&&!!document.body?.classList?.contains?.('creating-route');
   if(mostrar&&(!importadosParaMapa||importadosParaMapa.creando!==creando)){
    importadosParaMapa=savedList().filter(r=>(r.imported||creando)&&Array.isArray(r.points)&&r.points.length>1)
-    .map(r=>({id:r.created,puntos:r.points.filter(Boolean),limites:L.latLngBounds(r.points.filter(Boolean))}));
+    .map(r=>({id:r.created,puntos:esEditorConRadio()?r.points:r.points.filter(Boolean),limites:L.latLngBounds(r.points.filter(Boolean))}));
    importadosParaMapa.creando=creando;
   }
-  const importados=mostrar?importadosParaMapa.filter(r=>r.id!==activeSavedId):[];
+  const importados=mostrar?importadosParaMapa.filter(r=>esEditorConRadio()||r.id!==activeSavedId):[];
   leyendaImportados.hidden=!pintaTrazosDeFondo(trazosImportados,importados,vista,satelite?'#ffd6b3':'#9b542c');
   leyendaImportados.textContent=creando?'Mis rutas':'Tracks importados';
 
-  const catalogo=mostrar?await senderosBizkaia():[];
+  const catalogo=mostrar&&map.getZoom()>=13?await senderosBizkaia():[];
   if(revision!==revisionSenderos)return;
   const oficiales=catalogo.map(ref=>{
    const [sur,oeste,norte,este]=ref.limites;
@@ -484,7 +487,7 @@ if(typeof map!=='undefined'){
  async function actualizaBttDurango(){
   const revision=++revisionBtt;
   const vista=map.getBounds();
-  if(mode!=='create'||map.getZoom()<13||!vista.intersects(entornoDurango)){
+  if(mode!=='create'||(esEditorConRadio()&&!fondoCreadorVisible)||map.getZoom()<13||!vista.intersects(entornoDurango)){
    referenciasBtt.clearLayers().remove();
    leyendaBtt.hidden=true;
    leyendaBtt.open=false;
@@ -492,7 +495,10 @@ if(typeof map!=='undefined'){
   }
   const catalogo=await Promise.all(Object.entries(fichasBttDurango).map(([slug,nombre])=>cargaBttDurango(slug,nombre)));
   if(revision!==revisionBtt)return;
-  const visibles=catalogo.filter(r=>r&&vista.intersects(r.limites));
+  const visibles=catalogo.filter(r=>r&&vista.intersects(r.limites)).map(ref=>{
+   if(!esEditorConRadio())return ref;
+   return {...ref,puntos:recortaFondoCreador(ref.puntos,map.getCenter())};
+  }).filter(ref=>ref.puntos.length);
   referenciasBtt.clearLayers();
   const color=$('basemap').value==='pnoa'?'#d3dbe0':'#40596a';
   for(const ref of visibles){
@@ -514,6 +520,7 @@ if(typeof map!=='undefined'){
  }
 
  map.on('moveend fondoCambiado modoCreadorCambiado',actualizaBttDurango);
+ map.on('rutasDeFondoCambiadas',()=>{if(esEditorConRadio())actualizaBttDurango()});
 }
 
 function recortaSenderoOficial(a,b,referencias,distance,radio=20){

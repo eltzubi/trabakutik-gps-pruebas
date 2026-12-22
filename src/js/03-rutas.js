@@ -312,8 +312,12 @@ $('vistaRutaCerrar')?.addEventListener('click',cierraVistaRuta);
 $('vistaRutaElegir')?.addEventListener('click',()=>{
  if(indiceVistaRuta>=0&&puedeVerRutaEnMapa())selectRoute(indiceVistaRuta);
 });
+let fondoCreadorVisible=false;
+function esEditorConRadio(){
+ return mode==='create'&&typeof document!=='undefined'&&!!document.body?.classList?.contains?.('tbApp');
+}
 function refreshRouteLayers(){
- const muestraFondo=otherTracksVisible&&routeListScope!=='current';
+ const muestraFondo=!esEditorConRadio()&&otherTracksVisible&&routeListScope!=='current';
  if(!muestraFondo||(indiceVistaRuta>=0&&nearbyOnly&&!nearTrack(indiceVistaRuta)))cierraVistaRuta();
  $('backgroundRouteLegend')?.classList.toggle('hidden',!muestraFondo);
  map.fire('rutasDeFondoCambiadas');
@@ -351,12 +355,24 @@ function drawAll(){
  syncScopeMap();
  updateDirectionArrows();
 }
+function pintaBotonFondo(){
+ const editor=esEditorConRadio(),visible=editor?fondoCreadorVisible:otherTracksVisible;
+ const texto=(visible?'Ocultar':'Mostrar')+(editor?' rutas a 5 km del centro del mapa':' rutas de fondo');
+ const boton=$('eye');
+ boton.setAttribute('aria-pressed',String(visible));
+ boton.setAttribute('aria-label',texto);
+ boton.title=texto;
+}
 $('eye').onclick=()=>{
+ if(esEditorConRadio()){
+  fondoCreadorVisible=!fondoCreadorVisible;
+  pintaBotonFondo();
+  map.fire('rutasDeFondoCambiadas');
+  return;
+ }
  otherTracksVisible=!otherTracksVisible;
  refreshRouteLayers();
- $('eye').setAttribute('aria-pressed',String(otherTracksVisible));
- $('eye').setAttribute('aria-label',otherTracksVisible?'Ocultar rutas de fondo':'Mostrar rutas de fondo');
- $('eye').title=otherTracksVisible?'Ocultar rutas de fondo':'Mostrar rutas de fondo';
+ pintaBotonFondo();
  // El numero de rutas cargadas y cual es la primera de la lista (la mas nueva): asi, si una ruta no sale en el
  // movil, se ve de un vistazo si la lista esta entera o es una copia vieja (3 dic 2026: «en la apk no esta»).
  const cuantas=tracks.length?' · '+tracks.length+' rutas'+(tracks[0]?' · la primera: '+toName(tracks[0]):''):'';

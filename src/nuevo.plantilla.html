@@ -1753,6 +1753,13 @@ body.tbApp.creating-route #map #creadorDock .alternativa b{color:var(--accent)}
  body.tbApp.creating-route #map>#creadorDock #creadorModo button{font-size:12px}
  body.tbApp.creating-route #map>#creadorDock #creadorModo button svg{display:none}
 }
+/* El trazado activo de Navegar se recupera al salir. El borrador sigue visible. */
+body.tbApp.creating-route #map :is(.leaflet-rutaActiva-pane,.flecha-sentido){display:none}
+body.tbApp.creating-route #map #mandosMapa #eye small::after{content:'5 km';display:block;margin-top:2px}
+body.tbApp.creating-route #map #mandosMapa #eye svg{height:19px;width:19px}
+body.tbApp.creating-route #map #mandosMapa#mandosMapa#mandosMapa .tool-stack button#eye[aria-pressed=true]:enabled{
+ background:var(--action)!important;color:white!important
+}
 /* MAS MAPA AL CREAR (16 dic 2026, captura del autor: «para cuando esté creando tenga más mapa»).
    El mapa se quedaba en el 28 % de la pantalla, entre cinco bloques de mandos. Cuatro cambios:
    1. Resumen plegado en una sola línea: distancia, subida, tiempo y Guardar; la ⌃ lo abre con la bajada y el perfil.

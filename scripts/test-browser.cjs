@@ -1300,6 +1300,42 @@ async function setup(context, menuApp = false) {
     assert.deepEqual(await creator.evaluate(()=>window.__creator.routePoints[0].slice(0,2)),[43.0101,-2.0101]);
     assert(!/sin alturas/.test(await creator.locator('#distance').textContent()));
     assert.deepEqual(creatorErrors,[],'errores del creador');
+    // El filtro de Crear usa el centro de la vista, aunque se esté lejos
+    // del GPS. La ruta que acabamos de guardar debe aparecer al acercarnos.
+    const edRadio=await personal.newPage(),fallosRadio=[];
+    edRadio.on('pageerror',e=>fallosRadio.push(e.message));
+    await edRadio.addInitScript(()=>{window.__conMenu=true});
+    await edRadio.goto(base+'nuevo.html');
+    await edRadio.locator('#tbNav button',{hasText:'Crear'}).click();
+    await edRadio.waitForFunction(()=>!!window.__creator?.redGps);
+    const zonaRadio=(lat,lng)=>edRadio.evaluate(([lat,lng])=>{
+      const {map}=window.__creator;
+      map.setView([lat,lng],12,{animate:false});
+      const c=map.getCenter();
+      let catalogo=0,guardadas=0,max=0;
+      map.eachLayer(l=>{
+        if(!(l instanceof L.Polyline))return;
+        if(l.options.pane==='rutasDeFondo')catalogo++;
+        else if(l.options.pane==='senderosOficiales')guardadas++;
+        else return;
+        if(l.options.interactive)throw Error('El fondo intercepta los toques');
+        for(const p of l.getLatLngs().flat(Infinity))max=Math.max(max,c.distanceTo(p));
+      });
+      return {catalogo,guardadas,max};
+    },[lat,lng]);
+    assert.match(await edRadio.getAttribute('#eye','aria-label'),/5 km/);
+    await edRadio.click('#eye');
+    const local=await zonaRadio(43.19,-2.53);
+    assert(local.catalogo>0&&local.max>4900&&local.max<5003,'recorta a 5 km con margen para la proyección local');
+    assert((await zonaRadio(43.01,-2.01)).guardadas>0,'incluye la ruta personal');
+    assert.equal((await zonaRadio(41,-1)).max,0,'se limpia al alejarse');
+    await edRadio.click('#eye');
+    assert.equal((await zonaRadio(43.19,-2.53)).max,0,'el botón oculta el fondo');
+    await edRadio.click('#eye');
+    await edRadio.click('#modeNav');
+    assert.equal(await edRadio.getAttribute('#eye','aria-pressed'),'false','al salir se recupera el estado del navegador');
+    assert.deepEqual(fallosRadio,[]);
+    await edRadio.close();
     await personal.close();
     console.log('PASS Chromium: creador único sin selector ni aviso fijo, perfil, 4 anchos, deshacer, arrastrar, cerrar, ida y vuelta y guardar/reabrir con alturas');
     {
