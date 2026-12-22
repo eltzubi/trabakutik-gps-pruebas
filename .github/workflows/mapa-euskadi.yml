@@ -24,8 +24,15 @@ jobs:
       - name: Bajar el extracto y el motor
         run: |
           set -euo pipefail
-          curl -fsSL --retry 3 -A "trabakutik-mapa/1.0" -o "$RUNNER_TEMP/euskadi.osm.pbf" \
-            https://download.geofabrik.de/europe/spain/pais-vasco-latest.osm.pbf
+          # El primer servidor que responda (el 22 dic 2026 el primero rechazo la conexion desde GitHub).
+          ok=0
+          for url in https://download.geofabrik.de/europe/spain/pais-vasco-latest.osm.pbf \
+                     https://download.openstreetmap.fr/extracts/europe/spain/euskadi-latest.osm.pbf \
+                     https://download.openstreetmap.fr/extracts/europe/spain/pais_vasco-latest.osm.pbf; do
+            if curl -fsSL --retry 4 --retry-all-errors --retry-delay 20 -A "trabakutik-mapa/1.0" \
+                 -o "$RUNNER_TEMP/euskadi.osm.pbf" "$url"; then ok=1; echo "Mapa de $url"; break; fi
+          done
+          [ "$ok" = 1 ]
           python3 -m venv "$RUNNER_TEMP/v"
           "$RUNNER_TEMP/v/bin/pip" install -q pyvalhalla==3.9.1
       - name: Preparar los cuadros
