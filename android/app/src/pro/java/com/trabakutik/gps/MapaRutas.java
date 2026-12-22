@@ -1,0 +1,142 @@
+package com.trabakutik.gps;
+
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.webkit.JavascriptInterface;
+import com.squareup.moshi.Moshi;
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory;
+import com.valhalla.valhalla.Valhalla;
+import java.io.*;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.*;
+import java.util.zip.GZIPInputStream;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/** INDICACIONES CON MAPA (22 dic 2026, el autor: «meterlo en la Pro con el interruptor»). Baja los cuadros de
+ * carreteras de 40 km alrededor (y los de la ruta) y pega el recorrido al mapa con Valhalla, ya sin conexion.
+ * Al servidor solo se le piden cuadros: no recibe ni tu posicion ni tu recorrido. */
+final class MapaRutas {
+ private static final String BASE="https://github.com/eltzubi/trabakutik-gps-pruebas/releases/download/mapa/";
+ private static final double RADIO_KM=40;
+ private final Context contexto; private final File carpeta;
+ private Valhalla motor; private volatile boolean descargando; private volatile String mensaje="";
+
+ static MapaRutas crea(Context c){return new MapaRutas(c.getApplicationContext());}
+ private MapaRutas(Context c){contexto=c;carpeta=new File(c.getFilesDir(),"mapa");}
+
+ @JavascriptInterface public String estado(){
+  try{
+   int[] n={0};long[] bytes={0};cuenta(new File(carpeta,"cuadros"),n,bytes);
+   return new JSONObject().put("descargando",descargando).put("cuadros",n[0]).put("mb",Math.round(bytes[0]/1e5)/10.0)
+     .put("mensaje",mensaje).toString();
+  }catch(Exception e){return "{}";}
+ }
+
+ /** puntos: [[lat,lon],…] de la ruta (puede ir vacio). Baja en segundo plano lo que falte. */
+ @JavascriptInterface public void prepara(double lat,double lon,String puntos){
+  synchronized(this){if(descargando)return;descargando=true;}
+  new Thread(()->{
+   try{
+    Set<String> quiero=new LinkedHashSet<>();
+    if(Math.abs(lat)>0.001||Math.abs(lon)>0.001)quiero.addAll(CuadrosMapa.alrededor(lat,lon,RADIO_KM));
+    JSONArray p=new JSONArray(puntos==null||puntos.isEmpty()?"[]":puntos);
+    for(int i=0;i<p.length();i++)quiero.addAll(CuadrosMapa.alrededor(p.getJSONArray(i).getDouble(0),p.getJSONArray(i).getDouble(1),1));
+    baja(quiero);
+   }catch(Exception e){mensaje="No se pudo bajar el mapa";}
+   finally{descargando=false;}
+  }).start();
+ }
+
+ private void baja(Set<String> quiero)throws Exception{
+  ConnectivityManager red=(ConnectivityManager)contexto.getSystemService(Context.CONNECTIVITY_SERVICE);
+  if(red==null||red.getActiveNetwork()==null){mensaje="Sin conexión: el mapa se baja con wifi";return;}
+  if(red.isActiveNetworkMetered()){mensaje="El mapa se baja solo con wifi";return;}
+  File cuadros=new File(carpeta,"cuadros"),marcas=new File(carpeta,"marcas");
+  JSONObject indice=new JSONObject(new String(trae(BASE+"indice.json"),StandardCharsets.UTF_8)).getJSONObject("cuadros");
+  List<String> faltan=new ArrayList<>();long total=0;
+  for(String c:quiero){
+   JSONArray dato=indice.optJSONArray(c);
+   if(dato==null)continue;
+   File marca=new File(marcas,c.replace('/','-'));
+   if(new File(cuadros,c).isFile()&&marca.isFile()&&dato.getString(1).equals(lee(marca)))continue;
+   faltan.add(c);total+=dato.getLong(0);
+  }
+  int hechos=0;
+  for(String c:faltan){
+   mensaje="Bajando el mapa: "+(++hechos)+" de "+faltan.size()+" ("+Math.round(total/1e6)+" MB)";
+   byte[] comprimido=trae(BASE+c.replace('/','-')+".gz");
+   String huella=indice.getJSONArray(c).getString(1);
+   if(!huella(comprimido).equals(huella))throw new IOException("cuadro dañado");
+   File destino=new File(cuadros,c),parte=new File(cuadros,c+".parte");
+   destino.getParentFile().mkdirs();marcas.mkdirs();
+   try(InputStream in=new GZIPInputStream(new ByteArrayInputStream(comprimido));OutputStream out=new FileOutputStream(parte)){copia(in,out);}
+   synchronized(this){
+    cierra();
+    if(!parte.renameTo(destino))throw new IOException("no se pudo guardar");
+   }
+   try(OutputStream out=new FileOutputStream(new File(marcas,c.replace('/','-')))){out.write(huella.getBytes(StandardCharsets.UTF_8));}
+  }
+  mensaje=indice.length()==0?"No hay mapa publicado":"Mapa al día";
+ }
+
+ /** puntos: [[lat,lon],…]. Devuelve {"ruta":…,"vias":…} de Valhalla, o {"error":…}. */
+ @JavascriptInterface public synchronized String sigue(String puntos){
+  try{
+   JSONArray p=new JSONArray(puntos),forma=new JSONArray();
+   if(p.length()<2)return "{\"error\":\"pocos puntos\"}";
+   for(int i=0;i<p.length();i++)forma.put(new JSONObject().put("lat",p.getJSONArray(i).getDouble(0)).put("lon",p.getJSONArray(i).getDouble(1)));
+   JSONObject pide=new JSONObject().put("shape",forma).put("costing","auto").put("shape_match","map_snap")
+     .put("trace_options",new JSONObject().put("search_radius",40).put("gps_accuracy",10));
+   abre();
+   String ruta=motor.traceRouteRaw(pide.toString());
+   pide.put("filters",new JSONObject().put("action","include").put("attributes",new JSONArray(
+     Arrays.asList("edge.road_class","edge.use","edge.begin_shape_index","edge.end_shape_index","shape"))));
+   String vias=motor.traceAttributesRaw(pide.toString());
+   return "{\"ruta\":"+ruta+",\"vias\":"+vias+"}";
+  }catch(Throwable e){
+   // Tambien los errores de la libreria nativa: si falla, la pagina se queda con los avisos de siempre.
+   return "{\"error\":"+JSONObject.quote(String.valueOf(e.getMessage()))+"}";
+  }
+ }
+
+ private void abre()throws Exception{
+  if(motor!=null)return;
+  File cuadros=new File(carpeta,"cuadros");
+  if(!cuadros.isDirectory())throw new IOException("aún no hay mapa");
+  String config;
+  try(InputStream in=contexto.getAssets().open("valhalla.json");ByteArrayOutputStream out=new ByteArrayOutputStream()){
+   copia(in,out);config=out.toString("UTF-8");
+  }
+  File f=new File(carpeta,"valhalla.json");
+  try(OutputStream out=new FileOutputStream(f)){out.write(config.replace("__CUADROS__",cuadros.getAbsolutePath()).getBytes(StandardCharsets.UTF_8));}
+  motor=new Valhalla(f.getAbsolutePath(),new Moshi.Builder().add(new KotlinJsonAdapterFactory()).build());
+ }
+ private void cierra(){if(motor!=null){try{motor.close();}catch(Exception ignorada){}motor=null;}}
+
+ private static byte[] trae(String direccion)throws IOException{
+  HttpURLConnection c=(HttpURLConnection)new URL(direccion).openConnection();
+  c.setConnectTimeout(15000);c.setReadTimeout(30000);
+  try{
+   if(c.getResponseCode()!=200)throw new IOException("HTTP "+c.getResponseCode());
+   try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){copia(in,out);return out.toByteArray();}
+  }finally{c.disconnect();}
+ }
+ private static void copia(InputStream in,OutputStream out)throws IOException{byte[] b=new byte[65536];for(int n;(n=in.read(b))>0;)out.write(b,0,n);}
+ private static String lee(File f)throws IOException{
+  try(InputStream in=new FileInputStream(f);ByteArrayOutputStream out=new ByteArrayOutputStream()){copia(in,out);return out.toString("UTF-8");}
+ }
+ private static String huella(byte[] b)throws Exception{
+  StringBuilder s=new StringBuilder();
+  for(byte x:MessageDigest.getInstance("SHA-256").digest(b))s.append(String.format("%02x",x&255));
+  return s.substring(0,16);
+ }
+ private static void cuenta(File f,int[] n,long[] bytes){
+  File[] hijos=f.listFiles();
+  if(hijos!=null)for(File h:hijos)cuenta(h,n,bytes);
+  else if(f.getName().endsWith(".gph")){n[0]++;bytes[0]+=f.length();}
+ }
+}

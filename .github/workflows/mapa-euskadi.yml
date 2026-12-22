@@ -1,0 +1,45 @@
+name: Preparar el mapa de Euskadi
+# El mapa sin conexion de la Pro. Deja los cuadros en la publicacion «mapa»; la app baja de ahi los de alrededor.
+on:
+  schedule:
+    - cron: '23 3 3 * *'
+  workflow_dispatch:
+  push:
+    branches: [main, claude/pro-mapa]
+    paths:
+      - 'scripts/mapa-euskadi.py'
+      - '.github/workflows/mapa-euskadi.yml'
+permissions:
+  contents: write
+concurrency:
+  group: mapa-euskadi
+  cancel-in-progress: true
+jobs:
+  mapa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Bajar el extracto y el motor
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -A "trabakutik-mapa/1.0" -o "$RUNNER_TEMP/euskadi.osm.pbf" \
+            https://download.geofabrik.de/europe/spain/pais-vasco-latest.osm.pbf
+          python3 -m venv "$RUNNER_TEMP/v"
+          "$RUNNER_TEMP/v/bin/pip" install -q pyvalhalla==3.9.1
+      - name: Preparar los cuadros
+        run: |
+          "$RUNNER_TEMP/v/bin/python3" scripts/mapa-euskadi.py "$RUNNER_TEMP/euskadi.osm.pbf" "$RUNNER_TEMP/mapa" | tee "$RUNNER_TEMP/resumen.txt"
+          tail -1 "$RUNNER_TEMP/resumen.txt" >> "$GITHUB_STEP_SUMMARY"
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view mapa >/dev/null 2>&1 || gh release create mapa --latest=false --title "Mapa sin conexión" \
+            --notes "Cuadros de carreteras para la app. Datos © colaboradores de OpenStreetMap (ODbL)."
+          cd "$RUNNER_TEMP/mapa"
+          # Primero los cuadros y el indice al final: la app nunca ve un indice de cuadros que aun no estan.
+          ls ./*.gph.gz | xargs -n 50 gh release upload mapa --clobber
+          gh release upload mapa indice.json --clobber

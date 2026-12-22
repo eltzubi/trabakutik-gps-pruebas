@@ -400,6 +400,8 @@ public class MainActivity extends Activity {
   // Con el tipo Bridge escrito: con un «?:» Lint lo ve como Object y no encuentra los @JavascriptInterface.
   Bridge puente=pro?new BridgePro():new Bridge();
   if(navigator)w.addJavascriptInterface(puente,"TrabakutikAndroid");
+  MapaRutas mapa=navigator&&pro?MapaRutas.crea(this):null;
+  if(mapa!=null)w.addJavascriptInterface(mapa,"TrabakutikMapa");
   else w.addJavascriptInterface(new RouteBridge(),"TrabakutikRoutes");
   // EL GPX Y EL KML DE LAS FICHAS. Un WebView no se baja nada por su cuenta:
   // el servidor manda el GPX como application/gpx+xml, que no sabe pintar, y

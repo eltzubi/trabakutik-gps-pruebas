@@ -24,7 +24,9 @@ if (pro) {
 
 android {
  namespace = "com.trabakutik.gps"
- compileSdk = 35
+ // valhalla-mobile (solo la Pro) pide compilar contra Android 36.
+ compileSdk = if (pro) 36 else 35
+ sourceSets.getByName("main").java.srcDir(if (pro) "src/pro/java" else "src/publica/java")
  buildFeatures { buildConfig = true }
  defaultConfig { applicationId = "com.trabakutik.gps"; minSdk = 26; targetSdk = 35; versionCode = 188; versionName = "1.0.64" }
  defaultConfig {
@@ -42,6 +44,10 @@ android {
    buildConfigField("boolean", "PRO", "true")
   }
   buildTypes.getByName("debug") { isDebuggable = false }
+  // Solo los moviles de verdad: sin las dos de emulador la APK pesa la mitad.
+  defaultConfig { ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") } }
+  // El permiso para saber si hay wifi antes de bajar el mapa: solo en la Pro.
+  sourceSets.getByName("debug").manifest.srcFile("src/pro/AndroidManifest.xml")
   sourceSets.getByName("debug").assets.srcDir(tasks.named("empaquetaPro"))
  }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
@@ -70,3 +76,8 @@ android {
 // La unica dependencia del proyecto, y entra solo por el FileProvider: es el
 // que espera cualquier app que reciba un GPX por la hoja de compartir.
 dependencies { implementation("androidx.core:core:1.13.1") }
+// El mapa sin conexion (Valhalla 3.9, licencia MIT) solo entra en la Pro.
+if (pro) dependencies {
+ implementation("io.github.rallista:valhalla-mobile:0.6.6")
+ implementation("com.squareup.moshi:moshi-kotlin:1.15.1")
+}

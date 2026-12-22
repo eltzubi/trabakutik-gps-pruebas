@@ -1379,6 +1379,8 @@ function computeJunctions(){
  if(typeof updateDirectionArrows==='function')updateDirectionArrows();
  if(typeof pintaGirosRuta==='function')pintaGirosRuta();
  enviaGirosNativos();
+ // Indicaciones con mapa (solo la Pro, con su interruptor): ver 08d-mapa.js.
+ if(typeof indicacionesMapa==='function')indicacionesMapa();
 }
 // CORRECCIONES POR RUTA (3 dic 2026). El autor: «no puedo estar en todas las rutas» y «arreglamos y rompemos
 // por otro lado». Un aviso que falta o sobra en UN sitio de UNA ruta, y que ninguna regla global puede
