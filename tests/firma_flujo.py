@@ -3,8 +3,8 @@
 Antes (hasta el 2 dic 2026) el flujo creaba la llave la primera vez y la SUBIA
 al repositorio publico: solo la contraseña la protegia. Ahora la llave nueva
 viene del secreto FIRMA_P12_B64, vive solo en la maquina de compilacion y el
-flujo no la crea ni la sube nunca. Mientras no exista ese secreto se sigue usando
-la llave antigua del repositorio, con un aviso.
+flujo no la crea ni la sube nunca. Desde el 22 dic 2026 (1.0.63) la llave antigua del
+repositorio esta retirada: sin el secreto no se compila, aunque reaparezca el fichero.
 
 Se extrae el script del paso, se ejecuta con keytool real y se comprueban los
 tres casos. Hace falta keytool (JDK), que el flujo ya trae.
@@ -22,7 +22,11 @@ assert not re.search(r'git add\s+"?\$?\{?LLAVE|git add\s+\S*firma', flujo), 'y n
 assert 'FIRMA_P12_B64' in flujo and 'base64 -d' in flujo, 'la llave nueva sale del secreto'
 assert 'FIRMA_P12=' in flujo and 'GITHUB_ENV' in flujo, 'y se la pasa a Gradle por una variable'
 assert 'System.getenv("FIRMA_P12")' in gradle, 'Gradle lee esa variable'
-assert 'firma/trabakutik.p12' in gradle, 'y sin ella sigue con la llave antigua'
+pro = (RAIZ / '.github/workflows/pro-apk.yml').read_text()
+for nombre, texto in (('gradle', gradle), ('android-apk', flujo), ('pro-apk', pro)):
+    assert 'firma/trabakutik.p12' not in texto, nombre + ' no vuelve a la llave antigua del repositorio'
+subidos = subprocess.run(['git', 'ls-files'], cwd=RAIZ, capture_output=True, text=True, check=True).stdout.splitlines()
+assert not [f for f in subidos if f.lower().endswith(('.p12', '.jks', '.keystore', '.pfx'))], 'ninguna llave de firma en el repositorio'
 # Dentro de android {} «java» es la extension de Gradle, no el paquete: java.io.File(...) no compila
 # («Unresolved reference: io», roto el APK en f1a8050). Se importa y se usa File a secas.
 assert gradle.lstrip().startswith('import java.io.File'), 'build.gradle.kts importa java.io.File al principio'
@@ -68,10 +72,9 @@ with tempfile.TemporaryDirectory() as t:
     p, _ = corre({'FIRMA_CLAVE': 'x', 'FIRMA_P12_B64': ''}, repo3)
     assert p.returncode != 0 and 'crea-llave-firma' in (p.stdout + p.stderr), 'sin ninguna llave no la inventa: dice que se cree con el script'
     assert not (repo3 / 'firma').exists(), 'y no deja nada en el repositorio'
-    # 4. Sin secreto nuevo pero con la llave antigua en el repositorio: sigue como hasta ahora, con aviso.
+    # 4. Sin secreto pero con una llave en el repositorio: tampoco se usa, para.
     repo4 = t / 'repo4'; (repo4 / 'firma').mkdir(parents=True)
     llave('clave-vieja-1234', repo4 / 'firma' / 'trabakutik.p12')
     p, tmp = corre({'FIRMA_CLAVE': 'clave-vieja-1234', 'FIRMA_P12_B64': ''}, repo4)
-    assert p.returncode == 0, 'la llave antigua sigue sirviendo mientras no haya secreto nuevo: ' + p.stderr[-400:]
-    assert 'warning' in (p.stdout + p.stderr) and 'FIRMA_P12=' not in (tmp / 'env').read_text(), 'con aviso, y sin variable: Gradle usa la del repositorio'
+    assert p.returncode != 0 and 'FIRMA_P12=' not in (tmp / 'env').read_text(), 'la llave antigua no se usa aunque este en el repositorio'
 print('OK firma_flujo')

@@ -62,18 +62,13 @@ jobs:
             echo "::error::Falta el secreto FIRMA_CLAVE. Sin el, el APK no se podria instalar encima del anterior."
             exit 1
           fi
-          if [ -n "$FIRMA_P12_B64" ]; then
-            LLAVE="$RUNNER_TEMP/trabakutik.p12"
-            printf '%s' "$FIRMA_P12_B64" | base64 -d > "$LLAVE"
-            echo "FIRMA_P12=$LLAVE" >> "$GITHUB_ENV"
-          else
-            LLAVE=firma/trabakutik.p12
-            if [ ! -f "$LLAVE" ]; then
-              echo "::error::No hay llave de firma (secreto FIRMA_P12_B64)."
-              exit 1
-            fi
-            echo "::warning::Se firma con la llave antigua del repositorio."
+          if [ -z "$FIRMA_P12_B64" ]; then
+            echo "::error::Falta el secreto FIRMA_P12_B64, la llave de firma."
+            exit 1
           fi
+          LLAVE="$RUNNER_TEMP/trabakutik.p12"
+          printf '%s' "$FIRMA_P12_B64" | base64 -d > "$LLAVE"
+          echo "FIRMA_P12=$LLAVE" >> "$GITHUB_ENV"
           keytool -list -keystore "$LLAVE" -storetype PKCS12 -storepass "$FIRMA_CLAVE" -alias trabakutik >/dev/null \
             || { echo "::error::FIRMA_CLAVE no abre la llave de firma"; exit 1; }
           keytool -exportcert -keystore "$LLAVE" -storetype PKCS12 -storepass "$FIRMA_CLAVE" \

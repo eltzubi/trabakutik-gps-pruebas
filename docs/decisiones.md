@@ -2753,3 +2753,19 @@ mirado a 25 m parece seguir de frente. Se probó que una rama cuyo rumbo en el n
 cuente como de frente (`0025889`): resolvía las dos marcas, 51 revisados bien, pero cambiaba 17 avisos en otras rutas
 (7 se callaban). El autor lo vio y dijo «deja como estaba»: se deshizo ese mismo día. Las dos marcas siguen vivas.
 No volver a proponer esa regla tal cual sin preguntarle.
+
+## 22 de diciembre de 2026 · llave de firma nueva desde la 1.0.63, y la antigua retirada
+
+Se hizo lo que quedaba pendiente del 2 de diciembre. El autor creó la llave nueva (RSA 4096) con
+`scripts/crea-llave-firma.sh` y puso los secretos `FIRMA_CLAVE` y `FIRMA_P12_B64`. La **1.0.63** es la primera
+pública firmada con ella (comprobado en el APK publicado: certificado del 22 dic 2026, SHA-256 `78ab91fc…`); la Pro
+usa la misma.
+
+- **Para pasar a la 1.0.63 hay que desinstalar una vez.** La página lo avisa a quien tenga una anterior
+  (`FIRMA_FIJA_DESDE='1.0.63'` en `07-servicio.js`). Desde ella se instala encima.
+- **`android/firma/trabakutik.p12` se borró** y los dos flujos y Gradle ya no saben usarla: sin el secreto
+  `FIRMA_P12_B64` no se compila. `tests/firma_flujo.py` falla si vuelve a subirse una llave al repositorio.
+- Sigue en el historial de git, que no se reescribió: quien lo clonó ya la tiene. Solo afecta a quien siga con la
+  1.0.62 o anterior.
+- **No cambiar ni borrar esos dos secretos**: sería otra desinstalación obligada. El autor guarda su copia fuera de
+  GitHub.

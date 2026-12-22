@@ -14,8 +14,8 @@ conocimiento sin verificar. Las normas de Google cambian: nada de esto vale sin 
 
 ## Lo que hoy NO está listo (todo [código])
 - Solo hay compilaciones **debug**: no hay `buildTypes.release`, ni R8/minify, ni `bundleRelease` (el `.aab` que pide
-  Play). La firma es una llave fija pensada para instalar sobre instalaciones sueltas; la llave antigua
-  (`android/firma/trabakutik.p12`) está en un repositorio **público**.
+  Play). La firma es una llave fija pensada para instalar sobre instalaciones sueltas; la llave antigua,
+  que estuvo en el repositorio **público**, se retiró el 22 de diciembre de 2026 (ver `decisiones.md`).
 - `targetSdk 35`. La rama `play-store/pruebas-internas` (antigua, v1.0.3, historia sin base común con main) ya usa 36 y
   trae un flujo `google-play-internal.yml` que sube un `.aab` como artefacto; **no debe fusionarse tal cual**, solo
   sirve de idea.

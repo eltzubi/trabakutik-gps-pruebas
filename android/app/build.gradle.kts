@@ -48,15 +48,15 @@ android {
  // SIEMPRE LA MISMA FIRMA. Sin esto cada APK salia con la llave de depuracion
  // que se inventa cada maquina nueva de GitHub, y Android no deja instalar
  // encima una app firmada con otra llave: habia que desinstalar en cada
- // version, y desinstalar borra las grabaciones. La llave la crea el flujo la
- // primera vez con el secreto FIRMA_CLAVE y la deja en android/firma/; sin la
- // contraseña no sirve de nada. Sin secreto (una PR, o compilando en casa) se
- // firma como antes, y ese APK no se publica: el flujo lo comprueba.
- // FIRMA_P12: la llave que el flujo decodifica del secreto FIRMA_P12_B64 en una carpeta temporal
- // (2 dic 2026). Sin ella, la antigua del repositorio.
- val llaveFija = System.getenv("FIRMA_P12")?.takeIf { it.isNotEmpty() }?.let { File(it) } ?: rootProject.file("firma/trabakutik.p12")
+ // version, y desinstalar borra las grabaciones. La llave y su contraseña son los
+ // secretos FIRMA_P12_B64 y FIRMA_CLAVE: el flujo decodifica la llave en una carpeta
+ // temporal y pasa la ruta en FIRMA_P12. En el repositorio no hay ninguna llave (la
+ // antigua, publica, se retiro el 22 dic 2026; ver docs/decisiones.md). Sin secretos (una
+ // PR, o compilando en casa) se firma como antes, y ese APK no se publica: el flujo lo
+ // comprueba.
+ val llaveFija = System.getenv("FIRMA_P12")?.takeIf { it.isNotEmpty() }?.let { File(it) }
  val claveFirma = System.getenv("FIRMA_CLAVE")
- if (llaveFija.exists() && !claveFirma.isNullOrEmpty()) {
+ if (llaveFija != null && llaveFija.exists() && !claveFirma.isNullOrEmpty()) {
   signingConfigs {
    create("fija") {
     storeFile = llaveFija; storeType = "pkcs12"; storePassword = claveFirma

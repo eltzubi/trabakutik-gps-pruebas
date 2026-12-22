@@ -191,9 +191,8 @@ jobs:
       # android/app/build.gradle.kts, scripts/firma-apk.py y docs/decisiones.md
       # (2 dic 2026). La llave nueva sale del secreto FIRMA_P12_B64 (base64), vive
       # solo en esta maquina y el flujo NO la crea ni la sube nunca: un .p12 publico
-      # solo lo protege la contraseña. Mientras no exista ese secreto se sigue usando
-      # la llave antigua del repositorio (publica), con un aviso, para no dejar de
-      # compilar. Se comprueba que FIRMA_CLAVE abre la llave: con otra contraseña
+      # solo lo protege la contraseña. Sin ese secreto NO se compila: la llave antigua
+      # del repositorio se retiro el 22 dic 2026 (1.0.63). Se comprueba que FIRMA_CLAVE abre la llave: con otra contraseña
       # Gradle fallaria mas abajo con un error mucho menos claro.
       - name: Preparar la llave de firma
         if: github.event_name != 'pull_request'
@@ -205,18 +204,13 @@ jobs:
             echo "::error::Falta el secreto FIRMA_CLAVE (Settings > Secrets and variables > Actions). Sin el, el APK no se podria instalar encima del anterior."
             exit 1
           fi
-          if [ -n "$FIRMA_P12_B64" ]; then
-            LLAVE="$RUNNER_TEMP/trabakutik.p12"
-            printf '%s' "$FIRMA_P12_B64" | base64 -d > "$LLAVE"
-            echo "FIRMA_P12=$LLAVE" >> "$GITHUB_ENV"
-          else
-            LLAVE=firma/trabakutik.p12
-            if [ ! -f "$LLAVE" ]; then
-              echo "::error::No hay llave de firma. El flujo ya no la crea ni la sube: crea una con scripts/crea-llave-firma.sh y guardala como secreto FIRMA_P12_B64 (y su contraseña como FIRMA_CLAVE)."
-              exit 1
-            fi
-            echo "::warning::Se firma con la llave del repositorio PUBLICO (la antigua). Pasa a FIRMA_P12_B64 con scripts/crea-llave-firma.sh."
+          if [ -z "$FIRMA_P12_B64" ]; then
+            echo "::error::Falta el secreto FIRMA_P12_B64, la llave de firma. Recuperala de la copia del autor; solo si se ha perdido, crea otra con scripts/crea-llave-firma.sh (obliga a desinstalar la app)."
+            exit 1
           fi
+          LLAVE="$RUNNER_TEMP/trabakutik.p12"
+          printf '%s' "$FIRMA_P12_B64" | base64 -d > "$LLAVE"
+          echo "FIRMA_P12=$LLAVE" >> "$GITHUB_ENV"
           keytool -list -keystore "$LLAVE" -storetype PKCS12 -storepass "$FIRMA_CLAVE" -alias trabakutik >/dev/null \
             || { echo "::error::FIRMA_CLAVE no abre la llave de firma"; exit 1; }
           keytool -exportcert -keystore "$LLAVE" -storetype PKCS12 -storepass "$FIRMA_CLAVE" \
