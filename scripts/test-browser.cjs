@@ -827,7 +827,10 @@ async function setup(context, menuApp = false) {
 
       // Guiando (9 dic 2026): tocar otra ruta la marca sin mover el mapa ni
       // cambiar nada; cambiar exige el botón, y un doble toque no la abre.
-      await pv.evaluate(()=>window.__vistaMapa.guiar());
+      // El servicio de mentira tambien tiene que decir que guia: miraPosicionNativa le
+      // pregunta cada segundo y, si dice que no, apaga navegaNativo. Segun cayera ese
+      // segundo, la prueba salia verde o roja (22 dic 2026).
+      await pv.evaluate(()=>{window.__native.active=true;window.__native.navigating=true;window.__vistaMapa.guiar()});
       assert(await pv.evaluate(()=>window.__vistaMapa.guia),'la prueba guía de verdad');
       await pv.evaluate(()=>window.__vistaMapa.map.setView([43.19,-2.552],14,{animate:false}));
       await pv.waitForTimeout(700);
