@@ -186,6 +186,16 @@ function uniqueAlternatives(candidates,origin,target){
   }
   return result.slice(0,3);
 }
+// EL CALCULADOR ES GRATUITO Y PIDE IR DE UNA EN UNA (22 dic 2026, «hay veces que uno, a veces dos»): se lanzaban
+// dos peticiones a Valhalla a la vez y, si rechazaba una, salian menos rutas. Ahora salen en fila, separadas, y
+// la que rechaza por exceso se repite una vez.
+const SEPARA_VALHALLA_MS=1100;
+let filaValhalla=Promise.resolve();
+function turnoValhalla(){
+  const mio=filaValhalla;
+  filaValhalla=mio.then(()=>new Promise(r=>setTimeout(r,SEPARA_VALHALLA_MS)));
+  return mio;
+}
 async function fetchAlternatives(origin,target,signal){
   async function json(url){
     const controller=new AbortController(),cancel=()=>controller.abort();
@@ -198,7 +208,8 @@ async function fetchAlternatives(origin,target,signal){
   const candidates=[],errors=[];
   async function attempt(label,fn){try{const items=await fn();if(!items.length)throw Error('Sin recorridos');for(const item of items){try{alternativeModel(item,origin,target);candidates.push(item);}catch(e){errors.push(label+': '+e.message);}}}catch(e){errors.push(label+': '+(e.name==='AbortError'?'Tiempo agotado':e.message));}}
   async function valhalla(n,biciCarretera=false){
-    const payload=await json(valhallaRequest([origin,target],n,biciCarretera));
+    const pide=async()=>{await turnoValhalla();return json(valhallaRequest([origin,target],n,biciCarretera))};
+    const payload=await pide().catch(e=>{if(signal?.aborted||!/HTTP (429|503)/.test(e.message))throw e;return pide()});
     const result=valhallaLegs(payload,[origin,target]);
     for(const alt of payload.alternates||[]){
       try{result.push(valhallaLegs(alt,[origin,target])[0]);}
