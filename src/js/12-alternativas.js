@@ -616,7 +616,9 @@ async function calculaAlternativas(a,b){
     recorridoPublicadoAlternativas(a,b,referencias,trackControl.signal).catch(()=>null),
     recorridoOficialAlternativas(a,b,trackControl.signal).catch(()=>null),
    ]).then(([propio,oficial])=>{
-    if((propio||oficial)&&permiteCalculo)esperaMotor=setTimeout(()=>motorControl.abort(),4500);
+    // 10 s y no 4,5 (22 dic 2026, «de Elgeta a casa antes tres, ahora uno»): con un track publicado solo se
+    // esperaba 4,5 s y el calculador hace tres o cuatro peticiones; si no llegaban, quedaba una sola ruta.
+    if((propio||oficial)&&permiteCalculo)esperaMotor=setTimeout(()=>motorControl.abort(),10000);
     return [propio,oficial];
    });
    const [[publicado,oficial],motor]=await Promise.all([
