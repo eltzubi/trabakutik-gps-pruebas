@@ -5,8 +5,8 @@ const dist=(a,b)=>Math.hypot((b[0]-a[0])*111195,(b[1]-a[1])*111195*Math.cos(a[0]
 const bearingBetween=(a,b)=>Math.atan2((b[1]-a[1])*Math.cos(a[0]*R),b[0]-a[0])/R;
 const difRumbo=(a,b)=>{let d=(a-b)%360;if(d>=180)d-=360;if(d<-180)d+=360;return d};
 const M={window:{},localStorage:{getItem:()=>null},dist,bearingBetween,difRumbo,console};
-vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/js/08d-mapa.js'),'utf8')+';this.f={trozosDeRuta,fusionaMapa,descifraForma}',M);
-const {trozosDeRuta,fusionaMapa,descifraForma}=M.f;
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/js/08d-mapa.js'),'utf8')+';this.f={trozosDeRuta,fusionaMapa,fusionaVuelta,descifraForma}',M);
+const {trozosDeRuta,fusionaMapa,fusionaVuelta,descifraForma}=M.f;
 function cifra(puntos){
  let s='',la=0,lo=0;
  for(const p of puntos){
@@ -50,4 +50,14 @@ test('sin mapa o con error, quedan los avisos de siempre',()=>{
 test('una salida de frente no borra el aviso que habia',()=>{
  const r=fusionaMapa([aviso(500)],pts,cum,trozos,[respuesta('motorway',[{type:17,begin_shape_index:50}])]);
  assert.strictEqual(r.lista.length,1);
+});
+test('a la vuelta, en una calle el aviso vuelve con el punto y la distancia de la ida',()=>{
+ const rpts=pts.slice().reverse(),forma=cifra(rpts),res={vias:{shape:forma,edges:[{road_class:'residential',use:'road',begin_shape_index:0,end_shape_index:100}]},
+  ruta:{trip:{legs:[{shape:forma,maneuvers:[{type:10,begin_shape_index:30}]}]}}};
+ const r=fusionaVuelta([aviso(400,{reves:true})],pts,cum,trozosDeRuta(rpts,cum),[res]);
+ assert.deepStrictEqual(r.lista.map(j=>[j.i,j.along,j.direction,j.reves]),[[70,700,'derecha',true]]);
+});
+test('a la vuelta no se toca la autovía',()=>{
+ const r=fusionaVuelta([aviso(400,{reves:true})],pts,cum,trozos,[respuesta('motorway',[{type:10,begin_shape_index:30}])]);
+ assert.strictEqual(r.carreteraM,0);assert.strictEqual(r.lista[0].along,400);
 });

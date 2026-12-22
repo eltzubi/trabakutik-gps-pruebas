@@ -1,9 +1,12 @@
 // INDICACIONES CON MAPA (22 dic 2026). Solo en la Pro y apagado de serie: el autor, «metelo en la Pro con el
-// interruptor». En los tramos de CARRETERA los avisos de cruce y rotonda salen de Valhalla, que pega la ruta al
-// mapa completo; en pista, sendero y calle de barrio siguen los de siempre, y las curvas tambien. Si no hay mapa,
-// si falla o si se apaga, quedan los avisos de siempre. Solo el sentido de ida: al reves no se pega (autopista).
+// interruptor». En CARRETERAS Y CALLES los avisos de cruce y rotonda salen de Valhalla, que pega la ruta al
+// mapa completo; en pista y sendero siguen los de siempre, y las curvas tambien. Si no hay mapa, si falla o si se
+// apaga, quedan los avisos de siempre.
+// La vuelta y las calles, el 22 dic 2026 («ponlo tambien para la vuelta y las calles»). Al reves la ruta se pega
+// dada la vuelta, menos en autopista y autovia: por esa calzada no se puede ir en sentido contrario.
 const MAPA_ACTIVO='indicaciones-mapa',MAPA_TROZO_M=5000,MAPA_SOLAPE_M=300,MAPA_PASO_M=20;
-const MAPA_CARRETERA=['motorway','trunk','primary','secondary','tertiary'];
+const MAPA_AUTOVIA=['motorway','trunk'];
+const MAPA_VIAS=[...MAPA_AUTOVIA,'primary','secondary','tertiary','unclassified','residential'];
 let mapaTanda=0;
 function mapaEncendido(){try{return !!window.TrabakutikMapa&&localStorage.getItem(MAPA_ACTIVO)==='1'}catch(e){return false}}
 
@@ -60,7 +63,7 @@ const MANIOBRA_MAPA={
  16:['izquierda','sigue'],18:['derecha','mantente'],19:['izquierda','mantente'],20:['derecha','mantente'],
  21:['izquierda','mantente'],23:['derecha','mantente'],24:['izquierda','mantente']};
 // Lo que dice Valhalla de UN trozo: los tramos de carretera y las maniobras, en metros de la ruta.
-function leeTrozo(trozo,res){
+function leeTrozo(trozo,res,clases){
  const carretera=[],maniobras=[],deFrente=[];
  const vias=res.vias||{},forma=vias.shape?descifraForma(vias.shape):[];
  let i=0;
@@ -68,7 +71,7 @@ function leeTrozo(trozo,res){
   const a=forma[e.begin_shape_index],b=forma[e.end_shape_index],c=forma[(e.begin_shape_index+e.end_shape_index)>>1];
   if(!a||!b||!c)continue;
   const pa=metroDe(trozo,a,i),pc=metroDe(trozo,c,pa.i),pb=metroDe(trozo,b,pc.i);i=pa.i;
-  if(!MAPA_CARRETERA.includes(e.road_class)||!['road','ramp','turn_channel'].includes(e.use))continue;
+  if(!clases.includes(e.road_class)||!['road','ramp','turn_channel','living_street'].includes(e.use))continue;
   if(pc.d<=15&&pb.m>pa.m)carretera.push([Math.max(pa.m,trozo.ini),Math.min(pb.m,trozo.fin)]);
  }
  const viajes=[res.ruta?.trip,...(res.ruta?.alternates||[]).map(x=>x.trip)].filter(Boolean);
@@ -90,12 +93,12 @@ function leeTrozo(trozo,res){
  return {carretera,maniobras,deFrente};
 }
 // Junta lo de siempre con lo del mapa. «respuestas» va en paralelo a «trozos»; un trozo sin respuesta no toca nada.
-function fusionaMapa(lista,pts,cum,trozos,respuestas){
+function fusionaMapa(lista,pts,cum,trozos,respuestas,clases=MAPA_VIAS){
  const carretera=[],maniobras=[],deFrente=[];
  trozos.forEach((t,k)=>{
   const res=respuestas[k];
   if(!res||res.error||!res.ruta||!res.vias)return;
-  const l=leeTrozo(t,res);carretera.push(...l.carretera);maniobras.push(...l.maniobras);deFrente.push(...l.deFrente);
+  const l=leeTrozo(t,res,clases);carretera.push(...l.carretera);maniobras.push(...l.maniobras);deFrente.push(...l.deFrente);
  });
  carretera.sort((a,b)=>a[0]-b[0]);
  const tramos=[];
@@ -127,26 +130,42 @@ function fusionaMapa(lista,pts,cum,trozos,respuestas){
  if(typeof juntaAvisosDelMismoSitio==='function')juntos=juntaAvisosDelMismoSitio(juntaAvisosPegados(juntos));
  return {lista:juntos,puestos:nuevos.length,quitados:lista.length-quedan.length,carreteraM:Math.round(tramos.reduce((s,[a,b])=>s+b-a,0))};
 }
+// La lista de la vuelta lleva el punto y la distancia de la ruta tal como esta: se le da la vuelta para pegarla
+// y se le devuelve despues.
+function fusionaVuelta(lista,pts,cum,trozos,respuestas){
+ const n=pts.length,total=cum[n-1],rpts=pts.slice().reverse(),rcum=cum.map((_,k)=>total-cum[n-1-k]);
+ const gira=j=>Object.assign({},j,{i:n-1-j.i,along:total-j.along});
+ const r=fusionaMapa(lista.map(gira).sort((a,b)=>a.i-b.i),rpts,rcum,trozos,respuestas,MAPA_VIAS.filter(c=>!MAPA_AUTOVIA.includes(c)));
+ r.lista=r.lista.map(j=>Object.assign(gira(j),{reves:true})).reverse();
+ return r;
+}
 let mapaResumen='';
 // La llama computeJunctions al acabar. Va por detras, trozo a trozo, para no congelar la pantalla.
 function indicacionesMapa(){
  const tanda=++mapaTanda;
  if(!mapaEncendido()||routePoints.length<3)return;
  const pts=routePoints,cum=routeCumulative.slice(),base=junctions.slice(),trozos=trozosDeRuta(pts,cum),respuestas=[];
+ const baseReves=Array.isArray(junctionsReves)?junctionsReves.slice():null,n=pts.length;
+ const trozosReves=baseReves?trozosDeRuta(pts.slice().reverse(),cum.map((_,k)=>cum[n-1]-cum[n-1-k])):[];
+ const todos=trozos.concat(trozosReves);
  preparaMapa(pts,cum);
  let k=0;
  const sigue=()=>{
   if(tanda!==mapaTanda||routePoints!==pts||!mapaEncendido())return;
-  if(k<trozos.length){
-   try{respuestas[k]=JSON.parse(window.TrabakutikMapa.sigue(JSON.stringify(trozos[k].puntos)))}catch(e){respuestas[k]=null}
+  if(k<todos.length){
+   try{respuestas[k]=JSON.parse(window.TrabakutikMapa.sigue(JSON.stringify(todos[k].puntos)))}catch(e){respuestas[k]=null}
    k++;setTimeout(sigue,30);return;
   }
-  const r=fusionaMapa(base,pts,cum,trozos,respuestas),sin=respuestas.filter(x=>!x||x.error).length;
-  mapaResumen=r.carreteraM?'En esta ruta: '+(r.carreteraM/1000).toFixed(1)+' km de carretera · '+r.puestos+' avisos del mapa en lugar de '+r.quitados
+  const r=fusionaMapa(base,pts,cum,trozos,respuestas.slice(0,trozos.length)),sin=respuestas.filter(x=>!x||x.error).length;
+  const v=baseReves?fusionaVuelta(baseReves,pts,cum,trozosReves,respuestas.slice(trozos.length)):null;
+  mapaResumen=r.carreteraM?'En esta ruta: '+(r.carreteraM/1000).toFixed(1)+' km de carretera y calle · '+r.puestos+' avisos del mapa en lugar de '+r.quitados
    :'El mapa no ha dado carretera en esta ruta';
-  if(sin)mapaResumen+=' · '+sin+' de '+trozos.length+' trozos sin mapa';
-  if(!r.carreteraM)return;
-  junctions=r.lista;junctionWarned.clear();junctionZoomOnce.clear();
+  if(v?.carreteraM)mapaResumen+=' · a la vuelta, '+v.puestos+' en lugar de '+v.quitados;
+  if(sin)mapaResumen+=' · '+sin+' de '+todos.length+' trozos sin mapa';
+  if(!r.carreteraM&&!v?.carreteraM)return;
+  if(r.carreteraM)junctions=r.lista;
+  if(v?.carreteraM)junctionsReves=v.lista;
+  junctionWarned.clear();junctionZoomOnce.clear();
   if(typeof pintaGirosRuta==='function')pintaGirosRuta();
   enviaGirosNativos();
  };
