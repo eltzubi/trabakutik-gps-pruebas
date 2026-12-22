@@ -171,7 +171,7 @@ function preparaMapa(pts,cum){
 function estadoMapa(){try{return JSON.parse(window.TrabakutikMapa.estado())}catch(e){return {}}}
 // El interruptor, en el panel de «Avisos y aprendizaje».
 if(typeof window!=='undefined'&&window.TrabakutikMapa&&typeof document!=='undefined'&&typeof $==='function'){
- const cont=$('avisosCerrar')?.parentElement;
+ const cont=$('avisosCopiar')?.parentElement;
  if(cont){
   const boton=document.createElement('button'),nota=document.createElement('p');
   boton.type='button';nota.className='save-status';

@@ -1053,7 +1053,9 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
    });
    $('avisosCopiar').parentElement.appendChild(compartir);
   }
-  const cont=$('avisosCerrar').parentElement;
+  // Con los demas botones, no en la barra del titulo: alli se apretaban unos sobre otros (captura del autor,
+  // 22 dic 2026).
+  const cont=$('avisosCopiar').parentElement;
   if(cont){cont.appendChild(control);cont.appendChild(exportar);cont.appendChild(limpiar);pinta();$('avisosMarcados').addEventListener('click',pinta)}
  }
  $('avisosCopiar').addEventListener('click',()=>{

@@ -9171,7 +9171,7 @@ function preparaMapa(pts,cum){
 function estadoMapa(){try{return JSON.parse(window.TrabakutikMapa.estado())}catch(e){return {}}}
 // El interruptor, en el panel de «Avisos y aprendizaje».
 if(typeof window!=='undefined'&&window.TrabakutikMapa&&typeof document!=='undefined'&&typeof $==='function'){
- const cont=$('avisosCerrar')?.parentElement;
+ const cont=$('avisosCopiar')?.parentElement;
  if(cont){
   const boton=document.createElement('button'),nota=document.createElement('p');
   boton.type='button';nota.className='save-status';
@@ -10251,7 +10251,9 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
    });
    $('avisosCopiar').parentElement.appendChild(compartir);
   }
-  const cont=$('avisosCerrar').parentElement;
+  // Con los demas botones, no en la barra del titulo: alli se apretaban unos sobre otros (captura del autor,
+  // 22 dic 2026).
+  const cont=$('avisosCopiar').parentElement;
   if(cont){cont.appendChild(control);cont.appendChild(exportar);cont.appendChild(limpiar);pinta();$('avisosMarcados').addEventListener('click',pinta)}
  }
  $('avisosCopiar').addEventListener('click',()=>{
