@@ -9186,6 +9186,7 @@ if(typeof window!=='undefined'&&window.TrabakutikMapa&&typeof document!=='undefi
    const si=!mapaEncendido();
    try{if(si)localStorage.setItem(MAPA_ACTIVO,'1');else localStorage.removeItem(MAPA_ACTIVO)}catch(e){}
    mapaResumen='';
+   if(si)window.TrabakutikMapa.reintenta?.();
    if(si&&routePoints.length<3)preparaMapa(null,null);
    // Al apagarlo se recalcula: vuelven los avisos de siempre.
    if(routePoints.length>2)computeJunctions();

@@ -85,12 +85,18 @@ final class MapaRutas {
 
  /** puntos: [[lat,lon],…]. Devuelve {"ruta":…,"vias":…} de Valhalla, o {"error":…}. */
  @JavascriptInterface public synchronized String sigue(String puntos){
+  // EL FRENO. Un fallo dentro de la libreria nativa cierra la app entera y no se puede capturar. Se deja una señal
+  // antes de llamarla: si sigue ahi la proxima vez, la ultima llamada no volvio y no se repite, para que la app no
+  // se cierre una y otra vez al abrir la ruta. Encender de nuevo el interruptor la quita.
+  File senal=new File(carpeta,"probando");
+  if(senal.exists()){mensaje="El mapa cerró la app la última vez. Apaga y enciende para reintentar";return "{\"error\":\"freno\"}";}
   try{
    JSONArray p=new JSONArray(puntos),forma=new JSONArray();
    if(p.length()<2)return "{\"error\":\"pocos puntos\"}";
    for(int i=0;i<p.length();i++)forma.put(new JSONObject().put("lat",p.getJSONArray(i).getDouble(0)).put("lon",p.getJSONArray(i).getDouble(1)));
    JSONObject pide=new JSONObject().put("shape",forma).put("costing","auto").put("shape_match","map_snap")
      .put("trace_options",new JSONObject().put("search_radius",40).put("gps_accuracy",10));
+   carpeta.mkdirs();senal.createNewFile();
    abre();
    String ruta=motor.traceRouteRaw(pide.toString());
    pide.put("filters",new JSONObject().put("action","include").put("attributes",new JSONArray(
@@ -100,8 +106,10 @@ final class MapaRutas {
   }catch(Throwable e){
    // Tambien los errores de la libreria nativa: si falla, la pagina se queda con los avisos de siempre.
    return "{\"error\":"+JSONObject.quote(String.valueOf(e.getMessage()))+"}";
-  }
+  }finally{senal.delete();}
  }
+
+ @JavascriptInterface public void reintenta(){new File(carpeta,"probando").delete();mensaje="";}
 
  private void abre()throws Exception{
   if(motor!=null)return;
