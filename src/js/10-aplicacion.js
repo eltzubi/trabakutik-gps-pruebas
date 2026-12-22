@@ -657,7 +657,10 @@ function gotaFuente(f){
   .bindPopup(caja);
 }
 function muestraFuentes(){
- const ver=map.getZoom()>=FUENTES_ZOOM;
+ const zoom=map.getZoom(),ver=zoom>=FUENTES_ZOOM,caja=map.getContainer().classList;
+ // Mas pequenas al alejar; el hueco para tocarlas no cambia.
+ caja.toggle('fuentes-lejos',zoom<14);
+ caja.toggle('fuentes-medias',zoom>=14&&zoom<15);
  if(ver&&!map.hasLayer(capaFuentes))capaFuentes.addTo(map);
  else if(!ver&&map.hasLayer(capaFuentes))map.removeLayer(capaFuentes);
 }

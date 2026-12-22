@@ -406,7 +406,7 @@ if(typeof map!=='undefined'){
    const puntos=esEditorConRadio()?recortaFondoCreador(ref.puntos,map.getCenter()):ref.puntos;
    if(!puntos.length)continue;
    L.polyline(puntos,{
-    pane:'senderosOficiales',color,weight:2,opacity:.7,dashArray:'4 4',interactive:false,
+    pane:'senderosOficiales',color,weight:2,opacity:esEditorConRadio()?.49:.7,dashArray:'4 4',interactive:false,
    }).addTo(grupo);
   }
   const visibles=grupo.getLayers().length>0;
@@ -503,7 +503,7 @@ if(typeof map!=='undefined'){
   const color=$('basemap').value==='pnoa'?'#d3dbe0':'#40596a';
   for(const ref of visibles){
    L.polyline(ref.puntos,{
-    pane:'senderosOficiales',color,weight:2,opacity:.43,dashArray:'2 5',interactive:false,
+    pane:'senderosOficiales',color,weight:2,opacity:esEditorConRadio()?.3:.43,dashArray:'2 5',interactive:false,
    }).addTo(referenciasBtt);
   }
   if(visibles.length)referenciasBtt.addTo(map);

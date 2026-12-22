@@ -74,8 +74,14 @@ function invierteTramoGps(tr){
 // en una recta ni en una ruta por el grafo de tracks de Trabakutik.
 let seguirMapaGps=true,calculoMapaGps=0,peticionMapaGps=null,calculandoMapaGps=false;
 let permisoMapaGps=false,ultimaPeticionMapaGps=0;
+// Los avisos informativos del creador se quitan solos a los 3 s para dejar mapa (22 dic 2026). Se quedan los de
+// algo en marcha («…») y el que ofrece «Unir en recta». Solo se esconde: el texto sigue, que otros lo leen.
+const AVISO_CREADOR_MS=3000;
+let relojAvisoCreador=null;
 function estadoMapaGps(texto,ofreceRecta){
  const el=$('plannerStatus');el.textContent=texto;el.classList.toggle('hidden',!texto);
+ clearTimeout(relojAvisoCreador);
+ if(texto&&!ofreceRecta&&!texto.endsWith('…'))relojAvisoCreador=setTimeout(()=>el.classList.add('hidden'),AVISO_CREADOR_MS);
  // LA SALIDA CUANDO NO HAY CAMINO. El mapa del IGN dibuja sendas que
  // OpenStreetMap no tiene, y ahi el lapiz no puede calcular nada. Antes el
  // unico camino era rendirse. El boton solo aparece cuando hace falta -no

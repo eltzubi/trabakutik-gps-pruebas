@@ -1753,6 +1753,9 @@ body.tbApp.creating-route #map #creadorDock .alternativa b{color:var(--accent)}
  body.tbApp.creating-route #map>#creadorDock #creadorModo button{font-size:12px}
  body.tbApp.creating-route #map>#creadorDock #creadorModo button svg{display:none}
 }
+/* Fuentes mas pequenas al alejar (22 dic 2026). */
+.fuentes-medias .gota-fuente svg{transform:scale(.82)}
+.fuentes-lejos .gota-fuente svg{transform:scale(.62)}
 /* El trazado activo de Navegar se recupera al salir. El borrador sigue visible. */
 body.tbApp.creating-route #map :is(.leaflet-rutaActiva-pane,.flecha-sentido){display:none}
 body.tbApp.creating-route #map #mandosMapa #eye small::after{content:'5 km';display:block;margin-top:2px}
@@ -2948,8 +2951,14 @@ function invierteTramoGps(tr){
 // en una recta ni en una ruta por el grafo de tracks de Trabakutik.
 let seguirMapaGps=true,calculoMapaGps=0,peticionMapaGps=null,calculandoMapaGps=false;
 let permisoMapaGps=false,ultimaPeticionMapaGps=0;
+// Los avisos informativos del creador se quitan solos a los 3 s para dejar mapa (22 dic 2026). Se quedan los de
+// algo en marcha («…») y el que ofrece «Unir en recta». Solo se esconde: el texto sigue, que otros lo leen.
+const AVISO_CREADOR_MS=3000;
+let relojAvisoCreador=null;
 function estadoMapaGps(texto,ofreceRecta){
  const el=$('plannerStatus');el.textContent=texto;el.classList.toggle('hidden',!texto);
+ clearTimeout(relojAvisoCreador);
+ if(texto&&!ofreceRecta&&!texto.endsWith('…'))relojAvisoCreador=setTimeout(()=>el.classList.add('hidden'),AVISO_CREADOR_MS);
  // LA SALIDA CUANDO NO HAY CAMINO. El mapa del IGN dibuja sendas que
  // OpenStreetMap no tiene, y ahi el lapiz no puede calcular nada. Antes el
  // unico camino era rendirse. El boton solo aparece cuando hace falta -no
@@ -11507,7 +11516,10 @@ function gotaFuente(f){
   .bindPopup(caja);
 }
 function muestraFuentes(){
- const ver=map.getZoom()>=FUENTES_ZOOM;
+ const zoom=map.getZoom(),ver=zoom>=FUENTES_ZOOM,caja=map.getContainer().classList;
+ // Mas pequenas al alejar; el hueco para tocarlas no cambia.
+ caja.toggle('fuentes-lejos',zoom<14);
+ caja.toggle('fuentes-medias',zoom>=14&&zoom<15);
  if(ver&&!map.hasLayer(capaFuentes))capaFuentes.addTo(map);
  else if(!ver&&map.hasLayer(capaFuentes))map.removeLayer(capaFuentes);
 }
@@ -12404,7 +12416,7 @@ if(typeof map!=='undefined'){
    const puntos=esEditorConRadio()?recortaFondoCreador(ref.puntos,map.getCenter()):ref.puntos;
    if(!puntos.length)continue;
    L.polyline(puntos,{
-    pane:'senderosOficiales',color,weight:2,opacity:.7,dashArray:'4 4',interactive:false,
+    pane:'senderosOficiales',color,weight:2,opacity:esEditorConRadio()?.49:.7,dashArray:'4 4',interactive:false,
    }).addTo(grupo);
   }
   const visibles=grupo.getLayers().length>0;
@@ -12501,7 +12513,7 @@ if(typeof map!=='undefined'){
   const color=$('basemap').value==='pnoa'?'#d3dbe0':'#40596a';
   for(const ref of visibles){
    L.polyline(ref.puntos,{
-    pane:'senderosOficiales',color,weight:2,opacity:.43,dashArray:'2 5',interactive:false,
+    pane:'senderosOficiales',color,weight:2,opacity:esEditorConRadio()?.3:.43,dashArray:'2 5',interactive:false,
    }).addTo(referenciasBtt);
   }
   if(visibles.length)referenciasBtt.addTo(map);
@@ -14951,7 +14963,10 @@ if(typeof map!=='undefined'){
    for(const parte of partes)grupos.get(tipo).lineas.push(parte);
   }
   for(const {ruta,lineas} of grupos.values()){
-   trazoRutaDeFondo(ruta,lineas).addTo(referenciasCreador);
+   // Un 30 % mas transparente que en Navegar, para que destaque el trazado que se crea.
+   const trazo=trazoRutaDeFondo(ruta,lineas);
+   trazo.eachLayer(l=>l.setStyle({opacity:.7}));
+   trazo.addTo(referenciasCreador);
   }
   referenciasCreador.addTo(map);
  }

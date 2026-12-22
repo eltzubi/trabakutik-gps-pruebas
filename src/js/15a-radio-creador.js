@@ -50,7 +50,10 @@ if(typeof map!=='undefined'){
    for(const parte of partes)grupos.get(tipo).lineas.push(parte);
   }
   for(const {ruta,lineas} of grupos.values()){
-   trazoRutaDeFondo(ruta,lineas).addTo(referenciasCreador);
+   // Un 30 % mas transparente que en Navegar, para que destaque el trazado que se crea.
+   const trazo=trazoRutaDeFondo(ruta,lineas);
+   trazo.eachLayer(l=>l.setStyle({opacity:.7}));
+   trazo.addTo(referenciasCreador);
   }
   referenciasCreador.addTo(map);
  }
