@@ -46,7 +46,7 @@ android {
   buildTypes.getByName("debug") { isDebuggable = false }
   // Solo los moviles de verdad: sin las dos de emulador la APK pesa la mitad.
   defaultConfig { ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") } }
-  // El permiso para saber si hay wifi antes de bajar el mapa: solo en la Pro.
+  // El permiso para saber si hay conexion y si es itinerancia antes de bajar el mapa: solo en la Pro.
   sourceSets.getByName("debug").manifest.srcFile("src/pro/AndroidManifest.xml")
   sourceSets.getByName("debug").assets.srcDir(tasks.named("empaquetaPro"))
  }

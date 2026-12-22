@@ -426,6 +426,6 @@ Integración corre todo esto, pero se pasa **antes** de subir, no después.
 El autor: «mételo en la Pro con el interruptor». Interruptor **apagado de serie** en «Avisos y aprendizaje». Encendido,
 en tramos de carretera (hasta `tertiary`) los avisos de cruce y rotonda salen de Valhalla (`src/js/08d-mapa.js`); en
 pista, sendero y barrio, y en las curvas, sigue el motor de siempre. Al revés, siempre el motor de siempre. El mapa lo
-prepara `.github/workflows/mapa-euskadi.yml` (publicación `mapa`) y la app baja con wifi 40 km alrededor y la ruta
+prepara `.github/workflows/mapa-euskadi.yml` (publicación `mapa`) y la app baja (wifi o datos, nunca en itinerancia) 40 km alrededor y la ruta
 (`android/app/src/pro/java/…/MapaRutas.java`). Medido con sus marcas ese día: en carretera 16 de 20 (el motor de
 siempre, 7); en monte 10 de 27 (el de siempre, 18). No pasarlo a motor principal sin probarlo en su móvil.

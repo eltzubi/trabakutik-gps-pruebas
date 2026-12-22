@@ -2,6 +2,9 @@ package com.trabakutik.gps;
 
 import android.content.Context;
 import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
+import android.net.NetworkInfo;
+import android.os.Build;
 import android.webkit.JavascriptInterface;
 import com.squareup.moshi.Moshi;
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory;
@@ -53,8 +56,9 @@ final class MapaRutas {
 
  private void baja(Set<String> quiero)throws Exception{
   ConnectivityManager red=(ConnectivityManager)contexto.getSystemService(Context.CONNECTIVITY_SERVICE);
-  if(red==null||red.getActiveNetwork()==null){mensaje="Sin conexión: el mapa se baja con wifi";return;}
-  if(red.isActiveNetworkMetered()){mensaje="El mapa se baja solo con wifi";return;}
+  // Con wifi o con datos (22 dic 2026, el autor: «que baje el mapa también con datos, salvo itinerancia»).
+  if(red==null||red.getActiveNetwork()==null){mensaje="Sin conexión: el mapa se baja cuando la haya";return;}
+  if(itinerancia(red)){mensaje="En itinerancia no se baja el mapa";return;}
   File cuadros=new File(carpeta,"cuadros"),marcas=new File(carpeta,"marcas");
   JSONObject indice=new JSONObject(new String(trae(BASE+"indice.json"),StandardCharsets.UTF_8)).getJSONObject("cuadros");
   List<String> faltan=new ArrayList<>();long total=0;
@@ -81,6 +85,16 @@ final class MapaRutas {
    try(OutputStream out=new FileOutputStream(new File(marcas,c.replace('/','-')))){out.write(huella.getBytes(StandardCharsets.UTF_8));}
   }
   mensaje=indice.length()==0?"No hay mapa publicado":"Mapa al día";
+ }
+
+ @SuppressWarnings("deprecation")
+ private static boolean itinerancia(ConnectivityManager red){
+  if(Build.VERSION.SDK_INT>=28){
+   NetworkCapabilities c=red.getNetworkCapabilities(red.getActiveNetwork());
+   return c!=null&&!c.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING);
+  }
+  NetworkInfo n=red.getActiveNetworkInfo();
+  return n!=null&&n.isRoaming();
  }
 
  /** puntos: [[lat,lon],…]. Devuelve {"ruta":…,"vias":…} de Valhalla, o {"error":…}. */
