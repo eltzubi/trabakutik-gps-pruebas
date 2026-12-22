@@ -25,8 +25,9 @@ function pintaVersion(){
 // El enlace es la direccion entera a proposito: dentro de la app solo
 // nuevo.html se abre en el WebView, y lo demas va al navegador del movil, que
 // es quien sabe bajar e instalar un APK.
-// La primera APK firmada con la llave fija (docs/decisiones.md).
-const FIRMA_FIJA_DESDE='4.9.22';
+// La primera APK firmada con la llave fija de ahora (docs/decisiones.md): la del 22 dic 2026,
+// que sustituye a la del 13 nov (4.9.22 a 1.0.62), publica en el repositorio.
+const FIRMA_FIJA_DESDE='1.0.63';
 function versionMayor(a,b){
  const x=String(a||'0').split('.').map(Number),y=String(b||'0').split('.').map(Number);
  // La serie 1.x empezó después de la 4.9.x, aunque su número visible sea menor.
@@ -49,8 +50,8 @@ function miraActualizacion(instalada){
   // DESINSTALAR, SOLO SI HACE FALTA. Hasta la 4.9.21 cada APK iba firmado
   // con una llave distinta y Android no deja instalar encima: hay que quitar
   // la anterior. Lo pidio el autor: «en caso de que no se instale, que se
-  // desinstale la anterior». Desde la 4.9.22 la llave es fija y se instala
-  // encima, asi que a esos NO se les dice: desinstalar borra las grabaciones
+  // desinstale la anterior». La llave cambio otra vez en la 1.0.63; desde ella
+  // se instala encima, asi que a esos NO se les dice: desinstalar borra las grabaciones
   // que guarda la app, y un consejo de mas acabaria costandolas.
   const nota=versionMayor(FIRMA_FIJA_DESDE,instalada)
    ?'\nSi el móvil no deja instalarla, desinstala antes la que tienes (solo esta vez, por el cambio de firma). Guarda antes tus grabaciones: al desinstalar se borran.':'';

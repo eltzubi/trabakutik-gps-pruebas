@@ -728,13 +728,14 @@ test('Avisa de una APK nueva comparando con la versión publicada en instalar.ht
  // Desinstalar solo se aconseja a quien viene de una APK con la llave vieja.
  assert.match((await caso('4.9.21','4.9.22')).texto,/desinstala antes la que tienes/,'4.9.21: llave vieja, hay que desinstalar');
  assert.match((await caso('','4.9.22')).texto,/desinstala antes/,'una APK muy vieja tambien');
- assert.doesNotMatch((await caso('4.9.22','4.9.23')).texto,/desinstala/,'desde la 4.9.22 se instala encima: no se aconseja borrar nada');
+ assert.match((await caso('1.0.62','1.0.63')).texto,/desinstala antes[^]*Guarda antes tus grabaciones/,'1.0.62: llave del 13 nov, hay que desinstalar y se avisa de guardar');
+ assert.doesNotMatch((await caso('1.0.63','1.0.64')).texto,/desinstala/,'desde la 1.0.63 se instala encima: no se aconseja borrar nada');
  const reinicio=await caso('4.9.74','1.0.0');
  assert.equal(reinicio.visible,true,'la 1.0.0 es posterior a la 4.9.74');
- assert.doesNotMatch(reinicio.texto,/desinstala/,'la 4.9.74 ya usa la firma fija');
+ assert.match(reinicio.texto,/desinstala antes/,'la 4.9.74 lleva la llave del 13 nov: tambien hay que desinstalar');
  assert.equal((await caso('1.0.0','4.9.74')).visible,false,'no ofrece volver a la serie anterior');
  assert.equal((await caso('1.0.2','1.0.3')).visible,true,'la serie nueva avisa de sus siguientes versiones');
- assert.doesNotMatch((await caso('1.0.2','1.0.3')).texto,/desinstala/,'la serie nueva usa la firma fija');
+ assert.match((await caso('1.0.2','1.0.63')).texto,/desinstala antes/,'la 1.0.2 lleva la llave del 13 nov: hay que desinstalar');
  r=await caso('4.9.21','4.9.22');
  r.cerrar();
  assert.equal(r.guardado.get('actualizacionCerrada'),'4.9.22','cerrar se recuerda por version');
