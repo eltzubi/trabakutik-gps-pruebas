@@ -26,7 +26,7 @@ import java.util.*;
 public class NativeTurnsTest {
  boolean acercarAlTrack=false;boolean entradaAvisada=false;boolean navigating=true,offRoute=false,routeReached=false;long farSince=0,cercaDesde=0;
  long avisoRutaHasta=0,lastImportantAudio=0;
- double alongPrevio=Double.NaN,alongAcum=0;ArrayList<double[]> route=new ArrayList<>(),turns=new ArrayList<>(),turnsReves=new ArrayList<>();boolean hayReves=false;Map<double[],String> hitosDeGiro=new HashMap<>();
+ boolean sentidoSeguro=false;double avanceSeguro=0;double alongPrevio=Double.NaN,alongAcum=0;ArrayList<double[]> route=new ArrayList<>(),turns=new ArrayList<>(),turnsReves=new ArrayList<>();boolean hayReves=false;Map<double[],String> hitosDeGiro=new HashMap<>();
  double inicioCurva=Double.NaN,maximoCurva=Double.NaN;long ultimoFixCurva=0;
  final ArrayList<double[]> ventanasSim=new ArrayList<>();
  HashSet<String> warnedTurns=new HashSet<>();String upcomingTurn="";int sentido=1;
@@ -334,6 +334,18 @@ public class NativeTurnsTest {
   ArrayList<double[]> corta=new ArrayList<>();corta.add(new double[]{0,0});
   require(puntoEn(corta,0)==null,"sin tramo no hay simulacion");
  }
+ // Al entrar en la ruta no se sabe el sentido hasta llevar 30 m: hasta entonces no hay subidas.
+ static void sentidoAlEntrar(){
+  NativeTurnsTest c=new NativeTurnsTest();
+  for(int k=0;k<=5;k++)c.decideSentido(500-k*5,k*5/111195.,0);
+  require(!c.sentidoSeguro,"con 25 m el sentido aun no es seguro");
+  c.decideSentido(470,30/111195.,0);
+  require(c.sentidoSeguro&&c.sentido==-1,"a los 30 m al reves, seguro y en sentido inverso");
+  c.olvidaSentido();
+  require(!c.sentidoSeguro,"al cambiar de ruta se vuelve a comprobar");
+  for(int k=0;k<=6;k++)c.decideSentido(100+k*5,k*5/111195.,0);
+  require(c.sentidoSeguro&&c.sentido==1,"a los 30 m en el sentido grabado, seguro");
+ }
  static void saltoNoEsVuelta(){
   NativeTurnsTest c=new NativeTurnsTest();
   double[] along={100,105,110,60,65,70,75};
@@ -622,7 +634,7 @@ public class NativeTurnsTest {
   require(c.dicho.equals(Arrays.asList("Ya estás en la ruta")),"Al cambiar de ruta vuelve a anunciar");
  }
  public static void main(String[] args){
-  entradaDeRuta();puntoSimulado();simulacionPorGiros();rotundaConCurvaCercana();saltoNoEsVuelta();desnivelYCircuito();idaYVuelta();girosSeguidos();avisosSonorosDeCruce();ahoraAntes();System.out.println("PASS: el «ahora» suena cuatro segundos antes de entrar en el cruce");System.out.println("PASS: dos giros a menos de 30 m se dicen juntos");
+  entradaDeRuta();puntoSimulado();simulacionPorGiros();rotundaConCurvaCercana();saltoNoEsVuelta();sentidoAlEntrar();desnivelYCircuito();idaYVuelta();girosSeguidos();avisosSonorosDeCruce();ahoraAntes();System.out.println("PASS: el «ahora» suena cuatro segundos antes de entrar en el cruce");System.out.println("PASS: dos giros a menos de 30 m se dicen juntos");
   System.out.println("PASS: el desnivel con umbral de 5 m y el final de un circuito");
   System.out.println("PASS: un salto de la proyeccion no es dar la vuelta");System.out.println("PASS: el simulador pone la posicion encima de la ruta y para al acabarla");
   metricsChecks();

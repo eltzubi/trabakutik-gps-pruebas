@@ -1498,7 +1498,7 @@ public class TrackingService extends Service implements LocationListener {
   boolean moving=!pausado&&(!location.hasSpeed()||location.getSpeed()>=.5f);
   long eta=metrics.eta(along,sentido,location.getLatitude(),location.getLongitude(),
       location.getElapsedRealtimeNanos()/1_000_000L,moving);
-  if(moving&&farSince==0&&upcomingTurn.isEmpty()&&now-lastImportantAudio>=8000&&!"silencio".equals(modoAudio())
+  if(moving&&sentidoSeguro&&farSince==0&&upcomingTurn.isEmpty()&&now-lastImportantAudio>=8000&&!"silencio".equals(modoAudio())
      &&!giroAntesDeAcabar(along)){
    double rejoinedAt=climbRejoinDirection==sentido&&now-climbRejoinTime<=20000
            ?climbRejoinAlong:Double.NaN;
@@ -1519,7 +1519,7 @@ public class TrackingService extends Service implements LocationListener {
   try{
    JSONObject data=new JSONObject().put("key",metricsRouteKey).put("etaMs",eta);
    double gain=metrics.gain(along,sentido);
-   if(Double.isFinite(gain))data.put("gain",gain);
+   if(sentidoSeguro&&Double.isFinite(gain))data.put("gain",gain);
    if(!ventanasSim.isEmpty())data.put("simAlong",along).put("simDir",simPaso1);
    return data.toString();
   }catch(JSONException e){return "{}";}
@@ -1567,6 +1567,11 @@ public class TrackingService extends Service implements LocationListener {
  // mas cercano puede ser el de vuelta y en 3 km daba ocho cambios falsos;
  // se miran los 30 m netos de avance, que el baile del GPS no los da.
  static final double AVANCE_DECIDE_M=30;
+ // SIN SENTIDO SEGURO NO SE CANTAN SUBIDAS (24 dic 2026). El autor: «cuando entre, primero te aseguras en qué
+ // sentido voy y después me indicas si hay ascenso; si me marcas ascenso nada más entrar y voy al revés me estás
+ // indicando mal». Se daba por hecho el sentido grabado hasta los 30 m. Ahora, al entrar, al cambiar de ruta y al
+ // volver de una salida, los giros, las subidas y las fuentes esperan a 30 m de avance, en un sentido o en el otro.
+ boolean sentidoSeguro=false;double avanceSeguro=0;
  double movSentido=Double.NaN,latSentido=Double.NaN,lonSentido=Double.NaN;
  /** decideSentido con lo que de verdad te has movido desde la anterior. */
  void decideSentido(double along,double lat,double lon){
@@ -1586,6 +1591,12 @@ public class TrackingService extends Service implements LocationListener {
   // autor del 14 de noviembre de 2026: un salto asi le dio 31 s de «vas en
   // sentido inverso», con los lados de los giros cambiados mientras durara.
   if(Double.isFinite(movSentido)&&Math.abs(paso)>2*movSentido+10)return;
+  if(!sentidoSeguro){
+   avanceSeguro+=paso;
+   if(Math.abs(avanceSeguro)>=AVANCE_DECIDE_M){
+    int va=avanceSeguro>0?1:-1;sentidoSeguro=true;avanceSeguro=0;alongAcum=0;ponSentido(va);return;
+   }
+  }
   alongAcum=sentido>0?Math.min(0,alongAcum+paso):Math.max(0,alongAcum+paso);
   if(Math.abs(alongAcum)<AVANCE_DECIDE_M)return;
   int nuevo=alongAcum>0?1:-1;alongAcum=0;
@@ -1601,7 +1612,7 @@ public class TrackingService extends Service implements LocationListener {
  }
  // Al cambiar de ruta, callando: «vuelves al sentido de la ruta» en una ruta
  // que acabas de cargar no quiere decir nada.
- void olvidaSentido(){inicioCurva=Double.NaN;sentido=1;alongPrevio=Double.NaN;alongAcum=0;latSentido=Double.NaN;lonSentido=Double.NaN;movSentido=Double.NaN;}
+ void olvidaSentido(){sentidoSeguro=false;avanceSeguro=0;inicioCurva=Double.NaN;sentido=1;alongPrevio=Double.NaN;alongAcum=0;latSentido=Double.NaN;lonSentido=Double.NaN;movSentido=Double.NaN;}
  void vuelveALaRuta(){entradaAvisada=true;routeReached=true;offRoute=false;farSince=0;cercaDesde=0;fueraDesde=0;recordado=false;protegeAvisoRuta();updateNotice();tonoBien();habla("De nuevo en la ruta");}
  String avisoSalida(Location l){
   double[] inicio=route.get(0);
@@ -1672,7 +1683,7 @@ public class TrackingService extends Service implements LocationListener {
   cercaDesde=0;
   if(farSince==0)farSince=now;
   if(!offRoute&&(ramalEquivocado||now-farSince>=4000)){
-   offRoute=true;fueraDesde=now;recordado=false;protegeAvisoRuta();updateNotice();pitidos(4,180);habla(routeReached?"Atención, fuera del recorrido":avisoSalida(l));
+   offRoute=true;sentidoSeguro=false;avanceSeguro=0;alongPrevio=Double.NaN;fueraDesde=now;recordado=false;protegeAvisoRuta();updateNotice();pitidos(4,180);habla(routeReached?"Atención, fuera del recorrido":avisoSalida(l));
   }
   // Un recordatorio por salida, a 50 m del track, dejando terminar la voz.
   else if(routeReached&&offRoute&&!recordado&&d>=RECUERDA_M&&now-fueraDesde>=RECUERDA_MS){
@@ -1733,7 +1744,7 @@ public class TrackingService extends Service implements LocationListener {
   if(l==null){paraSimulacion();return;}
   if(saltoSim){
    metrics.reubicaSimulacion(simAlong,l.getLatitude(),l.getLongitude());
-   olvidaSentido();sentido=simPaso1;
+   olvidaSentido();sentido=simPaso1;sentidoSeguro=true;  // simulando, el sentido se sabe
    confirmaRamal.reinicia();
    saltoSim=false;
   }
@@ -1870,7 +1881,8 @@ public class TrackingService extends Service implements LocationListener {
     if(pro)notaDesvio(l,position,wasOff);
     // Antes de los giros, que el lado de este mismo aviso ya salga bien.
     if(!offRoute&&!position.ambiguous()&&l.getAccuracy()<=35&&position.distance()<=30)decideSentido(position.along(),l.getLatitude(),l.getLongitude());
-    if(entradaAnterior==entradaAvisada)checkTurns(l,position);
+    // Ni giros: hasta confirmar el sentido no se sabe si es izquierda o derecha.
+    if(entradaAnterior==entradaAvisada&&sentidoSeguro)checkTurns(l,position);
     // El final de la ruta se dice (AvisoLlegada): una vez, y solo si de
     // verdad la has andado, que en una circular se empieza en el final.
     llegada.posicion(l.getLatitude(),l.getLongitude(),l.getAccuracy());
