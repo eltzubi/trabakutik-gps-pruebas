@@ -1002,7 +1002,67 @@ function espaciaParaGiros(pts){
  for(let k=0;k<pts.length;k++)
   if(!idx.length||dist(pts[idx[idx.length-1]],pts[k])>=ESPACIO_GIROS_M)idx.push(k);
  if(idx[idx.length-1]!==pts.length-1){if(idx.length>1)idx[idx.length-1]=pts.length-1;else idx.push(pts.length-1)}
- return quitaPicos(pts,quitaRetrocesos(pts,idx));
+ return quitaPicos(pts,quitaRetrocesosLargos(pts,quitaRetrocesos(pts,idx)));
+}
+// LOS RETROCESOS DE VARIOS PUNTOS (25 dic 2026). quitaRetrocesos solo coge el salto atras de UN punto (punta y
+// vuelta de un tramo cada una). Muchos GPX desandan unos metros con varios puntos -quien grabo se paso de largo
+// en una recta y volvio, o el GPS se fue atras al pararse- y de ahi salian «gira a la izquierda» y «curva a la
+// derecha» en plena recta: el autor lo marco en garaimatiena km 10,4-10,6 («casi es linea recta»), y hay unos
+// 320 tropiezos asi en 67 rutas. Aqui: media vuelta en seco en un punto (mas de 170 grados), lo que vuelve va a
+// menos de RETRO_M de la ida durante RETRO_MAX_M como mucho, y SOLO SI despues se sigue con el rumbo con el que se
+// llego (RETRO_SIGUE, medido a RETRO_RUMBO_M a cada lado): pasarse de un cruce y volver a el tambien deja un
+// retroceso, y ahi el giro es de verdad (medido el 9 dic: sin esta condicion se iban giros de 85 grados en urko
+// y urregarai). Se quitan la ida repetida, la punta y la vuelta; las distancias de la ruta no se tocan.
+function quitaRetrocesosLargos(pts,idx){
+ const RETRO_M=3,RETRO_MAX_M=40,RETRO_SECA=-0.985,RETRO_RUMBO_M=25,RETRO_SIGUE=35,RETRO_RECTO=0.85;
+ if(idx.length<5)return idx;
+ let out=idx.slice();
+ const P=k=>pts[out[k]];
+ const kx=111195*Math.cos((pts[idx[0]]?.[0]||43)*R),ky=111195;
+ const m=(a,b)=>Math.hypot((b[1]-a[1])*kx,(b[0]-a[0])*ky);
+ const alTramo=(p,a,b)=>{
+  const ax=(a[1]-p[1])*kx,ay=(a[0]-p[0])*ky,dx=(b[1]-a[1])*kx,dy=(b[0]-a[0])*ky,nn=dx*dx+dy*dy;
+  const t=nn?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/nn)):0;return Math.hypot(ax+t*dx,ay+t*dy);
+ };
+ const seca=(a,b,c)=>{
+  const x1=(b[1]-a[1])*kx,y1=(b[0]-a[0])*ky,x2=(c[1]-b[1])*kx,y2=(c[0]-b[0])*ky,n=Math.hypot(x1,y1)*Math.hypot(x2,y2);
+  return n>0&&(x1*x2+y1*y2)/n<RETRO_SECA;
+ };
+ const sobreLaIda=(i,p)=>{
+  let rec=0;
+  for(let k=i;k>0&&rec<=RETRO_MAX_M+RETRO_M;k--){
+   if(alTramo(p,P(k-1),P(k))<RETRO_M)return true;
+   rec+=m(P(k-1),P(k));
+  }
+  return false;
+ };
+ let vueltas=0;
+ for(let i=1;i<out.length-1&&vueltas<200;i++){
+  if(!seca(P(i-1),P(i),P(i+1))||!sobreLaIda(i,P(i+1)))continue;
+  let j=i+1,largo=m(P(i),P(i+1));
+  while(j+1<out.length&&sobreLaIda(i,P(j+1))&&largo<=RETRO_MAX_M){largo+=m(P(j),P(j+1));j++}
+  if(largo>RETRO_MAX_M)continue;
+  // Se cose por el TRAMO de la ida mas cercano al final de la vuelta, no por su punto: los puntos de la ida van
+  // separados (hasta 25 m en recta) y el final de la vuelta cae en medio. Medir hacia atras lo mismo que se volvio
+  // dejaba un pico en la costura (baldaburuakarregi km 16,88, sarrimendi km 23,53). Se queda el punto de la ida
+  // donde empieza ese tramo y se sigue por el primero de despues de la vuelta.
+  let k=i,atras=0,mejor=-1,dm=Infinity;
+  while(k>0&&atras<=largo+RETRO_M){const d=alTramo(P(j),P(k-1),P(k));if(d<dm){dm=d;mejor=k-1}atras+=m(P(k-1),P(k));k--}
+  if(mejor<0||dm>RETRO_M)continue;
+  k=mejor;
+  let a=k,la=0;while(a>0&&la<RETRO_RUMBO_M){la+=m(P(a-1),P(a));a--}
+  let b=j+1,lb=0;if(b>=out.length)continue;while(b<out.length-1&&lb<RETRO_RUMBO_M){lb+=m(P(b),P(b+1));b++}
+  if(la<RETRO_RUMBO_M||lb<RETRO_RUMBO_M||m(P(a),P(k))<RETRO_RECTO*la||m(P(j+1),P(b))<RETRO_RECTO*lb)continue;
+  const llega=bearingBetween(P(a),P(k));
+  if(Math.abs(difRumbo(llega,bearingBetween(P(j+1),P(b))))>RETRO_SIGUE)continue;
+  if(Math.abs(difRumbo(llega,bearingBetween(P(k),P(b))))>RETRO_SIGUE/2)continue;   // la costura sigue el rumbo
+  // y sin quiebro en el sitio de la costura: si lo que queda alrededor ya zigzaguea, coserlo deja un pico y el
+  // pico da un aviso nuevo (arantzazuaizkorri km 17,16 y baldaburuakarregi km 16,88 salian con un «gira» en recta).
+  if(k>0&&m(P(k),P(j+1))>=RETRO_M&&Math.abs(difRumbo(bearingBetween(P(k-1),P(k)),bearingBetween(P(k),P(j+1))))>RETRO_SIGUE)continue;
+  out=out.slice(0,k+1).concat(out.slice(j+1));
+  i=Math.max(0,k-1);vueltas++;
+ }
+ return out;
 }
 // LOS SALTOS ATRAS DEL GPS NO SON «DA LA VUELTA» (21 dic 2026, marca ✋ del autor en una grabacion suya, en
 // coche: «Da la vuelta» sobraba). El GPX va 116 m hacia delante, vuelve 28 m por la misma linea y sigue hacia
@@ -2243,7 +2303,7 @@ function resuelveRotondas(pts){
 }
 // Punto de avance sobre la ruta, no solo distancia en línea recta.
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports){module.exports={quitaRetrocesos,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
+if(typeof module==='object'&&module&&module.exports){module.exports={quitaRetrocesos,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
  Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});
  Object.defineProperty(module.exports,'velocidadSuave',{get:()=>velocidadSuave,set:v=>{velocidadSuave=v}});
