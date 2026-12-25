@@ -57,6 +57,16 @@ function alargaRodeos(base,otra,A=alargaLargo(base),busca=alargaBuscador(base)){
  return salida;
 }
 function alargaRuta(base,rodeo){return base.slice(0,rodeo.desde).concat(rodeo.trozo,base.slice(rodeo.hasta+1))}
+// «Alargar en el punto que pido»: los rodeos que salen cerca del metro `enM`
+// de la ruta. Si ninguno sale a menos de `margen`, los mas cercanos, y se dice.
+function alargaCerca(rodeos,enM,margen=800){
+ const lejos=r=>Math.abs(r.salidaM-enM);
+ const cerca=rodeos.filter(r=>lejos(r)<=margen);
+ if(cerca.length)return {rodeos:cerca,aM:0};
+ if(!rodeos.length)return {rodeos:[],aM:0};
+ const minimo=Math.min(...rodeos.map(lejos));
+ return {rodeos:rodeos.filter(r=>lejos(r)<=minimo+300),aM:minimo};
+}
 // Tres tamaños: corta, media y larga. En cada uno, el que menos ruta te quita.
 function alargaElige(rodeos){
  return [['Corta',0,2500],['Media',2500,5000],['Larga',5000,ALARGA.maxExtra+1]].map(([tipo,a,b])=>{
@@ -75,7 +85,25 @@ function alargaElige(rodeos){
  let vista=null,turno=0;
  const km=m=>(m/1000).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})+' km';
  function quitaVista(){if(vista){map.removeLayer(vista);vista=null}}
- function cierra(){turno++;quitaVista();caja.hidden=true}
+ let marca=null,dejaDeEsperar=null;
+ function quitaMarca(){dejaDeEsperar?.();if(marca){map.removeLayer(marca);marca=null}}
+ function cierra(){turno++;quitaVista();quitaMarca();caja.hidden=true}
+ // El toque se coge antes que nadie: si no, tocar encima de una ruta de fondo
+ // abriria su ventanita en vez de marcar el punto.
+ function esperaPunto(){
+  quitaVista();quitaMarca();turno++;
+  cabecera('Toca en el mapa dónde quieres alargar');
+  const lienzo=map.getContainer();
+  const toca=e=>{
+   if(e.target.closest?.('button,.leaflet-control'))return;
+   e.stopPropagation();e.preventDefault();dejaDeEsperar();
+   const q=map.mouseEventToLatLng(e);
+   marca=L.circleMarker(q,{radius:9,color:'#fff',weight:3,fillColor:'#7c3aed',fillOpacity:1}).addTo(map);
+   calcula([q.lat,q.lng]);
+  };
+  lienzo.addEventListener('click',toca,true);
+  dejaDeEsperar=()=>{lienzo.removeEventListener('click',toca,true);dejaDeEsperar=null};
+ }
  function pon(tag,texto,estilo,padre=caja){
   const e=document.createElement(tag);e.textContent=texto;if(estilo)e.style.cssText=estilo;padre.append(e);return e;
  }
@@ -85,7 +113,7 @@ function alargaElige(rodeos){
   const x=pon('button','×','position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:12px;background:#e8e8f0;color:#1a1b22;font-size:22px');
   x.type='button';x.setAttribute('aria-label','Cerrar');x.onclick=cierra;
  }
- async function calcula(){
+ async function calcula(punto){
   if(chosen<0)return;
   const i=chosen,este=++turno;
   cabecera('Buscando rodeos…');
@@ -99,15 +127,25 @@ function alargaElige(rodeos){
    for(const r of alargaRodeos(base,alargaDenso(t.points),A,busca))candidatos.push({...r,ruta:j});
   });
   // Y las elegidas se rehacen con el trazado fino de su ficha, con alturas.
+  let validos=candidatos,aviso='';
+  if(punto){
+   let cual=0,d=Infinity;
+   base.forEach((q,k)=>{const m=alargaDist(punto,q);if(m<d){d=m;cual=k}});
+   if(d>600){cabecera('Ese punto queda lejos de tu ruta');botonPunto('Tocar otro punto');return}
+   const r=alargaCerca(candidatos,A[cual]);validos=r.rodeos;
+   if(r.aM)aviso='Justo ahí no sale ningún rodeo: el más cercano está a '+km(r.aM)+' por tu ruta.';
+  }
   const opciones=[];
-  for(const c of alargaElige(candidatos)){
+  for(const c of alargaElige(validos)){
    const fina=alargaDenso(await trazadoDeRutaPropia(c.ruta));
    if(este!==turno||chosen!==i)return;
    const r=alargaRodeos(base,fina,A,busca).sort((x,y)=>Math.abs(x.extra-c.extra)-Math.abs(y.extra-c.extra))[0];
    if(r)opciones.push({...r,tipo:c.tipo,ruta:c.ruta});
   }
-  if(!opciones.length){cabecera('No encuentro cómo alargar esta ruta');pon('p','Ninguna otra ruta sale de ella y vuelve más adelante.');return}
+  if(!opciones.length){cabecera('No encuentro cómo alargar esta ruta');pon('p','Ninguna otra ruta sale de ella y vuelve más adelante.');botonPunto('Probar en otro punto');return}
   cabecera('Alargar «'+toName(tracks[i])+'»');
+  if(aviso)pon('p',aviso,'margin:8px 0 0');
+  botonPunto(punto?'Cambiar el punto':'Elegir dónde en el mapa');
   for(const o of opciones){
    const b=pon('button','','display:block;width:100%;text-align:left;margin-top:10px;padding:12px;border:2px solid #e8e8f0;border-radius:14px;background:#fff;color:#1a1b22;font-size:15px');
    b.type='button';b.className='alargaOpcion';
@@ -117,6 +155,10 @@ function alargaElige(rodeos){
    pon('small','Sales en el km '+km(o.salidaM).replace(' km','')+' y vuelves en el '+km(o.vueltaM).replace(' km','')+' · dejas sin hacer '+km(o.quita),'display:block;color:#555',b);
    b.onclick=()=>muestra(i,o,nueva);
   }
+ }
+ function botonPunto(texto){
+  const b=pon('button',texto,'width:100%;margin-top:10px;padding:12px;border:2px solid #4b3fe0;border-radius:14px;background:#fff;color:#4b3fe0;font-size:15px;font-weight:700');
+  b.type='button';b.id='alargaPunto';b.onclick=esperaPunto;
  }
  function muestra(i,o,nueva){
   quitaVista();
@@ -130,9 +172,9 @@ function alargaElige(rodeos){
   const nombre=toName(tracks[i])+' · alargada';
   usar.onclick=()=>{cierra();loadSaved({name:nombre,points:nueva})};
   const atras=pon('button','Ver otras opciones','width:100%;margin-top:8px;padding:12px;border:0;border-radius:14px;background:#e8e8f0;color:#1a1b22;font-size:15px');
-  atras.type='button';atras.onclick=()=>{quitaVista();calcula()};
+  atras.type='button';atras.onclick=()=>{quitaVista();const q=marca?.getLatLng();calcula(q&&[q.lat,q.lng])};
  }
- boton.onclick=calcula;
+ boton.onclick=()=>{quitaVista();quitaMarca();calcula()};
  // Solo sobre el mapa: navegando no se ofrece todavia.
  let abierta=-1;
  setInterval(()=>{
