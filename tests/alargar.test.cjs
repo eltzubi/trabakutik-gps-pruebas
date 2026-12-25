@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const ctx={};vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/js/15b-alargar.js'),'utf8')+';this.api={alargaDenso,alargaRodeos,alargaRuta,alargaElige,alargaLargo,alargaDist,alargaCerca}',ctx);
-const {alargaDenso,alargaRodeos,alargaRuta,alargaElige,alargaLargo,alargaDist,alargaCerca}=ctx.api;
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/js/15b-alargar.js'),'utf8')+';this.api={alargaDenso,alargaRodeos,alargaRuta,alargaElige,alargaLargo,alargaDist,alargaCerca,alargaDelante}',ctx);
+const {alargaDenso,alargaRodeos,alargaRuta,alargaElige,alargaLargo,alargaDist,alargaCerca,alargaDelante}=ctx.api;
 // Una linea recta de 4 km y otra que sale en el km 1, hace un lazo y vuelve en el km 2.
 const p=(x,y)=>[43.2+y/111195,-2.5+x/81000,100];
 const base=alargaDenso([p(0,0),p(4000,0)]);
@@ -36,4 +36,10 @@ test('en el punto que se pide: los que salen cerca, o los mas cercanos avisando'
  assert.equal(alargaCerca(r,1800).aM,0);
  assert.deepEqual(Array.from(alargaCerca(r,3900).rodeos,x=>x.salidaM),[5000]);
  assert.equal(alargaCerca(r,3900).aM,1100);
+});
+test('navegando solo se ofrece lo que queda delante, en el sentido en que vas',()=>{
+ const r=[{salidaM:500,vueltaM:700},{salidaM:2000,vueltaM:2300},{salidaM:4000,vueltaM:4000}];
+ assert.deepEqual(Array.from(alargaDelante(r,1950,false),x=>x.salidaM),[4000]);
+ assert.deepEqual(Array.from(alargaDelante(r,1800,false),x=>x.salidaM),[2000,4000]);
+ assert.deepEqual(Array.from(alargaDelante(r,2350,true),x=>x.salidaM),[500]);
 });

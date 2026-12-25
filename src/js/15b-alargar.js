@@ -67,6 +67,11 @@ function alargaCerca(rodeos,enM,margen=800){
  const minimo=Math.min(...rodeos.map(lejos));
  return {rodeos:rodeos.filter(r=>lejos(r)<=minimo+300),aM:minimo};
 }
+// Navegando solo valen los que aun tienes delante: la salida (o la vuelta, si
+// vas al reves) a mas de `margen` metros por delante de donde estas.
+function alargaDelante(rodeos,enM,alReves,margen=100){
+ return rodeos.filter(r=>alReves?r.vueltaM<=enM-margen:r.salidaM>=enM+margen);
+}
 // Tres tamaños: corta, media y larga. En cada uno, el que menos ruta te quita.
 function alargaElige(rodeos){
  return [['Corta',0,2500],['Media',2500,5000],['Larga',5000,ALARGA.maxExtra+1]].map(([tipo,a,b])=>{
@@ -117,7 +122,10 @@ function alargaElige(rodeos){
   if(chosen<0)return;
   const i=chosen,este=++turno;
   cabecera('Buscando rodeos…');
-  const base=alargaDenso(await trazadoDeRutaPropia(i));
+  const enMarcha=guiaIniciada();
+  if(enMarcha&&ultimoAlong===null){cabecera('Aún no sé por qué kilómetro vas');pon('p','Vuelve a pulsar cuando estés sobre la ruta.');return}
+  // Navegando, la base es la linea que estas siguiendo: en ella se mide tu avance.
+  const base=alargaDenso(enMarcha?routePoints:await trazadoDeRutaPropia(i));
   if(este!==turno||chosen!==i)return;
   const A=alargaLargo(base),busca=alargaBuscador(base);
   // Primera criba con el trazado general, que ya esta en el movil.
@@ -127,12 +135,13 @@ function alargaElige(rodeos){
    for(const r of alargaRodeos(base,alargaDenso(t.points),A,busca))candidatos.push({...r,ruta:j});
   });
   // Y las elegidas se rehacen con el trazado fino de su ficha, con alturas.
-  let validos=candidatos,aviso='';
+  let validos=enMarcha?alargaDelante(candidatos,ultimoAlong,sentidoRuta<0):candidatos,aviso='';
+  if(enMarcha&&!validos.length){cabecera('Ya no te queda ninguna salida por delante');return}
   if(punto){
    let cual=0,d=Infinity;
    base.forEach((q,k)=>{const m=alargaDist(punto,q);if(m<d){d=m;cual=k}});
    if(d>600){cabecera('Ese punto queda lejos de tu ruta');botonPunto('Tocar otro punto');return}
-   const r=alargaCerca(candidatos,A[cual]);validos=r.rodeos;
+   const r=alargaCerca(validos,A[cual]);validos=r.rodeos;
    if(r.aM)aviso='Justo ahí no sale ningún rodeo: el más cercano está a '+km(r.aM)+' por tu ruta.';
   }
   const opciones=[];
@@ -170,16 +179,30 @@ function alargaElige(rodeos){
   const usar=pon('button','Usar esta ruta','width:100%;padding:14px;border:0;border-radius:14px;background:#4b3fe0;color:#fff;font-size:17px;font-weight:700');
   usar.type='button';usar.id='alargaUsar';
   const nombre=toName(tracks[i])+' · alargada';
-  usar.onclick=()=>{cierra();loadSaved({name:nombre,points:nueva})};
+  usar.onclick=()=>{
+   // Entre que se calcula y se acepta se sigue andando: la salida puede haber pasado.
+   if(guiaIniciada()&&(ultimoAlong===null||!alargaDelante([o],ultimoAlong,sentidoRuta<0,0).length)){
+    cabecera('Ya has pasado esa salida');botonPunto('Elegir otra en el mapa');return;
+   }
+   cierra();loadSaved({name:nombre,points:nueva});
+  };
   const atras=pon('button','Ver otras opciones','width:100%;margin-top:8px;padding:12px;border:0;border-radius:14px;background:#e8e8f0;color:#1a1b22;font-size:15px');
   atras.type='button';atras.onclick=()=>{quitaVista();const q=marca?.getLatLng();calcula(q&&[q.lat,q.lng])};
  }
  boton.onclick=()=>{quitaVista();quitaMarca();calcula()};
- // Solo sobre el mapa: navegando no se ofrece todavia.
- let abierta=-1;
+ // Con la navegacion en marcha el panel de abajo se esconde: el boton flota
+ // sobre el mapa.
+ let abierta=-1,guiando=false;
  setInterval(()=>{
-  boton.hidden=chosen<0||guiaIniciada();
-  if(chosen!==abierta){abierta=chosen;if(!caja.hidden)cierra()}
-  else if(guiaIniciada()&&!caja.hidden)cierra();
+  const va=guiaIniciada();
+  boton.hidden=chosen<0||routePoints.length<2;
+  if(chosen!==abierta||va!==guiando){
+   if(!caja.hidden||marca)cierra();
+   if(va!==guiando){
+    if(va){$('map').append(boton);boton.style.cssText='position:absolute;left:10px;bottom:calc(var(--turn-alto,0px) + 16px);z-index:700;min-height:48px;padding:10px 16px;border:0;border-radius:14px;background:#fff;color:#1a1b22;font:700 16px system-ui;box-shadow:0 3px 12px #0006'}
+    else{$('fotosRuta').after(boton);boton.style.cssText=''}
+   }
+   abierta=chosen;guiando=va;
+  }
  },500);
 })();
