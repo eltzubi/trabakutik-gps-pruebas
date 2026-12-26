@@ -1339,6 +1339,9 @@ window.trabakutikSyncNative=()=>{
    // desde la notificacion»: apagaba el GPS y la pagina se quedaba en «ready»
    // mientras el servicio grababa. Hasta ver una vez «recording:true», o 20 s,
    // un «recording:false» no cuenta.
+   // Y con el dialogo de permisos de Empezar abierto, el plazo no corre: quien tarda en leerlo perdia la ruta
+   // -apagaGps la borra- y el servicio arrancaba despues sin guiar (26 dic 2026). Una APK anterior no lo dice.
+   if(grabacionPedidaEn&&window.TrabakutikAndroid?.esperandoPermiso?.()===true)grabacionPedidaEn=Date.now();
    if(grabacionPedidaEn&&Date.now()-grabacionPedidaEn<20000)return;
    apagaGps(); // También cuando se termina desde la notificación de Android.
    recording=false;

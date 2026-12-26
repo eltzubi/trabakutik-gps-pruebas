@@ -24,7 +24,7 @@ class WebView {
 }
 public class BackgroundLifecycleTest extends Activity {
  WebView web=new WebView(),webRoutes=new WebView();
- boolean showingGps=true; String pendingGpsAction=null;
+ boolean showingGps=true; final java.util.Set<String> accionesGpsPendientes=new java.util.LinkedHashSet<>();
  int sosStops=0,sosStarts=0;
  static class SosDialog { boolean dismissed=false; void dismiss(){dismissed=true;} }
  SosDialog sosDialog;
@@ -107,9 +107,9 @@ public class BackgroundLifecycleTest extends Activity {
   race.onStop();TrackingService.ACTIVO=true;race.web.respond("1");
   check(race.web.timersPaused==0);TrackingService.ACTIVO=false;
   BackgroundLifecycleTest pending=new BackgroundLifecycleTest();
-  pending.pendingGpsAction="START";pending.onStop();check(pending.web.callback==null);
+  pending.accionesGpsPendientes.add("START");pending.onStop();check(pending.web.callback==null);
   BackgroundLifecycleTest permissionRace=new BackgroundLifecycleTest();
-  permissionRace.onStop();permissionRace.pendingGpsAction="NAVIGATE";
+  permissionRace.onStop();permissionRace.accionesGpsPendientes.add("NAVIGATE");
   permissionRace.web.respond("1");check(permissionRace.web.timersPaused==0);
   System.out.println("OK: reposo, reanudacion, salida del servicio dormida, permisos y respuestas tardias");
  }
@@ -120,3 +120,71 @@ with tempfile.TemporaryDirectory(prefix="trabakutik-lifecycle-") as tmp:
     file.write_text(harness)
     subprocess.run(["java", "-m", "jdk.compiler/com.sun.tools.javac.Main", str(file)], check=True)
     subprocess.run(["java", "-cp", tmp, "BackgroundLifecycleTest"], check=True)
+
+# EMPEZAR SIN TODOS LOS PERMISOS (26 dic 2026). La pagina manda NAVIGATE y START seguidas. Android solo admite una
+# peticion de permisos a la vez: a la segunda contesta en el acto con una respuesta vacia. La accion pendiente se
+# guardaba en una sola variable, START pisaba a NAVIGATE y la salida grababa sin guiar, sin decirlo.
+import re
+inicio = source.index(" void requestStartupLocation(){")
+permisos = source[inicio:source.index(" private static final int SOS_LOCATION_PERMISSION=", inicio)]
+inicio = source.index(" @Override public void onRequestPermissionsResult(")
+respuesta = source[inicio:source.index(" void saveTrack(){", inicio)]
+sueltos = "\n".join(re.search(patron, source, re.M).group(0) for patron in
+                    (r"^ void startNavigationService\(\)\{.*$", r"^ void stopNativeRecording\(\)\{.*$"))
+harness = """
+import java.util.*;
+class Manifest{static class permission{static final String ACCESS_FINE_LOCATION="FINA",ACCESS_COARSE_LOCATION="APROX",POST_NOTIFICATIONS="AVISOS";}}
+class Build{static class VERSION{static int SDK_INT=34;}}
+class PackageManager{static final int PERMISSION_GRANTED=0;}
+class SystemClock{static long elapsedRealtime(){return 1;}}
+class TrackingService{static boolean ACTIVO=false;}
+class Intent{String a;Intent(Object c,Class<?> k){} Intent setAction(String x){a=x;return this;}}
+class Toast{static final int LENGTH_LONG=1;static Toast makeText(Object c,String m,int l){return new Toast();}void show(){}}
+class Prefs{Prefs edit(){return this;} Prefs putBoolean(String k,boolean v){return this;} void apply(){}}
+class Actividad{
+ static final int MODE_PRIVATE=0;
+ final Set<String> concedidos=new HashSet<>();final List<String> servicio=new ArrayList<>();
+ boolean enCurso=false;int codigo,dialogos=0;String[] pide;
+ int checkSelfPermission(String p){return concedidos.contains(p)?0:-1;}
+ // Como Activity.requestPermissions de AOSP con mHasCurrentPermissionsRequest.
+ void requestPermissions(String[] p,int c){
+  if(enCurso){onRequestPermissionsResult(c,new String[0],new int[0]);return;}
+  enCurso=true;codigo=c;pide=p;dialogos++;
+ }
+ void contesta(boolean si){enCurso=false;if(si)concedidos.addAll(Arrays.asList(pide));onRequestPermissionsResult(codigo,pide,new int[pide.length]);}
+ public void onRequestPermissionsResult(int code,String[] p,int[] r){}
+ void startForegroundService(Intent i){servicio.add(i.a);}
+ void startService(Intent i){servicio.add(i.a);}
+ Prefs getPreferences(int m){return new Prefs();}
+}
+public class PermisosEmpezarTest extends Actividad{
+ static final int SOS_LOCATION_PERMISSION=102;boolean appEnSegundoPlano=false;long sosPendienteDesde=0;void startSosLocation(){}
+""" + sueltos + "\n" + permisos + respuesta + """
+ static PermisosEmpezarTest con(String... p){PermisosEmpezarTest t=new PermisosEmpezarTest();t.concedidos.addAll(Arrays.asList(p));return t;}
+ void empezar(){startNavigationService();startTrack();}
+ static void es(PermisosEmpezarTest t,String caso,String... espera){
+  if(!t.servicio.equals(Arrays.asList(espera)))throw new AssertionError(caso+": el servicio recibe "+t.servicio+" y no "+Arrays.asList(espera));
+ }
+ public static void main(String[] z){
+  PermisosEmpezarTest t=con("FINA","AVISOS");t.empezar();es(t,"todo concedido","NAVIGATE","START");
+  for(boolean si:new boolean[]{true,false}){
+   t=con("FINA");t.empezar();t.contesta(si);es(t,"faltan los avisos, y los "+(si?"permite":"deniega"),"NAVIGATE","START");
+   if(t.dialogos!=1)throw new AssertionError("un solo dialogo: "+t.dialogos);
+  }
+  t=con();t.empezar();t.contesta(true);es(t,"ubicacion concedida, avisos por contestar");t.contesta(true);
+  es(t,"falta todo y lo permite","NAVIGATE","START");
+  t=con();t.empezar();t.contesta(false);es(t,"sin ubicacion no arranca nada");
+  t.concedidos.addAll(Arrays.asList("FINA","AVISOS"));t.startTrack();es(t,"lo denegado no queda pendiente para la siguiente","START");
+  t=con("FINA");t.startTrack();t.contesta(true);es(t,"grabar sin ruta","START");
+  t=con("FINA");t.empezar();t.empezar();t.contesta(true);es(t,"Empezar dos veces no repite ordenes","NAVIGATE","START");
+  t=con("FINA");t.empezar();t.stopNativeRecording();t.contesta(true);es(t,"parar antes de contestar cancela la grabacion","NAVIGATE");
+  t=con();t.requestStartupLocation();t.contesta(true);t.contesta(true);es(t,"la configuracion inicial no arranca el GPS");
+  System.out.println("OK: Empezar sin todos los permisos guia y graba, y lo cancelado no arranca");
+ }
+}
+"""
+with tempfile.TemporaryDirectory(prefix="trabakutik-permisos-") as tmp:
+    file = pathlib.Path(tmp) / "PermisosEmpezarTest.java"
+    file.write_text(harness)
+    subprocess.run(["java", "-m", "jdk.compiler/com.sun.tools.javac.Main", str(file)], check=True)
+    subprocess.run(["java", "-cp", tmp, "PermisosEmpezarTest"], check=True)

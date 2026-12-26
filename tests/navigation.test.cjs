@@ -571,6 +571,17 @@ test('Pulsar Grabar: pasado el plazo, recording:false si es una parada desde la 
  c.window.trabakutikSyncNative();
  assert.equal(c.recording,false);assert.equal(c.gpsApagadoPorTi,true);assert(c.calls.includes('stop-navigation'));
 });
+test('Pulsar Grabar: con el dialogo de permisos abierto el plazo no corre, y al cerrarse vuelve a contar',()=>{
+ const c=endSessionFlow();
+ c.window.TrabakutikAndroid.getTrackingSnapshot=()=>JSON.stringify({recording:false});
+ c.window.TrabakutikAndroid.esperandoPermiso=()=>true;
+ c.grabacionPedidaEn=Date.now()-60000;
+ c.window.trabakutikSyncNative();
+ assert.equal(c.recording,true);assert(!c.calls.includes('stop-navigation'),'la ruta no se borra');
+ c.window.TrabakutikAndroid.esperandoPermiso=()=>false;c.grabacionPedidaEn=Date.now()-60000;c.lastNativeSync=0;
+ c.window.trabakutikSyncNative();
+ assert.equal(c.recording,false);assert(c.calls.includes('stop-navigation'));
+});
 test('Pulsar Grabar: en cuanto el servicio dice recording:true, se acaba la tregua',()=>{
  const c=endSessionFlow();
  c.window.TrabakutikAndroid.getTrackingSnapshot=()=>JSON.stringify({recording:true});

@@ -22,7 +22,7 @@ public class MainActivity extends Activity {
  // LA PRO sale de este mismo codigo con -Ppro=true (19 dic 2026): sin barra arriba, boton flotante «← Navegador»,
  // pagina y datos dentro del APK, diagnostico y aprendizaje. Con pro=false la publica hace exactamente lo de antes.
  final boolean pro=BuildConfig.PRO; FrameLayout.LayoutParams sitioBoton; boolean inicioLista;
- boolean barraWebPropia=false,navWebPropia=false; boolean showingGps=true; File exportFile; String pendingGpx=null; String pendingGpsAction=null; String lastWebUrl="https://trabakutik.com/"; long lastWebLoadAt=0; long lastRouteOpenAt=0; String lastRouteOpenUrl=""; ValueCallback<android.net.Uri[]> pendingFileChooser;
+ boolean barraWebPropia=false,navWebPropia=false; boolean showingGps=true; File exportFile; String pendingGpx=null; String lastWebUrl="https://trabakutik.com/"; long lastWebLoadAt=0; long lastRouteOpenAt=0; String lastRouteOpenUrl=""; ValueCallback<android.net.Uri[]> pendingFileChooser;
  @Override public void onCreate(Bundle b) {
   super.onCreate(b);
   CrashReport.install(this);
@@ -284,7 +284,7 @@ public class MainActivity extends Activity {
   if(sosDialog!=null)sosDialog.dismiss();
   appEnSegundoPlano=true;
   final int ciclo=++cicloSegundoPlano;
-  if(web==null||pendingGpsAction!=null)return;
+  if(web==null||!accionesGpsPendientes.isEmpty())return;
   // Consultar a la pagina en que anda. Si no responde, se conserva su
   // funcionamiento; nunca se adivina que esta inactiva.
   //   0 · no se toca (creando, o la pagina lleva ella la salida)
@@ -307,7 +307,7 @@ public class MainActivity extends Activity {
     "return fuenteNativa?2:0;})()",
     estado->{
      if(!appEnSegundoPlano||ciclo!=cicloSegundoPlano||isFinishing()||isDestroyed()
-       ||pendingGpsAction!=null)return;
+       ||!accionesGpsPendientes.isEmpty())return;
      boolean parada="1".equals(estado),delServicio="2".equals(estado);
      // Si mientras se preguntaba ha arrancado una salida, la respuesta
      // «parada» ya no vale; y si el servicio se ha parado, tampoco vale la
@@ -958,6 +958,7 @@ public class MainActivity extends Activity {
    runOnUiThread(()->{
     new File(getFilesDir(),"ruta-activa.json").delete();
     new File(getFilesDir(),"giros-activos.json").delete();
+    accionesGpsPendientes.remove("NAVIGATE");
     // La misma guarda que clearRoute, y por la misma razon: sin ella esto
     // puede LEVANTAR un servicio -con su motor de voz- solo para matarlo.
     // Antes solo lo llamaba una persona tocando la equis; ahora tambien lo
@@ -976,6 +977,7 @@ public class MainActivity extends Activity {
     // Se sigue sin crear un servicio para nada: si no hay ninguno vivo
     // (TrackingService.ACTIVO) no se manda nada, que es lo que buscaba el
     // comentario que habia aqui.
+    runOnUiThread(()->accionesGpsPendientes.remove("NAVIGATE"));
     if(!TrackingService.ACTIVO)return;
     runOnUiThread(()->{
      try{startService(new Intent(MainActivity.this,TrackingService.class).setAction("STOP_NAVIGATION"));}
@@ -992,6 +994,8 @@ public class MainActivity extends Activity {
     }catch(Exception e){android.util.Log.e("TrabakutikGPS","Ruta de navegacion incorrecta",e);}
   }
   @JavascriptInterface public void startNavigation(){runOnUiThread(()->startNavigationService());}
+  // Hay un dialogo de permisos abierto por Empezar: la pagina no debe dar la salida por terminada.
+  @JavascriptInterface public boolean esperandoPermiso(){return esperandoPermisoGps;}
   @JavascriptInterface public void startRecording(){runOnUiThread(()->startTrack());}
   @JavascriptInterface public void stopRecording(){runOnUiThread(()->stopNativeRecording());}
   // Pausar y reanudar la grabacion. No arrancan nada: si no hay servicio
@@ -1101,7 +1105,7 @@ public class MainActivity extends Activity {
  // servicio sigue vivo, la instancia nueva lo tenia en false y «Parar» no
  // mandaba nada: la pantalla se quedaba como parada y el servicio seguia
  // grabando. ACTIVO es estatica del servicio, que va en el mismo proceso.
- void stopNativeRecording(){if(TrackingService.ACTIVO)startService(new Intent(this,TrackingService.class).setAction("STOP_RECORD"));}
+ void stopNativeRecording(){accionesGpsPendientes.remove("START");if(TrackingService.ACTIVO)startService(new Intent(this,TrackingService.class).setAction("STOP_RECORD"));}
  void discardLastRecording(){File dir=new File(getFilesDir(),"grabaciones");File[] files=dir.listFiles((d,n)->n.endsWith(".gpx"));if(files==null||files.length==0)return;File last=files[0];for(File f:files)if(f.lastModified()>last.lastModified())last=f;if(last.delete())Toast.makeText(this,"Grabación descartada",Toast.LENGTH_SHORT).show();}
  /** Lo que solo tiene la Pro en el puente de la pagina. Con esta subclase, la publica no ve ni un metodo nuevo. */
  public class BridgePro extends Bridge {
@@ -1202,23 +1206,33 @@ public class MainActivity extends Activity {
   getPreferences(MODE_PRIVATE).edit().putBoolean("initial_permissions_guided_v1",true).apply();
  }
  void startTrack(){ensureGpsPermissions("START");}
+ // EMPEZAR MANDA DOS ORDENES SEGUIDAS, NAVIGATE Y START (26 dic 2026). Android solo admite una peticion de
+ // permisos a la vez, y a la segunda contesta en el acto con una respuesta vacia. Con una sola variable START pisaba a
+ // NAVIGATE: la salida grababa sin guiar y no lo decia. Se guardan todas, en orden, y se pregunta una vez.
+ final java.util.LinkedHashSet<String> accionesGpsPendientes=new java.util.LinkedHashSet<>();
+ volatile boolean esperandoPermisoGps=false; // lo lee la pagina desde el hilo del puente
  void ensureGpsPermissions(String action){
-  pendingGpsAction=action;
+  accionesGpsPendientes.add(action);
+  if(!esperandoPermisoGps)pideOArranca();
+ }
+ void pideOArranca(){
   if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED){
+   esperandoPermisoGps=true;
    requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},100);return;
   }
   if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
+   esperandoPermisoGps=true;
    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},101);return;
   }
   launchGps();
  }
  void launchGps(){
-  if(pendingGpsAction==null)return;
-  String action=pendingGpsAction;pendingGpsAction=null;
+  java.util.List<String> acciones=new java.util.ArrayList<>(accionesGpsPendientes);
+  accionesGpsPendientes.clear();
   // Sin «serviceActive»: ese campo se ha quitado. Era estado de la Activity
   // que fingia saber si el servicio estaba vivo, y despues de rehacerse la
   // pantalla mentia. Quien lo sabe es TrackingService.ACTIVO.
-  try{startForegroundService(new Intent(this,TrackingService.class).setAction(action));}
+  try{for(String action:acciones)startForegroundService(new Intent(this,TrackingService.class).setAction(action));}
   catch(Exception ex){Toast.makeText(this,"No se pudo activar el GPS. Revisa permisos y ubicación.",Toast.LENGTH_LONG).show();}
  }
  private static final int SOS_LOCATION_PERMISSION=102;
@@ -1331,15 +1345,16 @@ public class MainActivity extends Activity {
    return;
   }
   if(code!=100&&code!=101)return;
+  esperandoPermisoGps=false;
   if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED){
-   if(pendingGpsAction==null)terminaConfiguracion();
-   pendingGpsAction=null;
+   if(accionesGpsPendientes.isEmpty())terminaConfiguracion();
+   accionesGpsPendientes.clear();
    Toast.makeText(this,"Para navegar necesitas permitir la ubicación precisa.",Toast.LENGTH_LONG).show();
    return;
   }
-  if(pendingGpsAction!=null){
+  if(!accionesGpsPendientes.isEmpty()){
    if(code==101){launchGps();return;}
-   ensureGpsPermissions(pendingGpsAction);
+   pideOArranca();
   }else if(code==100)requestStartupNotifications();
   else if(code==101)terminaConfiguracion();
  }
