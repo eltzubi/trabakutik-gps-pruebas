@@ -38,11 +38,15 @@ const TESELAS_MAX = 900;
 // crea y llena la pagina. Aqui solo hay que saber que empieza por «mapas-»
 // para no borrarla y para servirla: no se recorta y no tiene version.
 
-// Lo imprescindible para que la pagina abra sin red.
-const BASICOS = [
+// Sin esto la pagina no abre: si falta uno, no hay version nueva que valga.
+const IMPRESCINDIBLES = [
   'nuevo.html',
   'vendor/leaflet/leaflet.css',
   'vendor/leaflet/leaflet.js',
+  'vendor/trabakutik-navegacion-nucleo/geometria.js',
+  'vendor/trabakutik-navegacion-nucleo/cruces.js'
+];
+const DATOS = [
   'data/trailhead.json',
   'data/rutas.json',
   'data/avisos-manuales.json',
@@ -52,17 +56,61 @@ const BASICOS = [
   'data/senderos-urdaibai.json'
 ];
 
+// Baja un fichero ENTERO, cuerpo incluido, sin guardarlo todavia. null si el
+// servidor dice que no existe (404 o 410), que no es un fallo de cobertura.
+function baja(u) {
+  return fetch(new Request(u, { cache: 'reload' })).then(function (r) {
+    if (r.status === 404 || r.status === 410) return null;
+    if (r.status !== 200) throw new Error(u + ': ' + r.status);
+    return r.blob().then(function (cuerpo) {
+      return { u: u, r: new Response(cuerpo, { status: 200, headers: r.headers }) };
+    });
+  });
+}
+
+// UNA VERSION NUEVA ENTRA ENTERA O NO ENTRA (26 dic 2026). Antes cada descarga
+// que fallaba se ignoraba: con una raya de cobertura llegaba sw.js y nada mas,
+// se daba por instalada, se borraba la copia que servia y, sin red, la pagina
+// no abria -ni el SOS, que esta en ella-. Ahora se baja todo primero y se
+// guarda despues; si algo no llega, «install» falla, sigue mandando la version
+// anterior con su copia y el navegador lo reintenta en otra apertura.
+// La primera vez no hay copia que perder: ahi basta con lo imprescindible.
 self.addEventListener('install', function (e) {
   e.waitUntil(
-    caches.open(CONCHA).then(function (c) {
-      // addAll es todo o nada: si falla uno, no se guarda ninguno. Aqui
-      // interesa lo contrario, que lo que se pueda guardar se guarde.
-      return Promise.all(BASICOS.map(function (u) {
-        return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
-      }));
+    caches.match('nuevo.html').then(function (copia) {
+      return Promise.all(IMPRESCINDIBLES.map(function (u) {
+        return baja(u).then(function (x) {
+          if (!x) throw new Error('No existe ' + u);
+          return x;
+        });
+      }).concat(DATOS.map(function (u) {
+        return copia ? baja(u) : baja(u).catch(function () { return null; });
+      })));
+    }).then(function (todo) {
+      return caches.open(CONCHA).then(function (c) {
+        return Promise.all(todo.filter(Boolean).map(function (x) { return c.put(x.u, x.r); }));
+      });
     }).then(function () { return self.skipWaiting(); })
   );
 });
+
+// Los datos de la concha vieja -el trazado fino de las rutas que has abierto,
+// los cruces- pasan a la nueva si no los trae ya: son para el monte, y van
+// «primero la red», asi que con cobertura no se quedan viejos. La pagina y los
+// scripts viejos NO pasan. Si uno no cabe, se siguen pasando los demas.
+function pasaDatos(vieja) {
+  return Promise.all([caches.open(vieja), caches.open(CONCHA)]).then(function (cs) {
+    return cs[0].keys().then(function (peticiones) {
+      return Promise.all(peticiones.map(function (q) {
+        if (!/\.json$/i.test(new URL(q.url).pathname)) return;
+        return cs[1].match(q, { ignoreVary: true }).then(function (ya) {
+          if (ya) return;
+          return cs[0].match(q, { ignoreVary: true }).then(function (r) { if (r) return cs[1].put(q, r); });
+        }).catch(function () {});
+      }));
+    });
+  }).catch(function () {});
+}
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(
@@ -70,7 +118,12 @@ self.addEventListener('activate', function (e) {
       return Promise.all(claves.map(function (k) {
         // Las de mapas bajados a mano NO se tocan, sea cual sea su version.
         if (k.indexOf('mapas-') === 0) return;
-        if (k !== CONCHA && k !== TESELAS) return caches.delete(k);
+        // Ni donde la pagina guarda los cruces de fuera de la zona
+        // (08-cruces.js): se borraba con cada version de este fichero.
+        if (k === 'cruces-teselas') return;
+        if (k === CONCHA || k === TESELAS) return;
+        var antes = k.indexOf('concha-') === 0 ? pasaDatos(k) : Promise.resolve();
+        return antes.then(function () { return caches.delete(k); });
       }));
     }).then(function () { return self.clients.claim(); })
   );
