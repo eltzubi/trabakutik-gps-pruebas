@@ -34,6 +34,9 @@ android {
   manifestPlaceholders["icono"] = "@drawable/trabakutik_icon"
   buildConfigField("boolean", "PRO", "false")
  }
+ // Ninguna de las dos sale depurable (26 dic 2026): la publica lo era hasta la 1.0.69 y, con un cable y el movil
+ // desbloqueado, se podian leer sus datos. Antes esta linea solo valia para la Pro.
+ buildTypes.getByName("debug") { isDebuggable = false }
  if (pro) {
   defaultConfig {
    applicationId = "com.trabakutik.gps.pro"
@@ -43,7 +46,6 @@ android {
    manifestPlaceholders["icono"] = "@mipmap/sendero_launcher"
    buildConfigField("boolean", "PRO", "true")
   }
-  buildTypes.getByName("debug") { isDebuggable = false }
   // Solo los moviles de verdad: sin las dos de emulador la APK pesa la mitad.
   defaultConfig { ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") } }
   // El permiso para saber si hay conexion y si es itinerancia antes de bajar el mapa: solo en la Pro.

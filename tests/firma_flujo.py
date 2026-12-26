@@ -29,6 +29,7 @@ subidos = subprocess.run(['git', 'ls-files'], cwd=RAIZ, capture_output=True, tex
 assert not [f for f in subidos if f.lower().endswith(('.p12', '.jks', '.keystore', '.pfx'))], 'ninguna llave de firma en el repositorio'
 # Dentro de android {} «java» es la extension de Gradle, no el paquete: java.io.File(...) no compila
 # («Unresolved reference: io», roto el APK en f1a8050). Se importa y se usa File a secas.
+assert 'isDebuggable = false' in gradle.split(' if (pro) {\n  defaultConfig')[0], 'la publica tampoco sale depurable (fuera del if de la Pro)'
 assert gradle.lstrip().startswith('import java.io.File'), 'build.gradle.kts importa java.io.File al principio'
 assert 'java.io.File(' not in gradle, 'y no usa java.io.File(...) cualificado dentro del bloque android'
 
