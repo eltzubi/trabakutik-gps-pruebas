@@ -1239,8 +1239,14 @@ public class MainActivity extends Activity {
  private final Handler sosHandler=new Handler(Looper.getMainLooper());
  private LocationListener sosListener;
  private AlertDialog sosDialog;
+ // LA MEJOR QUE HAYA, SI NO LLEGA UNA PRECISA (26 dic 2026). Al acabar el plazo solo se decia «vuelve a intentarlo»:
+ // bajo arboles o en un barranco, con ±50 m, el SOS se callaba una posicion que servia para buscar a alguien.
+ // El mensaje dice su margen y, si no es de ahora, su hora.
+ private Location sosMejor;
  private final Runnable sosTimeout=()->{
   stopSosLocation();
+  Location mejor=sosMejor;sosMejor=null;
+  if(mejor!=null&&!appEnSegundoPlano&&!isFinishing()&&!isDestroyed()){confirmSosLocation(mejor);return;}
   Toast.makeText(this,"SOS: no hay una posición reciente y precisa. Vuelve a intentarlo.",Toast.LENGTH_LONG).show();
  };
  private void stopSosLocation(){
@@ -1250,6 +1256,12 @@ public class MainActivity extends Activity {
   sosListener=null;
   LocationManager manager=(LocationManager)getSystemService(LOCATION_SERVICE);
   if(manager!=null)try{manager.removeUpdates(listener);}catch(SecurityException ignored){}
+ }
+ private static long edadSos(Location location){return (SystemClock.elapsedRealtimeNanos()-location.getElapsedRealtimeNanos())/1_000_000L;}
+ private void apuntaSos(Location location){
+  if(location==null||!location.hasAccuracy()||location.getElapsedRealtimeNanos()<=0)return;
+  if(!SosManual.sirve(location.getLatitude(),location.getLongitude(),location.getAccuracy(),edadSos(location)))return;
+  if(sosMejor==null||SosManual.duda(location.getAccuracy(),edadSos(location))<SosManual.duda(sosMejor.getAccuracy(),edadSos(sosMejor)))sosMejor=location;
  }
  private static boolean usableSosLocation(Location location){
   if(location==null||!location.hasAccuracy()||location.getElapsedRealtimeNanos()<=0)return false;
@@ -1268,11 +1280,13 @@ public class MainActivity extends Activity {
   String[] providers={LocationManager.GPS_PROVIDER,LocationManager.NETWORK_PROVIDER};
   try{
    Location latest=null;
+   sosMejor=null;
    boolean enabled=false;
    for(String provider:providers){
     if(!manager.isProviderEnabled(provider))continue;
     enabled=true;
     Location fix=manager.getLastKnownLocation(provider);
+    apuntaSos(fix);
     if(usableSosLocation(fix)&&(latest==null||fix.getElapsedRealtimeNanos()>latest.getElapsedRealtimeNanos()))latest=fix;
    }
    if(latest!=null){confirmSosLocation(latest);return;}
@@ -1282,7 +1296,9 @@ public class MainActivity extends Activity {
    }
    sosListener=new LocationListener(){
     @Override public void onLocationChanged(Location location){
-     if(sosListener!=this||!usableSosLocation(location))return;
+     if(sosListener!=this)return;
+     apuntaSos(location);
+     if(!usableSosLocation(location))return;
      stopSosLocation();
      if(!appEnSegundoPlano&&!isFinishing()&&!isDestroyed())confirmSosLocation(location);
     }
@@ -1301,9 +1317,10 @@ public class MainActivity extends Activity {
  }
  private void confirmSosLocation(Location location){
   String punto=SosManual.coordenadas(location.getLatitude(),location.getLongitude());
-  String message=SosManual.mensaje(location.getLatitude(),location.getLongitude(),location.getAccuracy(),location.getTime());
-  sosDialog=new AlertDialog.Builder(this).setTitle("SOS · Mi ubicación")
-   .setMessage(message+"\n\nElige a quién enviarlo y confirma en la otra app. No avisa al 112.")
+  String message=SosManual.mensaje(location.getLatitude(),location.getLongitude(),location.getAccuracy(),location.getTime(),edadSos(location));
+  boolean precisa=SosManual.precisaYDeAhora(location.getAccuracy(),edadSos(location));
+  sosDialog=new AlertDialog.Builder(this).setTitle(precisa?"SOS · Mi ubicación":"SOS · Mi ubicación, sin precisión")
+   .setMessage(message+(precisa?"":"\n\nNo ha llegado una posición mejor. Si puedes, ve a un sitio más despejado y pulsa SOS otra vez.")+"\n\nElige a quién enviarlo y confirma en la otra app. No avisa al 112.")
    .setNegativeButton("Cancelar",null)
    .setNeutralButton("Copiar",(dialog,which)->{
     try{
