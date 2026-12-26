@@ -90,9 +90,12 @@ function alargaElige(rodeos){
  let vista=null,turno=0;
  const km=m=>(m/1000).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})+' km';
  function quitaVista(){if(vista){map.removeLayer(vista);vista=null}}
- let marca=null,dejaDeEsperar=null;
+ let marca=null,dejaDeEsperar=null,antes=null;
+ // Navegando, enseñar el rodeo aleja el mapa: al cerrar o aceptar vuelve el
+ // zoom que llevabas (26 dic 2026).
+ function devuelveZoom(v=antes){antes=null;if(v)map.setView(position||v.centro,v.zoom,{animate:false})}
  function quitaMarca(){dejaDeEsperar?.();if(marca){map.removeLayer(marca);marca=null}}
- function cierra(){turno++;quitaVista();quitaMarca();caja.hidden=true}
+ function cierra(){turno++;quitaVista();quitaMarca();caja.hidden=true;devuelveZoom()}
  // El toque se coge antes que nadie: si no, tocar encima de una ruta de fondo
  // abriria su ventanita en vez de marcar el punto.
  function esperaPunto(){
@@ -171,6 +174,7 @@ function alargaElige(rodeos){
  }
  function muestra(i,o,nueva){
   quitaVista();
+  if(guiaIniciada()&&!antes)antes={centro:map.getCenter(),zoom:map.getZoom()};
   vista=L.polyline(o.trozo.map(p=>[p[0],p[1]]),{color:'#7c3aed',weight:7,opacity:.95}).addTo(map).bringToFront();
   window.encuadraRutaTb?.(vista.getBounds());
   cabecera('+'+km(o.extra)+' · en morado, el rodeo');
@@ -184,7 +188,8 @@ function alargaElige(rodeos){
    if(guiaIniciada()&&(ultimoAlong===null||!alargaDelante([o],ultimoAlong,sentidoRuta<0,0).length)){
     cabecera('Ya has pasado esa salida');botonPunto('Elegir otra en el mapa');return;
    }
-   cierra();loadSaved({name:nombre,points:nueva});
+   const v=antes;antes=null;
+   cierra();loadSaved({name:nombre,points:nueva});devuelveZoom(v);
   };
   const atras=pon('button','Ver otras opciones','width:100%;margin-top:8px;padding:12px;border:0;border-radius:14px;background:#e8e8f0;color:#1a1b22;font-size:15px');
   atras.type='button';atras.onclick=()=>{quitaVista();const q=marca?.getLatLng();calcula(q&&[q.lat,q.lng])};
