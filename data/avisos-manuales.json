@@ -1,6 +1,24 @@
 {
  "nota": "CORRECCIONES POR RUTA de los avisos de giro (3 dic 2026). Las reglas globales calculan los avisos; esto añade o quita avisos en UN sitio de UNA ruta, sin tocar ninguna regla y sin poder estropear otro sitio. «km» es el kilometro de la ruta tal como la mide la aplicacion (el de las marcas ✋). «anadir»: {km, lado: derecha|izquierda, grados}. «quitar»: {km, margen en metros (por defecto 40)}. Al reves, el lado de lo añadido se invierte solo. Cada correccion lleva su fuente fechada. «lado» es el de la ruta TAL COMO ESTA GRABADA (ida); las que estan grabadas bajando por esa pista llevan «izquierda» y al reves (subiendo) la aplicacion dice derecha.",
  "rutas": {
+  "dhbide": {
+   "anadir": [
+    {
+     "km": 4.477,
+     "lado": "derecha",
+     "grados": 30,
+     "hito": "Tres caminos, coge el del medio",
+     "fuente": "el autor, 25 dic 2026: «he cogido el camino del medio a derechas, pero había una más a la derecha»"
+    }
+   ],
+   "quitar": [
+    {
+     "km": 4.477,
+     "margen": 30,
+     "fuente": "se cambia por el de «anadir», que dice cuál de los tres"
+    }
+   ]
+  },
   "axmakurandikoa": {
    "anadir": [
     {
@@ -336,6 +354,12 @@
      "hitoReves": "Entramos de pista a asfalto"
     },
     {
+     "km": 6.1,
+     "lado": "izquierda",
+     "grados": 64,
+     "fuente": "marca ✋ del autor, 9 dic 2026 22:18 («faltó un aviso · no había ninguno a menos de 120 m»), y lo confirmó él el 25 dic 2026: «sí, pon gira a la izquierda» (cerca de Axmakurra, el track pasa de 349° a 285°)"
+    },
+    {
      "km": 29.47,
      "lado": "izquierda",
      "grados": 35,
@@ -362,6 +386,11 @@
      "km": 10.61,
      "margen": 25,
      "fuente": "marcas ✋ del autor, 9 dic 2026 22:19 (sobraban «Gira a la izquierda» 10,41, «Curva a la derecha» 10,46 y «Sigue por la derecha» 10,61), y lo dijo él: «tramo del 10,4 al 10,6, casi es línea recta». El track tiene ahí un ida y vuelta de unos 20 m (rumbo 146 → 330 → 148 en el km 10,44) que inventaba la izquierda y la curva. Se queda el giro del km 10,38. Sin coordenadas."
+    },
+    {
+     "km": 24.3,
+     "margen": 30,
+     "fuente": "marca ✋ del autor, 9 dic 2026 22:20 («Gira a la derecha» sobraba en el km 24,32), y lo confirmó él el 25 dic 2026: «sí, quítalo». Hoy sonaban «curva derecha» (24,28) y «sigue la curva a la derecha» (24,32); la curva es suave, de 47° a 79°. Vale para los dos sentidos"
     },
     {
      "km": 29.43,

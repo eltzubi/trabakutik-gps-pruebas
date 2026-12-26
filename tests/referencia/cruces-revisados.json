@@ -793,6 +793,21 @@
    ],
    "debia": "callar",
    "fuente": "Antiguo km 3,24, antes de retirar el retroceso. La pista principal continúa por la izquierda. El ramal de la derecha queda fuera del recorrido."
+  },
+  {
+   "ruta": "garaimatiena",
+   "sentido": "ida",
+   "km": 6.1,
+   "llega": 349,
+   "sale": 285,
+   "dijo": {
+    "texto": "callar",
+    "fecha": "2026-12-09"
+   },
+   "debia": {
+    "lado": "izquierda"
+   },
+   "fuente": "marca ✋ del autor, 9 dic 2026 22:18 («faltó un aviso · no había ninguno a menos de 120 m»), y lo confirmó él el 25 dic 2026: «sí, pon gira a la izquierda» (cerca de Axmakurra, el track pasa de 349° a 285°)"
   }
  ]
 }

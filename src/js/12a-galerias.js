@@ -1153,6 +1153,28 @@ const galeriasTrabakutik={
   "img/zengotitaosmagain-09-800.jpg",
   "img/zengotitaosmagain-10-800.jpg"
  ],
+ "dhbide.html": [
+  "img/dhbide-01-800.jpg",
+  "img/dhbide-02-800.jpg",
+  "img/dhbide-03-800.jpg",
+  "img/dhbide-04-800.jpg",
+  "img/dhbide-05-800.jpg",
+  "img/dhbide-06-800.jpg",
+  "img/dhbide-07-800.jpg",
+  "img/dhbide-08-800.jpg",
+  "img/dhbide-09-800.jpg",
+  "img/dhbide-10-800.jpg",
+  "img/dhbide-11-800.jpg",
+  "img/dhbide-12-800.jpg",
+  "img/dhbide-13-800.jpg",
+  "img/dhbide-14-800.jpg",
+  "img/dhbide-15-800.jpg",
+  "img/dhbide-16-800.jpg",
+  "img/dhbide-17-800.jpg",
+  "img/dhbide-18-800.jpg",
+  "img/dhbide-19-800.jpg",
+  "img/dhbide-20-800.jpg"
+ ],
  "mendibilatzetik.html": [
   "img/mendibilatzetik-01-800.jpg",
   "img/mendibilatzetik-02-800.jpg",

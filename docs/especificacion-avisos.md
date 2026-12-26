@@ -65,6 +65,13 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
   mucho la mitad del de ida**, y los dos puntos
   siguientes caen a **≤ 4 m** de la recta por la que se llegaba, el segundo ya **más allá de la punta** (el GPX va
   hacia delante, vuelve por la misma línea y sigue). Salía «da la vuelta, 173°» en plena carretera. Un zigzag de cuesta no cae: cada tramo va por su lado.
+- **Retrocesos de varios puntos** (desde el **25 dic 2026**, marcas ✋ en garaimatiena km 10,4-10,6, «casi es línea
+  recta»): `quitaRetrocesosLargos` coge lo que `quitaRetrocesos` deja, el retroceso de varios puntos. Media vuelta en
+  seco (**> 170°**), la vuelta va a **< 3 m** de la ida durante **≤ 40 m**, se cose por el **tramo** de la ida más
+  cercano, y solo si: **25 m** antes y después el camino es recto (cuerda **≥ 85 %** del recorrido), el rumbo de salida
+  es el de llegada (**≤ 35°**), la costura sigue ese rumbo (**≤ 17°**) y no deja quiebro de más de **35°** con el
+  tramo anterior. Pasarse de un cruce y volver a él para girar no cae (el rumbo cambia). Efecto medido: 11 avisos
+  menos en 10.137 (6 rutas: herraduras y curvas falsas en recta), ninguno nuevo; 54 cruces revisados bien.
 - **Ruido del GPS parado** (no son giros): `nudosDe` (30 m de track sin salir de 20 m) y, desde el **8 dic 2026**,
   `garabatosDe` (**8 a 40 m** de track sin salir de **10 m**, **3 o más pasos** de ≤ 6 m y de media ≤ 4 m, con **2 o más
   giros de ≥ 60° hacia los dos lados**, y solo si el rumbo con el que se llega (25 m antes, en línea recta) y con el que se
