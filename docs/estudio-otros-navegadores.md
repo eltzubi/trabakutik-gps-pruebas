@@ -68,3 +68,29 @@ Dos salidas posibles si un día se quiere una regla, y ninguna está decidida:
 - Ningún fichero ni trozo de código de OsmAnd (GPLv3).
 - Los umbrales de coche y autopista (carriles, 120 km/h, avisos a 3 km): el autor anda, va en bici y en coche
   por carreteras pequeñas.
+
+## 5. Tres motores de verdad siguiendo las 86 rutas (27 dic 2026)
+
+El autor: «¿no hay forma de sacar de algún navegador de verdad indicaciones sin errores ni pérdida? Investiga a fondo».
+Se hicieron pasar las 86 rutas publicadas, en los dos sentidos (3.821 km), por **BRouter 1.7.11** (`mtb` y
+`hiking-mountain`, con un punto de paso cada 200 m), **GraphHopper** (ajuste de trazas, a pie) y **Valhalla 3.9.1**
+(`trace_route`, `pedestrian`). En GitHub Actions, en la rama temporal `prueba-motores`; no va en la app.
+
+Juzgados en 91 sitios donde el autor ya dijo qué debía pasar (marcas ✋ y cruces revisados):
+
+| | avisa donde debía | calla donde debía | total |
+|---|---|---|---|
+| BRouter | 26 de 55 | 17 de 36 | 43 de 91 |
+| GraphHopper | 26 de 55 | 20 de 36 | 46 de 91 |
+| Valhalla | 17 de 55 | 23 de 36 | 40 de 91 |
+| Trabakutik, con las correcciones | 53 de 55 | 32 de 36 | 85 de 91 |
+
+**Ojo con esa tabla: no es neutral.** Los 91 sitios salen de fallos nuestros ya corregidos, así que la última fila sale
+favorecida. Lo que sí dice es que ninguno de los tres se puede poner en lugar del nuestro. Y en 26 de los 55 sitios donde
+había que avisar no acierta **ninguno**.
+
+**Para lo que sí sirven: segunda opinión.** Donde los tres avisan al mismo lado y nosotros nada en 70 m, y el trazado gira
+25° o más a ese lado, salen **92 sitios**: en 39 la ruta sigue su misma vía según el mapa (se calla a propósito), en 38
+cambia de vía, en 9 no hay nodo y en 6 las ramas no cuadran. Son candidatos, no fallos: hay que mirarlos.
+
+**El primero ya era un fallo de verdad: Donagarai.** Ver `decisiones.md`.

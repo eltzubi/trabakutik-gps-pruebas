@@ -7854,6 +7854,52 @@ function completaElorrioConfirmado(lista,pts,cum,sentido){
  if(cambia)lista.sort((a,b)=>sentido*(a.along-b.along));
  return lista;
 }
+// Donagarai, donde se deja la carretera de Ermua para subir hacia Mendibil (27 dic 2026). El texto del autor en la web:
+// «A la altura del caserio Donagarai (km 0,9), dejamos la carretera girando a mano izquierda»; al volver, «giramos a
+// mano derecha». Pasan por ahi mas de veinte rutas y el mismo giro salia en unas y en otras no, o como «curva»: el
+// trazado dobla a 20-30 m del nodo. Lo encontraron tres motores (BRouter, GraphHopper y Valhalla) que coinciden en
+// todas. Como en Osma, solo ese sitio: el nodo publico de OSM y los rumbos de esas dos maniobras.
+const DONAGARAI=[43.21336,-2.53779];
+function completaDonagarai(lista,pts,cum,sentido){
+ const fin=cum[pts.length-1];
+ const en=m=>{m=Math.max(0,Math.min(fin,m));let k=1;while(k<pts.length-1&&cum[k]<m)k++;const l=cum[k]-cum[k-1],t=l>0?(m-cum[k-1])/l:0;return [pts[k-1][0]+t*(pts[k][0]-pts[k-1][0]),pts[k-1][1]+t*(pts[k][1]-pts[k-1][1])]};
+ const pasos=[];
+ for(let i=0;i<pts.length;i++){
+  // por el tramo y no por sus puntos: en la carretera recta hay uno cada 100 m
+  const largo=i?cum[i]-cum[i-1]:0;
+  if(dist(pts[i],DONAGARAI)>largo+45)continue;
+  for(let m=i?cum[i-1]:0;m<=cum[i];m+=5){
+   const d=dist(en(m),DONAGARAI);if(d>45)continue;
+   const g=pasos[pasos.length-1];
+   if(!g||m-g.ultimo>120)pasos.push({d,m,ultimo:m});
+   else{g.ultimo=m;if(d<g.d){g.d=d;g.m=m}}
+  }
+ }
+ const rumbo=(a,b)=>bearingBetween(en(a),en(b)),entre=(x,a,b)=>x>=a&&x<=b;
+ let cambia=false;
+ for(const p of pasos){
+  // el codo: donde mas dobla, a menos de 50 m del nodo
+  let codo=null,mas=0;
+  for(let m=p.m-50;m<=p.m+50;m+=4){
+   if(m<50||m>fin-50)continue;
+   const g=Math.abs(difRumbo(rumbo(m+4,m+24),rumbo(m-24,m-4)));
+   if(g>mas){mas=g;codo=m}
+  }
+  if(codo===null||mas<25)continue;   // el resto lo deciden los rumbos de entrada y salida
+  const entra=rumbo(codo-60*sentido,codo-15*sentido),va=rumbo(codo+15*sentido,codo+60*sentido);
+  const lado=entre(entra,65,110)&&entre(va,10,50)?'izquierda':entre(entra,185,232)&&entre(va,250,292)?'derecha':null;
+  if(!lado)continue;
+  if(lista.some(j=>j.cruce&&!j.mantente&&j.direction===lado&&Math.abs(j.along-codo)<=45))continue;
+  let i=1;while(i<pts.length-1&&cum[i]<codo)i++;
+  if(i>1&&codo-cum[i-1]<cum[i]-codo)i--;
+  lista=lista.filter(j=>j.cruce||Math.abs(j.along-cum[i])>45);   // la «curva» que hacia de aviso
+  lista.push({i,point:pts[i],along:cum[i],direction:lado,hacia:lado,angle:Math.round(Math.abs(difRumbo(va,entra))),cruce:true,
+   mantente:false,retorno:false,manual:true,...(sentido<0?{reves:true}:{})});
+  cambia=true;
+ }
+ if(cambia)lista.sort((a,b)=>sentido*(a.along-b.along));
+ return lista;
+}
 // Mallukitoko. El autor confirmó que tomó por error el ramal izquierdo
 // y volvió al cruce. Coincidencia exacta con las dos versiones publicadas,
 // sin tocar grabaciones, GPX importados ni futuras variantes del recorrido.
@@ -7954,6 +8000,8 @@ function computeJunctions(){
  if(typeof completaElorrioConfirmado==='function'){
   junctions=completaElorrioConfirmado(junctions,pts,cum,1);
   if(junctionsReves)junctionsReves=completaElorrioConfirmado(junctionsReves,pts,cum,-1);
+  junctions=completaDonagarai(junctions,pts,cum,1);
+  if(junctionsReves)junctionsReves=completaDonagarai(junctionsReves,pts,cum,-1);
  }
  if(typeof aplicaAvisosManuales==="function")aplicaAvisosManuales(cum);   // el typeof: las pruebas de integracion recortan esta funcion sin la otra
  if(typeof cruceMallukitoko==='function'){
@@ -8832,7 +8880,7 @@ function resuelveRotondas(pts){
 }
 // Punto de avance sobre la ruta, no solo distancia en línea recta.
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports){module.exports={quitaRetrocesos,completaElorrioConfirmado,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,esCurvaSola,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
+if(typeof module==='object'&&module&&module.exports){module.exports={quitaRetrocesos,completaElorrioConfirmado,completaDonagarai,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,esCurvaSola,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
  Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});
  Object.defineProperty(module.exports,'velocidadSuave',{get:()=>velocidadSuave,set:v=>{velocidadSuave=v}});

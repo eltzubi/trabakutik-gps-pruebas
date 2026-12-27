@@ -2871,3 +2871,13 @@ auditoría.
 
 **Sin decidir**: por el km 5,22 pasan en el mismo sentido `barinagazuzen` (km 13,62), `iturreta` (15,35) y `asuntzabira`
 (13,09). En esta última el autor marcó el 24 que «Curva a la derecha» sobraba, así que no se toca sin que él lo diga.
+
+## 27 de diciembre de 2026 · Donagarai, encontrado por otros tres navegadores
+
+Al dejar la carretera de Ermua (km 0,7-1,1 según la ruta) unas rutas decían «gira a la izquierda», otras «curva» y otras
+nada, siendo el mismo giro; y al volver, igual. BRouter, GraphHopper y Valhalla coinciden, y el autor lo tiene escrito en
+la web: «dejamos la carretera girando a mano izquierda». El trazado dobla a 20-35 m del nodo del mapa y por eso se perdía.
+`completaDonagarai`, solo ese sitio, con el nodo público y los rumbos de esas dos maniobras. Ahora avisan todas las que lo
+cogen, en los dos sentidos; ningún otro aviso cambia.
+
+Los demás candidatos de los tres motores están contados en `estudio-otros-navegadores.md` §5, sin tocar.
