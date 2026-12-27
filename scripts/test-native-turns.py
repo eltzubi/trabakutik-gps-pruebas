@@ -5,6 +5,7 @@ production=Path('android/app/src/main/java/com/trabakutik/gps')
 src=(production/'TrackingService.java').read_text()
 replay="--replay" in sys.argv
 metrics=(production/'NavigationMetrics.java').read_text()
+curva_bici=(production/'CurvaBici.java').read_text()
 # Las subidas y las fuentes suenan con un tono propio, no con el pitido de
 # los giros: con el mismo, en «solo pitidos» una subida sonaba igual que
 # «giro a 50 m» y una fuente casi igual que «sin señal GPS».
@@ -32,7 +33,8 @@ public class NativeTurnsTest {
  HashSet<String> warnedTurns=new HashSet<>();String upcomingTurn="";int sentido=1;
  double ultimoProgresoGiro=Double.NaN;long ultimoProgresoGiroMs=0;double velocidadSuave=10;
  double movSentido=Double.NaN,latSentido=Double.NaN,lonSentido=Double.NaN;
-'''+re.search(r' static final double AVANCE_DECIDE_M=[^;]+;',src).group(0)+re.search(r' static final double FUERA_M=[^;]+;',src).group(0)+re.search(r' static final long RECUERDA_MS=[^;]+;',src).group(0)+re.search(r' long fueraDesde=0;boolean recordado=false;long ultimoDesvio=0;',src).group(0)+re.search(r' static final double ENTRADA_M=[^;]+;',src).group(0)+re.search(r' static final double SEGUIDO_MIN=[^;]+;',src).group(0)+'''
+'''+re.search(r' static final double AVANCE_DECIDE_M=[^;]+;',src).group(0)+re.search(r' static final double FUERA_M=[^;]+;',src).group(0)+re.search(r' static final long RECUERDA_MS=[^;]+;',src).group(0)+re.search(r' long fueraDesde=0;boolean recordado=false;long ultimoDesvio=0;',src).group(0)+re.search(r' static final double ENTRADA_M=[^;]+;',src).group(0)+re.search(r' static final double SEGUIDO_MIN=[^;]+;',src).group(0)+''.join(re.search(x,src).group(0) for x in (r' final ArrayList<double\[\]> curvas=[^;]+;',r' long ultimaVozCurva=[^;]+;',r' static final double FRASE_CURVA_S=[^;]+;',r' static final double MISMA_CURVA_M=[^;]+;'))+'''
+ String fraseReintento=null;
  static class SystemClock {static long reloj=1000;static long elapsedRealtime(){return reloj;}}
  // La distancia de TiempoEnMarcha, que aqui no esta: la misma haversine.
  static class TiempoEnMarcha{static double metros(double la1,double lo1,double la2,double lo2){
@@ -57,7 +59,9 @@ public class NativeTurnsTest {
   NavigationMetrics.Projection position=metrics.project(l.getLatitude(),l.getLongitude(),sentido,l.getAccuracy()<=35&&!offRoute);
   checkDeviation(l);
   if(decide&&!offRoute&&l.getAccuracy()<=35&&position.distance()<=30)decideSentido(position.along(),l.getLatitude(),l.getLongitude());
+  int dichos=warnedTurns.size();
   checkTurns(l,position);
+  checkCurvas(l,position,warnedTurns.size()!=dichos);
  }
  // Los lados anunciados, sin las repeticiones de las fases de un mismo giro.
  ArrayList<Integer> lados(){
@@ -77,11 +81,55 @@ public class NativeTurnsTest {
  ' static double coste(double ahead)',
  ' boolean confirmaMarchaCurva(double along,boolean fiable)',
  ' void checkTurns(Location l,NavigationMetrics.Projection position)',
+ ' void checkCurvas(Location l,NavigationMetrics.Projection position,boolean giroHablado)',
  ' String siguienteManiobra(ArrayList<double[]> turns,int actual,boolean usaReves,double along)',
  ' String giroSeguido(ArrayList<double[]> turns,int actual,boolean usaReves)',' String giroSeguidoPro(ArrayList<double[]> turns,int actual,boolean usaReves)',' int seguidoDe(ArrayList<double[]> turns,int actual)',' double seguido()',' double desentenderse()',' double entrada(double v)',' double avisoLargo()',' double avisoCorto()',' double avisoVoz()',' double avisoYa()',' double avisoCurva()',
  ' void decideSentido(double along,double lat,double lon)',' void decideSentido(double along)',' void ponSentido(int s)',
  ' void olvidaSentido()',' void tonoBien()',' void vuelveALaRuta()',
  ' static double[] puntoEn(ArrayList<double[]> ruta,double along)', ' static ArrayList<double[]> ventanasDeGiros(', ' static ArrayList<Double> posicionesDesdeGiro(',' void protegeAvisoRuta()',' String avisoSalida(Location l)',' void checkDeviation(Location l,boolean ramalEquivocado)',' double closest(double lat,double lon,double[] punto)', ' double closest(double lat,double lon)'))+'''
+ // LAS CURVAS SOLAS, EN LA PRO: solo si hay que frenar, y sin pisar un cruce.
+ // Recta de 300 m al norte y codo de 90 grados al este en el punto 60 (cada 5 m).
+ static NativeTurnsTest codo(boolean pro){
+  NativeTurnsTest c=new NativeTurnsTest();c.pro=pro;
+  for(int m=0;m<=300;m+=5)c.route.add(new double[]{m/111195.,0});
+  for(int m=5;m<=300;m+=5)c.route.add(new double[]{300/111195.,m/111195.});
+  c.curvas.add(new double[]{60,1,0});return c;
+ }
+ static NativeTurnsTest baja(NativeTurnsTest c,double kmh,boolean reves){
+  SystemClock.reloj=100000;c.velocidadSuave=kmh/3.6;
+  for(double m=0;m<=590;m+=c.velocidadSuave){
+   SystemClock.reloj+=1000;double t=reves?600-m:m;c.posActual=m;
+   Location l=new Location(Math.min(300,t));l.lon=Math.max(0,t-300)/111195.;c.posicion(l);
+  }
+  return c;
+ }
+ static void curvasDeLaPro(){
+  String der="Cuidado, curva a la derecha",izq="Cuidado, curva a la izquierda";
+  for(double v:new double[]{4,8,12,18})require(!baja(codo(true),v,false).dicho.contains(der),"a "+v+" km/h no hay que frenar");
+  for(double v:new double[]{30,40,60})require(Collections.frequency(baja(codo(true),v,false).dicho,der)==1,"a "+v+" km/h, una vez");
+  require(baja(codo(true),40,true).dicho.contains(izq),"al reves, el otro lado");
+  require(!baja(codo(false),60,false).dicho.contains(der),"la publica no la dice");
+  // Con un cruce en la misma curva la anuncia el cruce.
+  NativeTurnsTest c=codo(true);c.turns.add(new double[]{61,1,1,0,0});
+  require(!baja(c,40,false).dicho.contains(der),"el cruce manda");
+  // Un cruce poco antes: se oye el cruce y la curva no lo corta.
+  c=codo(true);c.turns.add(new double[]{44,-1,1,0,0});baja(c,40,false);
+  require(c.dicho.contains("-1"),"el cruce de antes se oye");
+  // Una curva suave de 45 grados no se dice ni a 60.
+  c=new NativeTurnsTest();c.pro=true;
+  for(int m=0;m<=300;m+=5)c.route.add(new double[]{m/111195.,0});
+  for(int m=5;m<=300;m+=5)c.route.add(new double[]{(300+m*.7071)/111195.,m*.7071/111195.});
+  c.curvas.add(new double[]{60,1,0});
+  require(!baja(c,60,false).dicho.contains(der),"45 grados no es una curva grande");
+  // Con tiempo de frenar: la entrada queda a mas de cinco segundos a 40 y a 60 km/h.
+  c=codo(true);c.metrics.configure(c.route,Collections.emptyList());
+  double[] f=CurvaBici.mide(c.route,c.metrics.distance,60);
+  require(Math.abs(f[0]-90)<3,"el codo mide 90: "+f[0]);
+  for(double v:new double[]{40/3.6,60/3.6}){
+   double falta=300;while(falta>0&&!CurvaBici.avisa(v,f[0],f[1],falta))falta-=1;
+   require((falta-14)/v>5,"tiempo para frenar: "+falta/v);
+  }
+ }
  static NativeTurnsTest setup(){NativeTurnsTest c=new NativeTurnsTest();for(int m=0;m<=300;m+=10)c.route.add(new double[]{m/111195.,0});c.turns.add(new double[]{10,-1,1});c.turns.add(new double[]{18,1,1});return c;}
  static NativeTurnsTest setup2(){NativeTurnsTest c=new NativeTurnsTest();for(int m=0;m<=300;m+=10)c.route.add(new double[]{m/111195.,0});c.turns.add(new double[]{7,-1,1});c.turns.add(new double[]{17,1,1});return c;}
  static void require(boolean b,String s){if(!b)throw new AssertionError(s);}
@@ -729,6 +777,7 @@ public class NativeTurnsTest {
   SystemClock.reloj+=1;c.checkDeviation(new Location(250,19,4));require(c.offRoute,"cuatro segundos validos confirman");
   SystemClock.reloj=1000;
 
+  curvasDeLaPro();
   System.out.println("PASS Java: giro proximo, voz unica, inverso, giro pasado, cruce atras, cruce recien pasado, avisos con mala señal, ruta al reves sin la pagina y vuelta a la ruta");
  }
 }'''
@@ -740,6 +789,8 @@ if replay:
          'int salida){','int salida){metrosAviso=ahead;',1))
  code=code.replace('double posActual=', 'double metrosAviso=Double.NaN; double posActual=')
  code=code.replace('  checkTurns(l,position);', '  if(l.getAccuracy()<=60)checkTurns(l,position);')
+ # --pro: como la Pro. En el fichero, el tipo 90 es una curva sola y el 93 una herradura sola («cs»).
+ if '--pro' in sys.argv: code=code.replace('boolean pro=false;','boolean pro=true;')
  code=code.replace('dicho.add(s);try', 'dicho.add(s); System.out.printf(Locale.ROOT,"%d\\t%s\\t%s%n",SystemClock.reloj-1000,Double.isFinite(metrosAviso)?String.format(Locale.ROOT,"%.1f",metrosAviso):"-",s); metrosAviso=Double.NaN; try')
  code=code.replace('public static void main(String[] args){', r"""public static void main(String[] args) throws Exception {
   NativeTurnsTest c=new NativeTurnsTest();
@@ -750,7 +801,10 @@ if replay:
    for(int i=0;i<points;i++)c.route.add(new double[]{input.nextDouble(),input.nextDouble()});
    for(ArrayList<double[]> list:Arrays.asList(c.turns,c.turnsReves)){
     int count=input.nextInt();
-    for(int i=0;i<count;i++)list.add(new double[]{input.nextInt(),input.nextInt(),input.nextInt(),input.nextInt(),input.nextInt()});
+    for(int i=0;i<count;i++){
+     double[] g={input.nextInt(),input.nextInt(),input.nextInt(),input.nextInt(),input.nextInt()};
+     if(g[2]>=90)(list==c.turns?c.curvas:c.curvasReves).add(new double[]{g[0],g[1],g[2]-90});else list.add(g);
+    }
    }
    while(input.hasNextLong()){
     SystemClock.reloj=1000+input.nextLong();
@@ -773,14 +827,15 @@ if replay:
  with tempfile.TemporaryDirectory() as d:
   # El lanzador Java compila las dos clases juntas desde un solo archivo.
   p=Path(d)/'NativeTurnsTest.java'
-  p.write_text(code+'\n'+re.sub(r'^(package|import) .*;\n', '', metrics, flags=re.M))
+  p.write_text(code+'\n'+re.sub(r'^(package|import) .*;\n', '', metrics+'\n'+curva_bici, flags=re.M))
   subprocess.run(['java',str(p),str(Path(sys.argv[sys.argv.index('--replay')+1]).resolve())],check=True)
  sys.exit(0)
 with tempfile.TemporaryDirectory() as d:
  p=Path(d)/'NativeTurnsTest.java';p.write_text(code)
  metrics_file=Path(d)/'NavigationMetrics.java'
  metrics_file.write_text(metrics)
- subprocess.run(['javac','-d',d,str(p),str(metrics_file)],check=True)
+ curva_file=Path(d)/'CurvaBici.java';curva_file.write_text(curva_bici)
+ subprocess.run(['javac','-d',d,str(p),str(metrics_file),str(curva_file)],check=True)
  subprocess.run(['java','-cp',d,'com.trabakutik.gps.NativeTurnsTest'],check=True)
 # Run regression cases in the existing APK validation step.
 import runpy

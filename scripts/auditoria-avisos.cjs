@@ -48,6 +48,9 @@ const huella=b=>crypto.createHash('sha256').update(b).digest('hex').slice(0,12);
 function leeJson(f){const b=fs.readFileSync(f);return {j:JSON.parse(b),h:huella(b)}}
 function hayDatos(){return fs.existsSync(path.join(DATOS,'data/cruces-zona.json'))}
 
+// --pro: sin las curvas solas, que la Pro solo dice si hay que frenar (27 dic 2026). Con --cruces --candado comprueba
+// que callarlas no deja mudo ningun cruce.
+const seOye=j=>!process.argv.includes('--pro')||!c.esCurvaSola(j);
 let c=null,zona=null,indice=null;const teselas=new Map(),huellas={};
 function prepara(){
  if(c)return;
@@ -131,8 +134,8 @@ function avisosDe(slug){
  c.routePoints=pts;c.junctions=[];c.junctionsReves=null;c.crucesOsm=[];c.rotondasOsm=[];
  c.aplicaZona(zonaDe(pts),0,false);
  const cum=[0];for(let k=1;k<pts.length;k++)cum[k]=cum[k-1]+dist(pts[k-1],pts[k]);
- const r={pts,cum,h,ida:c.junctions.map(j=>({m:j.along,d:decision(j)})),
-  vuelta:(c.junctionsReves||[]).map(j=>({m:j.along,d:decision(j)}))};
+ const r={pts,cum,h,ida:c.junctions.filter(seOye).map(j=>({m:j.along,d:decision(j)})),
+  vuelta:(c.junctionsReves||[]).filter(seOye).map(j=>({m:j.along,d:decision(j)}))};
  calculadas.set(slug,r);
  return r;
 }

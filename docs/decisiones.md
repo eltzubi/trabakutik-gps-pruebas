@@ -2822,3 +2822,28 @@ punto cada 26 m y recorta la curva. No se tocó ninguna regla general: `completa
 y con los rumbos de esa maniobra. Efecto en las 86 rutas: ninguno de los 10.234 avisos cambia. Simulado con `--replay`
 a 5, 18, 40 y 60 km/h en los dos sentidos: a 40 y 60 dice «gira a la izquierda y enseguida a la derecha»; a 5 y 18,
 cada giro por separado. Queda el km 15,60 de esa misma grabación.
+
+## 27 de diciembre de 2026 · en la Pro, las curvas solo si hay que frenar
+
+El autor: «en realidad me interesan que avise los cruces y ramales sin equivocarse, las curvas solo las grandes para la
+bici para que podamos cogerla frenando». Se le propuso y dijo que sí: **primero solo en la Pro**; si le convence en una
+bajada, pasa a la pública. La regla, en `especificacion-avisos.md` §3b.
+
+**Por qué no basta el tamaño.** De sus marcas ✋ de curva que «sobraba» se pudieron medir siete «curva» y cinco pasaban
+de 90°. Lo que separa la que sobra de la que hace falta es la velocidad.
+
+**Lo que casi sale mal.** La primera versión callaba toda curva cuyo aviso no trajera nodo. `auditoria-avisos.cjs
+--cruces` pasó de 11 a 30 cruces sin aviso: 19 sitios donde se cambia de camino solo se avisaban como «curva». Con un
+cruce del mapa a menos de 25 m quedaban tres; a 40, uno; a **60 m, ninguno**. La batería lo vigila con `--pro`.
+
+**Medido** con el servicio de verdad (`--replay --pro`) en la ida de las 42 rutas de bici, frases dichas antes → ahora:
+
+| velocidad | de cruce | de curva |
+|---|---|---|
+| 5 km/h | 2.779 → 2.779 | 1.808 → 1.013 |
+| 20 km/h | 2.645 → 2.646 | 1.708 → 1.206 |
+| 40 km/h | 2.482 → 2.501 | 1.640 → 1.339 |
+
+A 40 suenan más cruces porque una curva ya no les quita el sitio. Las curvas que quedan a 5 km/h son las que tienen un
+cruce cerca: esas no se callan a propósito. Los 2 y 2,5 m/s² son valores prudentes puestos sin medir en su bici: es lo
+que hay que afinar con lo que él cuente.

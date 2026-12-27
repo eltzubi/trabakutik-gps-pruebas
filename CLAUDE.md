@@ -85,7 +85,8 @@ Actions (30 días; no se publica en la web). La rama `trabakutik-pro` está guar
   desde los assets (`shouldInterceptRequest`), el aprendizaje y el desvío con vuelta (`DesvioConVuelta`), la
   tolerancia en rotondas (`ToleranciaRotonda`, `anillosDeGiro`), el reintento de una subida cortada
   (`finishNotice`), «y enseguida, en la rotonda, toma la X salida» (`giroSeguidoPro`), la ventana de frase antes de
-  una rotonda, dejar de vigilar tras la llegada, y en la página `esAprendizajePrueba`, `readRecording`,
+  una rotonda, las curvas solas solo si hay que frenar (`checkCurvas`, `CurvaBici`; `docs/especificacion-avisos.md`
+  §3b), dejar de vigilar tras la llegada, y en la página `esAprendizajePrueba`, `readRecording`,
   `verInformeCierres` y `comparteDiagnostico` (en **`BridgePro`**, una subclase del puente: la pública no ve ni un
   método nuevo).
 - **Las pruebas nativas prueban las dos**: los arneses llevan `boolean pro=false` y las partes de la Pro se ponen

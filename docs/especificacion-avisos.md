@@ -84,6 +84,17 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
   parado; no son giros, ni siquiera deberían indicarlos». Efecto medido: 26 avisos en 10 rutas, casi todos pares de curvas
   opuestas pegadas.
 
+### 3b. En la Pro, las curvas solas, solo si hay que frenar (27 dic 2026)
+Lo pidió el autor: «me interesa que avise los cruces y ramales sin equivocarse; las curvas, solo las grandes para la bici,
+para que podamos cogerla frenando». La página las calcula igual; cambia **cuándo habla la Pro**. La pública, como siempre.
+- **Curva sola** (`esCurvaSola`, campo `cs`): curva o herradura sin ningún cruce del mapa a **60 m**. Si hay uno, si es
+  ida y vuelta, corrección a mano, o no hay cruces cargados, **se avisa como siempre**.
+- Una curva sola se dice (`CurvaBici`, `checkCurvas`) solo si gira **90° o más** y se llega **más rápido** de lo que se
+  toma sin apuros (**2 m/s²** de lado, gravilla). Unos 21 km/h en un codo de 90°, 15 en una herradura cerrada.
+- Suena con tiempo para la frase (**4,5 s**) y para frenar (**2,5 m/s²**), contado hasta la **entrada**. A menos de
+  **1,5 s** de la entrada, se calla. Por debajo de **4 m/s** (14 km/h), nunca: a pie no suenan.
+- **El cruce manda**: no se dice mientras suena un giro ni si el siguiente sonaría antes de acabar la frase (3,5 s).
+
 ## 4. Rotondas (`ROT_*`)
 - Dentro = a menos de radio + **10 m** (`ROT_MARGEN`). Se cuentan las salidas con los datos de OSM
   («toma la 2.ª salida»); recto si el giro es < **35°** (`ROT_RECTO`); vuelta de **150°** o más.

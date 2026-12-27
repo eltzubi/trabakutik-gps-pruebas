@@ -505,6 +505,16 @@ function ramalesQueConfunden(j,pts){
  const rel=r=>{let d=(r-frente)%360;if(d>180)d-=360;if(d<-180)d+=360;return Math.round(d)};
  return todas.filter(r=>!mias.includes(r)).map(rel);
 }
+// UNA CURVA SOLA es la que no tiene ningun cruce del mapa a CURVA_SOLA_M. Los 60 m estan medidos en las 86 rutas con
+// auditoria-avisos.cjs --cruces: mirando solo si el aviso traia nodo, 19 cruces donde se cambia de camino se quedaban
+// mudos (se avisaban como «curva»); con 25 m, tres; con 40, uno; con 60, ninguno.
+const CURVA_SOLA_M=60;
+function esCurvaSola(j){
+ if(j.cruce||j.nodo||j.retorno||j.manual||j.hito||!j.point)return false;
+ // Sin cruces cargados no se sabe si hay uno al lado: entonces se avisa como siempre.
+ if(!crucesOsm.length)return false;
+ return !crucesOsm.some(n=>(!Array.isArray(n[2])||n[2].reduce((s,g)=>s+(Array.isArray(g)?g.length:1),0)>=3)&&dist(j.point,n)<=CURVA_SOLA_M);
+}
 function enviaGirosNativos(){
  if(!window.TrabakutikAndroid?.setJunctions)return;
  try{
@@ -521,6 +531,8 @@ function enviaGirosNativos(){
    const o={i:j.i,dir:lado==='izquierda'?-1:lado==='derecha'?1:0,t:j.cruce?(j.mantente?2:1):0};
    if(herradura)o.h=1;
    if(j.curvaNueva)o.cn=1;
+   // «cs»: CURVA SOLA (27 dic 2026). La Pro solo la dice si se llega demasiado rapido. La APK publica no la mira.
+   if(o.dir&&esCurvaSola(j))o.cs=1;
    if(j.deFrente)o.df=1;
    // «sg»: SIGUE LA MISMA VIA, que tuerce en un cruce (17 nov 2026): «sigue
    // la carretera a la izquierda». sg=1 carretera, 2 calle, 3 camino. Una APK
@@ -2344,7 +2356,7 @@ function resuelveRotondas(pts){
 }
 // Punto de avance sobre la ruta, no solo distancia en línea recta.
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports){module.exports={quitaRetrocesos,completaElorrioConfirmado,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
+if(typeof module==='object'&&module&&module.exports){module.exports={quitaRetrocesos,completaElorrioConfirmado,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,esCurvaSola,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
  Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});
  Object.defineProperty(module.exports,'velocidadSuave',{get:()=>velocidadSuave,set:v=>{velocidadSuave=v}});

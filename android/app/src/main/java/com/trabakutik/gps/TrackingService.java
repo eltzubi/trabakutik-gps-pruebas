@@ -803,7 +803,7 @@ public class TrackingService extends Service implements LocationListener {
    paraSimulacion();
    acercarAlTrack=false;
    navigating=false;avisoRutaPendiente=null;entradaAvisada=false;routeReached=false;offRoute=false;farSince=0;cercaDesde=0;ultimoDesvio=0;fueraDesde=0;recordado=false;olvidaSentido();
-   turns.clear();warnedTurns.clear();upcomingTurn="";route.clear();
+   turns.clear();curvas.clear();curvasReves.clear();warnedTurns.clear();upcomingTurn="";route.clear();
    publicaEstado();
    if(!recording){finish();return START_NOT_STICKY;}
    updateNotice();return START_NOT_STICKY;
@@ -1134,7 +1134,7 @@ public class TrackingService extends Service implements LocationListener {
 
  void loadTurns(){
   confirmaRamal.reinicia();confirmaObservacion.reinicia();ramalesIda.clear();ramalesVuelta.clear();hitosDeGiro.clear();anillosDeGiro.clear();crucesObservables.clear();ultimasObservaciones.clear();
-  turns.clear();turnsReves.clear();warnedTurns.clear();upcomingTurn="";
+  turns.clear();turnsReves.clear();curvas.clear();curvasReves.clear();warnedTurns.clear();upcomingTurn="";
   leeGiros(new File(getFilesDir(),"giros-activos.json"),turns);
   // Los calculados al reves (la pagina nueva los manda aparte): yendo al
   // reves se usan estos, ya con su lado, en vez de darle la vuelta a los de
@@ -1194,6 +1194,13 @@ public class TrackingService extends Service implements LocationListener {
     // pasaria nunca y bloquearia TODOS los de detras. La pagina no genera
     // ninguno ahi (un giro necesita un punto antes), pero un fichero raro no
     // puede dejar la ruta muda.
+    // «cs»:1, CURVA SOLA, sin ningun camino al lado (27 dic 2026). La Pro no la mezcla con los cruces: va a su lista
+    // y solo se dice si hay que frenar (checkCurvas). La publica no mira «cs» y sigue como siempre.
+    if(pro&&p.optInt("cs",0)==1&&direction!=0&&(tipo==0||tipo==3)){
+     if(at>=1&&at<route.size()&&direction>=-1&&direction<=1)
+      (turns==turnsReves?curvasReves:curvas).add(new double[]{at,direction,tipo});
+     continue;
+    }
     if(at>=1&&at<route.size()&&direction>=-1&&direction<=1){
      cargaRamales(p,at,turns);
      boolean curvaNueva=tipo==0&&direction!=0&&p.optInt("cn",0)==1;
@@ -1313,6 +1320,52 @@ public class TrackingService extends Service implements LocationListener {
   maximoCurva=Math.max(maximoCurva,avance);
   ultimoFixCurva=ahora;
   return maximoCurva-inicioCurva>=12;
+ }
+ // LAS CURVAS, SOLO SI HAY QUE FRENAR (solo la Pro, 27 dic 2026). Ver CurvaBici. Van en su lista y EL CRUCE MANDA:
+ // no se dicen mientras suena un giro ni si el siguiente va a sonar antes de que acabe la frase, y si el giro cae en la
+ // misma curva ya la anuncia el. Si al quedar libre la voz ya es tarde, se callan.
+ final ArrayList<double[]> curvas=new ArrayList<>(),curvasReves=new ArrayList<>();
+ long ultimaVozCurva=-10000;
+ static final double FRASE_CURVA_S=3.5;
+ static final double MISMA_CURVA_M=30;
+ void checkCurvas(Location l,NavigationMetrics.Projection position,boolean giroHablado){
+  if(!pro||!navigating||route.size()<2||!ventanasSim.isEmpty())return;
+  long ahora=SystemClock.elapsedRealtime();
+  if(giroHablado)ultimaVozCurva=ahora;
+  if(offRoute||position.ambiguous()||position.distance()>25||!l.hasAccuracy())return;
+  double along=position.along(),v=velocidadSuave;
+  if(!confirmaMarchaCurva(along,l.getAccuracy()>0&&l.getAccuracy()<=35)||ahora-ultimaVozCurva<FRASE_CURVA_S*1000)return;
+  boolean usaReves=sentido<0&&hayReves;
+  ArrayList<double[]> lista=usaReves?curvasReves:curvas,cruces=usaReves?turnsReves:turns;
+  int cual=-1;double cerca=Double.POSITIVE_INFINITY;
+  for(int k=0;k<lista.size();k++){
+   int i=(int)lista.get(k)[0];
+   if(i<0||i>=metrics.distance.length)continue;
+   double falta=(metrics.distance[i]-along)*sentido;
+   if(falta<=0||falta>=cerca||falta>v*20||warnedTurns.contains("curva"+(usaReves?"r":"")+k))continue;
+   double[] forma=CurvaBici.mide(route,metrics.distance,i);
+   if(CurvaBici.avisa(v,forma[0],forma[1],falta)){cual=k;cerca=falta;}
+  }
+  if(cual<0)return;
+  for(int k=0;k<cruces.size();k++){
+   double[] g=cruces.get(k);
+   int i=(int)g[0],tipo=(int)g[2];
+   if(i<0||i>=metrics.distance.length)continue;
+   double falta=(metrics.distance[i]-along)*sentido;
+   if(falta<-MISMA_CURVA_M)continue;
+   if(Math.abs(falta-cerca)<=MISMA_CURVA_M&&tipo!=2&&tipo!=7){warnedTurns.add("curva"+(usaReves?"r":"")+cual);return;}
+   if(falta<=0)continue;
+   String clave=(usaReves?"r":"")+k;
+   double suena=warnedTurns.contains(clave+":3")?Double.NaN:warnedTurns.contains(clave+":v")?avisoYa():avisoVoz();
+   if(falta-suena<=v*FRASE_CURVA_S)return;
+  }
+  warnedTurns.add("curva"+(usaReves?"r":"")+cual);
+  ultimaVozCurva=ahora;
+  double[] c=lista.get(cual);
+  int lado=usaReves?(int)c[1]:(int)c[1]*sentido;
+  pitidos(1,300,ToneGenerator.TONE_PROP_BEEP,100);
+  // Si la voz falla no se repite al volver: diez segundos despues ya no es esa curva.
+  if(!habla("Cuidado, curva "+(c[2]==3?"de herradura ":"")+"a la "+(lado<0?"izquierda":"derecha")))fraseReintento=null;
  }
  void checkTurns(Location l,NavigationMetrics.Projection position){
   // Yendo al reves, la lista calculada al reves si la hay (lado ya bueno).
@@ -1870,7 +1923,11 @@ public class TrackingService extends Service implements LocationListener {
     if(pro)notaDesvio(l,position,wasOff);
     // Antes de los giros, que el lado de este mismo aviso ya salga bien.
     if(!offRoute&&!position.ambiguous()&&l.getAccuracy()<=35&&position.distance()<=30)decideSentido(position.along(),l.getLatitude(),l.getLongitude());
-    if(entradaAnterior==entradaAvisada)checkTurns(l,position);
+    if(entradaAnterior==entradaAvisada){
+     int dichos=warnedTurns.size();
+     checkTurns(l,position);
+     checkCurvas(l,position,warnedTurns.size()!=dichos);
+    }
     // El final de la ruta se dice (AvisoLlegada): una vez, y solo si de
     // verdad la has andado, que en una circular se empieza en el final.
     llegada.posicion(l.getLatitude(),l.getLongitude(),l.getAccuracy());

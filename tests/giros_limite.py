@@ -54,7 +54,7 @@ public class GirosLimiteTest {
  static class Log{static void w(String a,String b,Throwable t){}}
  static class android{static class util{static class Log{static void w(String a,String b,Throwable t){}}}}
  File dir;File getFilesDir(){return dir;}
- final ArrayList<double[]> route=new ArrayList<>(),turns=new ArrayList<>(),turnsReves=new ArrayList<>();boolean hayReves=false;
+ final ArrayList<double[]> route=new ArrayList<>(),turns=new ArrayList<>(),turnsReves=new ArrayList<>(),curvas=new ArrayList<>(),curvasReves=new ArrayList<>();boolean hayReves=false;
  final HashSet<String> warnedTurns=new HashSet<>();String upcomingTurn="";
  static class ConfirmaRamal {void reinicia(){} static class Cruce{}}
  ConfirmaRamal confirmaRamal=new ConfirmaRamal(),confirmaObservacion=new ConfirmaRamal();
@@ -162,6 +162,16 @@ public class GirosLimiteTest {
   String sinRecto=t.fraseGiro(-1,2,"1",48,1),conRecto=t.fraseGiro(1,2,"1",48,0);
   require(sinRecto.equals("En 50 metros, sigue por la izquierda"),sinRecto);
   require(conRecto.equals("En 50 metros, sigue recto por la derecha"),conRecto);
+  // 10. «cs», curva sola (27 dic 2026): la publica la deja con los giros, como siempre; la Pro la aparta en su lista.
+  //     Un cruce con «cs» por error no se aparta nunca.
+  t=new GirosLimiteTest(100);
+  t.escribe("[{\"i\":10,\"dir\":1,\"t\":0,\"cn\":1,\"cs\":1},{\"i\":20,\"dir\":-1,\"t\":0,\"h\":1,\"cs\":1},{\"i\":30,\"dir\":1,\"t\":1,\"cs\":1},{\"i\":40,\"dir\":1,\"t\":0,\"cn\":1}]");
+  t.loadTurns();
+  require(t.turns.size()==4&&t.curvas.isEmpty(),"la publica, igual que antes");
+  t.pro=true;t.loadTurns();
+  require(t.turns.size()==2&&t.curvas.size()==2&&t.curvasReves.isEmpty(),"la Pro aparta las dos solas");
+  require((int)t.turns.get(0)[0]==30&&(int)t.curvas.get(1)[2]==3,"el cruce se queda y la herradura lo dice");
+  t.escribe("[]");t.loadTurns();require(t.curvas.isEmpty(),"y se vacian con la ruta");
   System.out.println("OK: caben 2000 giros, por encima se vacia la lista, un giro en el punto 0 no tapa a los demas y la herradura dice su lado");
  }
 }'''
