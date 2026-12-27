@@ -1428,6 +1428,40 @@ function completaDonagarai(lista,pts,cum,sentido){
  if(cambia)lista.sort((a,b)=>sentido*(a.along-b.along));
  return lista;
 }
+// EL LADO CONTRARIO (27 dic 2026). Repasados los 10.254 avisos de las rutas publicadas, unas decenas mandaban a la derecha
+// donde el trazado dobla a la izquierda, o al reves: el codo se media en un punto y el aviso acababa contado en otro. El
+// trazado es lo que hay que seguir y tiene la ultima palabra. Se suma el giro metro a metro -por los extremos, una herradura
+// de 190 grados parece de 170 al otro lado- en tres ventanas, y se mira ademas
+// de por donde llegas a por donde sales en cuatro: solo si LAS SIETE dicen el otro lado con LADO_MIN o mas.
+// Por encima de LADO_MAX es una ida y vuelta o un pico del GPS, y ahi no se sabe: no se toca. «Sigue por…» tampoco, que ese
+// lado es el del ramal que se coge. Si al lado ya hay un aviso con el lado bueno, el malo sobra.
+const LADO_MIN=35,LADO_MAX=165,LADO_VENTANAS=[18,25,35],LADO_VECINO_M=30;
+function corrigeLados(lista,pts,cum,sentido){
+ if(!Array.isArray(lista)||pts.length<3)return lista;
+ const fin=cum[pts.length-1];
+ const en=m=>{let a=0,b=pts.length-1;while(b-a>1){const c=(a+b)>>1;if(cum[c]<m)a=c;else b=c}const l=cum[b]-cum[a],t=l>0?(m-cum[a])/l:0;return [pts[a][0]+t*(pts[b][0]-pts[a][0]),pts[a][1]+t*(pts[b][1]-pts[a][1])]};
+ const suma=(m,w)=>{
+  let s=0,antes=null;
+  for(let z=-w;z<=w-6;z+=3){const r=bearingBetween(en(m+z*sentido),en(m+(z+6)*sentido));if(antes!==null)s+=difRumbo(r,antes);antes=r}
+  return s;
+ };
+ // la segunda medida: de por donde llegas a por donde sales, dejando fuera el codo
+ const extremos=(m,w)=>difRumbo(bearingBetween(en(m+w*sentido),en(m+(w+20)*sentido)),bearingBetween(en(m-(w+20)*sentido),en(m-w*sentido)));
+ const lados={izquierda:-1,derecha:1},sobran=new Set();
+ const lado=j=>lados[j.direction]||(j.direction==='vuelta'&&!j.retorno?lados[j.hacia]:0)||0;
+ const cambios=[];
+ for(const j of lista){
+  const nuestro=lado(j);
+  if(!nuestro||j.manual||j.mantente||j.rotonda||j.deFrente||j.retorno||j.along<41||j.along>fin-41)continue;
+  const giros=LADO_VENTANAS.map(w=>suma(j.along,w));
+  if(!giros.every(g=>g*nuestro<=-LADO_MIN)||Math.abs(giros[0])>LADO_MAX||Math.abs(giros[1])>LADO_MAX)continue;
+  if(![4,8,14,20].every(w=>extremos(j.along,w)*nuestro<=-LADO_MIN))continue;
+  if(lista.some(q=>q!==j&&!sobran.has(q)&&lado(q)===-nuestro&&Math.abs(q.along-j.along)<LADO_VECINO_M))sobran.add(j);
+  else cambios.push([j,nuestro>0?'izquierda':'derecha',Math.round(Math.abs(giros[1]))]);
+ }
+ for(const [j,bueno,grados] of cambios){j.direction=bueno;j.hacia=bueno;j.angle=grados}
+ return sobran.size?lista.filter(j=>!sobran.has(j)):lista;
+}
 // EL RAMAL QUE NO ESTA EN OPENSTREETMAP (27 dic 2026, solo la Pro). En Mendibil, km 5,22, hay dos caminos a la derecha y
 // nuestro mapa solo conocia uno: decia «curva», y la Pro callaba. El mapa oficial del IGN si tiene el otro, y unos 600 mas
 // que salen de las rutas publicadas. Con uno de esos ramales DELANTE (menos de 120 grados):
@@ -1586,6 +1620,8 @@ function computeJunctions(){
   if(junctionsReves)junctionsReves=completaRamalesOficiales(junctionsReves,pts,cum,-1);
   junctions=completaDonagarai(junctions,pts,cum,1);
   if(junctionsReves)junctionsReves=completaDonagarai(junctionsReves,pts,cum,-1);
+  junctions=corrigeLados(junctions,pts,cum,1);
+  if(junctionsReves)junctionsReves=corrigeLados(junctionsReves,pts,cum,-1);
  }
  if(typeof aplicaAvisosManuales==="function")aplicaAvisosManuales(cum);   // el typeof: las pruebas de integracion recortan esta funcion sin la otra
  if(typeof cruceMallukitoko==='function'){
@@ -2464,7 +2500,7 @@ function resuelveRotondas(pts){
 }
 // Punto de avance sobre la ruta, no solo distancia en línea recta.
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports){module.exports={quitaRetrocesos,completaElorrioConfirmado,completaDonagarai,completaRamalesOficiales,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,esCurvaSola,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
+if(typeof module==='object'&&module&&module.exports){module.exports={quitaRetrocesos,completaElorrioConfirmado,completaDonagarai,completaRamalesOficiales,corrigeLados,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,esCurvaSola,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
  Object.defineProperty(module.exports,'ramalesOficiales',{get:()=>ramalesOficiales,set:v=>{ramalesOficiales=v}});
  Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});

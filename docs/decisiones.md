@@ -2894,3 +2894,15 @@ despacio 301 curvas con un ramal del IGN al lado.
 **Mirado en la foto aérea** (PNOA), seis de los avisos nuevos al azar: en tres se ve el camino, en dos no se ve y en uno el
 bosque lo tapa. Así que **sobrarán avisos**. No mandan por el lado equivocado, pero son «gira» donde solo hay una curva. Lo que
 el autor marque con ✋ se quita, y si sobran muchos se vuelve a mirar la regla.
+
+## 27 de diciembre de 2026 · avisos que mandaban al lado contrario
+
+Buscando la «segunda opinión» del plan del autor (`plan-motor.md`), se comparó el lado de los 10.254 avisos con el trazado.
+99 parecían contradecirlo; 47 estaban bien (herraduras de más de 180°, que por los extremos engañan). Regla en
+`especificacion-avisos.md` §3d: **24 cambian de lado y 7 sobran**. Ejemplo: `aixola` al revés, km 7,34, el camino dobla 53° a la
+derecha y se decía «gira a la izquierda».
+
+Contrastado con BRouter, GraphHopper y Valhalla: 17 a favor del lado nuevo, 10 sin opinión y uno en contra, que es un
+amontonamiento de cuatro avisos en 36 m (`zaldibar` km 19,9) donde se quitó el malo. Una primera versión con una sola medida
+tenía dos en contra; por eso se piden las dos. Va a las dos apps: es un error, no una mejora por probar. Quedan 9 dudosos (picos del GPS
+o trazados que se cruzan) sin tocar.

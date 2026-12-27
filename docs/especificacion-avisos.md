@@ -102,6 +102,11 @@ menos de **15 m** de la ruta y **delante** (menos de **120°**): la ruta dobla *
 que hubiera a 40 m); entre **25 y 45°** y el ramal es **15°** más recto que la ruta → «sigue por la…». Un cruce del mapa a
 **45 m** manda, y las correcciones a mano también. El lado sale siempre del trazado, no del mapa.
 
+### 3d. El trazado tiene la última palabra sobre el lado (27 dic 2026, las dos apps)
+`corrigeLados`: si el giro sumado metro a metro en **±18, ±25 y ±35 m** y el cambio de rumbo en **4, 8, 14 y 20 m** dicen
+los siete el lado contrario al del aviso, con **35° o más**, el aviso cambia de lado; si a menos de **30 m** ya hay otro con el
+lado bueno, el malo se quita. No toca «sigue por…», lo puesto a mano, rotondas ni idas y vueltas (más de **165°**).
+
 ## 4. Rotondas (`ROT_*`)
 - Dentro = a menos de radio + **10 m** (`ROT_MARGEN`). Se cuentan las salidas con los datos de OSM
   («toma la 2.ª salida»); recto si el giro es < **35°** (`ROT_RECTO`); vuelta de **150°** o más.
