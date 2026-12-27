@@ -794,6 +794,13 @@
      "grados": 47,
      "fuente": "el autor, 10 dic 2026: «corrige ese cruce para todas las rutas que giran ahi», despues de marcarlo en barinagazuzen y de ensenarlo en una captura (su km 4,21, 475 m). Es la Y de 43.21678,-2.50871, un nodo de OSM que esta a 1-6 m del track de 14 rutas. Medido en las 14: las 5 que giran a la derecha ya dicen «sigue-curva derecha», barinagazuzen e ixuakalamua ya avisan, y estas 7 giran a la IZQUIERDA y no decian nada. El giro de esta es de 47 grados en 80 m; en la ventana de 12 m con la que se miden los angulos se queda muy por debajo de CRUCE_GIRO (45), que es por lo que callaba. Se corrige ruta por ruta y no en la regla: extender a los cruces CON ramas el recurso de la ventana de 30 m que ya tienen los «sinRamas» se probo y daba 1.198 cambios y 738 avisos de mas en las 80 rutas, con «curva cerrada» por todas partes."
     }
+   ],
+   "quitar": [
+    {
+     "km": 19.2,
+     "margen": 30,
+     "fuente": "marca ✋ del autor, 24 dic 2026: «Mantente a la derecha» sobraba. Sin coordenadas."
+    }
    ]
   },
   "mundiokokoba": {
@@ -840,6 +847,29 @@
      "km": 15.003,
      "margen": 30,
      "fuente": "el autor, 14 dic 2026, captura en la APK de aprendizaje (km 15,00, 37 de 37 · ida, «Gira a la izquierda · 65°»): «Aquí debería de marcar fin de la ruta. No gira a la izquierda… kilómetro quince se acaba». El aviso caía a 15 m del final; se quita en los dos sentidos (la vuelta decía «gira a la derecha» a 15 m de salir), como eligió el autor. Solo esta ruta: hay 29 rutas con un giro a menos de 40 m del final, que se corregirán una a una cuando las marque. Sin coordenadas."
+    }
+   ]
+  },
+  "mendibil": {
+   "quitar": [
+    {
+     "km": 1.718,
+     "margen": 8,
+     "fuente": "marca ✋ del autor, 24 dic 2026: «Gira a la izquierda» sobraba. Eran dos izquierdas a 16 m, una por cada nodo de la misma curva; se queda la primera (km 1,702). Sin coordenadas."
+    },
+    {
+     "km": 2.038,
+     "margen": 30,
+     "fuente": "marca ✋ del autor, 24 dic 2026: «Curva a la derecha» sobraba. Sin cruce: un quiebro del track. Sin coordenadas."
+    }
+   ]
+  },
+  "asuntzabira": {
+   "quitar": [
+    {
+     "km": 13.09,
+     "margen": 30,
+     "fuente": "marca ✋ del autor, 24 dic 2026: «Curva a la derecha» sobraba. Sin cruce. Sin coordenadas."
     }
    ]
   }

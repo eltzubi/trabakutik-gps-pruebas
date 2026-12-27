@@ -2781,3 +2781,23 @@ regla ni ningún aviso.**
 Lo que se cambió es el informe: «mirada» separa las estudiadas de las pendientes, «margen» estrecha la búsqueda en una
 marca, y escribir el estado sin los GPX ya no borra que una marca seguía viva. Entran en el candado `garaimatiena`
 km 6,10, 10,41 y 24,32, que estaban resueltas y sin proteger.
+
+## 27 de diciembre de 2026 · nueve marcas del 24 y el 25 de diciembre
+
+Pegadas por el autor en el chat, con sus trazados. **Cuatro «sobraba», corregidas ruta a ruta** en
+`avisos-manuales.json`: `iturreta` km 19,20, `mendibil` km 1,718 y 2,04 y `asuntzabira` km 13,09. En el 1,718 había dos
+izquierdas a 16 m por la misma curva y se queda la primera. Medido: 7 diferencias en 10.241 avisos, todas en esos cuatro
+sitios (ida y vuelta); los 58 cruces revisados, bien. No se tocó la regla de las curvas: las dos «curva a la derecha»
+vienen de la general, que da 1.655 avisos de menos de 130° en las 86 rutas, y dos marcas no bastan para cambiarla.
+
+**Tres «faltó», sin decidir**: `iturreta` km 1,42 (ramal a la izquierda), `mendibil` km 1,755 (ramal a la derecha) y
+`mendibil` km 3,926, que choca con el «debía: callar» del 15 de noviembre. En las dos primeras la ruta sigue por su
+camino; falta que el autor diga qué frase quiere. La de `ermua` es automática y no pide nada.
+
+**Los trazados que se daban por perdidos.** El autor encontró en Descargas las grabaciones. Los trozos se rehicieron
+cortando 250 m a cada lado de cada marca (`TRAMO_M`), y el índice del punto coincide con el `iPunto` apuntado: la de
+18,30 km es la de las marcas del 1 y el 14 de diciembre, y la de 22,51 km la de las del 21 y 22 («Grabación 21/12/2026
+05:37»). Las diez dan hoy el mismo estado que estaba apuntado. Siguen vivas km 13,45 al revés («Gira a la izquierda»
+sobraba; sale «sigue la curva», 40°), km 15,60 y km 16,80-16,83 (tres veces el mismo sitio; faltó un aviso). Las del km
+9,52 pasan a «ya miradas». Las siete de «Grabacion» del 21 de diciembre (km 2,29, 7,71, 7,72, 7,80, 13,66, 16,88 y
+16,98) no son de ninguna de estas grabaciones: los índices no cuadran.

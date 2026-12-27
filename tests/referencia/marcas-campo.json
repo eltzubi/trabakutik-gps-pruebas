@@ -398,7 +398,8 @@
    "lugar": null,
    "iPunto": 9,
    "fecha": "2026-12-01 20:11",
-   "nota": "Marca del autor, 1 de diciembre de 2026, al reves. El aviso era «Sigue por la izquierda» (un cruce de los de seguir por un lado), no un giro. Trozo de 18 puntos y 468 m; punto marcado, el 9."
+   "nota": "Marca del autor, 1 de diciembre de 2026, al reves. El aviso era «Sigue por la izquierda» (un cruce de los de seguir por un lado), no un giro. Trozo de 18 puntos y 468 m; punto marcado, el 9.",
+   "mirada": "14 dic 2026: se probó un arreglo que cambiaba 17 avisos en otras rutas y el autor dijo «deja como estaba» (docs/decisiones.md)"
   },
   {
    "ruta": "Grabacion",
@@ -684,7 +685,8 @@
    "desvioM": 0.1,
    "sentido": -1,
    "fecha": "2026-12-14 12:11",
-   "nota": "Marca del autor, pegada tal cual sin su punto: «Grabacion · km 9,52 (al revés) · «Sigue por la izquierda» sobraba · 2026-12-14 12:11». Misma grabación al revés; en su diario, 13:11:06 «En 330 metros, sigue por la izquierda» y 13:11:21 «Sigue por la izquierda ahora»."
+   "nota": "Marca del autor, pegada tal cual sin su punto: «Grabacion · km 9,52 (al revés) · «Sigue por la izquierda» sobraba · 2026-12-14 12:11». Misma grabación al revés; en su diario, 13:11:06 «En 330 metros, sigue por la izquierda» y 13:11:21 «Sigue por la izquierda ahora».",
+   "mirada": "14 dic 2026: se probó un arreglo que cambiaba 17 avisos en otras rutas y el autor dijo «deja como estaba» (docs/decisiones.md)"
   },
   {
    "ruta": "Grabacion",
@@ -1135,6 +1137,84 @@
    "sentido": 1,
    "fecha": "2026-12-22 04:36",
    "nota": "Marca del autor, pegada tal cual sin su punto: «Grabación 21/12/2026 05:37 · km 19,43 · faltó un aviso · había «Curva a la izquierda» a -76 m · 2026-12-22 04:36». Navegando en coche la grabación del día anterior, en la Pro 1.2.14; la hora del ✋ va en UTC."
+  },
+  {
+   "ruta": "Trabakua, Barinaga y Iturreta",
+   "km": 19.2,
+   "que": "sobraba",
+   "aviso": "Mantente a la derecha",
+   "lugar": null,
+   "fecha": "2026-12-24 10:30",
+   "nota": "Marca del autor, pegada sin su punto. Quitado en avisos-manuales.json."
+  },
+  {
+   "ruta": "Trabakua, Barinaga y Iturreta",
+   "km": 1.42,
+   "que": "falto",
+   "veces": 2,
+   "cerca": "ninguno a menos de 120 m",
+   "lugar": null,
+   "fecha": "2026-12-24 10:38",
+   "nota": "Marca del autor, pegada sin su punto. Dos veces en el mismo sitio. La ruta sigue por su camino y a 4 m hay un cruce con un ramal a la izquierda. Sin decidir qué debía decir."
+  },
+  {
+   "ruta": "Trabakua Mendibil",
+   "km": 3.926,
+   "que": "falto",
+   "cerca": "«Gira a la derecha» a -48 m",
+   "lugar": null,
+   "fecha": "2026-12-24 10:43",
+   "nota": "Marca del autor, pegada sin su punto. OJO: choca con cruces-revisados.json (km 3,93 ida, «debía: callar», 15 nov 2026). El km 1,75 pasa a unos 70 m y lo marcó un minuto después: puede que la app lo situara en la otra pasada. Sin decidir."
+  },
+  {
+   "ruta": "Trabakua Mendibil",
+   "km": 1.755,
+   "que": "falto",
+   "margen": 20,
+   "cerca": "«Gira a la izquierda» a -37 m",
+   "lugar": null,
+   "fecha": "2026-12-24 10:44",
+   "nota": "Marca del autor, pegada sin su punto. La ruta sigue de frente y sale un ramal a la derecha. Sin decidir qué debía decir."
+  },
+  {
+   "ruta": "Trabakua Mendibil",
+   "km": 1.718,
+   "que": "sobraba",
+   "margen": 10,
+   "aviso": "Gira a la izquierda",
+   "lugar": null,
+   "fecha": "2026-12-24 10:47",
+   "nota": "Marca del autor, pegada sin su punto. Quitado en avisos-manuales.json; se queda la izquierda del km 1,702, a 16 m, que es la misma curva: por eso el margen de 10."
+  },
+  {
+   "ruta": "Trabakua Mendibil",
+   "km": 2.038,
+   "que": "sobraba",
+   "aviso": "Curva a la derecha",
+   "lugar": null,
+   "fecha": "2026-12-24 10:47",
+   "nota": "Marca del autor, pegada sin su punto. Quitado en avisos-manuales.json."
+  },
+  {
+   "ruta": "Asuntza bira por Arteta",
+   "km": 13.09,
+   "que": "sobraba",
+   "aviso": "Curva a la derecha",
+   "lugar": null,
+   "fecha": "2026-12-24 11:16",
+   "nota": "Marca del autor, pegada sin su punto. Quitado en avisos-manuales.json."
+  },
+  {
+   "ruta": "ermua",
+   "km": 10.394,
+   "que": "falto",
+   "grabacion": "marca-ermua-km10,394.gpx",
+   "porPunto": true,
+   "iPunto": 13,
+   "cerca": "aviso a la derecha a 18 m",
+   "lugar": null,
+   "fecha": "2026-12-25 15:08",
+   "nota": "Marca del autor, pegada sin su punto. AUTOMÁTICA, no es un ✋: se salió y volvió en 17 s, hasta 26 m. Hay aviso cerca; no pide ningún cambio por sí sola."
   }
  ]
 }

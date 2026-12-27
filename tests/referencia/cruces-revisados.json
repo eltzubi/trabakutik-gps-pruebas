@@ -808,6 +808,45 @@
     "lado": "izquierda"
    },
    "fuente": "marca ✋ del autor, 9 dic 2026 22:18 («faltó un aviso · no había ninguno a menos de 120 m»), y lo confirmó él el 25 dic 2026: «sí, pon gira a la izquierda» (cerca de Axmakurra, el track pasa de 349° a 285°)"
+  },
+  {
+   "ruta": "iturreta",
+   "sentido": "ida",
+   "km": 19.2,
+   "llega": 215,
+   "sale": 232,
+   "dijo": {
+    "texto": "mantente a la derecha",
+    "fecha": "2026-12-24"
+   },
+   "debia": "callar",
+   "fuente": "marca ✋ del autor, 24 dic 2026: sobraba"
+  },
+  {
+   "ruta": "mendibil",
+   "sentido": "ida",
+   "km": 2.038,
+   "llega": 14,
+   "sale": 60,
+   "dijo": {
+    "texto": "curva a la derecha",
+    "fecha": "2026-12-24"
+   },
+   "debia": "callar",
+   "fuente": "marca ✋ del autor, 24 dic 2026: sobraba"
+  },
+  {
+   "ruta": "asuntzabira",
+   "sentido": "ida",
+   "km": 13.09,
+   "llega": 194,
+   "sale": 260,
+   "dijo": {
+    "texto": "curva a la derecha",
+    "fecha": "2026-12-24"
+   },
+   "debia": "callar",
+   "fuente": "marca ✋ del autor, 24 dic 2026: sobraba"
   }
  ]
 }
