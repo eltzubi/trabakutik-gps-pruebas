@@ -1,0 +1,336 @@
+{
+ "publica": {
+  "limpio 5": {
+   "km": 273,
+   "cruces": 396,
+   "omitidos": 0,
+   "tarde": 0,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "limpio 18": {
+   "km": 273,
+   "cruces": 396,
+   "omitidos": 0,
+   "tarde": 8,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "limpio 40": {
+   "km": 273,
+   "cruces": 396,
+   "omitidos": 0,
+   "tarde": 16,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "normal 5": {
+   "km": 273,
+   "cruces": 396,
+   "omitidos": 1,
+   "tarde": 19,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "normal 18": {
+   "km": 273,
+   "cruces": 396,
+   "omitidos": 0,
+   "tarde": 8,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "normal 40": {
+   "km": 273,
+   "cruces": 396,
+   "omitidos": 0,
+   "tarde": 17,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "bosque 5": {
+   "km": 273,
+   "cruces": 396,
+   "omitidos": 10,
+   "tarde": 68,
+   "repetidos": 8,
+   "fuera": 22,
+   "seg_fuera": 343,
+   "vuelta": 21,
+   "seg_vuelta": 2939
+  },
+  "bosque 18": {
+   "km": 273,
+   "cruces": 396,
+   "omitidos": 1,
+   "tarde": 12,
+   "repetidos": 0,
+   "fuera": 6,
+   "seg_fuera": 63,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "bosque 40": {
+   "km": 273,
+   "cruces": 396,
+   "omitidos": 2,
+   "tarde": 18,
+   "repetidos": 0,
+   "fuera": 1,
+   "seg_fuera": 9,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "saltos 5": {
+   "km": 273,
+   "cruces": 396,
+   "omitidos": 24,
+   "tarde": 19,
+   "repetidos": 2,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 188,
+   "seg_vuelta": 13786
+  },
+  "saltos 18": {
+   "km": 273,
+   "cruces": 396,
+   "omitidos": 8,
+   "tarde": 8,
+   "repetidos": 4,
+   "fuera": 1,
+   "seg_fuera": 5,
+   "vuelta": 46,
+   "seg_vuelta": 477
+  },
+  "saltos 40": {
+   "km": 273,
+   "cruces": 396,
+   "omitidos": 4,
+   "tarde": 15,
+   "repetidos": 6,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 21,
+   "seg_vuelta": 71
+  },
+  "cortes 5": {
+   "km": 273,
+   "cruces": 353,
+   "omitidos": 10,
+   "tarde": 20,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "cortes 18": {
+   "km": 273,
+   "cruces": 355,
+   "omitidos": 1,
+   "tarde": 6,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "cortes 40": {
+   "km": 273,
+   "cruces": 361,
+   "omitidos": 0,
+   "tarde": 16,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  }
+ },
+ "pro": {
+  "limpio 5": {
+   "km": 273,
+   "cruces": 441,
+   "omitidos": 0,
+   "tarde": 0,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "limpio 18": {
+   "km": 273,
+   "cruces": 441,
+   "omitidos": 0,
+   "tarde": 8,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "limpio 40": {
+   "km": 273,
+   "cruces": 441,
+   "omitidos": 0,
+   "tarde": 16,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "normal 5": {
+   "km": 273,
+   "cruces": 441,
+   "omitidos": 1,
+   "tarde": 20,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "normal 18": {
+   "km": 273,
+   "cruces": 441,
+   "omitidos": 0,
+   "tarde": 8,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "normal 40": {
+   "km": 273,
+   "cruces": 441,
+   "omitidos": 0,
+   "tarde": 17,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "bosque 5": {
+   "km": 273,
+   "cruces": 441,
+   "omitidos": 10,
+   "tarde": 75,
+   "repetidos": 2,
+   "fuera": 22,
+   "seg_fuera": 343,
+   "vuelta": 7,
+   "seg_vuelta": 1555
+  },
+  "bosque 18": {
+   "km": 273,
+   "cruces": 441,
+   "omitidos": 1,
+   "tarde": 13,
+   "repetidos": 0,
+   "fuera": 6,
+   "seg_fuera": 63,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "bosque 40": {
+   "km": 273,
+   "cruces": 441,
+   "omitidos": 1,
+   "tarde": 20,
+   "repetidos": 0,
+   "fuera": 1,
+   "seg_fuera": 9,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "saltos 5": {
+   "km": 273,
+   "cruces": 441,
+   "omitidos": 2,
+   "tarde": 19,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "saltos 18": {
+   "km": 273,
+   "cruces": 441,
+   "omitidos": 4,
+   "tarde": 9,
+   "repetidos": 0,
+   "fuera": 1,
+   "seg_fuera": 5,
+   "vuelta": 3,
+   "seg_vuelta": 21
+  },
+  "saltos 40": {
+   "km": 273,
+   "cruces": 441,
+   "omitidos": 4,
+   "tarde": 15,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 2,
+   "seg_vuelta": 13
+  },
+  "cortes 5": {
+   "km": 273,
+   "cruces": 393,
+   "omitidos": 10,
+   "tarde": 21,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "cortes 18": {
+   "km": 273,
+   "cruces": 397,
+   "omitidos": 1,
+   "tarde": 6,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  },
+  "cortes 40": {
+   "km": 273,
+   "cruces": 403,
+   "omitidos": 0,
+   "tarde": 16,
+   "repetidos": 0,
+   "fuera": 0,
+   "seg_fuera": 0,
+   "vuelta": 0,
+   "seg_vuelta": 0
+  }
+ }
+}

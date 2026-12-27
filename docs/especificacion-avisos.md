@@ -135,6 +135,11 @@ Cada corrección lleva su fuente fechada. Android recibe la lista ya corregida: 
 Con `mantente` valen dos matices (27 dic 2026): `noRecto` («sigue por la izquierda», sin «recto») y `soloIda` (no se pone
 al revés: el ramal que a la ida se abre delante, al volver queda a la espalda).
 
+## 5c. El sentido de la marcha (`decideSentido`)
+
+Cambia con **30 m** netos sobre la ruta en contra. En la Pro (T01, en pruebas, con interruptor) cada posición cuenta como mucho
+**3 m + 2 × velocidad × tiempo**, para que un salto del GPS no dé la vuelta.
+
 ## 6. Lo que se comprueba solo (sin marcas del autor)
 `node scripts/auditoria-avisos.cjs --cruces` recorre las 77 rutas y cuenta, sobre los nodos de OSM que las
 ramas explican, cuántos pasos cambian de vía con giro ≥ 45° **sin aviso a 70 m**, y qué rotondas se cruzan sin

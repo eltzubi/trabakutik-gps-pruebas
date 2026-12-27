@@ -277,6 +277,32 @@ if(process.argv.includes('--regla-larga')){
 // y si en ese caso hay un aviso a menos de 40 m. Y cuenta las rotondas recorridas y las que tienen
 // aviso de rotonda. Lo que sale son «faltaria aqui» candidatos, sacados de los datos del mapa y no de
 // que el autor pase por ahi.
+// --saca-giros <carpeta>: cada ruta con los giros tal como los recibe el servicio, para scripts/simula-campo.py.
+if(process.argv.includes('--saca-giros')){
+ const dir=process.argv[process.argv.indexOf('--saca-giros')+1],pro=process.argv.includes('--oficial');
+ if(!hayDatos()){console.log('faltan los datos de Rutas-Mallabia');process.exit(2)}
+ prepara();
+ if(pro)c.ramalesOficiales=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/ramales-ign.json'),'utf8')).ramales;
+ const tipo=o=>{   // el mismo reparto que leeGiros en TrackingService.java; 90 y 93, curvas solas de la Pro
+  let t=o.t,x=0;
+  if(o.h)t=t===0?3:4;
+  if(o.ro){t=5;x=o.rs||0}else if((t===1||t===2)&&o.sg){t=6;x=o.sg}else if(t===2)x=o.mr?o.mr+1:o.nr?1:0;
+  if(t===1&&!o.dir&&o.df)t=7;
+  if(pro&&o.cs&&o.dir&&(t===0||t===3))t+=90;
+  return [o.i,o.dir,t,x,o.rr||0].join(' ');
+ };
+ for(const slug of rutas()){
+  const r=avisosDe(slug),listas=[[],[]];
+  c.routePoints=r.pts;c.junctions=[];c.junctionsReves=null;c.crucesOsm=[];c.rotondasOsm=[];
+  c.aplicaZona(zonaDe(r.pts),0,false);
+  const antes=globalThis.window;
+  globalThis.window={TrabakutikAndroid:{getAppVersion:()=>'9.9.99',setJunctions:s=>{listas[0]=JSON.parse(s)},setJunctionsReves:s=>{listas[1]=JSON.parse(s)}}};
+  c.enviaGirosNativos();globalThis.window=antes;
+  const l=v=>{const g=v.filter(o=>o.i>=1).sort((a,b)=>a.i-b.i);return [g.length,...g.map(tipo)].join('\n')};
+  fs.writeFileSync(path.join(dir,slug+'.txt'),[r.pts.length,...r.pts.map(p=>p[0]+' '+p[1]),l(listas[0]),l(listas[1])].join('\n')+'\n');
+ }
+ process.exit(0);
+}
 if(process.argv.includes('--cruces')){
  const RAMA=45,dif2=(a,b)=>Math.abs(dif(a,b));
  const T={pasos:0,cambia:0,sinAviso:0,rotondas:0,rotondaConAviso:0};const L2=[];

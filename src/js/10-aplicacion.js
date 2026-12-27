@@ -591,6 +591,13 @@ fetch('data/avisos-manuales.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null
   });
 }).catch(()=>{});
 // Los ramales del mapa oficial (ver completaRamalesOficiales en 08-cruces.js), solo en la Pro hasta que el autor los pruebe.
+// T01: el interruptor de «un salto del GPS no te da la vuelta», en «Avisos y aprendizaje» (solo la Pro).
+if(window.TrabakutikAndroid?.ponFrenoSaltos&&$('avisosCopiar')?.parentElement){
+ const b=document.createElement('button');b.type='button';b.id='frenoSaltos';
+ const pinta=()=>{const si=window.TrabakutikAndroid.frenoSaltos();b.textContent='Ignorar saltos del GPS (en pruebas): '+(si?'activado':'desactivado');b.setAttribute('aria-pressed',String(si))};
+ b.addEventListener('click',()=>{window.TrabakutikAndroid.ponFrenoSaltos(!window.TrabakutikAndroid.frenoSaltos());pinta()});
+ pinta();$('avisosCopiar').parentElement.appendChild(b);
+}
 if(window.TrabakutikAndroid?.esAprendizajePrueba?.())fetch('data/ramales-ign.json').then(r=>r.ok?r.json():null).then(d=>{
  if(!d||!Array.isArray(d.ramales))return;
  ramalesOficiales=d.ramales;

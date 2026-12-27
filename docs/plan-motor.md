@@ -1,18 +1,21 @@
-# Plan de mejora del motor (propuesta del autor, 27 dic 2026)
+# Plan de mejora del motor (T01–T11, del autor, 27 dic 2026)
 
-Los criterios son suyos: conservar lo que funciona, no duplicar, no tocar reglas generales por un error aislado, primero la
-Pro, y a la pública solo lo verificado. Estado mirado en el código ese día.
+Sus condiciones: no sustituir el motor ni quitar reglas consolidadas sin una mejora medida; **primero la Pro**, y a la
+pública solo lo verificado; una tarea por rama; antes de cada una, leer `decisiones.md` y `especificacion-avisos.md`.
+El estado está mirado en el código, no de memoria. Orden: el suyo.
+Las condiciones para aprobar, en `plan-maestro.md`; el resultado de cada tarea, en `fichas/`.
 
-| Punto | Estado | Dónde / qué falta |
+| Tarea | Estado | Qué hay y qué falta |
 |---|---|---|
-| 1. Posicionamiento | **Hecho en lo básico** | `NavigationMetrics.project`: precisión, rumbo, avance previsto, tramos de sentido contrario y posición ambigua. Falta medirlo con caminos paralelos |
-| 2. Cruces y ramales | **En marcha** | OSM, trazado, marcas ✋ y, en la Pro, los ramales del IGN (§3c de la especificación). Falta el nivel de confianza por aviso |
-| 3. Doble motor | **Primera pasada hecha** | BRouter, GraphHopper y Valhalla sobre las 86 rutas, fuera de la app (`estudio-otros-navegadores.md` §5). Encontró Donagarai y los lados contrarios. Quedan sin mirar los sitios donde los tres avisan y nosotros no |
-| 4. Aprendizaje supervisado | **Hecho a medias** | `ObservacionesCruces` y `DesvioConVuelta` en la Pro apuntan; nada se aplica solo. Falta que proponga la corrección |
-| 5. Anticipación de los avisos | **Hecho por velocidad** | Todo en segundos; las curvas de la Pro cuentan además la frenada. No cuentan la pendiente ni la aceleración |
-| 6. Desvíos | **Hecho en lo básico** | `checkDeviation`, `ConfirmaRamal`, `decideSentido`, `ToleranciaRotonda` |
-| 7. Recuperar la ruta | **Falta** | Hoy solo dice a cuántos metros y hacia dónde está |
-| 8. Batería | **Falta medir** | El GPS va fijo a 1 s. Sin medir el gasto en una salida real no se toca |
-| 9. Pruebas | **Hecho, y crece** | `scripts/bateria.sh`; los dos sentidos y también como la Pro |
-
-Orden propuesto: 3 (lo que queda sin mirar), 2 (confianza), 7. El 8 necesita una salida larga con el gasto apuntado.
+| **T00** Referencia | **Hecha en simulación** | `fichas/T00-referencia.md`. Batería, voz y móvil, sin datos |
+| **T10** Banco de pruebas | **Hecho, y crece** | `scripts/simula-campo.py`: el servicio de verdad por las rutas en los dos sentidos, a 5, 18 y 40 km/h, con GPS limpio, normal, de bosque, con saltos y con cortes. Cuenta avisos perdidos, tarde y repetidos, falsos «fuera» y falsas vueltas. Está en la batería con candado. Falta: el retraso del GPS y de la voz |
+| **T03** Segundo motor observando | **Fuera de la app, hecho; dentro, falta** | BRouter, GraphHopper y Valhalla sobre las 86 rutas (`estudio-otros-navegadores.md` §5). Encontró Donagarai y los lados contrarios. Quedan sitios donde los tres avisan y nosotros no |
+| **T02** Cruces y ramales | **En marcha** | OSM, trazado, marcas ✋ y, en la Pro, los ramales del IGN. Falta el nivel de confianza por aviso |
+| **T01** Posicionamiento | **Primera mejora, en la Pro** | Un salto del GPS ya no te da la vuelta (`decideSentido`). Quedan los falsos sentidos contrarios con GPS de bosque en caminos que pasan cerca |
+| **T04** Aprendizaje | A medias | `ObservacionesCruces` y `DesvioConVuelta` apuntan; nada se aplica solo. Falta que propongan la corrección |
+| **T06** Desvíos | Básico | `checkDeviation`, `ConfirmaRamal`, `DesvioConVuelta`, `ToleranciaRotonda`. Con GPS de bosque hay falsos «fuera»: ya se cuentan |
+| **T05** Tiempo de los avisos | Por velocidad | Las curvas de la Pro cuentan la frenada. No cuentan pendiente ni aceleración |
+| **T07** Volver a la ruta | **Falta** | Hoy solo dice a cuántos metros y hacia dónde |
+| **T08** Rendimiento | Falta medir en móvil | `project` recorre toda la ruta en cada posición |
+| **T09** Batería | Falta medir | Sin el gasto de una salida real no se toca |
+| **T11** Versiones | Siempre | Rama por tarea, Pro primero, batería en verde, y cada cambio se puede revertir solo |

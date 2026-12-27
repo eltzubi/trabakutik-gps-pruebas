@@ -1261,7 +1261,7 @@ function onFix(pos){
   :null;
  let h=lastCourse;
  if(progreso&&guiaIniciada()&&!progreso.ambiguous&&progreso.distance<=30){
-  if(fiable&&!giroSimulado)decideSentido(progreso.along);
+  if(fiable&&!giroSimulado)decideSentido(progreso.along,ultimoFix);
   h=(fiable?course.nuevo:null)??rumboDeLaRuta(progreso)??h;
  }
  if(h!==null)h=rumboSuave=suavizaRumbo(rumboSuave,h);

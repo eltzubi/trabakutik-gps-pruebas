@@ -69,7 +69,7 @@ public class TrackingService extends Service implements LocationListener {
   int n=0;for(File f:all)if(cierraGpxSiQuedoAbierto(f))n++;
   return n;
  }
- @Override public void onCreate(){super.onCreate();observacionesCruces=new ObservacionesCruces(this);manager=(LocationManager)getSystemService(LOCATION_SERVICE);audioModo=getSharedPreferences("tracking_live",MODE_PRIVATE).getString("audioModo","voz");arrancaVoz();((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(new NotificationChannel(channel,"Grabación de rutas",NotificationManager.IMPORTANCE_LOW));avisoHandler.postDelayed(refrescaAviso,5000);}
+ @Override public void onCreate(){super.onCreate();frenoSaltos=getSharedPreferences("tracking_live",MODE_PRIVATE).getBoolean("frenoSaltos",true);observacionesCruces=new ObservacionesCruces(this);manager=(LocationManager)getSystemService(LOCATION_SERVICE);audioModo=getSharedPreferences("tracking_live",MODE_PRIVATE).getString("audioModo","voz");arrancaVoz();((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(new NotificationChannel(channel,"Grabación de rutas",NotificationManager.IMPORTANCE_LOW));avisoHandler.postDelayed(refrescaAviso,5000);}
  final Runnable refrescaAviso=new Runnable(){
   @Override public void run(){
    if(!active)return;
@@ -1620,12 +1620,23 @@ public class TrackingService extends Service implements LocationListener {
  // mas cercano puede ser el de vuelta y en 3 km daba ocho cambios falsos;
  // se miran los 30 m netos de avance, que el baile del GPS no los da.
  static final double AVANCE_DECIDE_M=30;
- double movSentido=Double.NaN,latSentido=Double.NaN,lonSentido=Double.NaN;
+ double movSentido=Double.NaN,latSentido=Double.NaN,lonSentido=Double.NaN,topeSentido=Double.POSITIVE_INFINITY;
+ long tSentido=0;
+ // T01, en pruebas en la Pro: se apaga en «Avisos y aprendizaje».
+ static volatile boolean frenoSaltos=true;
  /** decideSentido con lo que de verdad te has movido desde la anterior. */
  void decideSentido(double along,double lat,double lon){
   movSentido=Double.isFinite(latSentido)
     ?111195*Math.hypot(lat-latSentido,(lon-lonSentido)*Math.cos(Math.toRadians(lat))):Double.NaN;
   latSentido=lat;lonSentido=lon;
+  // UN SALTO DEL GPS NO TE DA LA VUELTA (T01, 27 dic 2026). El salto hacia delante no
+  // se apunta -alongAcum no pasa de cero- y el de regreso restaba sus 60 m de golpe:
+  // «vas en sentido inverso» y los lados cambiados. Cada paso cuenta, como mucho, lo que
+  // has podido recorrer a tu velocidad desde el anterior. scripts/simula-campo.py.
+  long ahora=SystemClock.elapsedRealtime();
+  // Primero la Pro: a la publica, cuando el autor lo haya probado.
+  topeSentido=pro&&frenoSaltos&&tSentido>0&&ahora>tSentido?3+2*Math.max(1.2,velocidadSuave)*(ahora-tSentido)/1000.:Double.POSITIVE_INFINITY;
+  tSentido=ahora;
   decideSentido(along);
  }
  void decideSentido(double along){
@@ -1639,6 +1650,7 @@ public class TrackingService extends Service implements LocationListener {
   // autor del 14 de noviembre de 2026: un salto asi le dio 31 s de «vas en
   // sentido inverso», con los lados de los giros cambiados mientras durara.
   if(Double.isFinite(movSentido)&&Math.abs(paso)>2*movSentido+10)return;
+  paso=Math.max(-topeSentido,Math.min(topeSentido,paso));
   alongAcum=sentido>0?Math.min(0,alongAcum+paso):Math.max(0,alongAcum+paso);
   if(Math.abs(alongAcum)<AVANCE_DECIDE_M)return;
   int nuevo=alongAcum>0?1:-1;alongAcum=0;
@@ -1654,7 +1666,7 @@ public class TrackingService extends Service implements LocationListener {
  }
  // Al cambiar de ruta, callando: «vuelves al sentido de la ruta» en una ruta
  // que acabas de cargar no quiere decir nada.
- void olvidaSentido(){inicioCurva=Double.NaN;sentido=1;alongPrevio=Double.NaN;alongAcum=0;latSentido=Double.NaN;lonSentido=Double.NaN;movSentido=Double.NaN;}
+ void olvidaSentido(){inicioCurva=Double.NaN;sentido=1;alongPrevio=Double.NaN;alongAcum=0;latSentido=Double.NaN;lonSentido=Double.NaN;movSentido=Double.NaN;tSentido=0;topeSentido=Double.POSITIVE_INFINITY;}
  void vuelveALaRuta(){entradaAvisada=true;routeReached=true;offRoute=false;farSince=0;cercaDesde=0;fueraDesde=0;recordado=false;protegeAvisoRuta();updateNotice();tonoBien();habla("De nuevo en la ruta");}
  String avisoSalida(Location l){
   double[] inicio=route.get(0);

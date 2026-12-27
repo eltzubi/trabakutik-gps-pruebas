@@ -89,11 +89,17 @@ let cortesGrabacion=0,nativeTrackComplete=true;
 // Avanzar o retroceder sobre la ruta no tiene esa ambiguedad. Hacen falta
 // 30 m netos para cambiar de opinion, asi que el baile del GPS no decide.
 const AVANCE_DECIDE_M=30;
-function decideSentido(along){
+let sentidoT=0;
+function decideSentido(along,t=0){
  if(!Number.isFinite(along))return;
+ const dt=t>sentidoT&&sentidoT?(t-sentidoT)/1000:0;sentidoT=t;
  if(alongPrevio===null){alongPrevio=along;return}
- const paso=along-alongPrevio;alongPrevio=along;
+ let paso=along-alongPrevio;alongPrevio=along;
  if(Math.abs(paso)>200)return;             // salto raro: no cuenta
+ // Un salto del GPS no te da la vuelta: cada paso cuenta, como mucho, lo que has podido
+ // recorrer a tu velocidad. La misma regla que en TrackingService.java (27 dic 2026).
+ // En pruebas: solo la Pro, que trae el interruptor.
+ if(dt&&typeof window!=='undefined'&&window.TrabakutikAndroid?.frenoSaltos?.()){const tope=3+2*Math.max(1.2,velocidadSuave)*dt;paso=Math.max(-tope,Math.min(tope,paso))}
  alongAcum=sentidoRuta>0?Math.min(0,alongAcum+paso):Math.max(0,alongAcum+paso);
  if(Math.abs(alongAcum)<AVANCE_DECIDE_M)return;
  const nuevo=alongAcum>0?1:-1;alongAcum=0;

@@ -33,6 +33,11 @@ Ojo: **«Mallabitik» en los textos en euskera es «desde Mallabia»** (`Mallabi
 Quedan, sin decisión de borrado, `eltzubi/trabakutik-monte` y `eltzubi/trabakutik-navegacion` (experimentos del 3
 de diciembre; el primero usa el segundo como submódulo). `trabaku/trabakutik-gps` no es accesible desde aquí.
 
+## El contrato del motor (27 dic 2026)
+
+Todo cambio del motor sigue `docs/plan-motor.md` (T00–T11) y `docs/plan-maestro.md` (U01–U50): primero la Pro, con
+interruptor si es experimental, ficha en `docs/fichas/`, y **a la pública solo con la aprobación definitiva**, campo incluido.
+
 ## Qué es esto
 
 El navegador GPS de Trabakutik, en dos piezas que se publican juntas:

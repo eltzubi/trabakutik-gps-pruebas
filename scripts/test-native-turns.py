@@ -32,7 +32,7 @@ public class NativeTurnsTest {
  final ArrayList<double[]> ventanasSim=new ArrayList<>();
  HashSet<String> warnedTurns=new HashSet<>();String upcomingTurn="";int sentido=1;
  double ultimoProgresoGiro=Double.NaN;long ultimoProgresoGiroMs=0;double velocidadSuave=10;
- double movSentido=Double.NaN,latSentido=Double.NaN,lonSentido=Double.NaN;
+ double movSentido=Double.NaN,latSentido=Double.NaN,lonSentido=Double.NaN,topeSentido=Double.POSITIVE_INFINITY;long tSentido=0;boolean frenoSaltos=true;
 '''+re.search(r' static final double AVANCE_DECIDE_M=[^;]+;',src).group(0)+re.search(r' static final double FUERA_M=[^;]+;',src).group(0)+re.search(r' static final long RECUERDA_MS=[^;]+;',src).group(0)+re.search(r' long fueraDesde=0;boolean recordado=false;long ultimoDesvio=0;',src).group(0)+re.search(r' static final double ENTRADA_M=[^;]+;',src).group(0)+re.search(r' static final double SEGUIDO_MIN=[^;]+;',src).group(0)+''.join(re.search(x,src).group(0) for x in (r' final ArrayList<double\[\]> curvas=[^;]+;',r' long ultimaVozCurva=[^;]+;',r' static final double FRASE_CURVA_S=[^;]+;',r' static final double MISMA_CURVA_M=[^;]+;'))+'''
  String fraseReintento=null;
  static class SystemClock {static long reloj=1000;static long elapsedRealtime(){return reloj;}}
@@ -391,6 +391,18 @@ public class NativeTurnsTest {
   NativeTurnsTest d=new NativeTurnsTest();
   for(int k=0;k<10;k++)d.decideSentido(200-k*5,k*5/111195.,0);
   require(d.sentido==-1,"retroceder 45 m de verdad si es ir al reves");
+  // Un salto de verdad: el GPS se va 60 m adelante y vuelve (T01, solo la Pro).
+  for(boolean p:new boolean[]{false,true}){
+   NativeTurnsTest s=new NativeTurnsTest();s.pro=p;s.velocidadSuave=1.4;SystemClock.reloj=1000;
+   for(double a:new double[]{100,101.4,102.8,162,163,107,108.4}){SystemClock.reloj+=1000;s.decideSentido(a,a/111195,0);}
+   require(s.sentido==(p?1:-1),"el salto de ida y vuelta "+(p?"no da":"da")+" la vuelta");
+   if(!p)continue;
+   NativeTurnsTest o=new NativeTurnsTest();o.pro=true;o.frenoSaltos=false;o.velocidadSuave=1.4;
+   for(double a:new double[]{100,101.4,102.8,162,163,107,108.4}){SystemClock.reloj+=1000;o.decideSentido(a,a/111195,0);}
+   require(o.sentido==-1,"apagado, vuelve al comportamiento de antes");
+   for(double a=108.4;a>70;a-=1.4){SystemClock.reloj+=1000;s.decideSentido(a,a/111195,0);}
+   require(s.sentido==-1,"volver andando de verdad si");
+  }
  }
  // UNA RUTA DE IDA Y VUELTA POR EL MISMO SITIO: al cambiar de ruta en
  // marcha, la primera lectura tiene DOS proyecciones igual de buenas -el
@@ -822,6 +834,10 @@ if '--generate-junit' in sys.argv:
  code=code.replace(' public static void main(String[] args){',' @org.junit.Test public void checks(){main(new String[0]);}\n public static void main(String[] args){')
  dest.write_text(code)
  print('Generado test JUnit con checkTurns de producción')
+ sys.exit(0)
+# --saca <fichero>: deja el arnes de la repeticion para scripts/simula-campo.py, sin ejecutarlo.
+if replay and '--saca' in sys.argv:
+ Path(sys.argv[sys.argv.index('--saca')+1]).write_text(code+'\n'+re.sub(r'^(package|import) .*;\n', '', metrics+'\n'+curva_bici, flags=re.M))
  sys.exit(0)
 if replay:
  with tempfile.TemporaryDirectory() as d:

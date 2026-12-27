@@ -25,5 +25,8 @@ paso node scripts/avisos-referencia.cjs --oficial
 paso node scripts/marcas-campo.cjs --candado --oficial
 paso node scripts/auditoria-avisos.cjs --cruces --candado   # cruces y rotondas sin aviso: solo pueden bajar
 paso node scripts/auditoria-avisos.cjs --cruces --candado --pro   # lo mismo sin las curvas que la Pro calla
+# El servicio de verdad, con un GPS que falla: avisos perdidos, tarde, repetidos, falsos «fuera» y falsas vueltas.
+paso python3 scripts/simula-campo.py --rapido --candado
+paso python3 scripts/simula-campo.py --rapido --candado --pro
 if [ ${#fallos[@]} -gt 0 ]; then echo; echo "BATERIA EN ROJO (${#fallos[@]}): ${fallos[*]}"; exit 1; fi
 echo; echo "BATERIA EN VERDE"
