@@ -1,0 +1,63 @@
+name: Banco de motores (temporal)
+on:
+  push:
+    branches: [prueba-motores]
+permissions:
+  contents: read
+jobs:
+  banco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Datos y motores
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          set -eux
+          for u in https://download.geofabrik.de/europe/spain/pais-vasco-latest.osm.pbf https://download.openstreetmap.fr/extracts/europe/spain/euskadi-latest.osm.pbf https://download.openstreetmap.fr/extracts/europe/spain/pais_vasco-latest.osm.pbf; do curl -fsSL --retry 3 --retry-all-errors -A trabakutik/1.0 -o z.pbf $u && break; done; ls -la z.pbf
+          mkdir br && cd br && gh release download -R abrensch/brouter -p '*.zip' && unzip -q '*.zip' && find . -name '*.jar' -o -name '*.brf'; cd ..
+          mkdir -p seg && curl -fsSL --retry 3 -o seg/W5_N40.rd5 https://brouter.de/brouter/segments4/W5_N40.rd5; ls -la seg
+          V=$(gh api repos/graphhopper/graphhopper/releases/latest --jq .tag_name); echo GH $V
+          curl -fsSL -o gh.jar https://repo1.maven.org/maven2/com/graphhopper/graphhopper-web/$V/graphhopper-web-$V.jar
+          pip install -q pyvalhalla==3.9.1
+      - name: BRouter
+        if: always()
+        run: |
+          J=$(find br -name 'brouter*.jar' | head -1); PR=$(dirname $(find br -name lookups.dat | head -1)); ls $PR
+          [ -f $PR/hiking-mountain.brf ] || cp "$PR/$(ls $PR | grep -i hik | head -1)" $PR/hiking-mountain.brf || cp $PR/trekking.brf $PR/hiking-mountain.brf
+          [ -f $PR/mtb.brf ] || cp "$PR/$(ls $PR | grep -i mtb | head -1)" $PR/mtb.brf || cp $PR/hiking-mountain.brf $PR/mtb.brf
+          mkdir -p cp; nohup java -Xmx2g -cp $J btools.server.RouteServer seg $PR cp 17777 2 > br.log 2>&1 &
+          sleep 6; python3 banco/banco.py brouter; tail -5 br.log
+      - name: GraphHopper
+        if: always()
+        run: |
+          cat > c.yml <<'Y'
+          graphhopper:
+            datareader.file: z.pbf
+            graph.location: ghc
+            import.osm.ignored_highways: ''
+            graph.encoded_values: foot_access, foot_average_speed, foot_priority, road_class
+            profiles:
+              - name: foot
+                custom_model: {priority: [{if: '!foot_access', multiply_by: '0'}], speed: [{if: 'true', limit_to: '5'}]}
+          server:
+            application_connectors: [{type: http, port: 8989}]
+            admin_connectors: [{type: http, port: 8990}]
+          Y
+          nohup java -Xmx3g -jar gh.jar server c.yml > gh.log 2>&1 &
+          for i in $(seq 60); do curl -fs localhost:8989/health >/dev/null && break; sleep 3; done; tail -4 gh.log | cut -c1-400
+          python3 banco/banco.py gh
+      - name: Valhalla
+        if: always()
+        run: |
+          valhalla_build_config --mjolnir-tile-dir $PWD/vt > v.json || python3 -m valhalla valhalla_build_config --mjolnir-tile-dir $PWD/vt > v.json
+          python3 - <<'P'
+          import json;c=json.load(open('v.json'));c['mjolnir'].pop('tile_extract',None);c['service_limits']['trace']['max_distance']=1e6;json.dump(c,open('v.json','w'))
+          P
+          (valhalla_build_tiles -c v.json z.pbf || python3 -m valhalla valhalla_build_tiles -c v.json z.pbf) > vb.log 2>&1; tail -2 vb.log
+          python3 banco/banco.py valhalla v.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: banco, path: 'sal-*.json'}
