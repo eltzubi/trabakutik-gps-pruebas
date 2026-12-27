@@ -2062,6 +2062,8 @@ async function setup(context, menuApp = false) {
       assert(!(await p3d.locator('#tbNav').isVisible()),'al crear no hay pestañas abajo: se sale con ←');
       // Aqui entra con una ruta abierta, que es el primer tramo: hay puntos y el tipo sale plegado en un boton.
       const tiposVisibles=()=>p3d.locator('#tipoCrea button').filter({visible:true}).count();
+      // Los puntos entran un momento despues de abrirse el creador: en el servidor, mas lento, se contaba antes de tiempo.
+      for(let k=0;k<50&&await tiposVisibles()!==1;k++)await p3d.waitForTimeout(100);
       assert.equal(await tiposVisibles(),1,'con puntos, el tipo es un solo boton junto al titulo');
       await p3d.locator('#tipoCrea button[aria-pressed=true]').click();
       assert.equal(await tiposVisibles(),3,'al tocarlo se abren A pie, BTT y E-bike');
