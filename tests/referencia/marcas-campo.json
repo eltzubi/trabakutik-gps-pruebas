@@ -248,6 +248,7 @@
    "iPunto": 84,
    "desvioM": 4.6,
    "fecha": "2026-11-30 11:28",
+   "mirada": "30 nov 2026: el trazado va derecho y no hay cruce en el mapa; no hay nada que avisar",
    "nota": "Apretó el ✋ dos veces en el mismo metro. Mirado el 30 de noviembre de 2026: ahi el trazado VA DERECHO -nada que llegue a 25 grados en 45 m a la redonda, con ventanas de 12 y de 25- y no hay ningun nodo de OpenStreetMap a 40 m. No es una regla que falle: no hay nada que avisar. El autor conto ese dia que en esa salida se salia de la ruta a proposito para abrir ruta nueva; el navegador no puede saber que ahi iba a girar. Se queda viva por si algun dia llega el dato."
   },
   {
@@ -270,6 +271,7 @@
    "iPunto": 181,
    "desvioM": 8.8,
    "fecha": "2026-11-30 11:45",
+   "mirada": "30 nov 2026, el autor: dejarlo como está (codo de 45°)",
    "nota": "Apretó el ✋ dos veces. Mirado el 30 de noviembre de 2026: el codo es de 45 grados medido en 25 m (y de 37 en 12 m), por debajo del liston de la curva suelta, que son 130 en 12 m. La herradura mas cercana queda a +80 m. Para avisar aqui habria que bajar el liston a 45 grados: medido ese dia, +2.293 avisos en las 76 rutas (+50%), uno cada 252 m en vez de cada 379. Preguntado al autor el 30 de noviembre de 2026, con la tabla delante: dijo DEJARLO COMO ESTA. La marca se queda viva a proposito. EXPLICACION DEL AUTOR, 1 de diciembre de 2026: su «sobra» era el giro a la IZQUIERDA y fue porque avisaba demasiado pronto: «cuando me aviso era por la curva que aparece mas adelante a la izquierda, que andando eran muchos metros; el gira ahora quedaba bastante todavia». Medido repitiendo su ruta a 1,2 m/s con el codigo de antes de las dos correcciones del dia 30 (la escalera de avisos andando y la herradura en su codo): la herradura izquierda, cuyo codo esta en el km 2,970, se decia «ahora» a 58 m del codo, y otra vez a 19 m, porque la ruta tenia dos entradas para el mismo giro (km 2,932 y km 2,970); con el codigo de hoy, una sola vez y a 7 m. Su captura de ese momento enseña «Proximo cruce 0 m» con el zigzag todavia por delante."
   },
   {
@@ -281,6 +283,7 @@
    "iPunto": 162,
    "desvioM": 0.5,
    "fecha": "2026-11-30 11:45",
+   "mirada": "1 dic 2026, el autor: lo que sobraba era el aviso de la izquierda, por temprano; corregido",
    "nota": "Las tres marcas del km 2,72-2,89 son el mismo tramo de 170 m, el zigzag de la cascada: una herradura que sobraba y dos que faltaron. Mirado el 1 de diciembre de 2026 con el orden de su grabacion delante: la ruta publicada hace ahi una Z de tres tramos (llega al oeste, vuelve ~100 m al este y regresa al oeste, con la altura subiendo en los dos ultimos), y el autor NO la anduvo: el tramo por el que la ruta llega queda a 51 m de media de cualquier punto de su grabacion. Vino por otra linea, la de la ruta nueva «gereaiturzuri», y se junta con la vieja en el vertice. No se sabe si esa Z existe en el terreno. El primer diagnostico de ese dia -«el trazado esta mal»- se retiro: media cada punto con su vecino mas cercano, sin mirar el orden en que se recorre. EXPLICACION DEL AUTOR, 1 de diciembre de 2026: su «sobra» era el giro a la IZQUIERDA y fue porque avisaba demasiado pronto: «cuando me aviso era por la curva que aparece mas adelante a la izquierda, que andando eran muchos metros; el gira ahora quedaba bastante todavia». Medido repitiendo su ruta a 1,2 m/s con el codigo de antes de las dos correcciones del dia 30 (la escalera de avisos andando y la herradura en su codo): la herradura izquierda, cuyo codo esta en el km 2,970, se decia «ahora» a 58 m del codo, y otra vez a 19 m, porque la ruta tenia dos entradas para el mismo giro (km 2,932 y km 2,970); con el codigo de hoy, una sola vez y a 7 m. Su captura de ese momento enseña «Proximo cruce 0 m» con el zigzag todavia por delante."
   },
   {
@@ -303,6 +306,7 @@
    "iPunto": 124,
    "desvioM": 8.6,
    "fecha": "2026-11-30 12:40",
+   "mirada": "30 nov 2026, el autor: dejarlo como está (codo de 55°)",
    "nota": "Mirado el 30 de noviembre de 2026: hay dos codos a 41 m uno de otro -104 grados, que SI se avisa, y 55 grados, que no-, asi que lo que pide es un segundo aviso 41 m despues del primero. Los 55 grados estan por debajo del liston de 130. Ni la condicion de «avisar solo si llevas rato sin oir nada» lo arregla, porque el aviso de los 104 queda a 34 m. Preguntado al autor ese dia: dejarlo como esta."
   },
   {
@@ -354,6 +358,7 @@
    "iPunto": 232,
    "desvioM": 9,
    "fecha": "2026-11-30 12:59",
+   "mirada": "30 nov 2026, el autor: dejarlo como está (codos de 49° y 53°)",
    "nota": "Ya de vuelta en la ruta, haciéndola al revés. Apretó el ✋ dos veces. Mirado el 30 de noviembre de 2026: codos de 42 y 40 grados en 12 m (49 y 53 en 25 m) y ningun aviso a 90 m. Por debajo del liston de 130. Preguntado al autor ese dia: dejarlo como esta."
   },
   {
@@ -870,7 +875,8 @@
    "veces": 1,
    "lugar": null,
    "fecha": "2026-12-09 22:19",
-   "nota": "Marca del autor en la APK de aprendizaje (con los cruces de la BTB). «Gira a la izquierda» sobraba."
+   "margen": 20,
+   "nota": "Marca del autor en la APK de aprendizaje (con los cruces de la BTB). «Gira a la izquierda» sobraba. «margen» 20: a 35 m está el giro del km 10,38, que se queda a propósito (data/avisos-manuales.json); con los 40 m de siempre ese giro bueno hacía pasar por viva una marca ya resuelta."
   },
   {
    "ruta": "Trabakua – Zengotitagane – Askako – Garai – Matiena",

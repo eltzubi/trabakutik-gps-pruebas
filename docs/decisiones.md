@@ -2769,3 +2769,15 @@ usa la misma.
   1.0.62 o anterior.
 - **No cambiar ni borrar esos dos secretos**: sería otra desinstalación obligada. El autor guarda su copia fuera de
   GitHub.
+
+## 27 de diciembre de 2026 · seis marcas «vivas» que no pedían ningún cambio
+
+`marcas-campo.cjs` daba por vivas seis marcas ✋ que se podían comprobar sin GPX. Miradas una a una, con el mapa de
+cruces de la web y con el de la Diputación (mismo resultado): cinco ya estaban estudiadas el 30 de noviembre y el 1 de
+diciembre (`iturrizuri` km 1,55, 2,72 y 2,89; `longa` km 4,55 y 7,185) y la sexta, `garaimatiena` km 10,41, ya estaba
+resuelta: el aviso que veía el script es el giro del km 10,38, a 35 m, que se queda a propósito. **No se tocó ninguna
+regla ni ningún aviso.**
+
+Lo que se cambió es el informe: «mirada» separa las estudiadas de las pendientes, «margen» estrecha la búsqueda en una
+marca, y escribir el estado sin los GPX ya no borra que una marca seguía viva. Entran en el candado `garaimatiena`
+km 6,10, 10,41 y 24,32, que estaban resueltas y sin proteger.

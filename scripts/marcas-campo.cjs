@@ -16,6 +16,10 @@
 // siguen vivas. Las que sigan vivas, y solo esas, pasan a cruces-revisados.json
 // con lo que DEBIA hacer, que lo dice el autor.
 //
+// DOS CAMPOS OPCIONALES (27 dic 2026). «mirada»: la marca ya se estudio y se queda como esta (fecha y por que); sigue
+// saliendo y contando como viva, pero aparte de las que esperan trabajo. «margen»: metros a los que un aviso es el de
+// esta marca, si con los 40 de siempre se cuela otro que esta bien.
+//
 // El trazado no se guarda en el repositorio: los GPX de sus salidas van en
 // tests/referencia/trazados/, que no se sube. Sin el GPX la marca sale como
 // «sin trazado» y no se cuenta como fallo.
@@ -137,7 +141,7 @@ if(!hayDatos()){
 }
 const {marcas}=JSON.parse(fs.readFileSync(MARCAS,'utf8'));
 const cache=new Map();
-let vivas=0,resueltas=0,sinTrazado=0;
+let vivas=0,miradas=0,resueltas=0,sinTrazado=0;
 const estado={};
 for(const m of marcas){
  const id=marcas.indexOf(m)+':'+m.ruta+'|'+m.fecha;estado[id]='sin';
@@ -251,19 +255,21 @@ for(const m of marcas){
  const cerca=lista.filter(a=>Math.abs(a.m-aqui)<=MIRA_M);
  // «lado» en una marca de FALTO (16 dic 2026, Elorrio): faltó la DERECHA y a 25 m había dos
  // izquierdas; sin el lado, cualquier aviso cercano la daba por resuelta.
- const suyo=cerca.filter(a=>Math.abs(a.m-aqui)<=CERCA_M&&!(m.que==='falto'&&m.lado&&!String(a.t).includes(m.lado)));
+ const radio=Number.isFinite(m.margen)?m.margen:CERCA_M;
+ const suyo=cerca.filter(a=>Math.abs(a.m-aqui)<=radio&&!(m.que==='falto'&&m.lado&&!String(a.t).includes(m.lado)));
  const bien=m.que==='sobraba'?!suyo.length
   :m.que==='amontonado'?(suyo.length>0&&suyo.length<=(m.deja||1))
   :!!suyo.length;
- if(bien)resueltas++;else vivas++;
+ if(bien)resueltas++;else{vivas++;if(m.mirada)miradas++}
  estado[id]=gpxQueFalta?'sin':bien?'resuelta':'viva';
  console.log('\n'+cabeza+fuera);
- console.log('   hoy: '+(bien?'RESUELTA':'SIGUE')+(suyo.length?' · '+suyo.length+' aviso'+(suyo.length>1?'s':'')+': '+suyo.map(a=>'«'+a.t+' '+Math.round(a.g)+'°»').join(', '):' · sin aviso a '+CERCA_M+' m'));
+ console.log('   hoy: '+(bien?'RESUELTA':'SIGUE')+(suyo.length?' · '+suyo.length+' aviso'+(suyo.length>1?'s':'')+': '+suyo.map(a=>'«'+a.t+' '+Math.round(a.g)+'°»').join(', '):' · sin aviso a '+radio+' m'));
+ if(!bien&&m.mirada)console.log('   YA MIRADA, se queda asi · '+m.mirada);
  if(gpxQueFalta)console.log('   (falta su GPX en tests/referencia/trazados/: esto es con la ruta publicada y no cuenta para el candado)');
  for(const a of cerca)if(!suyo.includes(a))
   console.log('      (cerca, a '+(a.m-aqui>0?'+':'')+Math.round(a.m-aqui)+' m: '+a.t+' '+Math.round(a.g)+'°'+(a.nodo?', nodo de OSM':', forma del track')+')');
 }
-console.log('\nMarcas: '+resueltas+' resueltas, '+vivas+' siguen vivas, '+sinTrazado+' sin trazado (de '+marcas.length+')');
+console.log('\nMarcas: '+resueltas+' resueltas, '+vivas+' siguen vivas ('+miradas+' ya miradas, se quedan asi; '+(vivas-miradas)+' pendientes), '+sinTrazado+' sin trazado (de '+marcas.length+')');
 if(vivas&&process.argv.includes('--estricto'))process.exit(1);
 // EL CANDADO: LO RESUELTO NO SE PUEDE ESTROPEAR (3 dic 2026, el autor: «arreglamos y rompemos por
 // otro lado durante semanas»). Una marca que hoy esta RESUELTA queda apuntada en
@@ -273,8 +279,8 @@ if(vivas&&process.argv.includes('--estricto'))process.exit(1);
 //   --escribe-estado apunta el estado de hoy (solo cuando se ha MEJORADO a proposito)
 const ESTADO=path.join(RAIZ,'tests/referencia/marcas-estado.json');
 if(process.argv.includes('--escribe-estado')){
- // Escribir el estado donde falta el GPX del autor no borra lo que ya estaba resuelto.
- if(fs.existsSync(ESTADO)){const previo=JSON.parse(fs.readFileSync(ESTADO,'utf8')).estado||{};for(const id of Object.keys(estado))if(estado[id]==='sin'&&previo[id]==='resuelta')estado[id]='resuelta';}
+ // Escribir el estado donde falta el GPX del autor no borra lo que ya se sabia de esa marca, resuelta o viva.
+ if(fs.existsSync(ESTADO)){const previo=JSON.parse(fs.readFileSync(ESTADO,'utf8')).estado||{};for(const id of Object.keys(estado))if(estado[id]==='sin'&&previo[id])estado[id]=previo[id];}
  fs.writeFileSync(ESTADO,JSON.stringify({nota:'Lo escribe scripts/marcas-campo.cjs --escribe-estado. No se edita a mano.',estado},null,1)+'\n');
  console.log('Estado escrito: '+Object.values(estado).filter(x=>x==='resuelta').length+' resueltas.');
 }
