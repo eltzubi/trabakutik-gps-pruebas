@@ -2,8 +2,9 @@ name: Banco de motores (temporal)
 on:
   push:
     branches: [prueba-motores]
+    paths: ['banco/banco.py', '.github/workflows/banco.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   banco:
     runs-on: ubuntu-latest
@@ -61,3 +62,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: banco, path: 'sal-*.json'}
+      - name: Guardar en la rama
+        run: |
+          git config user.name banco; git config user.email banco@users.noreply.github.com
+          mv sal-*.json banco/; git add banco/sal-*.json; git commit -qm "Resultados del banco"; git push -q
