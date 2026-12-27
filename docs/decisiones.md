@@ -2801,3 +2801,15 @@ cortando 250 m a cada lado de cada marca (`TRAMO_M`), y el índice del punto coi
 sobraba; sale «sigue la curva», 40°), km 15,60 y km 16,80-16,83 (tres veces el mismo sitio; faltó un aviso). Las del km
 9,52 pasan a «ya miradas». Las siete de «Grabacion» del 21 de diciembre (km 2,29, 7,71, 7,72, 7,80, 13,66, 16,88 y
 16,98) no son de ninguna de estas grabaciones: los índices no cuadran.
+
+## 27 de diciembre de 2026 · las marcas ✋ se copian solas en Descargas
+
+Pedido por el autor, que creyó perdidas las marcas de diciembre: la lista solo vivía dentro de la app. Cada marca
+reescribe `trabakutik-marcas-AAAAMMDD-HHMMSS.txt` con el mismo texto que «Copiar la lista» (`copiaMarcas` en
+`09-navegacion.js`, `guardaMarcas` en el puente). **Un fichero por lista, no uno por marca**; borrar la lista deja su
+copia y la siguiente estrena otra. Abrir el panel también copia, para las marcas de antes.
+
+Solo con el modo de pruebas activado: el fichero lleva posiciones y Descargas la ven otras aplicaciones. En Android 9 y
+anteriores no hay copia (sin `MediaStore.Downloads` saldría el selector en cada marca). Si la copia falla, la marca se
+guarda igual y el panel lo dice. La lista sigue teniendo tope de 300: pasado ese número, la copia pierde también las
+más viejas. Hace falta instalar la APK nueva.

@@ -9850,9 +9850,34 @@ const TRAMO_M=250;
 // decir nada. Se vuelve a intentar sin los trazados, que son el adorno; la
 // marca es lo que no se puede perder.
 function guardaAvisos(l){
+ copiaMarcas(l);
  try{localStorage.setItem(AVISOS_MAL,JSON.stringify(l));return true}catch(e){}
  try{localStorage.setItem(AVISOS_MAL,JSON.stringify(l.map(a=>{const b=Object.assign({},a);delete b.tramo;return b})));return false}
  catch(e){return false}
+}
+// LA COPIA EN DESCARGAS (27 dic 2026). La lista vive solo dentro de la app y se va con ella al reinstalar o borrar
+// datos: el autor creyo perdidas las marcas de diciembre. Cada marca reescribe UN fichero por lista,
+// «trabakutik-marcas-AAAAMMDD-HHMMSS.txt», con el mismo texto que «Copiar la lista». Borrar la lista no borra el
+// fichero: la siguiente estrena otro. Lleva posiciones, asi que solo se hace con el modo de pruebas activado.
+// Devuelve null si no toca (web, APK sin el metodo, modo apagado, lista vacia) y si no, si se pudo escribir.
+const AVISOS_COPIA='avisos-mal-copia';
+let copiaDeMarcas='';
+function copiaMarcas(l=avisosMarcados()){
+ try{
+  const app=typeof window!=='undefined'?window.TrabakutikAndroid:null;
+  if(!app||typeof app.guardaMarcas!=='function'||!botonAvisosActivo()||!l.length)return null;
+  if(!copiaDeMarcas)copiaDeMarcas=localStorage.getItem(AVISOS_COPIA)||'';
+  if(!copiaDeMarcas){
+   const d=new Date(),n=v=>String(v).padStart(2,'0');
+   copiaDeMarcas=d.getFullYear()+n(d.getMonth()+1)+n(d.getDate())+'-'+n(d.getHours())+n(d.getMinutes())+n(d.getSeconds());
+   try{localStorage.setItem(AVISOS_COPIA,copiaDeMarcas)}catch(e){}
+  }
+  return app.guardaMarcas(copiaDeMarcas,textoAvisos(l))===true;
+ }catch(e){return false}
+}
+function olvidaCopiaDeMarcas(){
+ copiaDeMarcas='';
+ try{localStorage.removeItem(AVISOS_COPIA)}catch(e){}
 }
 function tramoDeMarca(along){
  if(typeof routePoints==='undefined'||!Array.isArray(routePoints))return null;
@@ -9949,20 +9974,20 @@ function guardaDiarioServicio(t){diarioServicio=typeof t==='string'?t:''}
 function textoDiario(){
  return diarioServicio?'\n\n--- diario de avisos del servicio (lo ultimo) ---\n'+diarioServicio:'';
 }
-function textoAvisos(){
+function textoAvisos(l=avisosMarcados()){
  const km=a=>Number.isFinite(+a.km)&&a.km!==null?' · km '+(+a.km).toFixed(2).replace('.',','):'';
- return avisosMarcados().map(a=>(a.ruta||'Ruta')+km(a)+(a.sentido<0?' (al revés)':'')+(a.sim?' (SIMULADO, no es del terreno)':'')
+ return l.map(a=>(a.ruta||'Ruta')+km(a)+(a.sentido<0?' (al revés)':'')+(a.sim?' (SIMULADO, no es del terreno)':'')
   +(a.auto==='desvio'?' (AUTOMÁTICA: te saliste y volviste'+(a.segundos!=null?' en '+a.segundos+' s':'')+(a.lejos!=null?', hasta '+a.lejos+' m':'')+')':'')
   +(a.tipo==='falta'
    ?' · faltó un aviso · '+(a.cerca?'había «'+a.cerca.texto+'» a '+a.cerca.d+' m':'no había ninguno a menos de 120 m')
     +(a.fuera?' · fuera de ruta':'')+(a.parado?' · parado':'')+(a.precision>60?' · GPS ±'+a.precision+' m':'')+(a.distancia>25?' · a '+a.distancia+' m del track':'')
    :' · «'+a.dicho+'» sobraba')
-  +' · '+a.lat+','+a.lon+' · '+String(a.fecha||'').slice(0,16).replace('T',' ')).join('\n')+textoTramos()+textoDiario();
+  +' · '+a.lat+','+a.lon+' · '+String(a.fecha||'').slice(0,16).replace('T',' ')).join('\n')+textoTramos(l)+textoDiario();
 }
 // Los trozos de trazado van al FINAL y en su propio bloque: lo de arriba se
 // lee, esto solo se pega. Cada linea se identifica sola con su ruta y su km.
-function textoTramos(){
- const con=avisosMarcados().filter(a=>a.tramo&&Array.isArray(a.tramo.p)&&a.tramo.p.length>5);
+function textoTramos(l=avisosMarcados()){
+ const con=l.filter(a=>a.tramo&&Array.isArray(a.tramo.p)&&a.tramo.p.length>5);
  if(!con.length)return '';
  return '\n\n--- trazados de las marcas (pégalo entero, son los metros de alrededor) ---\n'
   +con.map(a=>'T|'+(a.ruta||'')+'|'+(Number.isFinite(+a.km)?+a.km:'')+'|'+a.tramo.m0+'|'+a.tramo.p.join(',')).join('\n');
@@ -10293,7 +10318,10 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
  const simular=$('avisosSimular');
  const abrePanelAvisos=()=>{
   if(!botonAvisosActivo())return;
-  $('avisosTexto').value=textoAvisos();$('avisosEstado').textContent='';
+  // Al abrir tambien se copia: asi entran las marcas de antes de que hubiera copia.
+  const copia=copiaMarcas();
+  $('avisosTexto').value=textoAvisos();
+  $('avisosEstado').textContent=copia===null?'':copia?'Copia en Descargas: trabakutik-marcas-'+copiaDeMarcas+'.txt':'No se pudo guardar la copia en Descargas: copia la lista a mano';
   pintaGirosRuta();
   $('avisosDialogo').classList.remove('hidden');
  };
@@ -10342,8 +10370,11 @@ if(typeof document!=='undefined'&&typeof $==='function'&&$('avisoMal')&&typeof $
  });
  $('avisosBorrar').addEventListener('click',()=>{
   if(!confirm('¿Borrar la lista de avisos marcados?'))return;
+  // La copia se pone al dia ANTES de borrar, y se queda en Descargas.
+  const copia=copiaMarcas();
   try{localStorage.removeItem(AVISOS_MAL)}catch(e){}
-  $('avisosTexto').value='';pintaBotonAvisos();$('avisosEstado').textContent='Lista borrada';
+  olvidaCopiaDeMarcas();
+  $('avisosTexto').value='';pintaBotonAvisos();$('avisosEstado').textContent=copia?'Lista borrada; su copia sigue en Descargas':'Lista borrada';
  });
  // Activarlo: ?avisos=1 en la web; 5 toques seguidos en la version, en la app.
  try{const q=new URLSearchParams(location.search).get('avisos');if(q==='1')activaBotonAvisos(true);else if(q==='0')activaBotonAvisos(false)}catch(e){}
@@ -10883,7 +10914,7 @@ if(window.TrabakutikAndroid?.shareSos){$('sos').hidden=false;$('sos').onclick=()
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada. Su
 // estado va con accesores: se lee y se escribe la variable de verdad.
 if(typeof module==='object'&&module&&module.exports){
- module.exports={guardaDiarioServicio,apuntaDesvio,textoDiario,olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,abreVisorAviso,cierraVisorAviso,visorPaso,visorSobra,visorFalta,apuntaSobra,pintaTramoGiro,limpiaTramoGiro,textoResumenGiros,pintaGirosRuta,abreGirosRuta,abreRetrocesos,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
+ module.exports={guardaDiarioServicio,apuntaDesvio,textoDiario,olvidaAvisosMarcables,estadoTrack,girosDeLaRuta,abreVisorAviso,cierraVisorAviso,visorPaso,visorSobra,visorFalta,apuntaSobra,pintaTramoGiro,limpiaTramoGiro,textoResumenGiros,pintaGirosRuta,abreGirosRuta,abreRetrocesos,simulaDesde,paraLaSimulacion,pintaSimulacion,puedeSimular,velocidadDeSimulacion,siguienteManiobra,proximoCruceAviso,marcaAvisoFalta,guardaTrazadoDeMarca,tramoDeMarca,textoTramos,guardaAvisos,copiaMarcas,olvidaCopiaDeMarcas,signoDelGiro,rumboDeLlegada,queRotonda,progressOnRoute,avanzaPorLaRuta,sigueMoviendose,colocaGiro,junctionGuidance,rumboDeLaRuta,pintaPosicionGps,onFix,miraPosicionNativa,syncNativeRoute,enciendeNavegacionNativa,startGPS,textoDeGiro,avisosMarcados,botonAvisosActivo,activaBotonAvisos,buscaAvisoMarcable,pintaAvisoMal,marcaAvisoMal,textoAvisos};
  Object.defineProperty(module.exports,'avisoMarcable',{get:()=>avisoMarcable,set:v=>{avisoMarcable=v}});
  Object.defineProperty(module.exports,'estadoGuia',{get:()=>estadoGuia,set:v=>{estadoGuia=v}});
  Object.defineProperties(module.exports,{anclaRumbo:{get:()=>anclaRumbo,set:v=>{anclaRumbo=v},enumerable:true},refParado:{get:()=>refParado,set:v=>{refParado=v},enumerable:true},refParadoT:{get:()=>refParadoT,set:v=>{refParadoT=v},enumerable:true},listaCrucesActiva:{get:()=>listaCrucesActiva,set:v=>{listaCrucesActiva=v},enumerable:true}});

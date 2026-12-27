@@ -1683,6 +1683,41 @@ test('Cada marca se lleva el trozo de trazado de alrededor, y si no cabe se salv
  assert.equal(intentos,2,'lo reintenta sin el trozo');
  assert(!JSON.parse(almacen[Object.keys(almacen)[0]])[0].tramo,'y la marca se guarda sin trozo');
 });
+test('Cada marca se copia en un solo fichero de Descargas, y borrar la lista estrena otro',()=>{
+ // 27 dic 2026: el autor creyo perdidas las marcas de diciembre. La lista solo vivia dentro de la app.
+ const almacen={'avisos-mal-activo':'1'},ficheros={},nodo=()=>null;
+ let falla=false;
+ const app={guardaMarcas:(lista,texto)=>{if(falla)throw new Error('sin disco');ficheros[lista]=texto;return true}};
+ const base={window:{TrabakutikAndroid:app},$:nodo,notice(){},junctionActive:-1,sentidoRuta:1,junctions:[],
+  localStorage:{getItem:k=>almacen[k]??null,setItem:(k,v)=>{almacen[k]=v},removeItem:k=>{delete almacen[k]}}};
+ const c=pieza('09-navegacion.js',base,arranque09());
+ const m=n=>({tipo:'falta',ruta:'Ruta '+n,km:n,sentido:1,lat:1,lon:1,fecha:'2026-12-27T10:00:00Z',tramo:{m0:0,p:[1,2,3,4,5,6]}});
+ assert.equal(c.copiaMarcas(),null,'sin marcas no se escribe nada');
+ c.guardaAvisos([m(1)]);c.guardaAvisos([m(1),m(2)]);
+ const [uno]=Object.keys(ficheros);
+ assert.equal(Object.keys(ficheros).length,1,'un fichero por lista, no uno por marca');
+ assert(/^\d{8}-\d{6}$/.test(uno),'el numero que acepta la app: '+uno);
+ assert.equal(ficheros[uno],c.textoAvisos(),'es el mismo texto que «Copiar la lista»');
+ assert(/\nT\|Ruta 2\|2\|/.test(ficheros[uno]),'con los trazados');
+ // Al reabrir la app sigue en el mismo fichero.
+ pieza('09-navegacion.js',base,arranque09()).guardaAvisos([m(1),m(2),m(3)]);
+ assert.deepEqual(Object.keys(ficheros),[uno],'al reabrir, el mismo fichero');
+ // Borrar la lista: la copia vieja no se toca y la siguiente va a otro.
+ const antes=ficheros[uno];
+ c.olvidaCopiaDeMarcas();assert.equal(almacen['avisos-mal-copia'],undefined);
+ almacen['avisos-mal-copia']='20990101-000000';c.guardaAvisos([m(4)]);
+ assert.equal(ficheros[uno],antes,'la copia vieja se queda');
+ assert(ficheros['20990101-000000'].includes('Ruta 4'),'y la lista nueva va aparte');
+ // Si la copia falla, la marca se guarda igual.
+ falla=true;assert.equal(c.guardaAvisos([m(5)]),true);assert.equal(c.copiaMarcas(),false);
+ assert(almacen['avisos-mal'].includes('Ruta 5'),'la marca no depende de la copia');
+ falla=false;
+ // Con el modo de pruebas apagado no se escribe: el fichero lleva posiciones.
+ delete almacen['avisos-mal-activo'];const n=JSON.stringify(ficheros);
+ c.guardaAvisos([m(6)]);assert.equal(JSON.stringify(ficheros),n,'modo apagado: nada en Descargas');
+ // Y sin el metodo (web o APK vieja), como siempre.
+ almacen['avisos-mal-activo']='1';delete app.guardaMarcas;assert.equal(c.copiaMarcas(),null);
+});
 test('La primera marca de una ruta propia guarda su trazado, y solo una vez',()=>{
  // Una marca de una ruta suya no se puede reproducir aqui: la ruta solo
  // esta en su movil. El 23 de noviembre de 2026 hubo que deducir un fallo de

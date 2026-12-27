@@ -374,6 +374,38 @@ public class MainActivity extends Activity {
    return false;
   }
  }
+ // LA COPIA DE LAS MARCAS (27 dic 2026): un .txt por lista en Descargas, reescrito con cada marca. El numero de la
+ // lista lo pone la pagina y solo vale con su forma exacta. MediaStore solo deja ver los ficheros de esta instalacion:
+ // tras reinstalar, los de antes se quedan como estan y se empieza otro. Sin avisos en pantalla: sale en cada marca.
+ @androidx.annotation.RequiresApi(29)
+ synchronized boolean copiaMarcas(String lista,String texto){
+  if(lista==null||!lista.matches("[0-9]{8}-[0-9]{6}")||texto==null||texto.isEmpty()||texto.length()>3000000)return false;
+  String nombre="trabakutik-marcas-"+lista+".txt";
+  byte[] datos=texto.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+  android.net.Uri todas=android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+  try(android.database.Cursor c=getContentResolver().query(todas,new String[]{android.provider.MediaStore.Downloads._ID},
+    android.provider.MediaStore.Downloads.DISPLAY_NAME+"=?",new String[]{nombre},null)){
+   if(c!=null&&c.moveToFirst()&&escribeEn(android.content.ContentUris.withAppendedId(todas,c.getLong(0)),datos))return true;
+  }catch(Exception ignored){}
+  android.net.Uri uri=null;
+  try{
+   android.content.ContentValues v=new android.content.ContentValues();
+   v.put(android.provider.MediaStore.Downloads.DISPLAY_NAME,nombre);
+   v.put(android.provider.MediaStore.Downloads.MIME_TYPE,"text/plain");
+   v.put(android.provider.MediaStore.Downloads.RELATIVE_PATH,android.os.Environment.DIRECTORY_DOWNLOADS);
+   uri=getContentResolver().insert(todas,v);
+   if(uri!=null&&escribeEn(uri,datos))return true;
+  }catch(Exception ignored){}
+  if(uri!=null)try{getContentResolver().delete(uri,null,null);}catch(Exception ignored){}
+  return false;
+ }
+ // «wt» y no «w»: con «w» a secas, un texto mas corto dejaria la cola del anterior.
+ boolean escribeEn(android.net.Uri uri,byte[] datos){
+  try(java.io.OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
+   if(out==null)return false;
+   out.write(datos);return true;
+  }catch(Exception e){return false;}
+ }
  String nombreDe(android.net.Uri uri){
   android.database.Cursor c=getContentResolver().query(uri,
     new String[]{android.provider.OpenableColumns.DISPLAY_NAME},null,null,null);
@@ -1080,6 +1112,10 @@ public class MainActivity extends Activity {
      Toast.makeText(MainActivity.this,"No se pudo preparar el GPX para compartir",Toast.LENGTH_SHORT).show();
     }
    });
+  }
+  // Android 9 y anteriores no tienen MediaStore.Downloads: ahi no hay copia (el selector en cada marca no vale).
+  @JavascriptInterface public boolean guardaMarcas(String lista,String texto){
+   return android.os.Build.VERSION.SDK_INT>=29&&copiaMarcas(lista,texto);
   }
   @JavascriptInterface public void saveGpx(String filename,String xml){
    if(xml==null||xml.length()>3000000||!xml.startsWith("<?xml"))return;

@@ -20,6 +20,7 @@ on:
       - 'tests/regression_tracking.py'
       - 'scripts/test-gasto-bateria.py'
       - 'scripts/test-nombre-descarga.py'
+      - 'tests/copia_marcas.py'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 # CUIDADO AL ESCRIBIR LOS MENSAJES DE LOS COMMITS. GitHub busca ciertas
@@ -187,6 +188,9 @@ jobs:
       - name: Comprobar el nombre de las descargas
         working-directory: ${{ github.workspace }}
         run: python3 scripts/test-nombre-descarga.py
+      - name: Comprobar la copia de las marcas en Descargas
+        working-directory: ${{ github.workspace }}
+        run: python3 tests/copia_marcas.py
       # LA LLAVE DE FIRMA, SIEMPRE LA MISMA, Y YA NO EN EL REPOSITORIO. Ver
       # android/app/build.gradle.kts, scripts/firma-apk.py y docs/decisiones.md
       # (2 dic 2026). La llave nueva sale del secreto FIRMA_P12_B64 (base64), vive

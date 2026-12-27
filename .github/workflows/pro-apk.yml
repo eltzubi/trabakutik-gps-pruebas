@@ -49,7 +49,7 @@ jobs:
           python3 scripts/test-native-turns.py
           for t in background_lifecycle sin_senal_gps silencio regression_tracking giros_limite grabaciones_borrar \
                    caida_sos barometro llegada tolerancia_rotonda fuera_ruta_igual tiempo_marcha informe_fallo \
-                   voz_activada voz_reintento caida_aviso firma_flujo simulacion_grabar frase_info_giro diagnostico_grabacion entrada_gpx; do
+                   voz_activada voz_reintento caida_aviso firma_flujo simulacion_grabar frase_info_giro diagnostico_grabacion entrada_gpx copia_marcas; do
             echo "== $t"; timeout 300 python3 "tests/$t.py"
           done
           python3 scripts/test-gasto-bateria.py

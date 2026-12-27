@@ -1402,6 +1402,21 @@ async function setup(context, menuApp = false) {
       assert(await p.locator('#avisosMarcados').isHidden());
       for(let toque=0;toque<5;toque++)await p.locator('#appVersion').click();
       await p.waitForSelector('#avisosDialogo:not(.hidden)');
+      // LA COPIA DE LAS MARCAS: al abrir el panel se guarda en Descargas, y borrar la lista no la borra.
+      await p.click('#avisosCerrar');
+      await p.evaluate(()=>{
+        window.__copias={};window.TrabakutikAndroid=window.TrabakutikAndroid||{};
+        window.TrabakutikAndroid.guardaMarcas=(l,t)=>{window.__copias[l]=t;return true};
+        localStorage.setItem('avisos-mal',JSON.stringify([{tipo:'falta',ruta:'Zigzag',km:1,sentido:1,lat:1,lon:1,fecha:'2026-12-27T10:00:00Z'}]));
+      });
+      await p.click('#avisosMarcados');
+      assert.match(await p.textContent('#avisosEstado'),/^Copia en Descargas: trabakutik-marcas-\d{8}-\d{6}\.txt$/);
+      p.once('dialog',d=>d.accept());
+      await p.click('#avisosBorrar');
+      assert.match(await p.textContent('#avisosEstado'),/su copia sigue en Descargas/);
+      const copias=await p.evaluate(()=>{const c=Object.values(window.__copias);delete window.TrabakutikAndroid.guardaMarcas;
+        if(!Object.keys(window.TrabakutikAndroid).length)delete window.TrabakutikAndroid;return c});
+      assert.equal(copias.length,1);assert(copias[0].includes('Zigzag · km 1,00 · faltó un aviso'),'la copia lleva la marca');
       await p.click('#avisosSimular');
       const abreSimulador=async()=>{
         // Tocar una fila abre la ficha de revisar avisos uno a uno (41147ca, 8 dic 2026), que ocupa la
