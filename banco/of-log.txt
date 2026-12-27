@@ -1,0 +1,6 @@
+OSM vias 214512
+ejemplo IGN {"fictitious": "true", "numberoflanes": 1, "href": "#TN-RO_ROADLINK_VIAL_TR480010000460", "functionalclass": "ninthClass", "id_tramo": 480010000460, "surfacecategory": "paved", "fecha_alta": "2021-03-04T00:00:00", "formofway_href": "http://inspire.ec.europa.eu/codelist/FormOfWayValue/singleCarriageway"}
+IGN tramos 34593
+FALLA https://www.opendatabizkaia.eus/api/3/action/package_search?rows=20&q=BTB%201%3A5000%20m%C3%A1xima%20actualidad <urlopen error timed out>
+FALLA https://www.opendatabizkaia.eus/api/3/action/package_search?rows=20&q=cartografia%20btb <urlopen error timed out>
+ign ramales que no estan en OSM, por ruta 1254
