@@ -2813,3 +2813,12 @@ Solo con el modo de pruebas activado: el fichero lleva posiciones y Descargas la
 anteriores no hay copia (sin `MediaStore.Downloads` saldría el selector en cada marca). Si la copia falla, la marca se
 guarda igual y el panel lo dice. La lista sigue teniendo tope de 300: pasado ese número, la copia pierde también las
 más viejas. Hace falta instalar la APK nueva.
+
+## 27 de diciembre de 2026 · Elorrio, km 16,8 de la grabación del 21 de diciembre
+
+El autor: «quiero izquierda y enseguida a la derecha, o al revés según dirección». Son las cuatro marcas de ese sitio
+(tres a la ida y una a la vuelta). El zigzag del 16 de diciembre no saltaba porque la grabación simplificada trae un
+punto cada 26 m y recorta la curva. No se tocó ninguna regla general: `completaElorrioConfirmado`, como Osma, solo ahí
+y con los rumbos de esa maniobra. Efecto en las 86 rutas: ninguno de los 10.234 avisos cambia. Simulado con `--replay`
+a 5, 18, 40 y 60 km/h en los dos sentidos: a 40 y 60 dice «gira a la izquierda y enseguida a la derecha»; a 5 y 18,
+cada giro por separado. Queda el km 15,60 de esa misma grabación.

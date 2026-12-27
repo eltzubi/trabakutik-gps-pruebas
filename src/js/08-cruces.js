@@ -1331,6 +1331,43 @@ function completaOsmaConfirmado(lista,pts,cum,sentido){
  if(lista.some(j=>j.osmaConfirmado))lista.sort((a,b)=>sentido*(a.along-b.along));
  return lista;
 }
+// Elorrio, camino de Elgeta (27 dic 2026). El autor: «izquierda y enseguida a la derecha, o al reves segun
+// direccion». Son dos cruces a 33 m. Con la grabacion a un punto por segundo ya salia (ver ZIGZAG), pero la
+// simplificada trae un punto cada 26 m, recorta la curva y callaba. Como en Osma, solo ese sitio, con las dos anclas
+// en los nodos publicos de OSM y los rumbos de esa maniobra; a la vuelta tambien es izquierda y derecha.
+const ELORRIO=[[43.12781,-2.53955],[43.1281,-2.53966]];
+function completaElorrioConfirmado(lista,pts,cum,sentido){
+ const cerca=ancla=>{   // el punto mas cercano de cada pasada
+  const pasos=[];
+  for(let i=0;i<pts.length;i++){
+   const d=dist(pts[i],ancla);if(d>15)continue;
+   const g=pasos[pasos.length-1];
+   if(!g||cum[i]-cum[g.ultimo]>60)pasos.push({i,d,ultimo:i});
+   else{g.ultimo=i;if(d<g.d){g.i=i;g.d=d}}
+  }
+  return pasos;
+ };
+ const en=m=>{let k=1;while(k<pts.length-1&&cum[k]<m)k++;const l=cum[k]-cum[k-1],t=l>0?(m-cum[k-1])/l:0;return [pts[k-1][0]+t*(pts[k][0]-pts[k-1][0]),pts[k-1][1]+t*(pts[k][1]-pts[k-1][1])]};
+ const [primera,segunda]=sentido>0?ELORRIO:[ELORRIO[1],ELORRIO[0]];
+ const entre=(r,a,b)=>r>=a&&r<=b,fin=cum[pts.length-1];
+ let cambia=false;
+ for(const a of cerca(primera))for(const b of cerca(segunda)){
+  const hueco=(cum[b.i]-cum[a.i])*sentido;
+  if(a.i===b.i||hueco<15||hueco>60)continue;
+  const llega=[cum[a.i]-70*sentido,cum[a.i]-15*sentido],sale=[cum[b.i]+15*sentido,cum[b.i]+70*sentido];
+  if([...llega,...sale].some(m=>m<0||m>fin))continue;
+  const entra=bearingBetween(en(llega[0]),en(llega[1])),va=bearingBetween(en(sale[0]),en(sale[1]));
+  if(sentido>0?!(entre(entra,15,50)&&entre(va,0,40)):!(entre(entra,180,220)&&entre(va,195,230)))continue;
+  for(const [q,lado] of [[a,'izquierda'],[b,'derecha']]){
+   if(lista.some(j=>Math.abs(j.along-cum[q.i])<=15))continue;
+   lista.push({i:q.i,point:pts[q.i],along:cum[q.i],direction:lado,hacia:lado,angle:45,cruce:true,mantente:false,
+    retorno:false,manual:true,...(sentido<0?{reves:true}:{})});
+   cambia=true;
+  }
+ }
+ if(cambia)lista.sort((a,b)=>sentido*(a.along-b.along));
+ return lista;
+}
 // Mallukitoko. El autor confirmó que tomó por error el ramal izquierdo
 // y volvió al cruce. Coincidencia exacta con las dos versiones publicadas,
 // sin tocar grabaciones, GPX importados ni futuras variantes del recorrido.
@@ -1428,6 +1465,10 @@ function computeJunctions(){
  junctionsReves=vuelta?limpia(vuelta):null;
  junctions=completaOsmaConfirmado(junctions,pts,cum,1);
  if(junctionsReves)junctionsReves=completaOsmaConfirmado(junctionsReves,pts,cum,-1);
+ if(typeof completaElorrioConfirmado==='function'){
+  junctions=completaElorrioConfirmado(junctions,pts,cum,1);
+  if(junctionsReves)junctionsReves=completaElorrioConfirmado(junctionsReves,pts,cum,-1);
+ }
  if(typeof aplicaAvisosManuales==="function")aplicaAvisosManuales(cum);   // el typeof: las pruebas de integracion recortan esta funcion sin la otra
  if(typeof cruceMallukitoko==='function'){
   junctions=cruceMallukitoko(junctions,pts,cum,false);
@@ -2303,7 +2344,7 @@ function resuelveRotondas(pts){
 }
 // Punto de avance sobre la ruta, no solo distancia en línea recta.
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports){module.exports={quitaRetrocesos,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
+if(typeof module==='object'&&module&&module.exports){module.exports={quitaRetrocesos,completaElorrioConfirmado,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
  Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});
  Object.defineProperty(module.exports,'velocidadSuave',{get:()=>velocidadSuave,set:v=>{velocidadSuave=v}});

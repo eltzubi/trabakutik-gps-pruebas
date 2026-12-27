@@ -44,6 +44,9 @@ se sube si `bash scripts/bateria.sh` no sale en verde.
   más** que está a **25 m o menos** (`ZIGZAG_M`) después de un «gira» a un lado, y ahí la ruta tuerce **20°
   o más** (`ZIGZAG_GIRO`) al lado contrario, con otra rama a 45–135° del primer lado, se dice **«gira»** a ese
   lado. El servicio lo encadena: «gira a la izquierda y enseguida a la derecha».
+- **Elorrio, camino de Elgeta** (27 dic 2026, el autor: «izquierda y enseguida a la derecha, o al revés según
+  dirección»): en ese sitio, y solo con los rumbos de esa maniobra (`completaElorrioConfirmado`), se dicen los dos
+  giros en los dos sentidos aunque el trazado venga simplificado y recorte la curva. Si ya hay un aviso a **15 m**, manda ese.
 - **Giros gemelos**: dos «gira» del mismo lado en **dos nodos distintos a menos de 8 m** (`MISMO_LADO_M`)
   son el mismo cruce contado dos veces: se queda el de más grados (como `MISMO_SITIO_M`, 5 m, para todo).
 
