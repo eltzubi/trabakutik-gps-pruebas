@@ -79,6 +79,9 @@ function zonaDe(pts){
 // los dos caminos de siempre, para no cambiar ni una marca de las que ya se
 // comprobaban: solo añade las que no se comprobaban.
 let porTitulo=null;
+// Las marcas llevan el titulo que tenia la ruta ese dia. Si luego cambia en la web, sin esto salen «sin trazado» y el
+// candado deja de vigilarlas: a las 14 de barinagazuzen les paso del 10 al 27 de diciembre de 2026.
+const TITULOS_ANTERIORES={'trabakua bajada directa a barinaga iturreta carretera vieja':'barinagazuzen'};
 function slugDelTitulo(titulo){
  if(!porTitulo){
   porTitulo=new Map();
@@ -87,7 +90,7 @@ function slugDelTitulo(titulo){
    for(const v of Object.values(j.es||{}))if(v&&v.n&&v.h)porTitulo.set(normaliza(v.n),String(v.h).replace('.html',''));
   }catch(e){}
  }
- return porTitulo.get(normaliza(titulo))||null;
+ return porTitulo.get(normaliza(titulo))||TITULOS_ANTERIORES[normaliza(titulo)]||null;
 }
 // Sin tildes, sin mayusculas y sin comas: «Galdaramiño» y «Galdaramino» son
 // la misma ruta, y el movil no siempre escribe la eñe.
