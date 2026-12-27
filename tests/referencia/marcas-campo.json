@@ -1155,7 +1155,7 @@
    "cerca": "ninguno a menos de 120 m",
    "lugar": null,
    "fecha": "2026-12-24 10:38",
-   "nota": "Marca del autor, pegada sin su punto. Dos veces en el mismo sitio. La ruta sigue por su camino y a 4 m hay un cruce con un ramal a la izquierda. Sin decidir qué debía decir."
+   "nota": "Marca del autor, pegada sin su punto. Dos veces en el mismo sitio. La ruta sigue por su camino y a 4 m hay un cruce con un ramal a la izquierda. Resuelta el 27 dic 2026 en avisos-manuales.json: «sigue por la derecha»."
   },
   {
    "ruta": "Trabakua Mendibil",
@@ -1174,7 +1174,7 @@
    "cerca": "«Gira a la izquierda» a -37 m",
    "lugar": null,
    "fecha": "2026-12-24 10:44",
-   "nota": "Marca del autor, pegada sin su punto. La ruta sigue de frente y sale un ramal a la derecha. Sin decidir qué debía decir."
+   "nota": "Marca del autor, pegada sin su punto. La ruta sigue de frente y sale un ramal a la derecha. Resuelta el 27 dic 2026 en avisos-manuales.json: «sigue por la izquierda»."
   },
   {
    "ruta": "Trabakua Mendibil",
@@ -1215,6 +1215,62 @@
    "lugar": null,
    "fecha": "2026-12-25 15:08",
    "nota": "Marca del autor, pegada sin su punto. AUTOMÁTICA, no es un ✋: se salió y volvió en 17 s, hasta 26 m. Hay aviso cerca; no pide ningún cambio por sí sola."
+  },
+  {
+   "ruta": "Trabakua – Mendibil, bajada por su cara noroeste",
+   "km": 2.103,
+   "que": "sobraba",
+   "aviso": "Curva a la izquierda",
+   "lugar": null,
+   "fecha": "2026-12-27 17:38",
+   "nota": "Marca del autor, pegada sin su punto. Quitado en avisos-manuales.json."
+  },
+  {
+   "ruta": "Trabakua – Mendibil, bajada por su cara noroeste",
+   "km": 1.899,
+   "que": "falto",
+   "veces": 2,
+   "cerca": "«Gira a la izquierda» a -57 m",
+   "lugar": null,
+   "fecha": "2026-12-27 17:38",
+   "nota": "Marca del autor, pegada sin su punto. Dos veces en el mismo sitio. Ramal a la derecha; el autor: «continúa por la izquierda». Puesto en avisos-manuales.json."
+  },
+  {
+   "ruta": "Trabakua – Mendibil, bajada por su cara noroeste",
+   "km": 2.868,
+   "que": "sobraba",
+   "aviso": "Curva de herradura a la izquierda",
+   "lugar": null,
+   "fecha": "2026-12-27 17:38",
+   "nota": "Marca del autor, pegada sin su punto. Quitado en avisos-manuales.json."
+  },
+  {
+   "ruta": "Trabakua – Mendibil, bajada por su cara noroeste",
+   "km": 3.352,
+   "que": "sobraba",
+   "aviso": "Curva a la derecha",
+   "lugar": null,
+   "fecha": "2026-12-27 17:39",
+   "nota": "Marca del autor, pegada sin su punto. Quitado en avisos-manuales.json."
+  },
+  {
+   "ruta": "Trabakua – Mendibil, bajada por su cara noroeste",
+   "km": 3.366,
+   "que": "sobraba",
+   "aviso": "Curva a la izquierda",
+   "lugar": null,
+   "fecha": "2026-12-27 17:39",
+   "nota": "Marca del autor, pegada sin su punto. Quitado en avisos-manuales.json."
+  },
+  {
+   "ruta": "Trabakua – Mendibil, bajada por su cara noroeste",
+   "km": 5.269,
+   "que": "falto",
+   "margen": 50,
+   "cerca": "«Curva a la derecha» a -46 m",
+   "lugar": null,
+   "fecha": "2026-12-27 17:39",
+   "nota": "Marca del autor, pegada sin su punto. Con captura: «gira a la derecha, pero continúa por el de la izquierda». El aviso va en la curva (km 5,224), 46 m antes de la marca: por eso el margen."
   }
  ]
 }

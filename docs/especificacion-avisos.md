@@ -120,6 +120,9 @@ limpieza (`aplicaAvisosManuales`, `08-cruces.js`), solo a esa ruta; al revés, e
 Cada corrección lleva su fuente fechada. Android recibe la lista ya corregida: no hace falta APK. Primera:
 `axmakurandikoa` km 1,95, «gira a la derecha» (marca del autor; el 1,77 no tiene nada que avisar).
 
+Con `mantente` valen dos matices (27 dic 2026): `noRecto` («sigue por la izquierda», sin «recto») y `soloIda` (no se pone
+al revés: el ramal que a la ida se abre delante, al volver queda a la espalda).
+
 ## 6. Lo que se comprueba solo (sin marcas del autor)
 `node scripts/auditoria-avisos.cjs --cruces` recorre las 77 rutas y cuenta, sobre los nodos de OSM que las
 ramas explican, cuántos pasos cambian de vía con giro ≥ 45° **sin aviso a 70 m**, y qué rotondas se cruzan sin

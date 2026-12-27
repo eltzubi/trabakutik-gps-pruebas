@@ -793,6 +793,15 @@
      "lado": "izquierda",
      "grados": 47,
      "fuente": "el autor, 10 dic 2026: «corrige ese cruce para todas las rutas que giran ahi», despues de marcarlo en barinagazuzen y de ensenarlo en una captura (su km 4,21, 475 m). Es la Y de 43.21678,-2.50871, un nodo de OSM que esta a 1-6 m del track de 14 rutas. Medido en las 14: las 5 que giran a la derecha ya dicen «sigue-curva derecha», barinagazuzen e ixuakalamua ya avisan, y estas 7 giran a la IZQUIERDA y no decian nada. El giro de esta es de 47 grados en 80 m; en la ventana de 12 m con la que se miden los angulos se queda muy por debajo de CRUCE_GIRO (45), que es por lo que callaba. Se corrige ruta por ruta y no en la regla: extender a los cruces CON ramas el recurso de la ventana de 30 m que ya tienen los «sinRamas» se probo y daba 1.198 cambios y 738 avisos de mas en las 80 rutas, con «curva cerrada» por todas partes."
+    },
+    {
+     "km": 1.414,
+     "lado": "derecha",
+     "grados": 10,
+     "mantente": true,
+     "noRecto": true,
+     "soloIda": true,
+     "fuente": "marca ✋ del autor, 24 dic 2026, dos veces: faltó un aviso. Sale un ramal a la izquierda y la ruta sigue; la frase, como la que eligió el 27 para el mismo caso al otro lado. Sin coordenadas."
     }
    ],
    "quitar": [
@@ -853,6 +862,11 @@
   "mendibil": {
    "quitar": [
     {
+     "km": 1.702,
+     "margen": 8,
+     "fuente": "se cambia por el de «anadir»: «gira»"
+    },
+    {
      "km": 1.718,
      "margen": 8,
      "fuente": "marca ✋ del autor, 24 dic 2026: «Gira a la izquierda» sobraba. Eran dos izquierdas a 16 m, una por cada nodo de la misma curva; se queda la primera (km 1,702). Sin coordenadas."
@@ -862,6 +876,24 @@
      "margen": 30,
      "fuente": "marca ✋ del autor, 24 dic 2026: «Curva a la derecha» sobraba. Sin cruce: un quiebro del track. Sin coordenadas."
     }
+   ],
+   "anadir": [
+    {
+     "km": 1.702,
+     "lado": "izquierda",
+     "grados": 77,
+     "fuente": "el autor, 27 dic 2026: «1,84, gira a la izquierda; un poco más adelante el camino continúa a la derecha, pero nosotros continuamos por el camino de la izquierda, detrás de un roble». Decía «sigue el camino a la izquierda». Sin coordenadas."
+    },
+    {
+     "km": 1.761,
+     "lado": "izquierda",
+     "grados": 15,
+     "mantente": true,
+     "noRecto": true,
+     "soloIda": true,
+     "fuente": "marcas ✋ del autor, 24 y 27 dic 2026 («faltó un aviso»), y el 27: «1,89, continúa por la izquierda». Sale un ramal a la derecha. Sin coordenadas.",
+     "hito": "El camino sale detrás del roble"
+    }
    ]
   },
   "asuntzabira": {
@@ -870,6 +902,61 @@
      "km": 13.09,
      "margen": 30,
      "fuente": "marca ✋ del autor, 24 dic 2026: «Curva a la derecha» sobraba. Sin cruce. Sin coordenadas."
+    }
+   ]
+  },
+  "mendibilatzetik": {
+   "anadir": [
+    {
+     "km": 1.842,
+     "lado": "izquierda",
+     "grados": 73,
+     "fuente": "el autor, 27 dic 2026: «1,84, gira a la izquierda; un poco más adelante el camino continúa a la derecha, pero nosotros continuamos por el camino de la izquierda, detrás de un roble». Decía «sigue el camino a la izquierda». Sin coordenadas."
+    },
+    {
+     "km": 1.896,
+     "lado": "izquierda",
+     "grados": 15,
+     "mantente": true,
+     "noRecto": true,
+     "soloIda": true,
+     "fuente": "marcas ✋ del autor, 24 y 27 dic 2026 («faltó un aviso»), y el 27: «1,89, continúa por la izquierda». Sale un ramal a la derecha. Sin coordenadas.",
+     "hito": "El camino sale detrás del roble"
+    },
+    {
+     "km": 5.224,
+     "lado": "derecha",
+     "grados": 62,
+     "hito": "Dos caminos a la derecha, coge el izquierdo",
+     "hitoReves": "Dos caminos a la izquierda, coge el derecho",
+     "fuente": "marca ✋ y captura del autor, 27 dic 2026: «gira a la derecha, pero continúa por el de la izquierda»: hay otro camino más a la derecha, que no está en el mapa. Al revés, el mismo sitio visto desde el otro lado. Sin coordenadas."
+    }
+   ],
+   "quitar": [
+    {
+     "km": 1.842,
+     "margen": 8,
+     "fuente": "se cambia por el de «anadir»: «gira»"
+    },
+    {
+     "km": 2.103,
+     "margen": 20,
+     "fuente": "marca ✋ del autor, 27 dic 2026: «Curva a la izquierda» sobraba. Sin cruce. Sin coordenadas."
+    },
+    {
+     "km": 2.868,
+     "margen": 5,
+     "fuente": "marca ✋ del autor, 27 dic 2026: «Curva de herradura a la izquierda» sobraba. Es la cima. Margen de 5 para no quitar el cruce del km 2,861 al revés. Sin coordenadas. Y en el chat: «ahí es una cima y me doy la vuelta, por eso lo quito»."
+    },
+    {
+     "km": 3.359,
+     "margen": 12,
+     "fuente": "marcas ✋ del autor, 27 dic 2026: «Curva a la derecha» (km 3,35) y «Curva a la izquierda» (km 3,37) sobraban. Un quiebro del track en un camino recto. Sin coordenadas."
+    },
+    {
+     "km": 5.224,
+     "margen": 30,
+     "fuente": "se cambia por el de «anadir», que dice cuál de los dos"
     }
    ]
   }

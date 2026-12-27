@@ -26,3 +26,9 @@ test('sin mantente, o con algo que no es true, sigue siendo un giro',()=>{
   assert.equal(c.junctions[0].mantente,false);
  }
 });
+test('noRecto y soloIda (27 dic 2026): «sigue por la izquierda», y nada al reves',()=>{
+ const c=corre([{km:1,lado:'izquierda',grados:15,mantente:true,noRecto:true,soloIda:true}],true);
+ assert.equal(c.junctions[0].noRecto,true);
+ assert.equal(c.junctionsReves.length,0);
+ assert.equal(corre([{km:1,lado:'izquierda',noRecto:true}],false).junctions[0].noRecto,undefined,'sin mantente no cuenta');
+});

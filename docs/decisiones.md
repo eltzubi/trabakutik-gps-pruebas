@@ -2847,3 +2847,27 @@ cruce del mapa a menos de 25 m quedaban tres; a 40, uno; a **60 m, ninguno**. La
 A 40 suenan más cruces porque una curva ya no les quita el sitio. Las curvas que quedan a 5 km/h son las que tienen un
 cruce cerca: esas no se callan a propósito. Los 2 y 2,5 m/s² son valores prudentes puestos sin medir en su bici: es lo
 que hay que afinar con lo que él cuente.
+
+## 27 de diciembre de 2026 · Mendibil por la cara noroeste, siete marcas del autor
+
+Pegadas en el chat, y dos explicadas por él. En `avisos-manuales.json`, solo en esas rutas:
+- **km 1,89**, «continúa por la izquierda»: sale un ramal a la derecha. Es el mismo sitio que `mendibil` km 1,755, marcado
+  el 24 y sin decidir: se pone en las dos. Con la misma frase, al otro lado, se resuelve `iturreta` km 1,42 (ramal a la
+  izquierda, marcado dos veces).
+- **km 5,22**, «gira a la derecha, pero continúa por el de la izquierda»: hay dos caminos a la derecha y el otro no está en
+  ninguno de los dos mapas de cruces. Se dice «Dos caminos a la derecha, coge el izquierdo» antes del giro.
+- **km 2,10, 2,87 (la cima), 3,35 y 3,37**: sobraban. Fuera.
+
+Medido: solo cambian esos sitios. Repetido a 4, 18 y 40 km/h: las frases no se pisan.
+
+**Lo que enseña el km 5,22 de la Pro.** Para el mapa era una «curva sola», así que la Pro de esa misma tarde (1.2.56) la
+callaba yendo despacio. Es el límite que ya se avisó: un ramal que no está en el mapa no se puede adivinar. Se arregla sitio
+a sitio, con su marca.
+
+**El 1,84 y el roble.** Lo contó mientras se hacía: en el 1,84 «gira a la izquierda» (la voz decía «sigue el camino a la
+izquierda») y en el 1,89 el camino bueno sale **detrás de un roble**, que ahora se dice en el primer aviso. Igual en
+`mendibil`. En la cima (2,87): «me doy la vuelta, por eso lo quito»; por eso entra en los huecos conocidos de la
+auditoría.
+
+**Sin decidir**: por el km 5,22 pasan en el mismo sentido `barinagazuzen` (km 13,62), `iturreta` (15,35) y `asuntzabira`
+(13,09). En esta última el autor marcó el 24 que «Curva a la derecha» sobraba, así que no se toca sin que él lo diga.

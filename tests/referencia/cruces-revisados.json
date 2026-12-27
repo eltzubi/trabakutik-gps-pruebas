@@ -847,6 +847,54 @@
    },
    "debia": "callar",
    "fuente": "marca ✋ del autor, 24 dic 2026: sobraba"
+  },
+  {
+   "ruta": "mendibilatzetik",
+   "sentido": "ida",
+   "km": 1.896,
+   "llega": 360,
+   "sale": 30,
+   "dijo": {
+    "texto": "nada",
+    "fecha": "2026-12-27"
+   },
+   "debia": {
+    "accion": "sigue",
+    "lado": "izquierda"
+   },
+   "fuente": "marca ✋ del autor, 27 dic 2026, y en el chat: «1,89, continúa por la izquierda»"
+  },
+  {
+   "ruta": "mendibilatzetik",
+   "sentido": "ida",
+   "km": 5.224,
+   "llega": 198,
+   "sale": 268,
+   "dijo": {
+    "texto": "curva a la derecha",
+    "fecha": "2026-12-27"
+   },
+   "debia": {
+    "accion": "gira",
+    "lado": "derecha"
+   },
+   "fuente": "marca ✋ y captura del autor, 27 dic 2026: «gira a la derecha, pero continúa por el de la izquierda»"
+  },
+  {
+   "ruta": "mendibilatzetik",
+   "sentido": "ida",
+   "km": 1.842,
+   "llega": 88,
+   "sale": 19,
+   "dijo": {
+    "texto": "sigue el camino a la izquierda",
+    "fecha": "2026-12-27"
+   },
+   "debia": {
+    "accion": "gira",
+    "lado": "izquierda"
+   },
+   "fuente": "el autor, 27 dic 2026: «1,84, gira a la izquierda; un poco más adelante el camino continúa a la derecha, pero nosotros continuamos por el camino de la izquierda, detrás de un roble»."
   }
  ]
 }
