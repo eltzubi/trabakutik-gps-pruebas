@@ -2881,3 +2881,16 @@ la web: «dejamos la carretera girando a mano izquierda». El trazado dobla a 20
 cogen, en los dos sentidos; ningún otro aviso cambia.
 
 Los demás candidatos de los tres motores están contados en `estudio-otros-navegadores.md` §5, sin tocar.
+
+## 27 de diciembre de 2026 · en la Pro, los ramales que solo conoce el IGN
+
+Regla en `especificacion-avisos.md` §3c; de dónde sale, en `estudio-otros-navegadores.md` §6. **Solo la Pro**, hasta que el
+autor la pruebe.
+
+Medido en las 86 rutas, ida y vuelta: 774 cambios. 430 avisos donde se callaba y 344 curvas que pasan a «gira» o «sigue».
+Los 61 cruces revisados, bien, y ninguna marca resuelta vuelve atrás. De paso corrige la Pro 1.2.56-58, que callaba yendo
+despacio 301 curvas con un ramal del IGN al lado.
+
+**Mirado en la foto aérea** (PNOA), seis de los avisos nuevos al azar: en tres se ve el camino, en dos no se ve y en uno el
+bosque lo tapa. Así que **sobrarán avisos**. No mandan por el lado equivocado, pero son «gira» donde solo hay una curva. Lo que
+el autor marque con ✋ se quita, y si sobran muchos se vuelve a mirar la regla.

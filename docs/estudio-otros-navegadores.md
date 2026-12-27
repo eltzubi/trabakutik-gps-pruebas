@@ -94,3 +94,21 @@ había que avisar no acierta **ninguno**.
 cambia de vía, en 9 no hay nodo y en 6 las ramas no cuadran. Son candidatos, no fallos: hay que mirarlos.
 
 **El primero ya era un fallo de verdad: Donagarai.** Ver `decisiones.md`.
+
+## 6. Cómo lo hace Garmin, y el mapa oficial (27 dic 2026)
+
+El autor pidió algo «como Garmin». No se ha probado un Garmin de verdad; esto sale de sus manuales y foros.
+- **Indicaciones de giro**: el aparato recorre el trazado y lo casa con los caminos de su mapa. Es lo mismo que los tres
+  motores del §5, y sus usuarios cuentan el mismo fallo que el km 1,89 de Mendibil: si el principal se va y tu trazado sigue
+  recto, no dice nada.
+- **Puntos del recorrido** (izquierda, derecha, horquilla…): van puestos en el fichero y no dependen del mapa. Aquí son
+  `avisos-manuales.json`.
+- **ForkSight**: enseña los ramales de cada cruce al pararte, solo en senderos de Trailforks.
+
+**¿Una regla de «horquilla vista al llegar»?** Probada con los nodos del mapa en 91 sitios juzgados: seis variantes, de 36 a
+38 aciertos. Ninguna mejora. Ni avisando en todos los cruces del mapa se pasa de 24 de los 55 donde había que avisar.
+
+**El mapa oficial.** `cruces-zona-btb.json` tiene los mismos 26.957 nodos que el de la web: el de la Diputación añadía ramas
+a nodos que ya estaban, ningún cruce nuevo. La IGR-RT 2026 del IGN (34.593 tramos en la zona, CC BY 4.0) trae unos 600
+ramales de nuestras rutas que OSM no tiene, y uno es el del km 5,22. Explica **uno** de los 55 sitios: no es la solución de
+todo, es una capa más.

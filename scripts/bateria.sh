@@ -20,6 +20,9 @@ paso python3 scripts/test-nombre-descarga.py
 # LOS CANDADOS: lo que ya se consiguio no puede volver atras.
 paso node scripts/avisos-referencia.cjs        # cruces revisados (los pendientes no cuentan) y foto
 paso node scripts/marcas-campo.cjs --candado   # marcas del autor ya resueltas
+# Como la Pro, con los ramales del IGN: ningun cruce revisado ni marca resuelta se estropea.
+paso node scripts/avisos-referencia.cjs --oficial
+paso node scripts/marcas-campo.cjs --candado --oficial
 paso node scripts/auditoria-avisos.cjs --cruces --candado   # cruces y rotondas sin aviso: solo pueden bajar
 paso node scripts/auditoria-avisos.cjs --cruces --candado --pro   # lo mismo sin las curvas que la Pro calla
 if [ ${#fallos[@]} -gt 0 ]; then echo; echo "BATERIA EN ROJO (${#fallos[@]}): ${fallos[*]}"; exit 1; fi

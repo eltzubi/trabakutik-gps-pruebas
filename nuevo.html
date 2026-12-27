@@ -2112,7 +2112,7 @@ if(window.TrabakutikAndroid?.esAprendizajePrueba?.()&&'caches' in window){
 
 // APK de aprendizaje: sus cruces llevan caminos de la cartografia 1:5000 de la Diputacion de
 // Bizkaia (CC BY 4.0), y esa licencia pide citarla.
-const CREDITO_CRUCES=' · cruces: Diputación de Bizkaia';
+const CREDITO_CRUCES=' · cruces: Diputación de Bizkaia'+(window.TrabakutikAndroid?.esAprendizajePrueba?.()?', IGN (IGR-RT 2026 CC-BY 4.0 scne.es)':'');
 function changeBase(key){if(!baseMaps[key])key='osm';$('basemap').value=key;if(currentBase)map.removeLayer(currentBase);currentBase=baseMaps[key];currentBase.addTo(map);currentBase.bringToBack();$('mapCredit').textContent=(currentBase.options.attribution||'')+(hayMapaGuardado&&FONDOS_GUARDABLES.includes(key)?' · guardado en el teléfono':(FONDOS_GUARDABLES.includes(key)?' · necesita conexión':''))+CREDITO_CRUCES;try{localStorage.setItem('trabakutik-mapa-fondo',key)}catch(e){}map.fire('fondoCambiado',{key})}
 // FUERA TOPO, EN EL NAVEGADOR (la primera vez, nov 2026). Era OpenTopoMap:
 // lo sirve un servidor de voluntarios, tarda el triple que los demas y -lo
@@ -6618,6 +6618,8 @@ let zonaCruces=null,zonaPide=null,crucesPeticion=0,zonaRefrescada=false;
 let rotondasOsm=[];
 // Correcciones por ruta (data/avisos-manuales.json, las mismas para la publica y la Pro): la pagina las carga al abrir. Ver aplicaAvisosManuales.
 let avisosManuales=null;
+// Ramales del mapa oficial del IGN que no estan en OSM: [lat,lon,rumbo]. Solo los carga la Pro (10-aplicacion.js).
+let ramalesOficiales=null;
 // Se guarda TAL COMO VIENE -en diferencias-, no descifrado: en pares de
 // grados sueltos ocupa 338 KB del movil y asi 127, y ahi dentro estan tambien
 // tus rutas guardadas, que se quedan sin sitio («No hay espacio para guardar
@@ -7900,6 +7902,60 @@ function completaDonagarai(lista,pts,cum,sentido){
  if(cambia)lista.sort((a,b)=>sentido*(a.along-b.along));
  return lista;
 }
+// EL RAMAL QUE NO ESTA EN OPENSTREETMAP (27 dic 2026, solo la Pro). En Mendibil, km 5,22, hay dos caminos a la derecha y
+// nuestro mapa solo conocia uno: decia «curva», y la Pro callaba. El mapa oficial del IGN si tiene el otro, y unos 600 mas
+// que salen de las rutas publicadas. Con uno de esos ramales DELANTE (menos de 120 grados):
+//  - la ruta dobla 45 grados o mas: «gira a la…» (si habia una «curva», pasa a ser ese giro);
+//  - dobla entre 25 y 45 y el ramal va mas recto que la ruta: «sigue por la…».
+// Si ya hay un cruce a 45 m, manda ese. Va antes de las correcciones a mano, que siguen teniendo la ultima palabra.
+const RAMAL_OFICIAL_M=15,RAMAL_OFICIAL_CRUCE_M=45;
+function completaRamalesOficiales(lista,pts,cum,sentido){
+ if(typeof ramalesOficiales==='undefined'||!Array.isArray(ramalesOficiales)||!ramalesOficiales.length||pts.length<3)return lista;   // el typeof: las pruebas de integracion recortan sin la variable
+ const fin=cum[pts.length-1];
+ const en=m=>{m=Math.max(0,Math.min(fin,m));let a=0,b=pts.length-1;while(b-a>1){const c=(a+b)>>1;if(cum[c]<m)a=c;else b=c}const l=cum[b]-cum[a],t=l>0?(m-cum[a])/l:0;return [pts[a][0]+t*(pts[b][0]-pts[a][0]),pts[a][1]+t*(pts[b][1]-pts[a][1])]};
+ const rumbo=(a,b)=>bearingBetween(en(a),en(b));
+ const lats=pts.map(p=>p[0]),lons=pts.map(p=>p[1]);
+ const caja=[Math.min(...lats)-.0003,Math.min(...lons)-.0003,Math.max(...lats)+.0003,Math.max(...lons)+.0003];
+ let cambia=false;
+ for(const q of ramalesOficiales){
+  if(q[0]<caja[0]||q[1]<caja[1]||q[0]>caja[2]||q[1]>caja[3])continue;
+  const pasos=[];
+  for(let i=1;i<pts.length;i++){
+   const largo=cum[i]-cum[i-1];
+   if(Math.abs(pts[i][0]-q[0])*111195>largo+RAMAL_OFICIAL_M||dist(pts[i],q)>largo+RAMAL_OFICIAL_M)continue;
+   for(let m=cum[i-1];m<=cum[i];m+=4){
+    const d=dist(en(m),q);if(d>RAMAL_OFICIAL_M)continue;
+    const g=pasos[pasos.length-1];
+    if(!g||m-g.ultimo>60)pasos.push({m,d,ultimo:m});else{g.ultimo=m;if(d<g.d){g.d=d;g.m=m}}
+   }
+  }
+  for(const {m} of pasos){
+   if(m<40||m>fin-40)continue;
+   if(lista.some(j=>(j.cruce||j.retorno)&&Math.abs(j.along-m)<=RAMAL_OFICIAL_CRUCE_M))continue;
+   const ramal=difRumbo(q[2],rumbo(m-32*sentido,m-8*sentido));
+   if(Math.abs(ramal)>=120)continue;
+   let gira=0;
+   for(const w of [8,15,25]){
+    const g=difRumbo(rumbo(m+w*sentido,m+(w+20)*sentido),rumbo(m-(w+20)*sentido,m-w*sentido));
+    if(Math.abs(g)>Math.abs(gira))gira=g;
+   }
+   const giro=Math.abs(gira)>=45,sigue=!giro&&Math.abs(gira)>=25&&Math.abs(ramal)<Math.abs(gira)-15;
+   if(!giro&&!sigue)continue;
+   const curva=lista.find(j=>Math.abs(j.along-m)<=40);
+   let i=1;while(i<pts.length-1&&cum[i]<m)i++;
+   if(i>1&&m-cum[i-1]<cum[i]-m)i--;
+   if(curva)i=curva.i;
+   if(Math.abs(cum[i]-m)>45)continue;
+   const lado=curva&&curva.hacia?curva.hacia:gira<0?'izquierda':'derecha';
+   lista=lista.filter(j=>j!==curva);
+   lista.push({i,point:pts[i],along:cum[i],direction:lado,hacia:lado,angle:Math.round(Math.abs(gira)),cruce:true,mantente:sigue,
+    ...(sigue?{noRecto:true}:{}),retorno:false,oficial:true,...(sentido<0?{reves:true}:{})});
+   cambia=true;
+  }
+ }
+ if(cambia)lista.sort((a,b)=>sentido*(a.along-b.along));
+ return lista;
+}
 // Mallukitoko. El autor confirmó que tomó por error el ramal izquierdo
 // y volvió al cruce. Coincidencia exacta con las dos versiones publicadas,
 // sin tocar grabaciones, GPX importados ni futuras variantes del recorrido.
@@ -8000,6 +8056,8 @@ function computeJunctions(){
  if(typeof completaElorrioConfirmado==='function'){
   junctions=completaElorrioConfirmado(junctions,pts,cum,1);
   if(junctionsReves)junctionsReves=completaElorrioConfirmado(junctionsReves,pts,cum,-1);
+  junctions=completaRamalesOficiales(junctions,pts,cum,1);
+  if(junctionsReves)junctionsReves=completaRamalesOficiales(junctionsReves,pts,cum,-1);
   junctions=completaDonagarai(junctions,pts,cum,1);
   if(junctionsReves)junctionsReves=completaDonagarai(junctionsReves,pts,cum,-1);
  }
@@ -8880,8 +8938,9 @@ function resuelveRotondas(pts){
 }
 // Punto de avance sobre la ruta, no solo distancia en línea recta.
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports){module.exports={quitaRetrocesos,completaElorrioConfirmado,completaDonagarai,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,esCurvaSola,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
+if(typeof module==='object'&&module&&module.exports){module.exports={quitaRetrocesos,completaElorrioConfirmado,completaDonagarai,completaRamalesOficiales,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,esCurvaSola,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
+ Object.defineProperty(module.exports,'ramalesOficiales',{get:()=>ramalesOficiales,set:v=>{ramalesOficiales=v}});
  Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});
  Object.defineProperty(module.exports,'velocidadSuave',{get:()=>velocidadSuave,set:v=>{velocidadSuave=v}});
 }
@@ -11613,6 +11672,12 @@ fetch('data/avisos-manuales.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null
    avisosManuales=d;
    if(chosen>=0&&routePoints.length>2&&!esperandoRutaFina()&&!guiaIniciada())computeJunctions();
   });
+}).catch(()=>{});
+// Los ramales del mapa oficial (ver completaRamalesOficiales en 08-cruces.js), solo en la Pro hasta que el autor los pruebe.
+if(window.TrabakutikAndroid?.esAprendizajePrueba?.())fetch('data/ramales-ign.json').then(r=>r.ok?r.json():null).then(d=>{
+ if(!d||!Array.isArray(d.ramales))return;
+ ramalesOficiales=d.ramales;
+ if(chosen>=0&&routePoints.length>2&&!esperandoRutaFina()&&!guiaIniciada())computeJunctions();
 }).catch(()=>{});
 // UNA RUTA RECIEN PUBLICADA LLEGABA SIN TRAZADO (9 dic 2026). El autor, al
 // darle a «Navegar con la app» en la ficha nueva: «abre la aplicacion pero no

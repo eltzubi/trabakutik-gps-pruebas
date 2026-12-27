@@ -77,6 +77,7 @@ let c=null,zona=null,indice=null;const teselas=new Map(),huellas={};
 function prepara(){
  if(c)return;
  c=cruces();
+ if(process.argv.includes('--oficial'))c.ramalesOficiales=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/ramales-ign.json'),'utf8')).ramales;   // como la Pro
  try{c.avisosManuales=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/avisos-manuales.json'),'utf8'))}catch(e){}   // correcciones por ruta, como la pagina
  const z=leeJson(path.join(DATOS,'data/cruces-zona.json'));
  zona=c.descifraZona(z.j);huellas['cruces-zona.json']=z.h;
@@ -357,6 +358,6 @@ if(require.main===module){
   console.log(`Foto escrita: ${Object.keys(f.rutas).length} rutas`);process.exit(0);
  }
  const mal=compruebaRevisados(),juntos=miraElMismoSitio(),cambios=comparaFoto();
- process.exit(mal||juntos||cambios?1:0);
+ process.exit(mal||juntos||(cambios&&!process.argv.includes('--oficial'))?1:0);
 }
 module.exports={decision,texto,cumple,encuentra,rumbos,avisosDe};

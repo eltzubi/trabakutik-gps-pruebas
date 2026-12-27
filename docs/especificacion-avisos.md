@@ -95,6 +95,13 @@ para que podamos cogerla frenando». La página las calcula igual; cambia **cuá
   **1,5 s** de la entrada, se calla. Por debajo de **4 m/s** (14 km/h), nunca: a pie no suenan.
 - **El cruce manda**: no se dice mientras suena un giro ni si el siguiente sonaría antes de acabar la frase (3,5 s).
 
+### 3c. En la Pro, los ramales del mapa oficial del IGN (27 dic 2026)
+`data/ramales-ign.json`: 606 puntos donde un camino de la IGR-RT sale de una ruta publicada y no está en OSM (a **40 m** por
+ese camino, cuatro de cinco muestras a más de **14 m** de cualquier vía de OSM). `completaRamalesOficiales`, con el ramal a
+menos de **15 m** de la ruta y **delante** (menos de **120°**): la ruta dobla **45° o más** → «gira» (y sustituye a la «curva»
+que hubiera a 40 m); entre **25 y 45°** y el ramal es **15°** más recto que la ruta → «sigue por la…». Un cruce del mapa a
+**45 m** manda, y las correcciones a mano también. El lado sale siempre del trazado, no del mapa.
+
 ## 4. Rotondas (`ROT_*`)
 - Dentro = a menos de radio + **10 m** (`ROT_MARGEN`). Se cuentan las salidas con los datos de OSM
   («toma la 2.ª salida»); recto si el giro es < **35°** (`ROT_RECTO`); vuelta de **150°** o más.

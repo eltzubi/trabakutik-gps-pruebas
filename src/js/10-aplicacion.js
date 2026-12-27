@@ -590,6 +590,12 @@ fetch('data/avisos-manuales.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null
    if(chosen>=0&&routePoints.length>2&&!esperandoRutaFina()&&!guiaIniciada())computeJunctions();
   });
 }).catch(()=>{});
+// Los ramales del mapa oficial (ver completaRamalesOficiales en 08-cruces.js), solo en la Pro hasta que el autor los pruebe.
+if(window.TrabakutikAndroid?.esAprendizajePrueba?.())fetch('data/ramales-ign.json').then(r=>r.ok?r.json():null).then(d=>{
+ if(!d||!Array.isArray(d.ramales))return;
+ ramalesOficiales=d.ramales;
+ if(chosen>=0&&routePoints.length>2&&!esperandoRutaFina()&&!guiaIniciada())computeJunctions();
+}).catch(()=>{});
 // UNA RUTA RECIEN PUBLICADA LLEGABA SIN TRAZADO (9 dic 2026). El autor, al
 // darle a «Navegar con la app» en la ficha nueva: «abre la aplicacion pero no
 // veo ruta». trailhead.json pesa 500 kB y el service worker lo pide «primero
