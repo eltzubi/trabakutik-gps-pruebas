@@ -559,6 +559,7 @@ function enviaGirosNativos(){
    if(j.rotonda&&Number.isFinite(j.angle))o.ga=Math.round(Math.abs(j.angle));
    if(j.rotonda&&Array.isArray(j.bocas)&&j.bocas.length&&j.bocas.length<=8)o.rb=j.bocas;
    if(j.hito)o.ht=j.hito;
+   if(j.frase)o.fr=j.frase;
    if(j.ramales){
     o.br=j.ramales.map(p=>p.slice(0,2).map(v=>Number(v.toFixed(6))));
     if(Array.isArray(j.ramales.entrada))o.be=j.ramales.entrada.slice(0,2);
@@ -1707,7 +1708,9 @@ function aplicaAvisosManuales(cum){
   const k=iDe(a.km),grados=Number.isFinite(a.grados)?a.grados:30;
   // «hito»: la frase que se dice antes del giro («Dejamos el asfalto. En 60 metros, gira a la derecha»); «hitoReves» es la de quien
   // va al reves («Entramos de pista a asfalto»). El servicio de Android y la pagina ya sabian decir un hito.
-  const aviso=(lado,hito)=>Object.assign({i:k,point:pts[k],along:cum[k],direction:lado,hacia:lado,angle:Math.round(grados),cruce:true,mantente:a.mantente===true,...(a.mantente===true&&a.noRecto===true?{noRecto:true}:{}),retorno:false,manual:true},typeof hito==='string'&&hito.trim()?{hito:hito.trim().slice(0,45)}:{});
+  const aviso=(lado,hito)=>Object.assign({i:k,point:pts[k],along:cum[k],direction:lado,hacia:lado,angle:Math.round(grados),cruce:true,mantente:a.mantente===true,...(a.mantente===true&&a.noRecto===true?{noRecto:true}:{}),retorno:false,manual:true},typeof hito==='string'&&hito.trim()?{hito:hito.trim().slice(0,45)}:{},typeof window!=='undefined'&&window.TrabakutikMapa&&typeof a.frase==='string'&&a.frase.trim()?{frase:a.frase.trim().slice(0,45)}:{});
+  // «frase» (solo la Pro, 28 dic 2026): lo UNICO que se dice en ese aviso, sin lado: «Continúa por este camino». El autor: «simplemente di
+  // continúa por este camino». La pública no la ve y dice lo de siempre.
   // «mantente»:true añade «Sigue recto por la derecha/izquierda» (hay un cruce al otro lado y tu camino sigue) en vez de «Gira a la...»
   // «noRecto»:true lo deja en «Sigue por la izquierda». «soloIda»:true no lo pone al reves: un ramal que a la ida se abre delante,
   // al volver queda a la espalda y no confunde (27 dic 2026)

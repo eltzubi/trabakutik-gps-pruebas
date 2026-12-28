@@ -343,7 +343,7 @@ function junctionGuidance(p,accuracy,progress){
  // decia una vuelta en plena curva». Ahora es una curva de herradura a la
  // derecha o a la izquierda, haya cruce o no.
  const ladoHerradura=ladoFlecha(turn,alReves);
- $('turnDirection').textContent=turn.deFrente?'Sigue de frente':turn.rotonda
+ $('turnDirection').textContent=turn.frase?turn.frase:turn.deFrente?'Sigue de frente':turn.rotonda
    ?'Rotonda · '+queRotonda(turn,lado,alReves)
    :lado==='vuelta'
    ?(turn.retorno?'Da la vuelta'
@@ -401,7 +401,7 @@ function junctionGuidance(p,accuracy,progress){
   junctionWarned.add(j+':'+fase);
   // La página solo pita si Android no está dando los avisos nativos.
    if(fase!=='v'&&!giraNativo){getAudio();pitidos(Number(fase),.30)}
-  const giroTxt=turn.deFrente?'sigue de frente':turn.rotonda
+  const giroTxt=turn.frase?turn.frase.charAt(0).toLowerCase()+turn.frase.slice(1):turn.deFrente?'sigue de frente':turn.rotonda
     ?'en la rotonda, '+queRotonda(turn,lado,alReves)
     :lado==='vuelta'
     ?(turn.retorno?'da la vuelta'
@@ -413,7 +413,7 @@ function junctionGuidance(p,accuracy,progress){
   if(fase==='v'||fase==='3'||(fase==='1'&&!junctionWarned.has(j+':v'))){
    if(fase==='1')junctionWarned.add(j+':v');
    hablarGiro(fase==='3'
-     ?(giroTxt.charAt(0).toUpperCase()+giroTxt.slice(1)+(turn.sigue||turn.deFrente?'':' ahora'))
+     ?(giroTxt.charAt(0).toUpperCase()+giroTxt.slice(1)+(turn.sigue||turn.deFrente||turn.frase?'':' ahora'))
      :'En '+Math.max(5,Math.round(ahead/10)*10)+' metros, '+(turn.hito?turn.hito+'. ':'')+giroTxt,
      fase==='3'?siguienteManiobra(lista,turn,progress.along,sentidoRuta):'');
   }
@@ -471,6 +471,7 @@ function textoDeRamal(turn,lado,alReves){
  return (turn.noRecto?'Sigue por la ':'Sigue recto por la ')+lado;
 }
 function textoDeGiro(turn,alReves){
+ if(turn.frase)return turn.frase;
  if(turn.deFrente)return 'Sigue de frente';
  const cambia=l=>alReves?(l==='izquierda'?'derecha':l==='derecha'?'izquierda':l):l;
  const lado=cambia(turn.direction),hacia=cambia(turn.hacia||turn.direction);
