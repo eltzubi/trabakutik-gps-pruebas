@@ -1367,7 +1367,8 @@
    "margen": 12,
    "lugar": null,
    "fecha": "2026-12-28 17:34",
-   "nota": "Dijo «Gira a la derecha». El autor, 28 dic 2026 18:38: «24'94 hay un cruce que sale mas a la derecha, por eso me quejo». Hay un ramal que sale mas a la derecha que la ruta (la pública calla; la Pro dice «gira derecha 47°» por el ramal del IGN). Sin coordenadas."
+   "nota": "Dijo «Gira a la derecha». El autor, 28 dic 2026 18:38: «24'94 hay un cruce que sale mas a la derecha, por eso me quejo». Hay un ramal que sale mas a la derecha que la ruta (la pública calla; la Pro dice «gira derecha 47°» por el ramal del IGN). Sin coordenadas.",
+   "mirada": "28 dic 2026, el autor: «tiene que decir continua por este camino o mantente». Ya no dice «Gira a la derecha»: dice «sigue el camino a la izquierda» (aviso nuevo en avisos-manuales.json; el cruce revisado lo sujeta)."
   },
   {
    "ruta": "korrika",

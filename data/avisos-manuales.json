@@ -446,6 +446,16 @@
      "soloIda": true,
      "grados": 20,
      "fuente": "el autor, 28 dic 2026: dos ramales a la izquierda que no se cogen; en el segundo se sigue por la derecha"
+    },
+    {
+     "km": 24.922,
+     "lado": "izquierda",
+     "grados": 47,
+     "mantente": true,
+     "noRecto": true,
+     "soloIda": true,
+     "hito": "Otro camino sale más a la derecha",
+     "fuente": "el autor, 28 dic 2026, marca «sobraba» en «Gira a la derecha», km 24,92: «24'94 hay un cruce que sale mas a la derecha, por eso me quejo», y despues «tiene que decir continua por este camino o mantente». La ruta dobla 47° a la derecha pero hay otro camino que sale mas a la derecha: se dice que se sigue el de la izquierda, como en Mendibil km 1,89 y 5,22. Sin coordenadas."
     }
    ],
    "quitar": [
