@@ -1357,6 +1357,27 @@
    "lugar": null,
    "fecha": "2026-12-28 14:51",
    "nota": "Dijo «Gira a la izquierda». «no es que sobre a la izquierda, pero hay 2 ramales a la izquierda tambien y no hay que cogerlos»: ahora «sigue por la derecha» en el segundo Sin coordenadas."
+  },
+  {
+   "ruta": "Vuelta al monte Oiz",
+   "trazado": null,
+   "km": 24.92,
+   "que": "sobraba",
+   "aviso": "Gira a la derecha",
+   "margen": 12,
+   "lugar": null,
+   "fecha": "2026-12-28 17:34",
+   "nota": "Dijo «Gira a la derecha». El autor, 28 dic 2026 18:38: «24'94 hay un cruce que sale mas a la derecha, por eso me quejo». Hay un ramal que sale mas a la derecha que la ruta (la pública calla; la Pro dice «gira derecha 47°» por el ramal del IGN). Sin coordenadas."
+  },
+  {
+   "ruta": "korrika",
+   "grabacion": "marca-korrika-km8,778.gpx",
+   "km": 8.78,
+   "que": "sobraba",
+   "aviso": "Sigue por la izquierda",
+   "lugar": null,
+   "fecha": "2026-12-28 15:49",
+   "nota": "Dijo «Sigue por la izquierda». Sin coordenadas."
   }
  ]
 }
