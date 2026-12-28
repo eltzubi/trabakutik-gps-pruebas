@@ -1224,7 +1224,7 @@ public class TrackingService extends Service implements LocationListener {
      String hito=p.optString("ht","").trim();
      if(!hito.isEmpty())hitosDeGiro.put(turns.get(turns.size()-1),hito.substring(0,Math.min(45,hito.length())));
      String frase=pro?p.optString("fr","").trim():"";
-     if(!frase.isEmpty())frasesDeGiro.put(turns.get(turns.size()-1),frase.substring(0,Math.min(45,frase.length())));
+     if(!frase.isEmpty())frasesDeGiro.put(turns.get(turns.size()-1),frase.substring(0,Math.min(60,frase.length())));
     }
    }
    // Ordenados por el punto de la ruta al que pertenecen. El recorrido de

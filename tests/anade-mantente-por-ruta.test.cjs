@@ -43,7 +43,9 @@ test('«frase» (28 dic 2026, solo la Pro): lo unico que se dice; la publica no 
  assert.equal(corre2(true).junctions[0].frase,'Continúa por este camino');
  assert.equal(corre2(false).junctions[0].frase,undefined,'sin el puente de la Pro no se activa');
  assert.equal(corre2(true).junctions[0].noRecto,true,'el aviso de siempre sigue debajo (la decision no cambia)');
- // y la frase no pasa de 45 letras (lo mismo que el hito)
+ // y la frase no pasa de 60 letras (el hito, 45)
  anadir[0].frase='x'.repeat(80);
- assert.equal(corre2(true).junctions[0].frase.length,45);
+ assert.equal(corre2(true).junctions[0].frase.length,60);
+ anadir[0].frase='Continúa por este camino que gira a la derecha';
+ assert.equal(corre2(true).junctions[0].frase,'Continúa por este camino que gira a la derecha','la frase del autor cabe entera');
 });

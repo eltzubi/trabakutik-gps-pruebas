@@ -27,7 +27,7 @@ import java.util.*;
 public class NativeTurnsTest {
  boolean acercarAlTrack=false;boolean entradaAvisada=false;boolean navigating=true,offRoute=false,routeReached=false;long farSince=0,cercaDesde=0;
  long avisoRutaHasta=0,lastImportantAudio=0;
- double alongPrevio=Double.NaN,alongAcum=0;ArrayList<double[]> route=new ArrayList<>(),turns=new ArrayList<>(),turnsReves=new ArrayList<>();boolean hayReves=false;Map<double[],String> hitosDeGiro=new HashMap<>();
+ double alongPrevio=Double.NaN,alongAcum=0;ArrayList<double[]> route=new ArrayList<>(),turns=new ArrayList<>(),turnsReves=new ArrayList<>();boolean hayReves=false;Map<double[],String> hitosDeGiro=new HashMap<>(); Map<double[],String> frasesDeGiro=new HashMap<>();
  double inicioCurva=Double.NaN,maximoCurva=Double.NaN;long ultimoFixCurva=0;
  final ArrayList<double[]> ventanasSim=new ArrayList<>();
  HashSet<String> warnedTurns=new HashSet<>();String upcomingTurn="";int sentido=1;
@@ -78,6 +78,7 @@ public class NativeTurnsTest {
  String fraseGiro(int lado,int tipo,String fase,double ahead){return ""+lado;}
  String fraseGiro(int lado,int tipo,String fase,double ahead,int salida){return ""+lado;}
 '''+''.join(method(m) for m in (
+ ' String fraseUnica(double[] giro,String fase,double ahead)',
  ' static double coste(double ahead)',
  ' boolean confirmaMarchaCurva(double along,boolean fiable)',
  ' void checkTurns(Location l,NavigationMetrics.Projection position)',

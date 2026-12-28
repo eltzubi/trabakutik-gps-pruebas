@@ -401,7 +401,7 @@ function junctionGuidance(p,accuracy,progress){
   junctionWarned.add(j+':'+fase);
   // La página solo pita si Android no está dando los avisos nativos.
    if(fase!=='v'&&!giraNativo){getAudio();pitidos(Number(fase),.30)}
-  const giroTxt=turn.frase?turn.frase.charAt(0).toLowerCase()+turn.frase.slice(1):turn.deFrente?'sigue de frente':turn.rotonda
+  const giroTxt=turn.deFrente?'sigue de frente':turn.rotonda
     ?'en la rotonda, '+queRotonda(turn,lado,alReves)
     :lado==='vuelta'
     ?(turn.retorno?'da la vuelta'
@@ -409,12 +409,14 @@ function junctionGuidance(p,accuracy,progress){
     :turn.mantente?textoDeRamal(turn,lado,alReves).toLowerCase()
     :turn.sigue?'sigue el camino a la '+lado
     :(esCruce?'gira a la '+lado:'curva cerrada a la '+lado);
+  // «frase» (solo la Pro, 28 dic 2026): lo unico que se dice en este aviso, en lugar del giro.
+  const vozGiro=turn.frase?turn.frase.charAt(0).toLowerCase()+turn.frase.slice(1):giroTxt;
   // Si la primera lectura entra en fase 1, aún queda margen para la voz.
   if(fase==='v'||fase==='3'||(fase==='1'&&!junctionWarned.has(j+':v'))){
    if(fase==='1')junctionWarned.add(j+':v');
    hablarGiro(fase==='3'
-     ?(giroTxt.charAt(0).toUpperCase()+giroTxt.slice(1)+(turn.sigue||turn.deFrente||turn.frase?'':' ahora'))
-     :'En '+Math.max(5,Math.round(ahead/10)*10)+' metros, '+(turn.hito?turn.hito+'. ':'')+giroTxt,
+     ?(vozGiro.charAt(0).toUpperCase()+vozGiro.slice(1)+(turn.sigue||turn.deFrente||turn.frase?'':' ahora'))
+     :'En '+Math.max(5,Math.round(ahead/10)*10)+' metros, '+(turn.hito?turn.hito+'. ':'')+vozGiro,
      fase==='3'?siguienteManiobra(lista,turn,progress.along,sentidoRuta):'');
   }
   if(fase!=='v')notice(fase==='3'

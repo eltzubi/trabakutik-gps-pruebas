@@ -8188,7 +8188,7 @@ function aplicaAvisosManuales(cum){
   const k=iDe(a.km),grados=Number.isFinite(a.grados)?a.grados:30;
   // «hito»: la frase que se dice antes del giro («Dejamos el asfalto. En 60 metros, gira a la derecha»); «hitoReves» es la de quien
   // va al reves («Entramos de pista a asfalto»). El servicio de Android y la pagina ya sabian decir un hito.
-  const aviso=(lado,hito)=>Object.assign({i:k,point:pts[k],along:cum[k],direction:lado,hacia:lado,angle:Math.round(grados),cruce:true,mantente:a.mantente===true,...(a.mantente===true&&a.noRecto===true?{noRecto:true}:{}),retorno:false,manual:true},typeof hito==='string'&&hito.trim()?{hito:hito.trim().slice(0,45)}:{},typeof window!=='undefined'&&window.TrabakutikMapa&&typeof a.frase==='string'&&a.frase.trim()?{frase:a.frase.trim().slice(0,45)}:{});
+  const aviso=(lado,hito)=>Object.assign({i:k,point:pts[k],along:cum[k],direction:lado,hacia:lado,angle:Math.round(grados),cruce:true,mantente:a.mantente===true,...(a.mantente===true&&a.noRecto===true?{noRecto:true}:{}),retorno:false,manual:true},typeof hito==='string'&&hito.trim()?{hito:hito.trim().slice(0,45)}:{},typeof window!=='undefined'&&window.TrabakutikMapa&&typeof a.frase==='string'&&a.frase.trim()?{frase:a.frase.trim().slice(0,60)}:{});
   // «frase» (solo la Pro, 28 dic 2026): lo UNICO que se dice en ese aviso, sin lado: «Continúa por este camino». El autor: «simplemente di
   // continúa por este camino». La pública no la ve y dice lo de siempre.
   // «mantente»:true añade «Sigue recto por la derecha/izquierda» (hay un cruce al otro lado y tu camino sigue) en vez de «Gira a la...»
@@ -9942,7 +9942,7 @@ function junctionGuidance(p,accuracy,progress){
   junctionWarned.add(j+':'+fase);
   // La página solo pita si Android no está dando los avisos nativos.
    if(fase!=='v'&&!giraNativo){getAudio();pitidos(Number(fase),.30)}
-  const giroTxt=turn.frase?turn.frase.charAt(0).toLowerCase()+turn.frase.slice(1):turn.deFrente?'sigue de frente':turn.rotonda
+  const giroTxt=turn.deFrente?'sigue de frente':turn.rotonda
     ?'en la rotonda, '+queRotonda(turn,lado,alReves)
     :lado==='vuelta'
     ?(turn.retorno?'da la vuelta'
@@ -9950,12 +9950,14 @@ function junctionGuidance(p,accuracy,progress){
     :turn.mantente?textoDeRamal(turn,lado,alReves).toLowerCase()
     :turn.sigue?'sigue el camino a la '+lado
     :(esCruce?'gira a la '+lado:'curva cerrada a la '+lado);
+  // «frase» (solo la Pro, 28 dic 2026): lo unico que se dice en este aviso, en lugar del giro.
+  const vozGiro=turn.frase?turn.frase.charAt(0).toLowerCase()+turn.frase.slice(1):giroTxt;
   // Si la primera lectura entra en fase 1, aún queda margen para la voz.
   if(fase==='v'||fase==='3'||(fase==='1'&&!junctionWarned.has(j+':v'))){
    if(fase==='1')junctionWarned.add(j+':v');
    hablarGiro(fase==='3'
-     ?(giroTxt.charAt(0).toUpperCase()+giroTxt.slice(1)+(turn.sigue||turn.deFrente||turn.frase?'':' ahora'))
-     :'En '+Math.max(5,Math.round(ahead/10)*10)+' metros, '+(turn.hito?turn.hito+'. ':'')+giroTxt,
+     ?(vozGiro.charAt(0).toUpperCase()+vozGiro.slice(1)+(turn.sigue||turn.deFrente||turn.frase?'':' ahora'))
+     :'En '+Math.max(5,Math.round(ahead/10)*10)+' metros, '+(turn.hito?turn.hito+'. ':'')+vozGiro,
      fase==='3'?siguienteManiobra(lista,turn,progress.along,sentidoRuta):'');
   }
   if(fase!=='v')notice(fase==='3'

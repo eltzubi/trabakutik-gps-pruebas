@@ -62,6 +62,7 @@ public class GirosLimiteTest {
  Map<Integer,ConfirmaRamal.Cruce> ramalesIda=new HashMap<>(),ramalesVuelta=new HashMap<>();
  void cargaRamales(JSONObject p,int at,ArrayList<double[]> lista){}
  Map<double[],String> hitosDeGiro=new HashMap<>();
+ Map<double[],String> frasesDeGiro=new HashMap<>();
  Map<double[],double[]> anillosDeGiro=new IdentityHashMap<>();
  boolean pro=false; // los anillos solo los guarda la Pro (-Ppro=true)
 ''' + linea(' static final int GIROS_MAX=') + '\n' + metodo(' static String girosQueCaben(') + metodo(' void loadTurns()') + metodo(' void leeGiros(') + linea(' static final String[] ORDINALES=') + '\n' + metodo(' String fraseGiro(int lado,int tipo,String fase,double ahead,int salida)') + metodo(' String fraseGiro(int lado,int tipo,String fase,double ahead){') + r'''
