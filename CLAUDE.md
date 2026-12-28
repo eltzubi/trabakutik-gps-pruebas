@@ -35,6 +35,11 @@ de diciembre; el primero usa el segundo como submódulo). `trabaku/trabakutik-gp
 
 ## El contrato del motor (27 dic 2026)
 
+Antes de cambiar rutas, GPS o indicaciones, lee y aplica el
+[protocolo común de navegación](docs/NAVIGATION_RULES.md). Se comparte con
+Codex y los demás asistentes. En Osma se verifica **cada paso** de cada ruta,
+también al recorrerla al revés. Consulta la [revisión de Osma](docs/fichas/T10-osma.md).
+
 Todo cambio del motor sigue `docs/plan-motor.md` (T00–T11) y `docs/plan-maestro.md` (U01–U50): primero la Pro, con
 interruptor si es experimental, ficha en `docs/fichas/`, y **a la pública solo con la aprobación definitiva**, campo incluido.
 

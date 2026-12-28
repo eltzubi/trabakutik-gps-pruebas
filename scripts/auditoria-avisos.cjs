@@ -171,6 +171,9 @@ function invierte(r){
 const tot={rutas:0,km:0,avisos:0,lado:0,recta:0,pegados:0,sinAviso:0};
 const lineas=[];
 if(!hayDatos()){console.log('AVISO: faltan los datos de Rutas-Mallabia (RUTAS_MALLABIA=<ruta>).');process.exit(2)}
+// Exporta mientras se calcula CADA ruta. Tras llenar la caché, la pieza 08
+// conserva la última ruta seleccionada y aplicaría sus correcciones a todas.
+if(process.argv.includes('--saca-giros')){sacaGiros();process.exit(0)}
 for(const slug of rutas()){
  let r;try{r=avisosDe(slug)}catch(e){console.log('ERROR en',slug,e.message);continue}
  if(!r.pts||r.pts.length<5)continue;
@@ -278,9 +281,8 @@ if(process.argv.includes('--regla-larga')){
 // aviso de rotonda. Lo que sale son «faltaria aqui» candidatos, sacados de los datos del mapa y no de
 // que el autor pase por ahi.
 // --saca-giros <carpeta>: cada ruta con los giros tal como los recibe el servicio, para scripts/simula-campo.py.
-if(process.argv.includes('--saca-giros')){
+function sacaGiros(){
  const dir=process.argv[process.argv.indexOf('--saca-giros')+1],pro=process.argv.includes('--oficial');
- if(!hayDatos()){console.log('faltan los datos de Rutas-Mallabia');process.exit(2)}
  prepara();
  if(pro)c.ramalesOficiales=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/ramales-ign.json'),'utf8')).ramales,c.apartesDePrueba=globalThis.apartesDePrueba=true;
  const tipo=o=>{   // el mismo reparto que leeGiros en TrackingService.java; 90 y 93, curvas solas de la Pro
@@ -289,19 +291,18 @@ if(process.argv.includes('--saca-giros')){
   if(o.ro){t=5;x=o.rs||0}else if((t===1||t===2)&&o.sg){t=6;x=o.sg}else if(t===2)x=o.mr?o.mr+1:o.nr?1:0;
   if(t===1&&!o.dir&&o.df)t=7;
   if(pro&&o.cs&&o.dir&&(t===0||t===3))t+=90;
-  return [o.i,o.dir,t,x,o.rr||0].join(' ');
+  // Tras los cinco números, el hito opcional que lee TrackingService. Una línea por aviso.
+  return [o.i,o.dir,t,x,o.rr||0].join(' ')+(o.ht?' '+o.ht.replace(/[\r\n\u0085\u2028\u2029]/g,' '):'');
  };
  for(const slug of rutas()){
-  const r=avisosDe(slug),listas=[[],[]];
-  c.routePoints=r.pts;c.junctions=[];c.junctionsReves=null;c.crucesOsm=[];c.rotondasOsm=[];
-  c.aplicaZona(zonaDe(r.pts),0,false);
-  const antes=globalThis.window;
-  globalThis.window={TrabakutikAndroid:{getAppVersion:()=>'9.9.99',setJunctions:s=>{listas[0]=JSON.parse(s)},setJunctionsReves:s=>{listas[1]=JSON.parse(s)}}};
-  c.enviaGirosNativos();globalThis.window=antes;
+  const listas=[];
+  window.TrabakutikAndroid.setJunctions=s=>{listas[0]=JSON.parse(s)};
+  window.TrabakutikAndroid.setJunctionsReves=s=>{listas[1]=JSON.parse(s)};
+  const r=avisosDe(slug);
+  if(!listas[0]||!listas[1])throw Error('Faltan giros del puente para '+slug);
   const l=v=>{const g=v.filter(o=>o.i>=1).sort((a,b)=>a.i-b.i);return [g.length,...g.map(tipo)].join('\n')};
   fs.writeFileSync(path.join(dir,slug+'.txt'),[r.pts.length,...r.pts.map(p=>p[0]+' '+p[1]),l(listas[0]),l(listas[1])].join('\n')+'\n');
  }
- process.exit(0);
 }
 if(process.argv.includes('--cruces')){
  const RAMA=45,dif2=(a,b)=>Math.abs(dif(a,b));

@@ -804,7 +804,16 @@ if replay:
  # --pro: como la Pro. En el fichero, el tipo 90 es una curva sola y el 93 una herradura sola («cs»).
  if '--pro' in sys.argv: code=code.replace('boolean pro=false;','boolean pro=true;')
  code=code.replace('dicho.add(s);try', 'dicho.add(s); System.out.printf(Locale.ROOT,"%d\\t%s\\t%s%n",SystemClock.reloj-1000,Double.isFinite(metrosAviso)?String.format(Locale.ROOT,"%.1f",metrosAviso):"-",s); metrosAviso=Double.NaN; try')
- code=code.replace('public static void main(String[] args){', r"""public static void main(String[] args) throws Exception {
+ code=code.replace('public static void main(String[] args){', r"""void leeGiro(Scanner input,ArrayList<double[]> list){
+  double[] g={input.nextInt(),input.nextInt(),input.nextInt(),input.nextInt(),input.nextInt()};
+  String hito=input.nextLine().trim();
+  if(g[2]>=90)(list==turns?curvas:curvasReves).add(new double[]{g[0],g[1],g[2]-90});
+  else {
+   list.add(g);
+   if(!hito.isEmpty())hitosDeGiro.put(g,hito.substring(0,Math.min(45,hito.length())));
+  }
+ }
+ public static void main(String[] args) throws Exception {
   NativeTurnsTest c=new NativeTurnsTest();
   c.velocidadSuave=0;
   c.hayReves=true;
@@ -813,10 +822,7 @@ if replay:
    for(int i=0;i<points;i++)c.route.add(new double[]{input.nextDouble(),input.nextDouble()});
    for(ArrayList<double[]> list:Arrays.asList(c.turns,c.turnsReves)){
     int count=input.nextInt();
-    for(int i=0;i<count;i++){
-     double[] g={input.nextInt(),input.nextInt(),input.nextInt(),input.nextInt(),input.nextInt()};
-     if(g[2]>=90)(list==c.turns?c.curvas:c.curvasReves).add(new double[]{g[0],g[1],g[2]-90});else list.add(g);
-    }
+    for(int i=0;i<count;i++)c.leeGiro(input,list);
    }
    while(input.hasNextLong()){
     SystemClock.reloj=1000+input.nextLong();

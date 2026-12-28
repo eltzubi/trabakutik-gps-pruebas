@@ -38,9 +38,9 @@ CAMPO = r'''
   NativeTurnsTest c=new NativeTurnsTest();c.hayReves=true;c.velocidadSuave=kmh/3.6;
   try(Scanner in=new Scanner(new java.io.BufferedReader(new java.io.FileReader(f))).useLocale(Locale.ROOT)){
    int n=in.nextInt();for(int i=0;i<n;i++)c.route.add(new double[]{in.nextDouble(),in.nextDouble()});
-   for(ArrayList<double[]> l:Arrays.asList(c.turns,c.turnsReves)){int k=in.nextInt();for(int i=0;i<k;i++){
-    double[] g={in.nextInt(),in.nextInt(),in.nextInt(),in.nextInt(),in.nextInt()};
-    if(g[2]>=90)(l==c.turns?c.curvas:c.curvasReves).add(new double[]{g[0],g[1],g[2]-90});else l.add(g);}}
+   for(ArrayList<double[]> l:Arrays.asList(c.turns,c.turnsReves)){
+    int k=in.nextInt();for(int i=0;i<k;i++)c.leeGiro(in,l);
+   }
   }
   c.metrics.configure(c.route,Collections.emptyList());
   double[] d=c.metrics.distance;double total=d[d.length-1],v=kmh/3.6;
@@ -99,6 +99,10 @@ def simula(pro, rapido, java='java'):
         tmp = Path(tmp)
         (tmp / 'rutas').mkdir()
         subprocess.run(['node', 'scripts/auditoria-avisos.cjs', '--saca-giros', str(tmp / 'rutas')] + (['--oficial'] if pro else []), cwd=ROOT, check=True)
+        if '--candado' in sys.argv:
+            # La entrada del simulador se valida ANTES de reducir a las rutas rápidas.
+            subprocess.run([sys.executable, 'tests/cruces_simulador.py', str(tmp / 'rutas')] +
+                           (['--pro'] if pro else []), cwd=ROOT, check=True)
         fuente = tmp / 'NativeTurnsTest.java'
         subprocess.run([sys.executable, 'scripts/test-native-turns.py', '--replay', '--saca', str(fuente)] + (['--pro'] if pro else []), cwd=ROOT, check=True)
         texto = fuente.read_text()
