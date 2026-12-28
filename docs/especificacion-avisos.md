@@ -141,6 +141,12 @@ En carretera los cruces los dice el mapa, menos en tres casos (28 dic 2026): lo 
 menos de **45 m** no se dice); donde **empieza o acaba la carretera** (**45 m**), si el mapa calla a **60 m**, se queda el de siempre;
 y donde el autor **quitó** un aviso, el mapa no lo vuelve a poner.
 
+## 5b3. Apartarse y volver (en pruebas, solo la Pro)
+
+Si el track se va y vuelve al mismo punto (**7 m**, sin alejarse de **50 m** ni andar mas de **250 m**) y se sigue de frente (menos de
+**40°**), las **curvas** de esa vuelta no se dicen (`apartesDe`). Los cruces se quedan. En las rutas de la web, ademas, `apartes` en
+`data/avisos-manuales.json`: sitios donde **el camino del mapa va recto y es el track el que se sale**; ahi no se dice nada.
+
 ## 5c. El sentido de la marcha (`decideSentido`)
 
 Cambia con **30 m** netos sobre la ruta en contra. En la Pro (T01, en pruebas, con interruptor) cada posición cuenta como mucho

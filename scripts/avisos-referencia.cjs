@@ -77,7 +77,7 @@ let c=null,zona=null,indice=null;const teselas=new Map(),huellas={};
 function prepara(){
  if(c)return;
  c=cruces();
- if(process.argv.includes('--oficial'))c.ramalesOficiales=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/ramales-ign.json'),'utf8')).ramales;   // como la Pro
+ if(process.argv.includes('--oficial'))c.ramalesOficiales=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/ramales-ign.json'),'utf8')).ramales,c.apartesDePrueba=globalThis.apartesDePrueba=true;   // como la Pro
  try{c.avisosManuales=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/avisos-manuales.json'),'utf8'))}catch(e){}   // correcciones por ruta, como la pagina
  const z=leeJson(path.join(DATOS,'data/cruces-zona.json'));
  zona=c.descifraZona(z.j);huellas['cruces-zona.json']=z.h;

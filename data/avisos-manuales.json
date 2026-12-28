@@ -94,6 +94,12 @@
      "margen": 30,
      "fuente": "el motor de la rama pone su aviso unos metros despues del cruce; se quita ese y queda el del cruce (ver anadir)"
     }
+   ],
+   "apartes": [
+    {
+     "km": 15.017,
+     "margen": 23
+    }
    ]
   },
   "gereaiturzuriebike": {
@@ -286,6 +292,16 @@
      "margen": 20,
      "fuente": "revision del 28 dic 2026 pedida por el autor («revisa otros puntos por si ocurre algo parecido»): la ruta sigue por la BI-633 y ahi no hay giro: un pico del GPS en el arcen"
     }
+   ],
+   "apartes": [
+    {
+     "km": 16.505,
+     "margen": 63
+    },
+    {
+     "km": 27.81,
+     "margen": 25
+    }
    ]
   },
   "zenarruza": {
@@ -398,6 +414,12 @@
      "margen": 20,
      "fuente": "el autor, 9 dic 2026 23:26, con captura en el km 29,4: «aquí marca derecha y derecha sobra, porque giramos a la izquierda». Sin coordenadas."
     }
+   ],
+   "apartes": [
+    {
+     "km": 17.683,
+     "margen": 35
+    }
    ]
   },
   "vueltaoiz": {
@@ -409,9 +431,65 @@
      "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
      "hito": "Entramos al camino de barrio",
      "hitoReves": "Salimos a la general"
+    },
+    {
+     "km": 21.232,
+     "lado": "derecha",
+     "grados": 108,
+     "fuente": "el sitio de la herradura quitada: ahi el camino se abre (OSM) y la ruta coge el de la derecha"
+    },
+    {
+     "km": 23.733,
+     "lado": "derecha",
+     "mantente": true,
+     "noRecto": true,
+     "soloIda": true,
+     "grados": 20,
+     "fuente": "el autor, 28 dic 2026: dos ramales a la izquierda que no se cogen; en el segundo se sigue por la derecha"
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 5.291,
+     "margen": 15,
+     "fuente": "el autor, 28 dic 2026, marca «sobraba» en la Vuelta al monte Oiz: «doy giros sobre mi mismo en pocos metros para ver el paisaje, pero no es un recorrido en si»"
+    },
+    {
+     "km": 20.914,
+     "margen": 8,
+     "fuente": "el autor, 28 dic 2026, marca «sobraba» en la Vuelta al monte Oiz: «doy giros sobre mi mismo en pocos metros para ver el paisaje, pero no es un recorrido en si»"
+    },
+    {
+     "km": 20.96,
+     "margen": 25,
+     "fuente": "el autor, 28 dic 2026, marca «sobraba» en la Vuelta al monte Oiz: «doy giros sobre mi mismo en pocos metros para ver el paisaje, pero no es un recorrido en si»"
+    },
+    {
+     "km": 21.268,
+     "margen": 27,
+     "fuente": "el autor, 28 dic 2026, marca «sobraba» en la Vuelta al monte Oiz: no es herradura, se aparto y volvio; el camino gira a la derecha 36 m antes"
+    },
+    {
+     "km": 21.69,
+     "margen": 10,
+     "fuente": "el autor, 28 dic 2026, marca «sobraba» en la Vuelta al monte Oiz: «Gira a la izquierda» en la curva del propio camino"
+    },
+    {
+     "km": 23.692,
+     "margen": 10,
+     "fuente": "el autor, 28 dic 2026, marca «sobraba» en la Vuelta al monte Oiz: «no es que sobre a la izquierda, pero hay dos ramales a la izquierda y no hay que cogerlos, seria malinterpretado»"
+    }
+   ],
+   "apartes": [
+    {
+     "km": 20.844,
+     "margen": 85
+    },
+    {
+     "km": 5.3,
+     "margen": 33
+    }
+   ]
   },
   "garaigaztelu": {
    "anadir": [
@@ -432,7 +510,13 @@
      "hitoReves": "Entramos al camino de barrio"
     }
    ],
-   "quitar": []
+   "quitar": [],
+   "apartes": [
+    {
+     "km": 21.573,
+     "margen": 67
+    }
+   ]
   },
   "galdaraminio": {
    "anadir": [
@@ -445,7 +529,17 @@
      "hitoReves": "Salimos a la general"
     }
    ],
-   "quitar": []
+   "quitar": [],
+   "apartes": [
+    {
+     "km": 7.32,
+     "margen": 28
+    },
+    {
+     "km": 19.341,
+     "margen": 25
+    }
+   ]
   },
   "santamanazarandikoa": {
    "anadir": [
@@ -458,7 +552,17 @@
      "hitoReves": "Salimos a la general"
     }
    ],
-   "quitar": []
+   "quitar": [],
+   "apartes": [
+    {
+     "km": 12.987,
+     "margen": 55
+    },
+    {
+     "km": 24.507,
+     "margen": 25
+    }
+   ]
   },
   "sancristobalgaraiandikoa": {
    "anadir": [
@@ -471,7 +575,13 @@
      "hitoReves": "Salimos a la general"
     }
    ],
-   "quitar": []
+   "quitar": [],
+   "apartes": [
+    {
+     "km": 5.627,
+     "margen": 71
+    }
+   ]
   },
   "argineta": {
    "anadir": [
@@ -495,9 +605,30 @@
      "fuente": "el autor, 8 dic 2026, dando la coordenada del cruce: «aqui me falta cruce, es muy importante: cuando salimos de la general para coger un camino de barrio, como salida como entrada, tiene que indicar, siempre». Este paso por el cruce de la general no avisaba. Giro medido a +-25 m del paso. Sin coordenadas.",
      "hito": "Entramos al camino de barrio",
      "hitoReves": "Salimos a la general"
+    },
+    {
+     "km": 15.729,
+     "lado": "derecha",
+     "mantente": true,
+     "noRecto": true,
+     "soloIda": true,
+     "grados": 20,
+     "fuente": "mismo sitio y mismo sentido que la marca del autor del 28 dic 2026 en la Vuelta a Oiz: dos ramales a la izquierda que no se cogen"
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 13.715,
+     "margen": 10,
+     "fuente": "mismo sitio y mismo sentido que la marca del autor del 28 dic 2026 en la Vuelta a Oiz: la curva del propio camino"
+    }
+   ],
+   "apartes": [
+    {
+     "km": 7.103,
+     "margen": 29
+    }
+   ]
   },
   "karabieta": {
    "anadir": [
@@ -555,6 +686,16 @@
      "margen": 12,
      "fuente": "el autor, 8 dic 2026, marca ✋ desde la ficha de revisar avisos: «sobraba». La ruta sigue casi recta por su camino (giro de 6° a 25°) en un nodo de OSM con un ramal lateral. Sin coordenadas."
     }
+   ],
+   "apartes": [
+    {
+     "km": 16.939,
+     "margen": 51
+    },
+    {
+     "km": 19.581,
+     "margen": 49
+    }
    ]
   },
   "askakosantakataline": {
@@ -568,7 +709,13 @@
      "hitoReves": "Salimos a la general"
     }
    ],
-   "quitar": []
+   "quitar": [],
+   "apartes": [
+    {
+     "km": 23.532,
+     "margen": 31
+    }
+   ]
   },
   "intxorta": {
    "anadir": [
@@ -581,7 +728,25 @@
      "hitoReves": "Entramos al camino de barrio"
     }
    ],
-   "quitar": []
+   "quitar": [],
+   "apartes": [
+    {
+     "km": 0.725,
+     "margen": 27
+    },
+    {
+     "km": 9.886,
+     "margen": 27
+    },
+    {
+     "km": 18.33,
+     "margen": 46
+    },
+    {
+     "km": 30.457,
+     "margen": 27
+    }
+   ]
   },
   "aixola": {
    "anadir": [
@@ -727,6 +892,12 @@
      "grados": 88,
      "fuente": "el autor, 10 dic 2026: «corrige ese cruce para todas las rutas que giran ahi», despues de marcarlo en barinagazuzen y de ensenarlo en una captura (su km 4,21, 475 m). Es la Y de 43.21678,-2.50871, un nodo de OSM que esta a 1-6 m del track de 14 rutas. Medido en las 14: las 5 que giran a la derecha ya dicen «sigue-curva derecha», barinagazuzen e ixuakalamua ya avisan, y estas 7 giran a la IZQUIERDA y no decian nada. El giro de esta es de 88 grados en 80 m; en la ventana de 12 m con la que se miden los angulos se queda muy por debajo de CRUCE_GIRO (45), que es por lo que callaba. Se corrige ruta por ruta y no en la regla: extender a los cruces CON ramas el recurso de la ventana de 30 m que ya tienen los «sinRamas» se probo y daba 1.198 cambios y 738 avisos de mas en las 80 rutas, con «curva cerrada» por todas partes."
     }
+   ],
+   "apartes": [
+    {
+     "km": 31.941,
+     "margen": 25
+    }
    ]
   },
   "iturreta": {
@@ -762,6 +933,12 @@
      "lado": "izquierda",
      "grados": 86,
      "fuente": "el autor, 10 dic 2026: «corrige ese cruce para todas las rutas que giran ahi», despues de marcarlo en barinagazuzen y de ensenarlo en una captura (su km 4,21, 475 m). Es la Y de 43.21678,-2.50871, un nodo de OSM que esta a 1-6 m del track de 14 rutas. Medido en las 14: las 5 que giran a la derecha ya dicen «sigue-curva derecha», barinagazuzen e ixuakalamua ya avisan, y estas 7 giran a la IZQUIERDA y no decian nada. El giro de esta es de 86 grados en 80 m; en la ventana de 12 m con la que se miden los angulos se queda muy por debajo de CRUCE_GIRO (45), que es por lo que callaba. Se corrige ruta por ruta y no en la regla: extender a los cruces CON ramas el recurso de la ventana de 30 m que ya tienen los «sinRamas» se probo y daba 1.198 cambios y 738 avisos de mas en las 80 rutas, con «curva cerrada» por todas partes."
+    }
+   ],
+   "apartes": [
+    {
+     "km": 11.791,
+     "margen": 23
     }
    ]
   },
@@ -837,6 +1014,16 @@
      "fuente": "marcas ✋ del autor, 24 y 27 dic 2026 («faltó un aviso»), y el 27: «1,89, continúa por la izquierda». Sale un ramal a la derecha. Sin coordenadas.",
      "hito": "El camino sale detrás del roble"
     }
+   ],
+   "apartes": [
+    {
+     "km": 2.958,
+     "margen": 25
+    },
+    {
+     "km": 3.201,
+     "margen": 22
+    }
    ]
   },
   "asuntzabira": {
@@ -845,6 +1032,12 @@
      "km": 13.09,
      "margen": 30,
      "fuente": "marca ✋ del autor, 24 dic 2026: «Curva a la derecha» sobraba. Sin cruce. Sin coordenadas."
+    }
+   ],
+   "apartes": [
+    {
+     "km": 17.133,
+     "margen": 22
     }
    ]
   },
@@ -900,6 +1093,234 @@
      "km": 5.224,
      "margen": 30,
      "fuente": "se cambia por el de «anadir», que dice cuál de los dos"
+    }
+   ]
+  },
+  "urkiolaanboto": {
+   "apartes": [
+    {
+     "km": 11.13,
+     "margen": 25
+    }
+   ]
+  },
+  "ugunaotzarreta": {
+   "apartes": [
+    {
+     "km": 2.658,
+     "margen": 46
+    },
+    {
+     "km": 4.365,
+     "margen": 40
+    },
+    {
+     "km": 10.662,
+     "margen": 46
+    }
+   ]
+  },
+  "baldaburuakarregi": {
+   "apartes": [
+    {
+     "km": 7.793,
+     "margen": 63
+    },
+    {
+     "km": 23.163,
+     "margen": 25
+    }
+   ]
+  },
+  "garaiurdaixa": {
+   "apartes": [
+    {
+     "km": 2.854,
+     "margen": 27
+    }
+   ]
+  },
+  "lekeitio": {
+   "apartes": [
+    {
+     "km": 11.848,
+     "margen": 35
+    }
+   ]
+  },
+  "aixolaintxorta": {
+   "apartes": [
+    {
+     "km": 9.579,
+     "margen": 22
+    }
+   ]
+  },
+  "trabakuaondarroa": {
+   "apartes": [
+    {
+     "km": 25.533,
+     "margen": 25
+    },
+    {
+     "km": 28.055,
+     "margen": 29
+    }
+   ]
+  },
+  "astorkigane": {
+   "apartes": [
+    {
+     "km": 4.542,
+     "margen": 25
+    },
+    {
+     "km": 11.58,
+     "margen": 70
+    },
+    {
+     "km": 25.576,
+     "margen": 33
+    }
+   ]
+  },
+  "markinaurjauziak": {
+   "apartes": [
+    {
+     "km": 3.099,
+     "margen": 22
+    }
+   ]
+  },
+  "santaeufemia": {
+   "apartes": [
+    {
+     "km": 2.696,
+     "margen": 23
+    }
+   ]
+  },
+  "mallukitoko": {
+   "apartes": [
+    {
+     "km": 4.161,
+     "margen": 28
+    }
+   ]
+  },
+  "markinakobau": {
+   "apartes": [
+    {
+     "km": 20.049,
+     "margen": 40
+    }
+   ]
+  },
+  "zengotitaiturzuri": {
+   "apartes": [
+    {
+     "km": 2.505,
+     "margen": 25
+    }
+   ]
+  },
+  "amaraune": {
+   "apartes": [
+    {
+     "km": 11.442,
+     "margen": 22
+    }
+   ]
+  },
+  "oiz": {
+   "apartes": [
+    {
+     "km": 2.16,
+     "margen": 22
+    }
+   ]
+  },
+  "urregarai": {
+   "apartes": [
+    {
+     "km": 11.664,
+     "margen": 28
+    }
+   ]
+  },
+  "kalamua": {
+   "apartes": [
+    {
+     "km": 21.287,
+     "margen": 75
+    },
+    {
+     "km": 23.951,
+     "margen": 33
+    }
+   ]
+  },
+  "iruzubieta": {
+   "apartes": [
+    {
+     "km": 9.084,
+     "margen": 28
+    }
+   ]
+  },
+  "barinaga": {
+   "apartes": [
+    {
+     "km": 23.187,
+     "margen": 22
+    },
+    {
+     "km": 23.226,
+     "margen": 22
+    },
+    {
+     "km": 23.247,
+     "margen": 22
+    },
+    {
+     "km": 23.325,
+     "margen": 22
+    }
+   ]
+  },
+  "sarrimendi": {
+   "apartes": [
+    {
+     "km": 0.731,
+     "margen": 27
+    },
+    {
+     "km": 11.628,
+     "margen": 25
+    },
+    {
+     "km": 23.543,
+     "margen": 39
+    }
+   ]
+  },
+  "longa": {
+   "apartes": [
+    {
+     "km": 1.419,
+     "margen": 22
+    }
+   ]
+  },
+  "markinabolibar": {
+   "apartes": [
+    {
+     "km": 26.052,
+     "margen": 22
+    },
+    {
+     "km": 26.067,
+     "margen": 22
     }
    ]
   }

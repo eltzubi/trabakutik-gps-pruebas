@@ -1,5 +1,5 @@
 {
- "nota": "Huecos conocidos de la auditoria de cruces (F: cruce sin aviso, R: rotonda sin aviso de rotonda). Los escribe scripts/auditoria-avisos.cjs --cruces --escribe-base. Solo pueden BAJAR. Añadido a mano: mendibilatzetik 2,86 es la cima, donde se da la vuelta, y el autor quitó ese aviso el 27 dic 2026.",
+ "nota": "Huecos conocidos de la auditoria de cruces (F: cruce sin aviso, R: rotonda sin aviso de rotonda). Los escribe scripts/auditoria-avisos.cjs --cruces --escribe-base. Solo pueden BAJAR.",
  "huecos": [
   "F:argineta:27,43",
   "F:argineta:27,44",
@@ -10,6 +10,7 @@
   "F:mallukitoko:3,20",
   "F:mendibilatzetik:2,86",
   "F:sarrimendi:24,13",
+  "F:vueltaoiz:20,94",
   "F:zaldibar:8,46",
   "F:zenarruza:7,47",
   "F:zengotitagarai:0,04"

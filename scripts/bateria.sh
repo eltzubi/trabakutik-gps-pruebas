@@ -6,7 +6,7 @@
 cd "$(dirname "$0")/.." || exit 2
 export RUTAS_MALLABIA="${RUTAS_MALLABIA:-/home/user/rutas-mallabia}"
 fallos=()
-paso(){ local nombre="$*"; if ! "$@" >/tmp/bateria-paso.log 2>&1; then fallos+=("$nombre"); echo "FALLA: $nombre"; tail -4 /tmp/bateria-paso.log | cut -c1-200; else echo "ok:    $nombre"; fi; }
+paso(){ local nombre="$*"; if ! "$@" >/tmp/bateria-paso.log 2>&1; then fallos+=("$nombre"); echo "FALLA: $nombre"; cp /tmp/bateria-paso.log "/tmp/bateria-fallo-${#fallos[@]}.log"; tail -4 /tmp/bateria-paso.log | cut -c1-200; else echo "ok:    $nombre"; fi; }
 paso node scripts/construye.cjs --comprueba
 paso node scripts/revisa-tipos.cjs
 paso node --test tests/*.test.cjs

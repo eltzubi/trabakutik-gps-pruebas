@@ -282,7 +282,7 @@ if(process.argv.includes('--saca-giros')){
  const dir=process.argv[process.argv.indexOf('--saca-giros')+1],pro=process.argv.includes('--oficial');
  if(!hayDatos()){console.log('faltan los datos de Rutas-Mallabia');process.exit(2)}
  prepara();
- if(pro)c.ramalesOficiales=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/ramales-ign.json'),'utf8')).ramales;
+ if(pro)c.ramalesOficiales=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/ramales-ign.json'),'utf8')).ramales,c.apartesDePrueba=globalThis.apartesDePrueba=true;
  const tipo=o=>{   // el mismo reparto que leeGiros en TrackingService.java; 90 y 93, curvas solas de la Pro
   let t=o.t,x=0;
   if(o.h)t=t===0?3:4;

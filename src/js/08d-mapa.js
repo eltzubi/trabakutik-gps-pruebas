@@ -96,8 +96,8 @@ function leeTrozo(trozo,res,clases){
 // Donde el autor quito un aviso (data/avisos-manuales.json), el mapa no lo vuelve a poner.
 function quitadosAMano(){
  const href=typeof chosen==='number'&&typeof tracks!=='undefined'&&tracks[chosen]?.href;
- return (href&&typeof avisosManuales!=='undefined'&&avisosManuales?.rutas?.[href.replace(/\.html$/,'')]?.quitar||[])
-  .filter(q=>Number.isFinite(q.km)).map(q=>[q.km*1000,q.margen||40]);
+ const m=href&&typeof avisosManuales!=='undefined'&&avisosManuales?.rutas?.[href.replace(/\.html$/,'')]||{};
+ return (m.quitar||[]).concat(m.apartes||[]).filter(q=>Number.isFinite(q.km)).map(q=>[q.km*1000,q.margen||40]);
 }
 function fusionaMapa(lista,pts,cum,trozos,respuestas,clases=MAPA_VIAS,callados=quitadosAMano()){
  const carretera=[],maniobras=[],deFrente=[];

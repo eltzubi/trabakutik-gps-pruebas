@@ -4,6 +4,13 @@ Cosas que ya se plantearon, se midieron o se probaron, y que el autor
 **decidió**. Están aquí para que nadie —ni una sesión futura— las vuelva a
 sacar como si fueran una idea nueva.
 
+## 28 de diciembre de 2026 · apartarse a mirar el paisaje no es recorrido, y decide el mapa
+
+El autor: «doy giros sobre mí mismo en pocos metros para ver el paisaje, para mear, para lo que sea, pero no es un recorrido en sí». Callar por la
+sola forma del trazado **no vale**: un desvío corto tiene la forma de una curva de vaguada (689 avisos y 121 cruces quitados). Se calla donde el
+mapa dice que el camino va recto (60 sitios, `apartes`, solo la Pro) y, en rutas sin revisar, solo curvas de un lazo que cierra y sigue de
+frente. Todo en `docs/fichas/T02-apartes.md`. Ojo al leer los jueces: «sigue-curva» en la foto se dice **«gira»** en la app (17 nov 2026).
+
 ## 28 de diciembre de 2026 · al dejar la general hacia Zengotitagane, solo «gira a la derecha»
 
 El autor, en el terreno: «con decir gira a la derecha ya era suficiente». Se quita «Dejamos el asfalto» delante del giro en todas

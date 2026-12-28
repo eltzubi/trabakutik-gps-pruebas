@@ -7685,6 +7685,46 @@ function quitaCurvasDeNudos(lista,tramos,extremos){
   return !!j.nodo||!dentro(j,tramos);    // en medio, se queda si tiene su nodo
  });
 }
+// APARTARSE Y VOLVER NO ES RECORRIDO (28 dic 2026, primero en la Pro). El autor, con dos fotos de la Vuelta a Oiz: «doy giros sobre mi
+// mismo en pocos metros para ver el paisaje, para lo que sea, pero no es un recorrido en si». nudosDe solo mira 20 m a la redonda y
+// solo calla curvas; una vuelta a la caseta del monte son 45 m y salia «gira». Un aparte: el track se va y vuelve al MISMO punto
+// (APARTE_CIERRA_M) sin alejarse mas de APARTE_LEJOS_M ni andar mas de APARTE_MAX_M. Lo que cuenta es por donde se llega y por donde se sigue:
+// si se sigue de frente (menos de APARTE_FRENTE grados), las CURVAS de la vuelta no se dicen. Los cruces se quedan, y si al volver se
+// cambia de direccion no se toca nada: pararse a mirar en un cruce no borra el giro. Una herradura no cae: sale por donde vino.
+// En las rutas de la web hay algo mejor que el dibujo: el mapa. Donde el camino va recto y es el track el que se sale (un desvio corto tiene
+// la misma forma que una curva de vaguada), los avisos van quitados uno a uno en «apartes» de data/avisos-manuales.json.
+const APARTE_CIERRA_M=7,APARTE_MIN_M=24,APARTE_MAX_M=250,APARTE_LEJOS_M=50,APARTE_FRENTE=40,APARTE_VUELTA=145,APARTE_PASO_M=3,APARTE_HOLGURA_M=12;
+function apartesDe(pts,cum){
+ const n=pts.length,fin=cum[n-1],S=[],tramos=[];
+ for(let k=1,m=0;m<=fin;m+=APARTE_PASO_M){
+  while(k<n-1&&cum[k]<m)k++;
+  const l=cum[k]-cum[k-1],t=l>0?(m-cum[k-1])/l:0;
+  S.push([pts[k-1][0]+t*(pts[k][0]-pts[k-1][0]),pts[k-1][1]+t*(pts[k][1]-pts[k-1][1])]);
+ }
+ const p=APARTE_PASO_M,min=Math.ceil(APARTE_MIN_M/p),max=Math.floor(APARTE_MAX_M/p);
+ const antes=i=>{for(let q=i;q>=0;q--)if(dist(S[q],S[i])>=25)return S[q];return null};
+ const luego=i=>{for(let q=i;q<S.length;q++)if(dist(S[q],S[i])>=25)return S[q];return null};
+ const giroDe=(a,b)=>{const x=antes(a),y=luego(b);return x&&y?difRumbo(bearingBetween(S[b],y),bearingBetween(x,S[a])):null};
+ for(let a=0;a<S.length-min;a++){   // el lazo que cierra
+  let b=-1;
+  for(let q=a+1;q<S.length&&q-a<=max;q++){
+   const d=dist(S[a],S[q]);
+   if(d>APARTE_LEJOS_M)break;
+   if(q-a>=min&&d<=APARTE_CIERRA_M)b=q;
+  }
+  if(b<0)continue;
+  const giro=giroDe(a,b);
+  if(giro===null||Math.abs(giro)>=APARTE_VUELTA)continue;
+  tramos.push({desde:a*p,hasta:b*p,giro});a=b;
+ }
+ return tramos;
+}
+function quitaApartes(lista,tramos){
+ const suyos=tramos.filter(t=>Math.abs(t.giro)<APARTE_FRENTE);
+ return lista.filter(j=>j.cruce||j.rotonda||j.manual||!suyos.some(t=>j.along>=t.desde-APARTE_HOLGURA_M&&j.along<=t.hasta+APARTE_HOLGURA_M));
+}
+// En pruebas: solo la Pro (y los jueces con --oficial).
+function apartesActivos(){return globalThis.apartesDePrueba===true||!!(typeof window!=='undefined'&&window.TrabakutikAndroid?.esAprendizajePrueba?.())}
 // Y los extremos: al llegar al coche el track da vueltas alrededor de la meta
 // sin el baile apretado de un nudo (en Otzarreta, 59 m sin salir de 20 m de la
 // llegada, pero 18 m de ida y vuelta). Si los ultimos EXTREMO_MIN_M de track o
@@ -8103,6 +8143,11 @@ function computeJunctions(){
   junctions=corrigeLados(junctions,pts,cum,1);
   if(junctionsReves)junctionsReves=corrigeLados(junctionsReves,pts,cum,-1);
  }
+ if(typeof apartesActivos==='function'&&apartesActivos()){
+  const apartes=apartesDe(pts,cum);
+  junctions=quitaApartes(junctions,apartes);
+  if(junctionsReves)junctionsReves=quitaApartes(junctionsReves,apartes);
+ }
  if(typeof aplicaAvisosManuales==="function")aplicaAvisosManuales(cum);   // el typeof: las pruebas de integracion recortan esta funcion sin la otra
  if(typeof cruceMallukitoko==='function'){
   junctions=cruceMallukitoko(junctions,pts,cum,false);
@@ -8131,7 +8176,7 @@ function aplicaAvisosManuales(cum){
  // el vertice mas cercano al kilometro (el servicio de Android cuenta el aviso desde el indice del punto)
  const iDe=km=>{let k=1;while(k<n-1&&cum[k]<km*1000)k++;return k>1&&km*1000-cum[k-1]<cum[k]-km*1000?k-1:k};
  const quita=(lista,q)=>lista.filter(j=>!(Math.abs(j.along-q.km*1000)<=(q.margen||40)));
- for(const q of m.quitar||[]){
+ for(const q of (m.quitar||[]).concat(typeof apartesActivos==='function'&&apartesActivos()?m.apartes||[]:[])){
   if(!Number.isFinite(q.km))continue;
   junctions=quita(junctions,q);
   if(Array.isArray(junctionsReves))junctionsReves=quita(junctionsReves,q);
@@ -8980,7 +9025,7 @@ function resuelveRotondas(pts){
 }
 // Punto de avance sobre la ruta, no solo distancia en línea recta.
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports){module.exports={quitaRetrocesos,completaElorrioConfirmado,completaDonagarai,completaRamalesOficiales,corrigeLados,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,esCurvaSola,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
+if(typeof module==='object'&&module&&module.exports){module.exports={apartesDe,quitaApartes,quitaRetrocesos,completaElorrioConfirmado,completaDonagarai,completaRamalesOficiales,corrigeLados,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,esCurvaSola,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
  Object.defineProperty(module.exports,'ramalesOficiales',{get:()=>ramalesOficiales,set:v=>{ramalesOficiales=v}});
  Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});
@@ -9360,8 +9405,8 @@ function leeTrozo(trozo,res,clases){
 // Donde el autor quito un aviso (data/avisos-manuales.json), el mapa no lo vuelve a poner.
 function quitadosAMano(){
  const href=typeof chosen==='number'&&typeof tracks!=='undefined'&&tracks[chosen]?.href;
- return (href&&typeof avisosManuales!=='undefined'&&avisosManuales?.rutas?.[href.replace(/\.html$/,'')]?.quitar||[])
-  .filter(q=>Number.isFinite(q.km)).map(q=>[q.km*1000,q.margen||40]);
+ const m=href&&typeof avisosManuales!=='undefined'&&avisosManuales?.rutas?.[href.replace(/\.html$/,'')]||{};
+ return (m.quitar||[]).concat(m.apartes||[]).filter(q=>Number.isFinite(q.km)).map(q=>[q.km*1000,q.margen||40]);
 }
 function fusionaMapa(lista,pts,cum,trozos,respuestas,clases=MAPA_VIAS,callados=quitadosAMano()){
  const carretera=[],maniobras=[],deFrente=[];

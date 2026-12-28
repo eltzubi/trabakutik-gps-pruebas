@@ -154,7 +154,7 @@ for(const m of marcas){
   if(!pts)cache.set(clave,null);
   else{
    // las correcciones por ruta (data/avisos-manuales.json) valen igual que en la pagina
-   if(process.argv.includes('--oficial'))c.ramalesOficiales=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/ramales-ign.json'),'utf8')).ramales;   // como la Pro
+   if(process.argv.includes('--oficial'))c.ramalesOficiales=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/ramales-ign.json'),'utf8')).ramales,c.apartesDePrueba=globalThis.apartesDePrueba=true;   // como la Pro
  try{c.avisosManuales=JSON.parse(fs.readFileSync(path.join(RAIZ,'data/avisos-manuales.json'),'utf8'))}catch(e){}
    const slugM=m.grabacion?null:(slugDelTitulo(m.ruta)||String(m.ruta||'').toLowerCase());
    c.tracks=slugM?[{href:slugM+'.html'}]:[];c.chosen=slugM?0:-1;

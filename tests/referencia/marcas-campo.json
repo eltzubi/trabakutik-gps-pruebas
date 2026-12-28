@@ -1280,6 +1280,83 @@
    "lugar": null,
    "fecha": "2026-12-28 11:29",
    "nota": "Marca del autor en el terreno: «es muy importante, dejamos la carretera general para adentrarnos en pista». El aviso existia (puesto a mano el 3 dic 2026) y lo borraban las «Indicaciones con mapa» de la Pro. Sin coordenadas."
+  },
+  {
+   "ruta": "Vuelta al monte Oiz",
+   "trazado": null,
+   "km": 5.3,
+   "que": "sobraba",
+   "aviso": "Curva a la derecha",
+   "margen": 12,
+   "lugar": null,
+   "fecha": "2026-12-28 14:47",
+   "nota": "Dijo «Curva a la derecha». «doy giros sobre mi mismo en pocos metros para ver el paisaje, pero no es un recorrido en si» Sin coordenadas."
+  },
+  {
+   "ruta": "Vuelta al monte Oiz",
+   "trazado": null,
+   "km": 5.28,
+   "que": "sobraba",
+   "aviso": "Curva a la izquierda",
+   "margen": 12,
+   "lugar": null,
+   "fecha": "2026-12-28 14:47",
+   "nota": "Dijo «Curva a la izquierda». «doy giros sobre mi mismo en pocos metros para ver el paisaje, pero no es un recorrido en si» Sin coordenadas."
+  },
+  {
+   "ruta": "Vuelta al monte Oiz",
+   "trazado": null,
+   "km": 20.94,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "margen": 12,
+   "lugar": null,
+   "fecha": "2026-12-28 14:50",
+   "nota": "Dijo «Gira a la izquierda». «doy giros sobre mi mismo en pocos metros para ver el paisaje, pero no es un recorrido en si» Sin coordenadas."
+  },
+  {
+   "ruta": "Vuelta al monte Oiz",
+   "trazado": null,
+   "km": 20.91,
+   "que": "sobraba",
+   "aviso": "Curva a la derecha",
+   "margen": 12,
+   "lugar": null,
+   "fecha": "2026-12-28 14:50",
+   "nota": "Dijo «Curva a la derecha». «doy giros sobre mi mismo en pocos metros para ver el paisaje, pero no es un recorrido en si» Sin coordenadas."
+  },
+  {
+   "ruta": "Vuelta al monte Oiz",
+   "trazado": null,
+   "km": 21.27,
+   "que": "sobraba",
+   "aviso": "Curva de herradura a la izquierda",
+   "margen": 12,
+   "lugar": null,
+   "fecha": "2026-12-28 14:50",
+   "nota": "Dijo «Curva de herradura a la izquierda». «doy giros sobre mi mismo en pocos metros para ver el paisaje, pero no es un recorrido en si» Sin coordenadas."
+  },
+  {
+   "ruta": "Vuelta al monte Oiz",
+   "trazado": null,
+   "km": 21.69,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "margen": 12,
+   "lugar": null,
+   "fecha": "2026-12-28 14:50",
+   "nota": "Dijo «Gira a la izquierda».  Sin coordenadas."
+  },
+  {
+   "ruta": "Vuelta al monte Oiz",
+   "trazado": null,
+   "km": 23.69,
+   "que": "sobraba",
+   "aviso": "Gira a la izquierda",
+   "margen": 12,
+   "lugar": null,
+   "fecha": "2026-12-28 14:51",
+   "nota": "Dijo «Gira a la izquierda». «no es que sobre a la izquierda, pero hay 2 ramales a la izquierda tambien y no hay que cogerlos»: ahora «sigue por la derecha» en el segundo Sin coordenadas."
   }
  ]
 }
