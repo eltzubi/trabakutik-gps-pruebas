@@ -9357,7 +9357,13 @@ function leeTrozo(trozo,res,clases){
  return {carretera,maniobras,deFrente};
 }
 // Junta lo de siempre con lo del mapa. «respuestas» va en paralelo a «trozos»; un trozo sin respuesta no toca nada.
-function fusionaMapa(lista,pts,cum,trozos,respuestas,clases=MAPA_VIAS){
+// Donde el autor quito un aviso (data/avisos-manuales.json), el mapa no lo vuelve a poner.
+function quitadosAMano(){
+ const href=typeof chosen==='number'&&typeof tracks!=='undefined'&&tracks[chosen]?.href;
+ return (href&&typeof avisosManuales!=='undefined'&&avisosManuales?.rutas?.[href.replace(/\.html$/,'')]?.quitar||[])
+  .filter(q=>Number.isFinite(q.km)).map(q=>[q.km*1000,q.margen||40]);
+}
+function fusionaMapa(lista,pts,cum,trozos,respuestas,clases=MAPA_VIAS,callados=quitadosAMano()){
  const carretera=[],maniobras=[],deFrente=[];
  trozos.forEach((t,k)=>{
   const res=respuestas[k];
@@ -9373,7 +9379,7 @@ function fusionaMapa(lista,pts,cum,trozos,respuestas,clases=MAPA_VIAS){
  const enCarretera=m=>tramos.some(([a,b])=>m>=a-30&&m<=b+30);
  const nuevos=[],sinSitio=[];
  for(const x of maniobras){
-  if(!enCarretera(x.m))continue;
+  if(!enCarretera(x.m)||callados.some(([m,margen])=>Math.abs(m-x.m)<=margen))continue;
   let i=0;for(let k=1;k<pts.length;k++)if(Math.abs(cum[k]-x.m)<Math.abs(cum[i]-x.m))i=k;
   // El servicio avisa en un punto de la ruta: si no hay ninguno cerca, se queda el aviso de siempre.
   if(i<1||Math.abs(cum[i]-x.m)>80){sinSitio.push(x.m);continue}
@@ -9387,10 +9393,15 @@ function fusionaMapa(lista,pts,cum,trozos,respuestas,clases=MAPA_VIAS){
   }
   nuevos.push(j);
  }
+ // DONDE EMPIEZA O ACABA LA CARRETERA (28 dic 2026). Al mapa se le pregunta como si fueras en coche: cuando dejas la general por
+ // una pista no dice nada, y aqui se borraba el nuestro (marca del autor en Zengotitagane, km 1,94: «muy importante, dejamos la
+ // carretera general para adentrarnos en pista»). Ahi, si el mapa calla, se queda el de siempre. Y lo puesto a mano manda siempre.
+ const total=cum[cum.length-1],bordes=tramos.flat().filter(m=>m>60&&m<total-60);
+ const enBorde=m=>bordes.some(b=>Math.abs(b-m)<=45)&&!nuevos.some(n=>Math.abs(n.along-m)<=60);
  // Se van los avisos de CRUCE y rotonda de siempre en carretera; las curvas y las herraduras se quedan.
- const quedan=lista.filter(j=>!(j.cruce||j.rotonda)||j.direction==='vuelta'||!enCarretera(j.along)
+ const quedan=lista.filter(j=>!(j.cruce||j.rotonda)||j.direction==='vuelta'||j.manual||!enCarretera(j.along)||enBorde(j.along)
   ||sinSitio.concat(deFrente).some(m=>Math.abs(j.along-m)<=60));
- let juntos=quedan.concat(nuevos.filter(n=>!quedan.some(q=>Math.abs(q.along-n.along)<15))).sort((a,b)=>a.i-b.i);
+ let juntos=quedan.concat(nuevos.filter(n=>!quedan.some(q=>Math.abs(q.along-n.along)<(q.manual?45:15)))).sort((a,b)=>a.i-b.i);
  if(typeof juntaAvisosDelMismoSitio==='function')juntos=juntaAvisosDelMismoSitio(juntaAvisosPegados(juntos));
  return {lista:juntos,puestos:nuevos.length,quitados:lista.length-quedan.length,carreteraM:Math.round(tramos.reduce((s,[a,b])=>s+b-a,0))};
 }
@@ -9399,7 +9410,8 @@ function fusionaMapa(lista,pts,cum,trozos,respuestas,clases=MAPA_VIAS){
 function fusionaVuelta(lista,pts,cum,trozos,respuestas){
  const n=pts.length,total=cum[n-1],rpts=pts.slice().reverse(),rcum=cum.map((_,k)=>total-cum[n-1-k]);
  const gira=j=>Object.assign({},j,{i:n-1-j.i,along:total-j.along});
- const r=fusionaMapa(lista.map(gira).sort((a,b)=>a.i-b.i),rpts,rcum,trozos,respuestas,MAPA_VIAS.filter(c=>!MAPA_AUTOVIA.includes(c)));
+ const r=fusionaMapa(lista.map(gira).sort((a,b)=>a.i-b.i),rpts,rcum,trozos,respuestas,MAPA_VIAS.filter(c=>!MAPA_AUTOVIA.includes(c)),
+  quitadosAMano().map(([m,margen])=>[total-m,margen]));
  r.lista=r.lista.map(j=>Object.assign(gira(j),{reves:true})).reverse();
  return r;
 }

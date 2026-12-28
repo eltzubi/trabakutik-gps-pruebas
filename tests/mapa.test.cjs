@@ -61,3 +61,24 @@ test('a la vuelta no se toca la autovía',()=>{
  const r=fusionaVuelta([aviso(400,{reves:true})],pts,cum,trozos,[respuesta('motorway',[{type:10,begin_shape_index:30}])]);
  assert.strictEqual(r.carreteraM,0);assert.strictEqual(r.lista[0].along,400);
 });
+
+// Media ruta de carretera y media de pista: el mapa, que va «en coche», no dice nada al dejarla (marca del autor, 28 dic 2026).
+function mitad(maniobras=[]){
+ const forma=cifra(pts);
+ return {vias:{shape:forma,edges:[{road_class:'tertiary',use:'road',begin_shape_index:0,end_shape_index:50},
+  {road_class:'service_other',use:'track',begin_shape_index:50,end_shape_index:100}]},ruta:{trip:{legs:[{shape:forma,maneuvers:maniobras}]}}};
+}
+const metros=r=>r.lista.map(j=>j.along);
+test('al dejar la carretera por una pista, si el mapa calla se queda el aviso de siempre',()=>{
+ assert.deepStrictEqual(Array.from(metros(fusionaMapa([aviso(200),aviso(490)],pts,cum,trozos,[mitad()]))),[490]);
+ const r=fusionaMapa([aviso(490)],pts,cum,trozos,[mitad([{type:10,begin_shape_index:46}])]);
+ assert.deepStrictEqual(Array.from(r.lista,j=>[j.along,!!j.delMapa]),[[460,true]],'si el mapa lo dice, manda el mapa y no salen dos');
+});
+test('lo que el autor puso a mano no lo quita el mapa, ni sale dos veces',()=>{
+ const r=fusionaMapa([aviso(300,{manual:true,hito:'Dejamos el asfalto'})],pts,cum,trozos,[respuesta('tertiary',[{type:10,begin_shape_index:33}])]);
+ assert.deepStrictEqual(Array.from(r.lista,j=>[j.along,j.hito]),[[300,'Dejamos el asfalto']]);
+});
+test('lo que el autor quito no lo vuelve a poner el mapa',()=>{
+ const r=fusionaMapa([],pts,cum,trozos,[respuesta('tertiary',[{type:10,begin_shape_index:33},{type:10,begin_shape_index:80}])],undefined,[[320,30]]);
+ assert.deepStrictEqual(Array.from(metros(r)),[800]);
+});

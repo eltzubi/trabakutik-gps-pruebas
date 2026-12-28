@@ -135,6 +135,12 @@ Cada corrección lleva su fuente fechada. Android recibe la lista ya corregida: 
 Con `mantente` valen dos matices (27 dic 2026): `noRecto` («sigue por la izquierda», sin «recto») y `soloIda` (no se pone
 al revés: el ramal que a la ida se abre delante, al volver queda a la espalda).
 
+## 5b2. Con las «Indicaciones con mapa» encendidas (solo la Pro)
+
+En carretera los cruces los dice el mapa, menos en tres casos (28 dic 2026): lo **puesto a mano** se queda siempre (y el del mapa a
+menos de **45 m** no se dice); donde **empieza o acaba la carretera** (**45 m**), si el mapa calla a **60 m**, se queda el de siempre;
+y donde el autor **quitó** un aviso, el mapa no lo vuelve a poner.
+
 ## 5c. El sentido de la marcha (`decideSentido`)
 
 Cambia con **30 m** netos sobre la ruta en contra. En la Pro (T01, en pruebas, con interruptor) cada posición cuenta como mucho
