@@ -26,7 +26,6 @@
      "lado": "derecha",
      "grados": 30,
      "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
     }
    ],
@@ -50,7 +49,6 @@
      "lado": "derecha",
      "grados": 30,
      "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
     },
     {
@@ -82,7 +80,6 @@
      "lado": "derecha",
      "grados": 30,
      "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
     }
    ],
@@ -106,7 +103,6 @@
      "lado": "derecha",
      "grados": 30,
      "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
     }
    ],
@@ -145,7 +141,6 @@
      "lado": "derecha",
      "grados": 30,
      "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
     },
     {
@@ -177,7 +172,6 @@
      "lado": "derecha",
      "grados": 30,
      "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
     },
     {
@@ -209,7 +203,6 @@
      "lado": "derecha",
      "grados": 30,
      "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
     },
     {
@@ -241,7 +234,6 @@
      "lado": "derecha",
      "grados": 30,
      "fuente": "el autor, 3 dic 2026: «quiero que indique 1.9 en plena general al dejarla… es importante cuando dejamos el asfalto… en todas»: el aviso de la pista va donde se deja el asfalto, antes de la curva larga, y no en el cruce de despues. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
     },
     {
@@ -283,6 +275,16 @@
      "km": 31.6,
      "margen": 30,
      "fuente": "el autor, 3 dic 2026: «1.77 no hay nada que avisar» (inicio de la curva larga a la derecha, ~0,15-0,2 km antes del cruce de la pista). Lo avisa el motor de la APK de aprendizaje y no el de main; se calla aqui. Sin coordenadas."
+    },
+    {
+     "km": 2.054,
+     "margen": 20,
+     "fuente": "revision del 28 dic 2026 pedida por el autor («revisa otros puntos por si ocurre algo parecido»): la ruta sigue por la BI-633 y ahi no hay giro: es la curva de la propia carretera"
+    },
+    {
+     "km": 1.794,
+     "margen": 20,
+     "fuente": "revision del 28 dic 2026 pedida por el autor («revisa otros puntos por si ocurre algo parecido»): la ruta sigue por la BI-633 y ahi no hay giro: un pico del GPS en el arcen"
     }
    ]
   },
@@ -350,7 +352,6 @@
      "lado": "derecha",
      "grados": 30,
      "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
      "hitoReves": "Entramos de pista a asfalto"
     },
     {
@@ -402,14 +403,6 @@
   "vueltaoiz": {
    "anadir": [
     {
-     "km": 1.78,
-     "lado": "derecha",
-     "grados": 30,
-     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
-     "hitoReves": "Entramos de pista a asfalto"
-    },
-    {
      "km": 2.261,
      "lado": "derecha",
      "grados": 14,
@@ -422,14 +415,6 @@
   },
   "garaigaztelu": {
    "anadir": [
-    {
-     "km": 1.898,
-     "lado": "derecha",
-     "grados": 30,
-     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
-     "hitoReves": "Entramos de pista a asfalto"
-    },
     {
      "km": 2.399,
      "lado": "derecha",
@@ -452,14 +437,6 @@
   "galdaraminio": {
    "anadir": [
     {
-     "km": 1.908,
-     "lado": "derecha",
-     "grados": 30,
-     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
-     "hitoReves": "Entramos de pista a asfalto"
-    },
-    {
      "km": 2.413,
      "lado": "derecha",
      "grados": 15,
@@ -472,14 +449,6 @@
   },
   "santamanazarandikoa": {
    "anadir": [
-    {
-     "km": 1.721,
-     "lado": "derecha",
-     "grados": 30,
-     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
-     "hitoReves": "Entramos de pista a asfalto"
-    },
     {
      "km": 2.204,
      "lado": "derecha",
@@ -494,14 +463,6 @@
   "sancristobalgaraiandikoa": {
    "anadir": [
     {
-     "km": 1.709,
-     "lado": "derecha",
-     "grados": 30,
-     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
-     "hitoReves": "Entramos de pista a asfalto"
-    },
-    {
      "km": 2.204,
      "lado": "derecha",
      "grados": 12,
@@ -514,14 +475,6 @@
   },
   "argineta": {
    "anadir": [
-    {
-     "km": 1.907,
-     "lado": "derecha",
-     "grados": 30,
-     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
-     "hitoReves": "Entramos de pista a asfalto"
-    },
     {
      "km": 2.415,
      "lado": "derecha",
@@ -536,14 +489,6 @@
   "sancristobaloiz": {
    "anadir": [
     {
-     "km": 1.705,
-     "lado": "derecha",
-     "grados": 30,
-     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
-     "hitoReves": "Entramos de pista a asfalto"
-    },
-    {
      "km": 2.216,
      "lado": "derecha",
      "grados": 13,
@@ -557,14 +502,6 @@
   "karabieta": {
    "anadir": [
     {
-     "km": 1.875,
-     "lado": "derecha",
-     "grados": 30,
-     "fuente": "el autor, 7 dic 2026: da las coordenadas del cruce («tiene que indicar si giramos a la derecha ahi») y «en todas». Esta ruta pasa por ese cruce y sigue la misma pista que las otras 12, y no avisaba. Se avisa donde se deja el asfalto. Sin coordenadas.",
-     "hito": "Dejamos el asfalto",
-     "hitoReves": "Entramos de pista a asfalto"
-    },
-    {
      "km": 2.386,
      "lado": "derecha",
      "grados": 11,
@@ -573,7 +510,13 @@
      "hitoReves": "Salimos a la general"
     }
    ],
-   "quitar": []
+   "quitar": [
+    {
+     "km": 0.941,
+     "margen": 20,
+     "fuente": "revision del 28 dic 2026 pedida por el autor («revisa otros puntos por si ocurre algo parecido»): la ruta sigue por la BI-633 y ahi no hay giro: va recta"
+    }
+   ]
   },
   "elgetabira": {
    "anadir": [

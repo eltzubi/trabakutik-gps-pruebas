@@ -25,3 +25,6 @@ El que sigue mal (Elgetabira km 35,70) sale igual con el mapa apagado en esta me
 | Campo | PEND |
 
 **Estado: EXPERIMENTAL PRO. Publicación: NO.**
+
+**Corrección del mismo día:** 8 de aquellas rutas no salen de la carretera ahí, y su aviso puesto a mano era falso (16 de los 34, ida y vuelta). Quitados;
+ver `docs/decisiones.md`.

@@ -4,6 +4,23 @@ Cosas que ya se plantearon, se midieron o se probaron, y que el autor
 **decidió**. Están aquí para que nadie —ni una sesión futura— las vuelva a
 sacar como si fueran una idea nueva.
 
+## 28 de diciembre de 2026 · al dejar la general hacia Zengotitagane, solo «gira a la derecha»
+
+El autor, en el terreno: «con decir gira a la derecha ya era suficiente». Se quita «Dejamos el asfalto» delante del giro en todas
+las rutas que lo decían (`data/avisos-manuales.json`). El aviso sigue; solo es más corto. Al volver («Entramos de pista a asfalto») y las demás
+frases («Salimos a la general», «Entramos al camino de barrio») no se tocan: no ha hablado de ellas.
+
+**Y en 8 rutas ese aviso era falso.** El autor, con captura de la Vuelta a Oiz (km 1,79): «lo ha anunciado también en una ruta donde no sale en
+ese punto y continúa». El 7 de diciembre se puso en todas las que *pasan* por el cruce, sin mirar si *salen* de la carretera. Miradas las 17 con el
+mapa de carreteras: nueve van por pista a los 80-130 m; vueltaoiz, garaigaztelu, galdaraminio, santamanazarandikoa, sancristobalgaraiandikoa,
+argineta, sancristobaloiz y karabieta siguen por la general, y se les quita en los dos sentidos. **Un aviso a mano se pone por lo que hace cada
+ruta en el cruce, no por pasar cerca** (`tests/dejar-la-general.test.cjs`).
+
+**Repaso de todos, a petición suya.** Los 139 avisos a mano que quedan (ida y vuelta) tienen el lado del trazado y no hay otro que mande salir de
+una carretera por la que se sigue. De los automáticos, 97 en 59 sitios dicen «gira» con la misma carretera o calle antes y después (cuadros de la app,
+75 m a cada lado). Tres están en la general BI-633 y eran falsos: garaimaguna 2,05 y 1,79 (vuelta) y karabieta 0,94 (vuelta); quitados.
+Los otros 56 sitios **no se han comprobado ni tocado**: una calle con el mismo nombre también puede doblar en un cruce de verdad.
+
 ## Los avisos no dicen nombres de sitios (12 de noviembre de 2026)
 
 El aviso de subida dice **«Empieza una subida de 5,5 kilómetros y 344 metros

@@ -895,6 +895,19 @@
     "lado": "izquierda"
    },
    "fuente": "el autor, 27 dic 2026: «1,84, gira a la izquierda; un poco más adelante el camino continúa a la derecha, pero nosotros continuamos por el camino de la izquierda, detrás de un roble»."
+  },
+  {
+   "ruta": "vueltaoiz",
+   "sentido": "ida",
+   "km": 1.79,
+   "llega": 192,
+   "sale": 198,
+   "dijo": {
+    "texto": "Dejamos el asfalto. Gira a la derecha",
+    "fecha": "2026-12-28"
+   },
+   "debia": "callar",
+   "fuente": "el autor, 28 dic 2026, con captura: «lo ha anunciado también en una ruta donde no sale en ese punto y continúa»"
   }
  ]
 }
