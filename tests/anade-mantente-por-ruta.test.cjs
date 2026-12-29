@@ -32,3 +32,35 @@ test('noRecto y soloIda (27 dic 2026): «sigue por la izquierda», y nada al rev
  assert.equal(c.junctionsReves.length,0);
  assert.equal(corre([{km:1,lado:'izquierda',noRecto:true}],false).junctions[0].noRecto,undefined,'sin mantente no cuenta');
 });
+test('«frase» (28 dic 2026, solo la Pro): lo unico que se dice; la publica no la ve',()=>{
+ const N=200,anadir=[{km:1,lado:'izquierda',grados:47,mantente:true,noRecto:true,soloIda:true,frase:'Continúa por este camino'}];
+ const corre2=pro=>{
+  const ctx={avisosManuales:{rutas:{r:{anadir}}},chosen:0,tracks:[{href:'r.html'}],
+   routePoints:Array.from({length:N},(_,k)=>[43+k*1e-5,-2]),junctions:[],junctionsReves:null,CUM:Array.from({length:N},(_,k)=>k*10),
+   ...(pro?{window:{TrabakutikMapa:{}}}:{})};
+  vm.createContext(ctx);vm.runInContext(funcion+';aplicaAvisosManuales(CUM)',ctx);return ctx;
+ };
+ assert.equal(corre2(true).junctions[0].frase,'Continúa por este camino');
+ assert.equal(corre2(false).junctions[0].frase,undefined,'sin el puente de la Pro no se activa');
+ assert.equal(corre2(true).junctions[0].noRecto,true,'el aviso de siempre sigue debajo (la decision no cambia)');
+ // y la frase no pasa de 60 letras (el hito, 45)
+ anadir[0].frase='x'.repeat(80);
+ assert.equal(corre2(true).junctions[0].frase.length,60);
+ anadir[0].frase='Continúa por este camino que gira a la derecha';
+ assert.equal(corre2(true).junctions[0].frase,'Continúa por este camino que gira a la derecha','la frase del autor cabe entera');
+});
+test('Garai–Urdaixa PRO · las cuatro curvas de ida del 29 de diciembre y solo esas',()=>{
+ const datos=require('../data/avisos-manuales.json');
+ const casos=[[5422,'izquierda'],[6895,'derecha'],[6906,'izquierda'],[6915,'derecha']];
+ const originales=casos.map(([along,direction])=>({along,direction,curvaNueva:true}));
+ const protegidos=[{along:6986,cruce:true},...['manual','cruce','rotonda','hito'].map(k=>({...originales[0],[k]:true})),
+  {...originales[0],direction:'derecha'},{...originales[0],along:5428}];
+ for(const pro of [true,false]){
+  const todos=originales.concat(protegidos);
+  const c={avisosManuales:datos,chosen:0,tracks:[{href:'garaiurdaixa.html'}],routePoints:[[],[]],
+   junctions:todos.slice(),junctionsReves:todos.slice(),apartesActivos:()=>pro};
+  vm.runInNewContext(funcion+';aplicaAvisosManuales([0,7100])',c);
+  assert.deepStrictEqual(c.junctions,pro?protegidos:todos);
+  assert.deepStrictEqual(c.junctionsReves,todos);
+ }
+});

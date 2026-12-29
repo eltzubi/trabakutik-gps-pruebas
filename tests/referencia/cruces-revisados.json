@@ -908,6 +908,22 @@
    },
    "debia": "callar",
    "fuente": "el autor, 28 dic 2026, con captura: «lo ha anunciado también en una ruta donde no sale en ese punto y continúa»"
+  },
+  {
+   "ruta": "vueltaoiz",
+   "sentido": "ida",
+   "km": 24.922,
+   "llega": 112,
+   "sale": 132,
+   "dijo": {
+    "texto": "gira derecha",
+    "fecha": "2026-12-28"
+   },
+   "debia": {
+    "accion": "sigue",
+    "lado": "izquierda"
+   },
+   "fuente": "marca ✋ del autor, 28 dic 2026 17:34 («Gira a la derecha» sobraba), y en el chat: «24'94 hay un cruce que sale mas a la derecha» y «tiene que decir continua por este camino o mantente»."
   }
  ]
 }

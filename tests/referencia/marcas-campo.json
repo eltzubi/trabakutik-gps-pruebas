@@ -1357,6 +1357,32 @@
    "lugar": null,
    "fecha": "2026-12-28 14:51",
    "nota": "Dijo «Gira a la izquierda». «no es que sobre a la izquierda, pero hay 2 ramales a la izquierda tambien y no hay que cogerlos»: ahora «sigue por la derecha» en el segundo Sin coordenadas."
-  }
+  },
+  {
+   "ruta": "Vuelta al monte Oiz",
+   "trazado": null,
+   "km": 24.92,
+   "que": "sobraba",
+   "aviso": "Gira a la derecha",
+   "margen": 12,
+   "lugar": null,
+   "fecha": "2026-12-28 17:34",
+   "nota": "Dijo «Gira a la derecha». El autor, 28 dic 2026 18:38: «24'94 hay un cruce que sale mas a la derecha, por eso me quejo». Hay un ramal que sale mas a la derecha que la ruta (la pública calla; la Pro dice «gira derecha 47°» por el ramal del IGN). Sin coordenadas.",
+   "mirada": "28 dic 2026, el autor: «tiene que decir continua por este camino o mantente». Ya no dice «Gira a la derecha»: dice «sigue el camino a la izquierda» (aviso nuevo en avisos-manuales.json; el cruce revisado lo sujeta)."
+  },
+  {
+   "ruta": "korrika",
+   "grabacion": "marca-korrika-km8,778.gpx",
+   "km": 8.78,
+   "que": "sobraba",
+   "aviso": "Sigue por la izquierda",
+   "lugar": null,
+   "fecha": "2026-12-28 15:49",
+   "nota": "Dijo «Sigue por la izquierda». Sin coordenadas."
+  },
+  {"ruta": "garaiurdaixa", "km": 5.422, "sentido": 1, "que": "sobraba", "aviso": "Curva a la izquierda", "margen": 3, "lugar": null, "fecha": "2026-12-29 13:12", "nota": "Marca del autor sobre la ida publicada. Solo PRO. Trazado contrastado sin guardar coordenadas."},
+  {"ruta": "garaiurdaixa", "km": 6.895, "sentido": 1, "que": "sobraba", "aviso": "Curva a la derecha", "margen": 3, "lugar": null, "fecha": "2026-12-29 13:12", "nota": "Marca del autor sobre la ida publicada. Solo PRO. Trazado contrastado sin guardar coordenadas."},
+  {"ruta": "garaiurdaixa", "km": 6.906, "sentido": 1, "que": "sobraba", "aviso": "Curva a la izquierda", "margen": 3, "lugar": null, "fecha": "2026-12-29 13:13", "nota": "Marca del autor sobre la ida publicada. Solo PRO. Trazado contrastado sin guardar coordenadas."},
+  {"ruta": "garaiurdaixa", "km": 6.915, "sentido": 1, "que": "sobraba", "aviso": "Curva a la derecha", "margen": 3, "lugar": null, "fecha": "2026-12-29 13:13", "nota": "Marca del autor sobre la ida publicada. Solo PRO. Trazado contrastado sin guardar coordenadas."}
  ]
 }

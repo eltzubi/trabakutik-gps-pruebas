@@ -2930,3 +2930,26 @@ Contrastado con BRouter, GraphHopper y Valhalla: 17 a favor del lado nuevo, 10 s
 amontonamiento de cuatro avisos en 36 m (`zaldibar` km 19,9) donde se quitó el malo. Una primera versión con una sola medida
 tenía dos en contra; por eso se piden las dos. Va a las dos apps: es un error, no una mejora por probar. Quedan 9 dudosos (picos del GPS
 o trazados que se cruzan) sin tocar.
+
+## 28 de diciembre de 2026 · «continúa por este camino que gira a la derecha» (Oiz km 24,92), solo la Pro por ahora
+
+Marca del autor: la Vuelta al monte Oiz, km 24,92, decía «gira a la derecha» y sobraba, porque hay otro camino que sale más a la
+derecha («hay un cruce que sale más a la derecha, por eso me quejo»). Lo que debía decir, con sus palabras: «continúa por este
+camino que gira a la derecha». La regla general («el ramal sale más abierto que la ruta») se midió y se descartó: tocaba 72 sitios
+de la Pro sin que nadie los hubiera mirado y sus ángulos no dejaban un hueco que separara el de Oiz. Se resolvió por ruta, como
+Mendibil km 1,89 y 5,22 (`avisos-manuales.json`: un `quitar` y un `anadir`), con el cruce revisado en
+`cruces-revisados.json` (debía `sigue izquierda`) y la foto de referencia.
+
+**Una opción nueva de las correcciones por ruta: `frase`.** Un `anadir` puede llevar `frase`: lo ÚNICO que se dice en ese aviso, sin
+el lado que se añade siempre («En 40 metros, continúa por este camino que gira a la derecha», y «Continúa por…» al llegar). Máximo
+60 letras. El aviso de debajo (`mantente`, `noRecto`) se queda: la decisión que ven la foto y los cruces revisados no cambia.
+
+**Solo la Pro, y es lo primero que habrá que mirar para la pública** (el autor: «guarda este dato para un futuro cambiar; la pública
+más cambiaremos»). Hoy la pública dice «sigue el camino a la izquierda» en ese sitio, y la Pro la frase del autor. Para pasarla a
+la pública, cuando él dé la aprobación y se haya probado en el campo:
+1. `src/js/08-cruces.js`, `aplicaAvisosManuales`: quitar la condición `window.TrabakutikMapa` (hoy sirve de «es la Pro»).
+2. `TrackingService.java`: quitar el `pro` de `fraseUnica` (`String f=pro?…`) y de la lectura de `"fr"` (`String frase=pro?…`).
+3. APK pública nueva (el flujo sube solo el número), batería entera, y probarla en Oiz km 24,92 a la ida.
+Ojo: una APK pública anterior ignora `fr` y su voz dice «sigue el camino a la izquierda», mientras la pantalla (la página) ya mostraría la frase nueva; por eso la página y el servicio se pasan juntos, con la APK nueva.
+Pruebas que lo sujetan: `tests/frase_unica.py` (Java: en la pública no suena) y `tests/anade-mantente-por-ruta.test.cjs`.
+Si se pasa a la pública, esas dos pruebas hay que darles la vuelta (hoy exigen que la pública NO la diga).

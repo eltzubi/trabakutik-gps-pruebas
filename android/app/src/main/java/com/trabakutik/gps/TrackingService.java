@@ -769,6 +769,13 @@ public class TrackingService extends Service implements LocationListener {
  }
  // Sin numero de salida: lo de siempre.
  String fraseGiro(int lado,int tipo,String fase,double ahead){return fraseGiro(lado,tipo,fase,ahead,0);}
+ // La frase unica de un aviso (solo la Pro): «Continúa por este camino» ahora, «En 40 metros, continúa por este camino» antes.
+ String fraseUnica(double[] giro,String fase,double ahead){
+  String f=pro?frasesDeGiro.get(giro):null;
+  if(f==null||f.isEmpty())return null;
+  if("3".equals(fase))return Character.toUpperCase(f.charAt(0))+f.substring(1);
+  return "En "+Math.max(5,(int)(Math.round(ahead/10.0)*10))+" metros, "+Character.toLowerCase(f.charAt(0))+f.substring(1);
+ }
  boolean ubicacionActivada(){
   try{return manager.isProviderEnabled(LocationManager.GPS_PROVIDER)||manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);}
   catch(Exception ignored){return false;}
@@ -1031,6 +1038,8 @@ public class TrackingService extends Service implements LocationListener {
  // Solo la Pro: el anillo de cada rotonda conocida (ver ToleranciaRotonda).
  final Map<double[],double[]> anillosDeGiro=new IdentityHashMap<>();
  final Map<double[],String> hitosDeGiro=new IdentityHashMap<>();
+ // «Continúa por este camino» (28 dic 2026, solo la Pro): la frase UNICA de un aviso, sin lado. La manda la pagina con «fr».
+ final Map<double[],String> frasesDeGiro=new IdentityHashMap<>();
  final Map<Integer,ConfirmaRamal.Cruce> ramalesIda=new LinkedHashMap<>(),ramalesVuelta=new LinkedHashMap<>();
  ConfirmaRamal.Cruce cruceProximo(double along){
   Map<Integer,ConfirmaRamal.Cruce> candidatos=sentido>0?ramalesIda:ramalesVuelta;
@@ -1134,7 +1143,7 @@ public class TrackingService extends Service implements LocationListener {
  }
 
  void loadTurns(){
-  confirmaRamal.reinicia();confirmaObservacion.reinicia();ramalesIda.clear();ramalesVuelta.clear();hitosDeGiro.clear();anillosDeGiro.clear();crucesObservables.clear();ultimasObservaciones.clear();
+  confirmaRamal.reinicia();confirmaObservacion.reinicia();ramalesIda.clear();ramalesVuelta.clear();hitosDeGiro.clear();frasesDeGiro.clear();anillosDeGiro.clear();crucesObservables.clear();ultimasObservaciones.clear();
   turns.clear();turnsReves.clear();curvas.clear();curvasReves.clear();warnedTurns.clear();upcomingTurn="";
   leeGiros(new File(getFilesDir(),"giros-activos.json"),turns);
   // Los calculados al reves (la pagina nueva los manda aparte): yendo al
@@ -1215,6 +1224,8 @@ public class TrackingService extends Service implements LocationListener {
      }
      String hito=p.optString("ht","").trim();
      if(!hito.isEmpty())hitosDeGiro.put(turns.get(turns.size()-1),hito.substring(0,Math.min(45,hito.length())));
+     String frase=pro?p.optString("fr","").trim():"";
+     if(!frase.isEmpty())frasesDeGiro.put(turns.get(turns.size()-1),frase.substring(0,Math.min(60,frase.length())));
     }
    }
    // Ordenados por el punto de la ruta al que pertenecen. El recorrido de
@@ -1456,13 +1467,13 @@ public class TrackingService extends Service implements LocationListener {
        if("v".equals(fase)||"3".equals(fase)||("1".equals(fase)&&warnedTurns.add((usaReves?"r":"")+mejor+":v")))
         if("3".equals(fase)){
          if(tipo==5)protegeAvisoRuta();
-         hablaGiro(fraseGiro(lado,tipo,fase,ahead,salida),siguienteManiobra(turns,mejor,usaReves,along));
+         hablaGiro(fraseUnica(giro,fase,ahead)!=null?fraseUnica(giro,fase,ahead):fraseGiro(lado,tipo,fase,ahead,salida),siguienteManiobra(turns,mejor,usaReves,along));
         }
         else {
          if(tipo==5)protegeAvisoRuta();
          String hito=hitosDeGiro.get(giro);
          String cola=giroSeguido(turns,mejor,usaReves);
-         boolean encolado=habla((hito==null?"":hito+". ")+fraseGiro(lado,tipo,fase,ahead,salida)+cola);
+         boolean encolado=habla((hito==null?"":hito+". ")+(fraseUnica(giro,fase,ahead)!=null?fraseUnica(giro,fase,ahead):fraseGiro(lado,tipo,fase,ahead,salida))+cola);
          // Dicho «y enseguida a la derecha», ese giro ya esta anunciado: se
          // le da por hablado para que no repita «en 60 metros, gira a la
          // derecha» dos segundos antes de su propio «... ahora». Sus

@@ -446,6 +446,16 @@
      "soloIda": true,
      "grados": 20,
      "fuente": "el autor, 28 dic 2026: dos ramales a la izquierda que no se cogen; en el segundo se sigue por la derecha"
+    },
+    {
+     "km": 24.922,
+     "lado": "izquierda",
+     "grados": 47,
+     "mantente": true,
+     "noRecto": true,
+     "soloIda": true,
+     "fuente": "el autor, 28 dic 2026, marca «sobraba» en «Gira a la derecha», km 24,92: «24'94 hay un cruce que sale mas a la derecha, por eso me quejo», y despues «tiene que decir continua por este camino o mantente». La ruta dobla 47° a la derecha pero hay otro camino que sale mas a la derecha: se dice «sigue el camino a la izquierda», sin frase de explicacion (el autor: «el texto es demasiado largo»); y despues «simplemente di continúa por este camino» y, corrigiendo: «no, continúa por este camino que gira a la derecha»: «frase», solo la Pro; la publica dice «sigue el camino a la izquierda», como en Mendibil km 1,89 y 5,22. Sin coordenadas.",
+     "frase": "Continúa por este camino que gira a la derecha"
     }
    ],
    "quitar": [
@@ -478,6 +488,11 @@
      "km": 23.692,
      "margen": 10,
      "fuente": "el autor, 28 dic 2026, marca «sobraba» en la Vuelta al monte Oiz: «no es que sobre a la izquierda, pero hay dos ramales a la izquierda y no hay que cogerlos, seria malinterpretado»"
+    },
+    {
+     "km": 24.922,
+     "margen": 15,
+     "fuente": "el autor, 28 dic 2026, marca «sobraba» en la Vuelta al monte Oiz, km 24,92 «Gira a la derecha»: «24'94 hay un cruce que sale mas a la derecha, por eso me quejo». La Pro lo decia por el ramal del IGN, que sale mas a la derecha que la ruta; la publica ya callaba. Sin coordenadas."
     }
    ],
    "apartes": [
@@ -1133,6 +1148,12 @@
    ]
   },
   "garaiurdaixa": {
+   "curvasSobrantesIdaPro": [
+    {"km":5.422,"lado":"izquierda"},
+    {"km":6.895,"lado":"derecha"},
+    {"km":6.906,"lado":"izquierda"},
+    {"km":6.915,"lado":"derecha"}
+   ],
    "apartes": [
     {
      "km": 2.854,
