@@ -1380,7 +1380,7 @@
    "fecha": "2026-12-28 15:49",
    "nota": "Dijo «Sigue por la izquierda». Sin coordenadas."
   },
-  {"ruta": "garaiurdaixa", "km": 5.422, "sentido": 1, "que": "sobraba", "aviso": "Curva a la izquierda", "margen": 3, "lugar": null, "fecha": "2026-12-29 13:12", "nota": "Marca del autor sobre la ida publicada. Solo PRO. Trazado contrastado sin guardar coordenadas."},
+  {"ruta": "garaiurdaixa", "km": 5.422, "sentido": 1, "que": "falto", "lado": "de-frente", "aviso": "Continúa por este camino", "margen": 3, "lugar": null, "fecha": "2026-12-29 13:12", "nota": "Marca del autor sobre la ida publicada. Solo PRO. Trazado contrastado sin guardar coordenadas."},
   {"ruta": "garaiurdaixa", "km": 6.895, "sentido": 1, "que": "sobraba", "aviso": "Curva a la derecha", "margen": 3, "lugar": null, "fecha": "2026-12-29 13:12", "nota": "Marca del autor sobre la ida publicada. Solo PRO. Trazado contrastado sin guardar coordenadas."},
   {"ruta": "garaiurdaixa", "km": 6.906, "sentido": 1, "que": "sobraba", "aviso": "Curva a la izquierda", "margen": 3, "lugar": null, "fecha": "2026-12-29 13:13", "nota": "Marca del autor sobre la ida publicada. Solo PRO. Trazado contrastado sin guardar coordenadas."},
   {"ruta": "garaiurdaixa", "km": 6.915, "sentido": 1, "que": "sobraba", "aviso": "Curva a la derecha", "margen": 3, "lugar": null, "fecha": "2026-12-29 13:13", "nota": "Marca del autor sobre la ida publicada. Solo PRO. Trazado contrastado sin guardar coordenadas."}

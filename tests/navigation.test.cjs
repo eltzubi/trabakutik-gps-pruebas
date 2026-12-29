@@ -49,7 +49,7 @@ ayudas.bearingBetween=pieza('02-mapa.js',{R:Math.PI/180},arranque02()).bearingBe
 const nodoMudo=()=>({classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){},removeProperty(){}},textContent:''});
 function detector(extra={}){
  const c=pieza('08-cruces.js',{R:Math.PI/180,dist:meters,bearingBetween:ayudas.bearingBetween,compactRoutePoints:ayudas.compactRoutePoints,
-  routePoints:[],crucesOsm:[],junctions:[],junctionsReves:null,junctionWarned:new Set(),junctionZoomOnce:new Set(),routeCumulative:[],
+  routePoints:[],crucesOsm:[],rotondasOsm:[],junctions:[],junctionsReves:null,junctionWarned:new Set(),junctionZoomOnce:new Set(),routeCumulative:[],
   turnMarker:null,junctionActive:-1,junctionBlocked:-1,junctionZoom:null,autoZooming:false,$:()=>nodoMudo(),
   window:{TrabakutikAndroid:{setJunctions(){},setJunctionsReves(){}}},...extra});
  c.detect=(points,cruces=[])=>{c.routePoints=c.compactRoutePoints(points);c.crucesOsm=cruces;c.computeJunctions();return c.junctions};
@@ -61,7 +61,7 @@ function detector(extra={}){
 // compartido (abrir una ruta guardada): un entorno propio con los trozos de
 // cada pieza, como antes. Las piezas cerradas siguen probandose arriba.
 function entornoIntegracion(){
- const calls=[],c={R:Math.PI/180,dist:meters,routePoints:[],crucesOsm:[],junctions:[],junctionWarned:new Set(),junctionZoomOnce:new Set(),routeCumulative:[],resetJunctionView(){},enviaGirosNativos(){calls.push(c.junctions.map(j=>({...j})))},window:{TrabakutikAndroid:{setJunctions(){calls.push([])}}}};
+ const calls=[],c={R:Math.PI/180,dist:meters,routePoints:[],crucesOsm:[],rotondasOsm:[],junctions:[],junctionWarned:new Set(),junctionZoomOnce:new Set(),routeCumulative:[],resetJunctionView(){},enviaGirosNativos(){calls.push(c.junctions.map(j=>({...j})))},window:{TrabakutikAndroid:{setJunctions(){calls.push([])}}}};
  vm.createContext(c);
  vm.runInContext(source('function compactRoutePoints(','function loadSaved(item){'),c);
  c.bearingBetween=pieza('02-mapa.js',{R:Math.PI/180},arranque02()).bearingBetween;   // la 02 esta cerrada

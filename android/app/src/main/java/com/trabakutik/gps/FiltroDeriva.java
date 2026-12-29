@@ -10,7 +10,7 @@ final class FiltroDeriva {
     private double latBase, lonBase;
     private boolean detenido;
 
-    // Solo PRO. Una velocidad baja aislada no demuestra una parada.
+    // Pública y PRO. Una velocidad baja aislada no demuestra una parada.
     boolean parado(long ms, double precision, double velocidad, double lat, double lon) {
         if (ms <= ultimaMedida || ms - ultimaMedida > 5000) inicioReposo = -1;
         ultimaMedida = ms;

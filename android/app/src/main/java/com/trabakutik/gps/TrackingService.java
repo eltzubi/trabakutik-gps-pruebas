@@ -769,9 +769,9 @@ public class TrackingService extends Service implements LocationListener {
  }
  // Sin numero de salida: lo de siempre.
  String fraseGiro(int lado,int tipo,String fase,double ahead){return fraseGiro(lado,tipo,fase,ahead,0);}
- // La frase unica de un aviso (solo la Pro): «Continúa por este camino» ahora, «En 40 metros, continúa por este camino» antes.
+ // La frase unica de un aviso (en la pública, solo para el tipo 7): «Continúa por este camino» ahora, «En 40 metros, continúa por este camino» antes.
  String fraseUnica(double[] giro,String fase,double ahead){
-  String f=pro?frasesDeGiro.get(giro):null;
+  String f=(pro||(giro.length>2&&giro[2]==7))?frasesDeGiro.get(giro):null;
   if(f==null||f.isEmpty())return null;
   if("3".equals(fase))return Character.toUpperCase(f.charAt(0))+f.substring(1);
   return "En "+Math.max(5,(int)(Math.round(ahead/10.0)*10))+" metros, "+Character.toLowerCase(f.charAt(0))+f.substring(1);
@@ -1038,7 +1038,7 @@ public class TrackingService extends Service implements LocationListener {
  // Solo la Pro: el anillo de cada rotonda conocida (ver ToleranciaRotonda).
  final Map<double[],double[]> anillosDeGiro=new IdentityHashMap<>();
  final Map<double[],String> hitosDeGiro=new IdentityHashMap<>();
- // «Continúa por este camino» (28 dic 2026, solo la Pro): la frase UNICA de un aviso, sin lado. La manda la pagina con «fr».
+ // «Continúa por este camino» (tipo 7 en ambas versiones): la frase UNICA de un aviso, sin lado. La manda la pagina con «fr».
  final Map<double[],String> frasesDeGiro=new IdentityHashMap<>();
  final Map<Integer,ConfirmaRamal.Cruce> ramalesIda=new LinkedHashMap<>(),ramalesVuelta=new LinkedHashMap<>();
  ConfirmaRamal.Cruce cruceProximo(double along){
@@ -1224,7 +1224,7 @@ public class TrackingService extends Service implements LocationListener {
      }
      String hito=p.optString("ht","").trim();
      if(!hito.isEmpty())hitosDeGiro.put(turns.get(turns.size()-1),hito.substring(0,Math.min(45,hito.length())));
-     String frase=pro?p.optString("fr","").trim():"";
+     String frase=(pro||tipo==7)?p.optString("fr","").trim():"";
      if(!frase.isEmpty())frasesDeGiro.put(turns.get(turns.size()-1),frase.substring(0,Math.min(60,frase.length())));
     }
    }
@@ -1429,7 +1429,7 @@ public class TrackingService extends Service implements LocationListener {
      // lista calculada al reves, que ya trae el lado de quien va al reves.
      int lado=usaReves?d:d*sentido;
      String instruction=lado<0?"Izquierda":lado>0?"Derecha":esCruce?"Da la vuelta":"Herradura";
-     if(tipo==7)instruction="Sigue de frente";
+     if(tipo==7)instruction=frasesDeGiro.getOrDefault(giro,"Sigue de frente");
      if(!esCruce&&lado!=0)instruction="Curva "+(lado<0?"izqda.":"dcha.");
      if(tipo==2&&lado!=0){
       int matiz=(usaReves||sentido>0)&&giro.length>3?(int)giro[3]:0;
@@ -1927,7 +1927,7 @@ public class TrackingService extends Service implements LocationListener {
   if(esAntigua(l))return;
   if(LocationManager.GPS_PROVIDER.equals(l.getProvider())){ultimoFixGpsElapsed=SystemClock.elapsedRealtime();if(red!=null)sueltaRed();}
   actualizaVelocidad(l);
-  boolean enReposo=pro&&frenoSaltos&&!simulando&&reposoPro.parado(
+  boolean enReposo=(!pro||frenoSaltos)&&!simulando&&reposoPro.parado(
    l.getElapsedRealtimeNanos()/1_000_000L,l.hasAccuracy()?l.getAccuracy():0,
    l.hasSpeed()?l.getSpeed():Double.NaN,l.getLatitude(),l.getLongitude());
   if(recording&&!pausado)bateriaFixes++;

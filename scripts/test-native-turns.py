@@ -807,7 +807,9 @@ if replay:
  code=code.replace('dicho.add(s);try', 'dicho.add(s); System.out.printf(Locale.ROOT,"%d\\t%s\\t%s%n",SystemClock.reloj-1000,Double.isFinite(metrosAviso)?String.format(Locale.ROOT,"%.1f",metrosAviso):"-",s); metrosAviso=Double.NaN; try')
  code=code.replace('public static void main(String[] args){', r"""void leeGiro(Scanner input,ArrayList<double[]> list){
   double[] g={input.nextInt(),input.nextInt(),input.nextInt(),input.nextInt(),input.nextInt()};
-  String hito=input.nextLine().trim();
+  String[] textos=input.nextLine().split("\\t",2);
+  String hito=textos[0].trim();
+  if((pro||g[2]==7)&&textos.length==2&&!textos[1].trim().isEmpty())frasesDeGiro.put(g,textos[1].trim());
   if(g[2]>=90)(list==turns?curvas:curvasReves).add(new double[]{g[0],g[1],g[2]-90});
   else {
    list.add(g);

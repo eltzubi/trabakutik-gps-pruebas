@@ -21,3 +21,7 @@ Durante la parada se conserva la posición en pantalla, la llegada y la vigilanc
 ## Repetición y reversión
 
 Desde la raíz, ejecutar node --test tests/apartes.test.cjs, python3 tests/regression_tracking.py y bash scripts/bateria.sh con RUTAS_MALLABIA configurada. La prueba sintética Java comprueba el estado de parada. El simulador de rutas a velocidad constante no activa esa nueva condición. Verificar en móvil la detención, el arranque en un cruce, la vuelta a la ruta y la alerta de desvío, con la pantalla bloqueada y con el mapa encendido y apagado. Para retirar ambos cambios se puede revertir el commit de esta rama. No publicar sin validar.
+
+## Paso a la pública
+
+La pública incorpora el filtro de reposo y el de lazos pequeños. Al comparar por metro y sentido con la referencia pública anterior desaparecen once curvas automáticas en cinco lazos. Garai–Urdaixa pierde una por sentido en 4,470 y tres de ida entre 4,588 y 4,602. Aixola–Intxorta en 3,026, Urkiola–Anboto en 11,130 y Santamañazar–Andikoa en 26,822 pierden una por sentido. En cada lazo se ha comprobado que el trazado vuelve a menos de cinco metros. El catálogo de ramales difiere entre versiones y por eso PRO protege algunos de estos puntos. No se recorta el GPX. Las curvas cerca de ramales pendientes de confirmar se mantienen.

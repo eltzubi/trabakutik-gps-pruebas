@@ -7725,7 +7725,7 @@ function quitaApartes(lista,tramos){
  return lista.filter(j=>j.cruce||j.rotonda||j.manual||!suyos.some(t=>j.along>=t.desde-APARTE_HOLGURA_M&&j.along<=t.hasta+APARTE_HOLGURA_M));
 }
 // En pruebas: solo la Pro (y los jueces con --oficial).
-// PRO. Trabajar por pasada sobre los índices originales, sin desplazar hitos ni kilómetros.
+// Trabajar por pasada sobre los índices originales, sin desplazar hitos ni kilómetros.
 // Solo vueltas pequeñas que cierran y siguen rectas, lejos de decisiones de navegación.
 function filtraMicroapartes(lista,pts,cum,nodos,anillos){
  if(!lista.length||pts.length<5)return lista;
@@ -8179,7 +8179,7 @@ function computeJunctions(){
   junctions=cruceMallukitoko(junctions,pts,cum,false);
   junctionsReves=cruceMallukitoko(junctionsReves,pts,cum,true);
  }
- if(typeof filtraMicroapartes==='function'&&apartesActivos()){
+ if(typeof filtraMicroapartes==='function'){
   junctions=filtraMicroapartes(junctions,pts,cum,crucesOsm,rotondasOsm);
   if(junctionsReves)junctionsReves=filtraMicroapartes(junctionsReves,pts,cum,crucesOsm,rotondasOsm);
  }
@@ -8205,10 +8205,16 @@ function aplicaAvisosManuales(cum){
  const pts=routePoints,n=pts.length;
  // el vertice mas cercano al kilometro (el servicio de Android cuenta el aviso desde el indice del punto)
  const iDe=km=>{let k=1;while(k<n-1&&cum[k]<km*1000)k++;return k>1&&km*1000-cum[k-1]<cum[k]-km*1000?k-1:k};
- // Marcas de curva del autor. Solo ida PRO, antes de añadir los giros manuales.
- if(Array.isArray(m.curvasSobrantesIdaPro)&&typeof apartesActivos==='function'&&apartesActivos()){
-  junctions=junctions.filter(j=>!j.curvaNueva||j.cruce||j.rotonda||j.manual||j.hito||j.retorno||
-   !m.curvasSobrantesIdaPro.some(q=>q.lado===j.direction&&Math.abs(j.along-q.km*1000)<=3));
+ // Marcas de curva del autor. Solo ida, antes de añadir los giros manuales.
+ if(Array.isArray(m.curvasSobrantesIdaPro)){
+  junctions=junctions.flatMap(j=>{
+   if(!j.curvaNueva||j.cruce||j.rotonda||j.manual||j.hito||j.retorno)return [j];
+   const q=m.curvasSobrantesIdaPro.find(x=>x.lado===j.direction&&Math.abs(j.along-x.km*1000)<=3);
+   if(!q)return [j];
+   if(typeof q.frase!=='string'||!q.frase.trim())return [];
+   // Conservar el punto sin heredar la flecha lateral ni el tipo de curva.
+   return [{i:j.i,point:pts[j.i],along:j.along,angle:0,cruce:true,manual:true,deFrente:true,frase:q.frase.trim().slice(0,60)}];
+  });
  }
  const quita=(lista,q)=>lista.filter(j=>!(Math.abs(j.along-q.km*1000)<=(q.margen||40)));
  for(const q of (m.quitar||[]).concat(typeof apartesActivos==='function'&&apartesActivos()?m.apartes||[]:[])){

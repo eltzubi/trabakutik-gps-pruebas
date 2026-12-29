@@ -1149,7 +1149,7 @@
   },
   "garaiurdaixa": {
    "curvasSobrantesIdaPro": [
-    {"km":5.422,"lado":"izquierda"},
+    {"km":5.422,"lado":"izquierda","frase":"Continúa por este camino"},
     {"km":6.895,"lado":"derecha"},
     {"km":6.906,"lado":"izquierda"},
     {"km":6.915,"lado":"derecha"}

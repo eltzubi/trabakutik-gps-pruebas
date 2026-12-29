@@ -292,7 +292,8 @@ function sacaGiros(){
   if(t===1&&!o.dir&&o.df)t=7;
   if(pro&&o.cs&&o.dir&&(t===0||t===3))t+=90;
   // Tras los cinco números, el hito opcional que lee TrackingService. Una línea por aviso.
-  return [o.i,o.dir,t,x,o.rr||0].join(' ')+(o.ht?' '+o.ht.replace(/[\r\n\u0085\u2028\u2029]/g,' '):'');
+  const limpia=t=>String(t||'').replace(/[\r\n\t\u0085\u2028\u2029]/g,' ');
+  return [o.i,o.dir,t,x,o.rr||0].join(' ')+(o.ht?' '+limpia(o.ht):'')+(o.fr?'\t'+limpia(o.fr):'');
  };
  for(const slug of rutas()){
   const listas=[];

@@ -177,6 +177,10 @@ def comprueba_frases(directorio, pro):
         ('mendibilatzetik', 5020, 5290, ['Dos caminos a la derecha, coge el izquierdo. gira a la derecha', 'Gira a la derecha ahora']),
         ('mendibilatzetik', 5400, 5150, ['Dos caminos a la izquierda, coge el derecho. gira a la izquierda', 'Gira a la izquierda ahora']),
     ]
+    urdaixa = ['continúa por este camino', 'Continúa por este camino']
+    if pro:
+        urdaixa += ['gira a la izquierda', 'Gira a la izquierda ahora']
+    casos.append(('garaiurdaixa', 5350, 5530, urdaixa))
     fallos = []
     with tempfile.TemporaryDirectory() as tmp:
         fuente = Path(tmp) / 'NativeTurnsTest.java'

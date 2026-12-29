@@ -34,7 +34,10 @@ public class FraseUnicaTest {
   FraseUnicaTest pub=new FraseUnicaTest(false);
   pub.frasesDeGiro.put(g,"Continúa por este camino");
   exige(pub.fraseUnica(g,"3",8)==null,"la publica no la dice aunque la reciba");
-  System.out.println("ok: la frase unica solo suena en la Pro");
+  double[] frente={323,0,7};
+  pub.frasesDeGiro.put(frente,"Continúa por este camino");
+  exige("Continúa por este camino".equals(pub.fraseUnica(frente,"3",8)),"Urdaixa también en la pública");
+  System.out.println("ok: frase de frente compartida y frase lateral reservada a PRO");
  }
 }
 '''

@@ -49,7 +49,7 @@ test('«frase» (28 dic 2026, solo la Pro): lo unico que se dice; la publica no 
  anadir[0].frase='Continúa por este camino que gira a la derecha';
  assert.equal(corre2(true).junctions[0].frase,'Continúa por este camino que gira a la derecha','la frase del autor cabe entera');
 });
-test('Garai–Urdaixa PRO · las cuatro curvas de ida del 29 de diciembre y solo esas',()=>{
+test('Garai–Urdaixa PRO y pública · las cuatro curvas de ida del 29 de diciembre y solo esas',()=>{
  const datos=require('../data/avisos-manuales.json');
  const casos=[[5422,'izquierda'],[6895,'derecha'],[6906,'izquierda'],[6915,'derecha']];
  const originales=casos.map(([along,direction])=>({along,direction,curvaNueva:true}));
@@ -60,7 +60,27 @@ test('Garai–Urdaixa PRO · las cuatro curvas de ida del 29 de diciembre y solo
   const c={avisosManuales:datos,chosen:0,tracks:[{href:'garaiurdaixa.html'}],routePoints:[[],[]],
    junctions:todos.slice(),junctionsReves:todos.slice(),apartesActivos:()=>pro};
   vm.runInNewContext(funcion+';aplicaAvisosManuales([0,7100])',c);
-  assert.deepStrictEqual(c.junctions,pro?protegidos:todos);
+  assert.equal(c.junctions[0].frase,"Continúa por este camino");
+  assert.deepStrictEqual(Array.from(c.junctions).slice(1),protegidos);
   assert.deepStrictEqual(c.junctionsReves,todos);
+ }
+});
+test('Urdaixa 5,422 PRO y pública: continúa sin lado en ida y respeta el siguiente giro',()=>{
+ const datos=require('../data/avisos-manuales.json');
+ for(const pro of [true,false]){
+  const curva={i:1,along:5422,direction:'izquierda',curvaNueva:true};
+  const giro={along:5506,cruce:true,direction:'izquierda'};
+  const c={avisosManuales:datos,chosen:0,tracks:[{href:'garaiurdaixa.html'}],routePoints:[[],[],[],[]],
+   junctions:[curva,giro],junctionsReves:[curva],apartesActivos:()=>pro};
+  vm.runInNewContext(funcion+';aplicaAvisosManuales([0,5422,5506,7000])',c);
+  assert.equal(c.junctions.length,2);
+  assert.equal(c.junctions[1],giro);
+  assert.equal(c.junctionsReves[0],curva);
+  assert.notEqual(c.junctions[0],curva);
+  const j=c.junctions[0];
+  assert.equal(j.frase,'Continúa por este camino');
+  assert.equal(j.deFrente,true);
+  assert.equal(j.direction,undefined);
+  assert.equal(j.manual,true);
  }
 });
