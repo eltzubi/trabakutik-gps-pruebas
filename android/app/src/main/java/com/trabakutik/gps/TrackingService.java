@@ -939,6 +939,7 @@ public class TrackingService extends Service implements LocationListener {
   try{manager.removeUpdates(red);}catch(Exception ignored){}
   red=null;
  }
+ final FiltroDeriva reposoPro=new FiltroDeriva();
  final FiltroDeriva filtroGrabacion=new FiltroDeriva();
  void beginRecording() throws IOException {
   File dir=new File(getFilesDir(),"grabaciones");dir.mkdirs();
@@ -1915,6 +1916,9 @@ public class TrackingService extends Service implements LocationListener {
   if(esAntigua(l))return;
   if(LocationManager.GPS_PROVIDER.equals(l.getProvider())){ultimoFixGpsElapsed=SystemClock.elapsedRealtime();if(red!=null)sueltaRed();}
   actualizaVelocidad(l);
+  boolean enReposo=pro&&frenoSaltos&&!simulando&&reposoPro.parado(
+   l.getElapsedRealtimeNanos()/1_000_000L,l.hasAccuracy()?l.getAccuracy():0,
+   l.hasSpeed()?l.getSpeed():Double.NaN,l.getLatitude(),l.getLongitude());
   if(recording&&!pausado)bateriaFixes++;
   String liveMetrics="{}";
   // La Pro deja de vigilar la ruta en cuanto ha avisado de la llegada.
@@ -1934,8 +1938,8 @@ public class TrackingService extends Service implements LocationListener {
     else checkDeviation(l,ramal<0);
     if(pro)notaDesvio(l,position,wasOff);
     // Antes de los giros, que el lado de este mismo aviso ya salga bien.
-    if(!offRoute&&!position.ambiguous()&&l.getAccuracy()<=35&&position.distance()<=30)decideSentido(position.along(),l.getLatitude(),l.getLongitude());
-    if(entradaAnterior==entradaAvisada){
+    if(!enReposo&&!offRoute&&!position.ambiguous()&&l.getAccuracy()<=35&&position.distance()<=30)decideSentido(position.along(),l.getLatitude(),l.getLongitude());
+    if(!enReposo&&entradaAnterior==entradaAvisada){
      int dichos=warnedTurns.size();
      checkTurns(l,position);
      checkCurvas(l,position,warnedTurns.size()!=dichos);
@@ -1967,7 +1971,7 @@ public class TrackingService extends Service implements LocationListener {
   boolean hayPunto=lastRecordedTime>0&&Double.isFinite(lastRecordedLat);
   double salto=hayPunto?l.distanceTo(makePreviousLocation()):0;
   long medida=l.getElapsedRealtimeNanos()/1_000_000L;
-  if(!filtroGrabacion.acepta(medida,l.getAccuracy(),l.hasSpeed()?l.getSpeed():Double.NaN,salto,hayPunto))return;
+  if(!filtroGrabacion.acepta(medida,l.getAccuracy(),enReposo?0:l.hasSpeed()?l.getSpeed():Double.NaN,salto,hayPunto))return;
   try(FileWriter w=new FileWriter(file,true)){
    SimpleDateFormat fmt=new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'",Locale.US);
    fmt.setTimeZone(TimeZone.getTimeZone("UTC"));

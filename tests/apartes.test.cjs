@@ -20,3 +20,14 @@ test('si al volver se cambia de direccion, no se calla nada',()=>{
  assert.deepStrictEqual(Array.from(quitaApartes([curva],t)),[curva]);
 });
 test('un zigzag de verdad no es un aparte',()=>assert.strictEqual(mide([[0,0],[60,10],[0,22],[60,34],[0,46]]).length,0));
+test('microapartes PRO: cierre corto, sin cruce, conserva los extremos y el original',()=>{
+ const {filtraMicroapartes}=require('../src/js/08-cruces.js');
+ const pts=[[0,0],[0,50],[6,52],[6,48],[0,51],[0,100]].map(aqui);
+ const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+dist(pts[i-1],pts[i]));
+ const curva={along:56,cruce:false},fin={along:90,cruce:false},cruce={along:56,cruce:true};
+ const base=[curva,fin];
+ assert.deepEqual(filtraMicroapartes(base,pts,cum,[],[]),[fin]);
+ assert.equal(base.length,2);
+ assert.deepEqual(filtraMicroapartes(base,pts,cum,[pts[1]],[]),base);
+ assert.deepEqual(filtraMicroapartes([cruce,curva],pts,cum,[],[]),[cruce,curva]);
+});

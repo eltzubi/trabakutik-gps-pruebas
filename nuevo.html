@@ -7724,6 +7724,31 @@ function quitaApartes(lista,tramos){
  return lista.filter(j=>j.cruce||j.rotonda||j.manual||!suyos.some(t=>j.along>=t.desde-APARTE_HOLGURA_M&&j.along<=t.hasta+APARTE_HOLGURA_M));
 }
 // En pruebas: solo la Pro (y los jueces con --oficial).
+// PRO. Trabajar por pasada sobre los índices originales, sin desplazar hitos ni kilómetros.
+// Solo vueltas pequeñas que cierran y siguen rectas, lejos de decisiones de navegación.
+function filtraMicroapartes(lista,pts,cum,nodos,anillos){
+ if(!lista.length||pts.length<5)return lista;
+ const quitar=new Set(),fin=cum[pts.length-1];
+ const protegido=j=>j.cruce||j.rotonda||j.manual||j.hito||j.retorno||j.nodo||j.direction==='vuelta';
+ for(let i=1;i<pts.length-2;i++){
+  const a=cum[i];
+  if(a<25)continue;
+  for(let k=i+2;k<pts.length-1&&cum[k]-a<=40;k++){
+   const b=cum[k];
+   if(fin-b<25||b-a<10||dist(pts[i],pts[k])>Math.min(5,(b-a)*.30))continue;
+   const cerca=lista.filter(j=>j.along>=a-12&&j.along<=b+12);
+   if(!cerca.length||cerca.some(protegido))continue;
+   let u=i,v=k;
+   while(u>0&&a-cum[u]<25)u--;
+   while(v<pts.length-1&&cum[v]-b<25)v++;
+   if(dist(pts[u],pts[i])<15||dist(pts[k],pts[v])<15||
+     Math.abs(difRumbo(bearingBetween(pts[k],pts[v]),bearingBetween(pts[u],pts[i])))>25)continue;
+   if(nodos.some(q=>dist(q,pts[i])<=35)||anillos.some(q=>dist(q,pts[i])<=35+(q[2]||0)))continue;
+   for(const j of cerca)if(j.along>=a&&j.along<=b)quitar.add(j);
+  }
+ }
+ return lista.filter(j=>!quitar.has(j));
+}
 function apartesActivos(){return globalThis.apartesDePrueba===true||!!(typeof window!=='undefined'&&window.TrabakutikAndroid?.esAprendizajePrueba?.())}
 // Y los extremos: al llegar al coche el track da vueltas alrededor de la meta
 // sin el baile apretado de un nudo (en Otzarreta, 59 m sin salir de 20 m de la
@@ -8152,6 +8177,10 @@ function computeJunctions(){
  if(typeof cruceMallukitoko==='function'){
   junctions=cruceMallukitoko(junctions,pts,cum,false);
   junctionsReves=cruceMallukitoko(junctionsReves,pts,cum,true);
+ }
+ if(typeof filtraMicroapartes==='function'&&apartesActivos()){
+  junctions=filtraMicroapartes(junctions,pts,cum,crucesOsm,rotondasOsm);
+  if(junctionsReves)junctionsReves=filtraMicroapartes(junctionsReves,pts,cum,crucesOsm,rotondasOsm);
  }
  // Con la ruta general y esperando al fino no se avisa de nada (ver rutaFinaPendiente en 03-rutas.js).
  if(typeof esperandoRutaFina==='function'&&esperandoRutaFina()){junctions=[];junctionsReves=null}
@@ -9025,7 +9054,7 @@ function resuelveRotondas(pts){
 }
 // Punto de avance sobre la ruta, no solo distancia en línea recta.
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports){module.exports={apartesDe,quitaApartes,quitaRetrocesos,completaElorrioConfirmado,completaDonagarai,completaRamalesOficiales,corrigeLados,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,esCurvaSola,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
+if(typeof module==='object'&&module&&module.exports){module.exports={filtraMicroapartes,apartesDe,quitaApartes,quitaRetrocesos,completaElorrioConfirmado,completaDonagarai,completaRamalesOficiales,corrigeLados,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,esCurvaSola,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
  Object.defineProperty(module.exports,'ramalesOficiales',{get:()=>ramalesOficiales,set:v=>{ramalesOficiales=v}});
  Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});

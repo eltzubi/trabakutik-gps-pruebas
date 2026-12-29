@@ -134,6 +134,12 @@ public class TrackingRegression {
  require(!cortaTrack(false,false,999999,99999),"el primer punto no corta nada");
  System.out.println("PASS: el track se corta por el hueco, no por la velocidad");
  FiltroDeriva filtro=new FiltroDeriva();
+ FiltroDeriva pausa=new FiltroDeriva();
+ require(!pausa.parado(1000,5,0,0,0),"sin evidencia suficiente");
+ require(pausa.parado(4000,5,.1,0,0),"parada confirmada");
+ require(pausa.parado(5000,8,.35,0,0),"deriva lenta");
+ require(!pausa.parado(6000,5,1.1,0,0),"marcha inmediata");
+ require(!pausa.parado(7000,5,Double.NaN,0,0),"sin velocidad no ocultar");
  require(filtro.acepta(1000,12,0,0,false),"se guarda el punto inicial");
  for(long t=2000;t<=66000;t+=1000)
   require(!filtro.acepta(t,12,0.05,t%2000==0?18:4,true),"la deriva en el descanso no se guarda");
