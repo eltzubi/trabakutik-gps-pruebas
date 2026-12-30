@@ -232,10 +232,26 @@ public class TrackingService extends Service implements LocationListener {
  // terreno que en el ordenador siempre avisa: sin saber si el aviso no se
  // decidio o si la voz callo. Ahora cada frase queda apuntada -dicha o no, y
  // por que- y viaja con las marcas ✋ para poder mirarlo despues.
+ // La pantalla mantiene sus 40 líneas. El diagnóstico PRO conserva la salida
+ // completa en almacenamiento privado hasta la siguiente navegación.
+ private File diarioSalida;
+ void iniciaDiarioSalida(){
+  synchronized(diario){
+   diarioSalida=new File(getFilesDir(),"diario-salida.txt");
+   try(FileOutputStream inicio=new FileOutputStream(diarioSalida)){
+    inicio.write((new Date()+"\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+   }catch(IOException e){diarioSalida=null;}
+  }
+ }
  private final ArrayDeque<String> diario=new ArrayDeque<>();
  void apuntaDiario(String linea){
   String t=new SimpleDateFormat("HH:mm:ss",Locale.US).format(new Date())+" "+linea;
   synchronized(diario){
+   if(pro&&diarioSalida!=null&&!simulando&&navigating){
+    try(FileOutputStream out=new FileOutputStream(diarioSalida,true)){
+     out.write((t+"\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }catch(IOException e){diarioSalida=null;}
+   }
    diario.addLast(t);
    while(diario.size()>40)diario.removeFirst();
    try{getSharedPreferences("tracking_live",MODE_PRIVATE).edit().putString("diario",android.text.TextUtils.join("\n",diario)).apply();}
@@ -862,8 +878,8 @@ public class TrackingService extends Service implements LocationListener {
    // Ruta nueva: el sentido de la anterior no vale. Sin esto, el servicio se
    // quedaba con el «al reves» de la ruta de antes y cantaba izquierda por
    // derecha en la nueva. Solo se reiniciaba al PARAR la navegacion.
-   olvidaSentido();
-   loadRoute();loadTurns();
+   if(!conservaRutaPro()){olvidaSentido();loadRoute();}
+   loadTurns();
    if(route.size()<2)navigating=false;
    publicaEstado();
    if(!navigating&&!recording){finish();return START_NOT_STICKY;}
@@ -871,9 +887,11 @@ public class TrackingService extends Service implements LocationListener {
    return START_NOT_STICKY;
   }
   if("NAVIGATE".equals(action)){
+   boolean misma=active&&conservaRutaPro();
+   if(pro&&!navigating)iniciaDiarioSalida();
    navigating=true;
    if(!active)start(false);
-   else{loadRoute();updateNotice();}
+   else{if(misma)loadTurns();else loadRoute();updateNotice();}
    publicaEstado();
   }else if("START".equals(action)){
    // Grabar con el simulacro puesto grabaria un recorrido inventado: simulando,
@@ -967,7 +985,21 @@ public class TrackingService extends Service implements LocationListener {
   updateNotice();
  }
  boolean acercarAlTrack=false;
+ // Un refresco de cruces puede reenviar el mismo trazado. Conservar también
+ // el sentido, las subidas ya dichas y el único reintento por interrupción.
+ String rutaLeida;
+ boolean conservaRutaPro(){
+  if(!pro||!navigating||simulando||route.size()<2||rutaLeida==null)return false;
+  File archivo=new File(getFilesDir(),"ruta-activa.json");
+  long n=archivo.length();
+  if(n<=0||n>2000000)return false;
+  try(java.io.DataInputStream in=new java.io.DataInputStream(new FileInputStream(archivo))){
+   byte[] b=new byte[(int)n];in.readFully(b);
+   return in.read()==-1&&rutaLeida.equals(new String(b,java.nio.charset.StandardCharsets.UTF_8));
+  }catch(IOException e){return false;}
+ }
  void loadRoute(){
+  rutaLeida=null;
   if(!ventanasSim.isEmpty())paraSimulacion();
   entradaAvisada=false;
   climbRejoinAlong=Double.NaN;
@@ -989,6 +1021,7 @@ public class TrackingService extends Service implements LocationListener {
    byte[] raw=new byte[(int)f.length()];
    try(FileInputStream in=new FileInputStream(f)){int n=0,k;while(n<raw.length&&(k=in.read(raw,n,raw.length-n))>0)n+=k;}
    String routeJson=new String(raw,java.nio.charset.StandardCharsets.UTF_8);
+   if(pro)rutaLeida=routeJson;
    JSONArray pts=new JSONArray(routeJson);
    metricsRouteKey=routeJson.hashCode();
    if(pts.length()>15000)throw new IllegalArgumentException("Ruta con mas de 15000 puntos");
@@ -1663,6 +1696,7 @@ public class TrackingService extends Service implements LocationListener {
   // sentido inverso», con los lados de los giros cambiados mientras durara.
   if(Double.isFinite(movSentido)&&Math.abs(paso)>2*movSentido+10)return;
   paso=Math.max(-topeSentido,Math.min(topeSentido,paso));
+  if(pro)metrics.pasoSubida(paso,AVANCE_DECIDE_M);
   alongAcum=sentido>0?Math.min(0,alongAcum+paso):Math.max(0,alongAcum+paso);
   if(Math.abs(alongAcum)<AVANCE_DECIDE_M)return;
   int nuevo=alongAcum>0?1:-1;alongAcum=0;
@@ -1947,6 +1981,7 @@ public class TrackingService extends Service implements LocationListener {
     // iniciar una alarma estando en el anillo de una rotonda conocida.
     if(pro&&!offRoute&&routeReached&&ramal>=0&&enAnilloDeRuta(l,position)){farSince=0;cercaDesde=0;ultimoDesvio=0;}
     else checkDeviation(l,ramal<0);
+    if(pro&&wasOff&&!offRoute)metrics.esperaSentidoSubida();
     if(pro)notaDesvio(l,position,wasOff);
     // Antes de los giros, que el lado de este mismo aviso ya salga bien.
     if(!enReposo&&!offRoute&&!position.ambiguous()&&l.getAccuracy()<=35&&position.distance()<=30)decideSentido(position.along(),l.getLatitude(),l.getLongitude());

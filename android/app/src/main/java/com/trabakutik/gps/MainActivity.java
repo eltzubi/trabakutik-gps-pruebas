@@ -1183,6 +1183,7 @@ public class MainActivity extends Activity {
       for(String n:new String[]{"ruta-activa.json","giros-activos.json","giros-reves.json","trazado-vivo.tsv"}){
        adjuntaDiagnostico(z,new File(getFilesDir(),n),n,datos);
       }
+      if(pro)adjuntaDiagnostico(z,new File(getFilesDir(),"diario-salida.txt"),"diario-salida.txt",datos);
       File ultima=ultimaGrabacionConPuntos(new File(getFilesDir(),"grabaciones").listFiles((d,n)->n.endsWith(".gpx")));
       if(ultima!=null){datos.put("ultimaGrabacion",ultima.getName());adjuntaDiagnostico(z,ultima,"ultima-grabacion.gpx",datos);}
       z.putNextEntry(new java.util.zip.ZipEntry("diagnostico.json"));
