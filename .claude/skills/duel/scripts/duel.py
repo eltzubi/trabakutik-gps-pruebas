@@ -16,7 +16,7 @@ import urllib.request
 
 
 API_ENDPOINT = "https://api.openai.com/v1/responses"
-DEFAULT_MODEL = "gpt-6-astra"
+DEFAULT_MODEL = "gpt-6.3-astra"
 DEFAULT_MAX_OUTPUT_TOKENS = 8192
 DEFAULT_TIMEOUT = 120.0
 MAX_PACKET_BYTES = 128 * 1024
