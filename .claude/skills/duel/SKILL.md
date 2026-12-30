@@ -40,6 +40,11 @@ para la nube, comprobados el 13 de noviembre de 2026:
   usan lo que se les manda para entrenar**: nada de coordenadas del autor ni
   de sus GPX en el paquete.
 - El autor quiere que se le hable en castellano y de tú.
+- **El gasto, siempre a la vista** (30 de diciembre de 2026, lo pidió el autor: «si baja rápido me avisas»).
+  Al acabar cada duelo, suma el `usage` de las respuestas guardadas (tokens de entrada y de salida) y díselo en
+  una línea. Si un duelo pasa de 50.000 tokens, o una sola respuesta de 20.000, avísale al principio de la
+  respuesta, no al final. El saldo no se puede leer desde aquí (OpenAI solo lo enseña en su web y la clave no
+  tiene `api.usage.read`): no digas cuánto queda; el tope y el aviso por correo se ponen en Settings → Limits.
 
 ## Start with the user's question
 
