@@ -28,7 +28,7 @@ android {
  compileSdk = if (pro) 36 else 35
  sourceSets.getByName("main").java.srcDir(if (pro) "src/pro/java" else "src/publica/java")
  buildFeatures { buildConfig = true }
- defaultConfig { applicationId = "com.trabakutik.gps"; minSdk = 26; targetSdk = 35; versionCode = 201; versionName = "1.0.77" }
+ defaultConfig { applicationId = "com.trabakutik.gps"; minSdk = 26; targetSdk = 35; versionCode = 202; versionName = "1.0.78" }
  defaultConfig {
   manifestPlaceholders["nombreApp"] = "Trabakutik GPS"
   manifestPlaceholders["icono"] = "@drawable/trabakutik_icon"
