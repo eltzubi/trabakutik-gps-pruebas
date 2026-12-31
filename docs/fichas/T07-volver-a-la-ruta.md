@@ -33,6 +33,15 @@ callados; al entrar ya siguiendo la ruta no se callaban los giros que el atajo d
 1 m/s (los últimos 16 m), 12 s a 5 km/h, 5 s a 18 km/h, 6 s a 40 km/h, 5 s a 72 km/h. simula-campo de la Pro, bosque andando: 77 avisos
 tarde (78 con la primera versión, 75 sin T07, margen 78,75).
 
+**Tercera revisión (GPT, ronda 2):** confirmado con prueba y corregido: andando y entrando en diagonal (38°) saltaba «de nuevo en
+la ruta» sin decir el giro; una parada en el cruce gastaba el plazo; un acercamiento a 8 m antes del cruce de verdad podía elegir el
+tramo equivocado. Pruebas nuevas: diagonal a 38°, 45° y 60° andando; parada de 40 s y seguir al revés. Del aviso al cruce,
+perpendicular: 14 s a 1 m/s, 10 s a 5 km/h, 6 s a 18 y 40 km/h, 5 s a 72 km/h; siempre antes del regreso.
+
+**Límites que quedan:** con precisión de 20–35 m andando despacio puede no haber rumbo propio en 15 s y entonces no dice nada; la
+cuerda de 20 m con dos codos seguidos; si al vencer el plazo el GPS es malo, puede volver el sentido viejo hasta que `decideSentido`
+lo corrija; `maxFuera` y el rumbo no filtran saltos.
+
 **Estado: EXPERIMENTAL PRO. Publicación: NO.**
 
 **Limitaciones:** el sentido «que quieres seguir» es el que llevabas al salir; si sales queriendo darte la vuelta, el giro de antes de
