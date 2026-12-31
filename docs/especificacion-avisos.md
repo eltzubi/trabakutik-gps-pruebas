@@ -184,6 +184,18 @@ apagado no cambia nada.
 - Apagar el interruptor (también a mitad) lo deja todo de cero y devuelve los giros en la siguiente posición.
 - Prueba fija: `vueltaALaRuta()` en `scripts/test-native-turns.py`. Ficha: `docs/fichas/T07-volver-a-la-ruta.md`.
 
+### Navegación dinámica fuera de ruta · T07 en pruebas para PRO
+
+Se elige en Ajustes → Navegación fuera de ruta, desactivada de serie. A pie y BTT usan perfiles diferentes de Valhalla en el móvil.
+El servicio Android usa las últimas posiciones fiables para identificar la vía y contrasta conexiones por caminos con
+varios puntos por delante de la salida en el sentido de marcha. Las sugerencias se dibujan aparte sin modificar el GPX.
+Se exige continuidad sobre la ruta al final del enlace. No basta que las líneas se crucen o que se acerquen.
+
+La orden se refiere a cómo volver. Se calcula por el ramal real de llegada y la salida propuesta tras dos cálculos
+coincidentes. Con caminos divergentes se muestran alternativas, sin imponer derecha o izquierda. Si falta mapa o señal,
+o la posición es dudosa, se conservan los avisos de estado y se omiten las órdenes laterales de reincorporación.
+La guía normal se recupera al volver. Al apagar este modo se recupera el ajuste anterior de T07.
+
 ## 5c. El sentido de la marcha (`decideSentido`)
 
 Cambia con **30 m** netos sobre la ruta en contra. En la Pro (T01, en pruebas, con interruptor) cada posición cuenta como mucho

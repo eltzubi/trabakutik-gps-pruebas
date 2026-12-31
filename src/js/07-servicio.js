@@ -515,7 +515,9 @@ function marcaAlReves(si){
 // resetOffRoute() se llama en los cinco sitios donde se cambia de ruta y en
 // ninguno mas, asi que aqui no se repite por cada posicion.
 let acercarAlTrack=false;
-function resetOffRoute(cambioEnMarcha=false){if(typeof confirmaRamalWeb!=='undefined')confirmaRamalWeb.reinicia();acercarAlTrack=cambioEnMarcha;entradaAvisada=false;alerted=false;textoFuera='';farCount=0;farSince=0;cercaDesdePag=0;ultimoDesvioPag=0;fueraDesdePag=0;recordadoPag=false;avisoRutaHastaPag=0;onRouteSeen=false;
+function resetOffRoute(cambioEnMarcha=false){
+ if(typeof borraDinamica==='function')borraDinamica();
+ if(typeof confirmaRamalWeb!=='undefined')confirmaRamalWeb.reinicia();acercarAlTrack=cambioEnMarcha;entradaAvisada=false;alerted=false;textoFuera='';farCount=0;farSince=0;cercaDesdePag=0;ultimoDesvioPag=0;fueraDesdePag=0;recordadoPag=false;avisoRutaHastaPag=0;onRouteSeen=false;
  const eraInverso=sentidoRuta<0;sentidoRuta=1;
  if(eraInverso&&typeof updateDirectionArrows==='function')updateDirectionArrows();
  try{window.TrabakutikAndroid&&window.TrabakutikAndroid.setSentido&&window.TrabakutikAndroid.setSentido(1)}catch(e){}

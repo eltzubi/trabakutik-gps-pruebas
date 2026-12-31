@@ -22,6 +22,9 @@ public class TrackingService extends Service implements LocationListener {
  // LA PRO (com.trabakutik.gps.pro) sale de este mismo codigo con -Ppro=true (19 dic 2026). Todo lo que solo hace
  // la Pro va detras de «pro»: con pro=false la publica hace exactamente lo de antes.
  final boolean pro=BuildConfig.PRO;
+ MapaRutas mapaDesvio;
+ boolean desvioConMapa=false;
+ void limpiaDesvio(){if(mapaDesvio!=null)mapaDesvio.limpiaDesvio();desvioConMapa=false;}
  List<NavigationMetrics.Water> waterPoints;
  int metricsRouteKey;
  long lastImportantAudio=Long.MIN_VALUE/2;
@@ -69,7 +72,7 @@ public class TrackingService extends Service implements LocationListener {
   int n=0;for(File f:all)if(cierraGpxSiQuedoAbierto(f))n++;
   return n;
  }
- @Override public void onCreate(){super.onCreate();frenoSaltos=getSharedPreferences("tracking_live",MODE_PRIVATE).getBoolean("frenoSaltos",true);sentidoFuera=getSharedPreferences("tracking_live",MODE_PRIVATE).getBoolean("sentidoFuera",true);observacionesCruces=new ObservacionesCruces(this);manager=(LocationManager)getSystemService(LOCATION_SERVICE);audioModo=getSharedPreferences("tracking_live",MODE_PRIVATE).getString("audioModo","voz");arrancaVoz();((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(new NotificationChannel(channel,"Grabación de rutas",NotificationManager.IMPORTANCE_LOW));avisoHandler.postDelayed(refrescaAviso,5000);}
+ @Override public void onCreate(){super.onCreate();if(pro)mapaDesvio=MapaRutas.crea(this);frenoSaltos=getSharedPreferences("tracking_live",MODE_PRIVATE).getBoolean("frenoSaltos",true);sentidoFuera=getSharedPreferences("tracking_live",MODE_PRIVATE).getBoolean("sentidoFuera",true);observacionesCruces=new ObservacionesCruces(this);manager=(LocationManager)getSystemService(LOCATION_SERVICE);audioModo=getSharedPreferences("tracking_live",MODE_PRIVATE).getString("audioModo","voz");arrancaVoz();((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(new NotificationChannel(channel,"Grabación de rutas",NotificationManager.IMPORTANCE_LOW));avisoHandler.postDelayed(refrescaAviso,5000);}
  final Runnable refrescaAviso=new Runnable(){
   @Override public void run(){
    if(!active)return;
@@ -812,6 +815,10 @@ public class TrackingService extends Service implements LocationListener {
   if(navigating&&!errorRuta.isEmpty())return errorRuta;
   if(!ubicacionActivada())return "Activa la ubicación del teléfono";
   if(!gpsReciente())return "Esperando señal GPS";
+  if(offRoute&&mapaDesvio!=null){
+   String pista=mapaDesvio.avisoDesvio();
+   if(!pista.isEmpty())return "FUERA DE RUTA · "+pista;
+  }
   if(offRoute)return "FUERA DE RUTA · vuelve a la línea azul";
   if(!upcomingTurn.isEmpty())return upcomingTurn;
   return route.size()>1?"Siguiendo ruta · GPS activo":points+" puntos registrados · GPS activo";
@@ -830,7 +837,7 @@ public class TrackingService extends Service implements LocationListener {
   if("STOP_NAVIGATION".equals(action)){
    paraSimulacion();
    acercarAlTrack=false;
-   navigating=false;avisoRutaPendiente=null;entradaAvisada=false;routeReached=false;offRoute=false;farSince=0;cercaDesde=0;ultimoDesvio=0;fueraDesde=0;recordado=false;olvidaSentido();
+   limpiaDesvio();navigating=false;avisoRutaPendiente=null;entradaAvisada=false;routeReached=false;offRoute=false;farSince=0;cercaDesde=0;ultimoDesvio=0;fueraDesde=0;recordado=false;olvidaSentido();
    turns.clear();curvas.clear();curvasReves.clear();warnedTurns.clear();upcomingTurn="";route.clear();
    publicaEstado();
    if(!recording){finish();return START_NOT_STICKY;}
@@ -1004,6 +1011,7 @@ public class TrackingService extends Service implements LocationListener {
   }catch(IOException e){return false;}
  }
  void loadRoute(){
+  limpiaDesvio();
   rutaLeida=null;
   if(!ventanasSim.isEmpty())paraSimulacion();
   entradaAvisada=false;
@@ -1731,7 +1739,7 @@ public class TrackingService extends Service implements LocationListener {
  int indiceEntrada=-1,objetivoParalelo=-1;boolean faltaContacto=false,enParalelo=false;double crucePrevisto=Double.NaN,rumboPrevisto=Double.NaN;long tPrevisto=0;
  void olvidaEntrada(){indiceEntrada=-1;objetivoParalelo=-1;faltaContacto=false;enParalelo=false;crucePrevisto=Double.NaN;rumboPrevisto=Double.NaN;tPrevisto=0;}
  static final double ENTRADA_AVISO_S=6,ENTRADA_ALCANCE_S=8,DETRAS_M=20;static final long RASTRO_MS=15_000,VUELTA_MAX_MS=20_000;
- boolean usaSentidoFuera(){return pro&&sentidoFuera;}
+ boolean usaSentidoFuera(){return pro&&(sentidoFuera||desvioConMapa);}
  void sigueFuera(Location l,NavigationMetrics.Projection position,boolean wasOff){
   long now=SystemClock.elapsedRealtime();
   if(l.hasAccuracy()&&l.getAccuracy()>0&&l.getAccuracy()<=35)rastroFuera.addLast(new double[]{now,l.getLatitude(),l.getLongitude(),l.getAccuracy()});
@@ -1819,7 +1827,7 @@ public class TrackingService extends Service implements LocationListener {
   }
   // El primer «de nuevo» pudo corresponder al tramo paralelo. Solo se vuelve
   // a avisar al confirmar el nuevo objetivo en dos lecturas y estar ya cerca.
-  if(objetivo>=0&&objetivo==objetivoParalelo&&cerca<=Math.max(SEGUIDO_MIN,Math.min(20,r[1])*ENTRADA_AVISO_S)
+  if(!desvioConMapa&&objetivo>=0&&objetivo==objetivoParalelo&&cerca<=Math.max(SEGUIDO_MIN,Math.min(20,r[1])*ENTRADA_AVISO_S)
      &&(!entradaDicha||Math.abs(entradaAlong-metrics.distance[objetivo])>20)&&entradaCambios==0){
    String f=fraseEntrada(rumboRamal(sentido,r[0],metrics.distance[objetivo]));
    if(f!=null){
@@ -1884,6 +1892,9 @@ public class TrackingService extends Service implements LocationListener {
   boolean yaToca=mejorQ!=null&&(mejorM/v<=ENTRADA_AVISO_S||(Double.isFinite(regresoM)&&regresoM<=Math.max(2*v,3)));
   if(!yaToca||mejorQ.ambiguous()){entradaOtra=0;return;}
   crucePrevisto=mejorQ.along();rumboPrevisto=r[0];tPrevisto=now;
+  // Con mapa se conserva la asociación al índice para no repetir el giro al volver.
+  // El único que puede proponer un lado fuera es el motor de caminos.
+  if(desvioConMapa)return;
   int i=cruceDeEntrada(crucePrevisto);
   String f=fraseEntrada(rumboRamal(sentido,r[0],i>=0?metrics.distance[i]:crucePrevisto));
   // Sin frase (de frente, o un punto dudoso) no se gasta: el camino aun puede torcer hacia la ruta.
@@ -2237,6 +2248,19 @@ public class TrackingService extends Service implements LocationListener {
     else checkDeviation(l,ramal<0);
     if(pro&&wasOff&&!offRoute)metrics.esperaSentidoSubida();
     if(pro)notaDesvio(l,position,wasOff);
+    desvioConMapa=mapaDesvio!=null&&mapaDesvio.perfilDesvio()!=0&&!simulando;
+    if(desvioConMapa){
+     long reloj=SystemClock.elapsedRealtime(),edad=reloj-l.getElapsedRealtimeNanos()/1_000_000L;
+     boolean fiable=edad>=0&&edad<=3000&&l.getAccuracy()>0&&l.getAccuracy()<=16&&!position.ambiguous()
+       &&(offRoute?routeReached&&!enReposo&&position.distance()>=22:position.distance()<=12);
+     String indicacion=mapaDesvio.posicion(sentido,reloj,new double[]{l.getLatitude(),l.getLongitude()},
+       l.getAccuracy(),velocidadSuave,offRoute,fiable,position.along(),route,metrics.distance);
+     if(indicacion!=null&&offRoute&&reloj>=avisoRutaHasta&&mapaDesvio.perfilDesvio()!=0){
+      protegeAvisoRuta();pitidos(1,300,ToneGenerator.TONE_PROP_BEEP,100);
+      // Al salir de la consulta ya se está avanzando. Una orden tardía no se reintenta.
+      if(!habla(indicacion))fraseReintento=null;
+     }
+    }
     if(usaSentidoFuera())sigueFuera(l,position,wasOff);
     else{if(reincorporando)terminaVuelta();olvidaEntrada();entradaDicha=false;maxFuera=0;rastroFuera.clear();}   // apagado (tambien a mitad): todo de cero
     // Antes de los giros, que el lado de este mismo aviso ya salga bien.
@@ -2262,7 +2286,7 @@ public class TrackingService extends Service implements LocationListener {
      }
      if(entradaAnterior==entradaAvisada)liveMetrics=updateNavigationMetrics(l,position,now);
     }else{inicioCurva=Double.NaN;metrics.pausePace();}
-   }else{confirmaRamal.reinicia();confirmaObservacion.reinicia();checkDeviation(l,false);inicioCurva=Double.NaN;metrics.pausePace();}
+   }else{if(mapaDesvio!=null)mapaDesvio.senalMala();confirmaRamal.reinicia();confirmaObservacion.reinicia();checkDeviation(l,false);inicioCurva=Double.NaN;metrics.pausePace();}
   }
   // Con la hora de la MEDIDA y la velocidad del GPS (Doppler): ver TiempoEnMarcha.
   if(recording&&!pausado&&l.hasAccuracy())enMarcha.posicion(l.getLatitude(),l.getLongitude(),l.getAccuracy(),l.getElapsedRealtimeNanos()/1_000_000L,l.hasSpeed()?l.getSpeed():Double.NaN);
@@ -2340,6 +2364,6 @@ public class TrackingService extends Service implements LocationListener {
   recording=false;GRABANDO=null;
   getSharedPreferences("tracking_live",MODE_PRIVATE).edit().putBoolean("recording",false).putString("gasto",gastoUltimo).apply();
  }
- void finish(){paraSimulacion();navigating=false;acercarAlTrack=false;route.clear();getSharedPreferences("tracking_live",MODE_PRIVATE).edit().putBoolean("active",false).putBoolean("recording",false).putBoolean("navigating",false).putBoolean("guiando",false).putBoolean("simulando",false).apply();sueltaRed();if(active){manager.removeUpdates(this);active=false;}if(gpsWakeLock!=null&&gpsWakeLock.isHeld())gpsWakeLock.release();endRecording();ACTIVO=false;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();}
- @Override public void onDestroy(){try{hiloAltura.shutdownNow();}catch(Exception ignored){}avisoHandler.removeCallbacks(refrescaAviso);callaYa();if(voz!=null){try{voz.stop();voz.shutdown();}catch(Exception ignored){}voz=null;vozLista=false;}if(active||recording)finish();ACTIVO=false;super.onDestroy();}
+ void finish(){limpiaDesvio();paraSimulacion();navigating=false;acercarAlTrack=false;route.clear();getSharedPreferences("tracking_live",MODE_PRIVATE).edit().putBoolean("active",false).putBoolean("recording",false).putBoolean("navigating",false).putBoolean("guiando",false).putBoolean("simulando",false).apply();sueltaRed();if(active){manager.removeUpdates(this);active=false;}if(gpsWakeLock!=null&&gpsWakeLock.isHeld())gpsWakeLock.release();endRecording();ACTIVO=false;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();}
+ @Override public void onDestroy(){limpiaDesvio();try{hiloAltura.shutdownNow();}catch(Exception ignored){}avisoHandler.removeCallbacks(refrescaAviso);callaYa();if(voz!=null){try{voz.stop();voz.shutdown();}catch(Exception ignored){}voz=null;vozLista=false;}if(active||recording)finish();ACTIVO=false;super.onDestroy();}
 }

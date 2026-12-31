@@ -28,8 +28,48 @@ final class MapaRutas {
  private final Context contexto; private final File carpeta;
  private Valhalla motor; private volatile boolean descargando; private volatile String mensaje="";
 
- static MapaRutas crea(Context c){return new MapaRutas(c.getApplicationContext());}
- private MapaRutas(Context c){contexto=c;carpeta=new File(c.getFilesDir(),"mapa");}
+ // Una instancia por aplicación para compartir los cuadros entre la pantalla y el servicio.
+ private static MapaRutas instancia;
+ static synchronized MapaRutas crea(Context c){
+  if(instancia==null)instancia=new MapaRutas(c.getApplicationContext());
+  return instancia;
+ }
+ private final ControlDesvio control;
+ private volatile int perfil,revision;
+ private MapaRutas(Context c){
+  contexto=c;carpeta=new File(c.getFilesDir(),"mapa");
+  perfil=c.getSharedPreferences("tracking_live",0).getInt("perfilDesvio",0);
+  control=new ControlDesvio(java.util.concurrent.Executors.newSingleThreadExecutor(),this::enlaces);
+ }
+ @JavascriptInterface public int perfilDesvio(){return perfil;}
+ @JavascriptInterface public void ponPerfilDesvio(int modo){
+  if(modo<0||modo>2)return;
+  contexto.getSharedPreferences("tracking_live",0).edit().putInt("perfilDesvio",modo).apply();
+  perfil=modo;revision++;
+ }
+ @JavascriptInterface public String desvio(){
+  return perfil==0?"{}":control.estado(android.os.SystemClock.elapsedRealtime(),revision);
+ }
+ String avisoDesvio(){return perfil==0?"":control.aviso(android.os.SystemClock.elapsedRealtime(),revision);}
+ void limpiaDesvio(){control.limpia();}
+ void senalMala(){control.malaSenal();}
+ String posicion(int sentido,long t,double[] punto,double acc,double v,boolean fuera,boolean fiable,
+                 double metro,List<double[]> ruta,double[] d){
+  return control.posicion(perfil,revision,sentido,t,punto,acc,v,fuera,fiable,metro,ruta,d);
+ }
+
+ private synchronized List<GuiaDinamica.Opcion> enlaces(GuiaDinamica.Solicitud q)throws Exception{
+  File senal=new File(carpeta,"probando");
+  if(q.perfil()!=perfil||!new File(carpeta,"cuadros").isDirectory()||!senal.createNewFile())
+   return Collections.emptyList();
+  try{
+   abre();
+   return CaminosDesvio.busca(q,new CaminosDesvio.Motor(){
+    public String traza(String json){return motor.traceAttributesRaw(json);}
+    public String calcula(String json){return motor.routeRaw(json);}
+   });
+  }finally{senal.delete();}
+ }
 
  @JavascriptInterface public String estado(){
   try{

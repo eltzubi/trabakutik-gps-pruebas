@@ -155,7 +155,11 @@ let mapaResumen='';
 // La llama computeJunctions al acabar. Va por detras, trozo a trozo, para no congelar la pantalla.
 function indicacionesMapa(){
  const tanda=++mapaTanda;
- if(!mapaEncendido()||routePoints.length<3)return;
+ if(routePoints.length<3)return;
+ if(!mapaEncendido()){
+  if(typeof perfilDinamico==='function'&&perfilDinamico())preparaMapa(routePoints,routeCumulative);
+  return;
+ }
  const pts=routePoints,cum=routeCumulative.slice(),base=junctions.slice(),trozos=trozosDeRuta(pts,cum),respuestas=[];
  const baseReves=Array.isArray(junctionsReves)?junctionsReves.slice():null,n=pts.length;
  const trozosReves=baseReves?trozosDeRuta(pts.slice().reverse(),cum.map((_,k)=>cum[n-1]-cum[n-1-k])):[];

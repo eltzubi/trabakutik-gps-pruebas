@@ -47,7 +47,7 @@ public class NativeTurnsTest {
  void updateNotice(){}double posActual=Double.NaN,tresEn=Double.NaN;void pitidos(int n,int ms){beeps++;if(n==3&&Double.isNaN(tresEn))tresEn=posActual;}void pitidos(int n,int ms,int t){beeps++;}
  void pitidos(int n,int ms,int t,int volumen){require(t==ToneGenerator.TONE_PROP_BEEP&&volumen==100,"giro a volumen máximo");pitidos(n,ms);}
  ArrayList<String> dicho=new ArrayList<>();
- boolean pro=false;boolean vozEncola=true;
+ boolean pro=false;boolean vozEncola=true;boolean desvioConMapa=false;
  boolean habla(String s){if(!vozEncola)return false;dicho.add(s);try{spoken.add(Integer.parseInt(s.split("[ .]")[0]));}catch(NumberFormatException e){}return true;}
  void hablaGiro(String s,String siguiente){habla(s);if(!siguiente.isEmpty())habla(siguiente);}
  // Lo mismo que hace onLocationChanged con cada posicion, en el mismo orden.
@@ -211,6 +211,11 @@ public class NativeTurnsTest {
    anda1(c,new double[][]{{300,200},{300,300},{0,300},{0,0},{300,0},{300,140}},5);
    require(c.warnedTurns.contains("1:3")&&c.dicho.contains("Gira a la izquierda ahora"),"segunda visita al mismo punto "+c.dicho);
    c.olvidaSentido();require(c.indiceEntrada==-1,"olvidar la visita al cambiar de ruta");}
+  // Dinámica sin conexión confirmada. La predicción en línea recta no ordena un giro.
+  {NativeTurnsTest c=cruceT07(true,true);c.desvioConMapa=true;
+   anda(c,frente);
+   for(String frase:c.dicho)require(!frase.toLowerCase(Locale.ROOT).contains("gira a la"),"sin conexión ni giro heredado "+c.dicho);
+   require(c.indiceEntrada==30&&c.dicho.contains("De nuevo en la ruta"),"al volver recupera la guía");}
   // Con la marcha invertida, se llega por el sur y se sigue al oeste (izquierda).
   {NativeTurnsTest c=cruceT07(true,true);c.ponSentido(-1);
    anda(c,new double[][]{{300,300},{300,180},{380,180},{380,-100},{300,-100},{300,0},{100,0}});

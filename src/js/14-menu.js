@@ -294,6 +294,7 @@
   fila('Mapa base',$('basemap').selectedOptions[0]?.textContent,accion('mapasToggle'));
   fila('Orientación',cursoArriba?'Rumbo arriba':'Norte arriba',()=>{$('orient').click();render()});
   fila('Sonido',audioModo+' · Toca para cambiar',()=>{$('audioMode').click();render()});
+  if(typeof ajustesDinamica==='function')ajustesDinamica(lista);
   fila('Rutas de fondo',otherTracksVisible?'Visibles':'Ocultas',()=>{$('eye').click();render()});
   // Solo la Pro: revisar los giros es trabajo de pruebas, no para todos (lo pidio el autor el 31 dic 2026).
   if(window.TrabakutikAndroid?.esAprendizajePrueba?.())fila('Avisos del recorrido',routePoints.length>1?'Revisar giros de ida y vuelta':'Elegir ruta para revisar los giros',()=>{

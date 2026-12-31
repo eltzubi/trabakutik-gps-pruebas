@@ -6266,7 +6266,9 @@ function marcaAlReves(si){
 // resetOffRoute() se llama en los cinco sitios donde se cambia de ruta y en
 // ninguno mas, asi que aqui no se repite por cada posicion.
 let acercarAlTrack=false;
-function resetOffRoute(cambioEnMarcha=false){if(typeof confirmaRamalWeb!=='undefined')confirmaRamalWeb.reinicia();acercarAlTrack=cambioEnMarcha;entradaAvisada=false;alerted=false;textoFuera='';farCount=0;farSince=0;cercaDesdePag=0;ultimoDesvioPag=0;fueraDesdePag=0;recordadoPag=false;avisoRutaHastaPag=0;onRouteSeen=false;
+function resetOffRoute(cambioEnMarcha=false){
+ if(typeof borraDinamica==='function')borraDinamica();
+ if(typeof confirmaRamalWeb!=='undefined')confirmaRamalWeb.reinicia();acercarAlTrack=cambioEnMarcha;entradaAvisada=false;alerted=false;textoFuera='';farCount=0;farSince=0;cercaDesdePag=0;ultimoDesvioPag=0;fueraDesdePag=0;recordadoPag=false;avisoRutaHastaPag=0;onRouteSeen=false;
  const eraInverso=sentidoRuta<0;sentidoRuta=1;
  if(eraInverso&&typeof updateDirectionArrows==='function')updateDirectionArrows();
  try{window.TrabakutikAndroid&&window.TrabakutikAndroid.setSentido&&window.TrabakutikAndroid.setSentido(1)}catch(e){}
@@ -9507,7 +9509,11 @@ let mapaResumen='';
 // La llama computeJunctions al acabar. Va por detras, trozo a trozo, para no congelar la pantalla.
 function indicacionesMapa(){
  const tanda=++mapaTanda;
- if(!mapaEncendido()||routePoints.length<3)return;
+ if(routePoints.length<3)return;
+ if(!mapaEncendido()){
+  if(typeof perfilDinamico==='function'&&perfilDinamico())preparaMapa(routePoints,routeCumulative);
+  return;
+ }
  const pts=routePoints,cum=routeCumulative.slice(),base=junctions.slice(),trozos=trozosDeRuta(pts,cum),respuestas=[];
  const baseReves=Array.isArray(junctionsReves)?junctionsReves.slice():null,n=pts.length;
  const trozosReves=baseReves?trozosDeRuta(pts.slice().reverse(),cum.map((_,k)=>cum[n-1]-cum[n-1-k])):[];
@@ -9578,6 +9584,71 @@ if(typeof window!=='undefined'&&window.TrabakutikMapa&&typeof document!=='undefi
   cont.appendChild(boton);cont.appendChild(nota);
   $('avisosMarcados').addEventListener('click',()=>setTimeout(pinta,50));
  }
+}
+// T07. La voz y el cálculo pertenecen al servicio. La pantalla solo muestra las propuestas temporales.
+const capasDinamicas=[];
+let ultimaDinamica='',venceDinamica=0;
+function perfilDinamico(){
+ try{return window.TrabakutikMapa?.perfilDesvio?.()||0}catch(e){return 0}
+}
+function borraDinamica(){
+ clearTimeout(venceDinamica);
+ while(capasDinamicas.length)map.removeLayer(capasDinamicas.pop());
+ ultimaDinamica='';
+}
+function muestraDinamica(fuera){
+ if(!fuera||!perfilDinamico()){if(ultimaDinamica)borraDinamica();return ''}
+ try{
+  const crudo=window.TrabakutikMapa.desvio(),r=JSON.parse(crudo);
+  if(!r.caminos?.length){borraDinamica();return 'Fuera de ruta · sin enlace confirmado'}
+  if(crudo!==ultimaDinamica){
+   borraDinamica();
+   r.caminos.forEach((pts,i)=>{
+    const linea=L.polyline(pts,{color:i?'#7546ad':'#e66706',weight:5,dashArray:'10 8',opacity:.93,interactive:false}).addTo(map);
+    capasDinamicas.push(linea);
+   });
+   ultimaDinamica=crudo;
+   venceDinamica=setTimeout(borraDinamica,8500);
+  }
+  return 'Fuera de ruta · '+r.texto;
+ }catch(e){borraDinamica();return ''}
+}
+function ajustesDinamica(cont){
+ if(!window.TrabakutikMapa?.ponPerfilDesvio)return;
+  const bloque=document.createElement('div'),titulo=document.createElement('strong'),fila=document.createElement('div'),nota=document.createElement('p');
+  titulo.id='tituloDinamica';titulo.textContent='Navegación fuera de ruta · en pruebas';
+  fila.setAttribute('role','group');fila.setAttribute('aria-labelledby',titulo.id);
+  bloque.id='dinamicaPro';nota.style.cssText='font-size:13px;line-height:1.35;margin:9px 0 0;color:var(--muted,#445868)';nota.setAttribute('role','status');
+  bloque.style.cssText='border:1px solid var(--line,#e0e6ea);padding:12px;margin:8px 0;border-radius:16px;background:var(--card,#fff);color:var(--ink,#102031);font-size:15px';
+  fila.style.cssText='display:flex;gap:6px;margin-top:8px';
+  let refresco=0;
+  const pinta=()=>{
+   clearTimeout(refresco);
+   if(!bloque.isConnected)return;
+   const perfil=perfilDinamico();
+   Array.from(fila.children).forEach((boton,k)=>{
+    boton.setAttribute('aria-pressed',String(k===perfil));boton.style.background=k===perfil?'#493bc8':'#e9edf4';boton.style.color=k===perfil?'#fff':'#203247';
+   });
+   const e=perfil?estadoMapa():{};
+   const estado=e.descargando?e.mensaje:e.cuadros?'Mapas guardados · '+e.mb+' MB':e.mensaje==='Mapa al día'?'Sin mapa para esta zona':e.mensaje||'Esperando el mapa';
+   nota.textContent=perfil?'Regreso por caminos de Euskadi. Las líneas discontinuas muestran opciones. Si hay dudas, no se indica lado. '+estado:
+     'Elige A pie o BTT para buscar caminos de regreso en Euskadi sin modificar el GPX.';
+   if(perfil&&e.descargando&&bloque.isConnected)refresco=setTimeout(pinta,2000);
+  };
+  ['Apagada','A pie','BTT'].forEach((texto,k)=>{
+   const boton=document.createElement('button');boton.type='button';boton.textContent=texto;
+   boton.style.cssText='flex:1;min-width:0;text-align:center;padding:10px 4px;min-height:44px';
+   boton.addEventListener('click',()=>{
+    if(perfilDinamico()===k)return;
+    window.TrabakutikMapa.ponPerfilDesvio(k);
+    borraDinamica();
+    if(k)preparaMapa(routePoints,routeCumulative);
+    pinta();
+   });
+   fila.appendChild(boton);
+  });
+  bloque.append(titulo,fila,nota);cont.appendChild(bloque);
+  pinta();
 }
 // DONDE ESTAS EN LA RUTA, SIN PERDER EL HILO. Esto cogia el tramo mas cercano
 // de TODA la ruta, sin mirar por donde ibas hace un segundo. En una ruta que
@@ -10918,7 +10989,9 @@ function onFix(pos){
   paintNavigationMetrics();
   // El que decidio updateOffRoute, no uno fijo: si no, el aviso bueno de
   // salida -«a 320 metros hacia el noreste esta la salida»- duraba un segundo.
-  if(alerted)notice(textoFuera||'Fuera del recorrido · vuelve a la línea de la ruta')
+  const enlace=typeof muestraDinamica==='function'?muestraDinamica(alerted&&onRouteSeen&&guiaIniciada()):'';
+  if(enlace)notice(enlace);
+  else if(alerted)notice(textoFuera||'Fuera del recorrido · vuelve a la línea de la ruta')
  }else if(mode==='nav')notice(recording?'Grabando · sin ruta activa para navegar':'Ubicación encontrada · selecciona una ruta')}
 // Recupera los puntos capturados por Android mientras la pantalla estuvo apagada.
 window.trabakutikSyncNative=()=>{
@@ -15165,6 +15238,7 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
   fila('Mapa base',$('basemap').selectedOptions[0]?.textContent,accion('mapasToggle'));
   fila('Orientación',cursoArriba?'Rumbo arriba':'Norte arriba',()=>{$('orient').click();render()});
   fila('Sonido',audioModo+' · Toca para cambiar',()=>{$('audioMode').click();render()});
+  if(typeof ajustesDinamica==='function')ajustesDinamica(lista);
   fila('Rutas de fondo',otherTracksVisible?'Visibles':'Ocultas',()=>{$('eye').click();render()});
   // Solo la Pro: revisar los giros es trabajo de pruebas, no para todos (lo pidio el autor el 31 dic 2026).
   if(window.TrabakutikAndroid?.esAprendizajePrueba?.())fila('Avisos del recorrido',routePoints.length>1?'Revisar giros de ida y vuelta':'Elegir ruta para revisar los giros',()=>{

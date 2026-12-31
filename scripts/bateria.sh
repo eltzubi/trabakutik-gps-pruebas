@@ -13,6 +13,7 @@ paso node --test tests/*.test.cjs
 paso node scripts/test-browser.cjs
 paso python3 scripts/test-native-turns.py
 paso python3 tests/subida_unica.py
+paso python3 tests/guia_dinamica.py
 for t in regression_tracking sin_senal_gps silencio background_lifecycle giros_limite grabaciones_borrar caida_sos barometro llegada fuera_ruta_igual tiempo_marcha informe_fallo voz_activada voz_reintento caida_aviso simulacion_grabar firma_flujo frase_info_giro frase_unica entrada_gpx tolerancia_rotonda diagnostico_grabacion copia_marcas; do
   paso timeout 300 python3 "tests/$t.py"
 done

@@ -95,3 +95,5 @@ Los ejemplos son sintéticos. Dos caminos más próximos que el error del GPS pu
 una vuelta al acercarse a una vía paralela, ese anuncio puede llegar antes del cruce real. Un atajo que cambia de dirección
 puede necesitar una corrección. Con dos giros muy próximos conviene comprobar en el móvil tanto «y enseguida» como el momento
 del segundo «ahora». Falta probar en marcha, con pantalla bloqueada, la voz y los tiempos del teléfono. Sigue en pruebas en PRO.
+
+La opción para buscar caminos de regreso en PRO se documenta en [Navegación fuera de ruta](T07-navegacion-dinamica.md).
