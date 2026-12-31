@@ -60,6 +60,7 @@ public class NativeTurnsTest {
   boolean wasOff=offRoute;
   checkDeviation(l);
   if(usaSentidoFuera())sigueFuera(l,position,wasOff);
+  else if(reincorporando)terminaVuelta();
   if(decide&&!offRoute&&l.getAccuracy()<=35&&position.distance()<=30)decideSentido(position.along(),l.getLatitude(),l.getLongitude());
   if(reincorporando)return;
   int dichos=warnedTurns.size();
@@ -170,6 +171,26 @@ public class NativeTurnsTest {
   d=anda(cruceT07(true,false),new double[][]{{0,0},{150,0},{150,60},{270,60},{270,0},{250,0},{100,0}});
   require(d.contains("Vas en sentido inverso, los giros van corregidos"),"confirma el sentido "+d);
   for(String s:d)require(!s.startsWith("Gira a")&&!s.startsWith("En "),"ningun giro al volver al reves: "+d);
+  // El aviso, con tiempo pero no demasiado: unos 6 s antes de cruzar la ruta (andando despacio, en los ultimos
+  // 16 m, para que llegue antes que «de nuevo en la ruta»), a 1, 5 y 20 m/s.
+  for(double v:new double[]{1,5,20}){
+   NativeTurnsTest c=cruceT07(true,false);c.velocidadSuave=v;
+   SystemClock.reloj=1000;long cuando=-1,cruza=-1;double[][] tramo={{0,0},{60,0},{60,120},{150,120},{150,-40}};
+   for(int t=1;t<tramo.length;t++){
+    double[] a=tramo[t-1],b=tramo[t];int n=Math.max(1,(int)(Math.hypot(b[0]-a[0],b[1]-a[1])/v));
+    for(int i=0;i<n;i++){
+     SystemClock.reloj+=1000;double y=a[1]+(b[1]-a[1])*i/n;Location l=new Location(0);
+     l.lon=(a[0]+(b[0]-a[0])*i/n)/111195.;l.lat=y/111195.;l.acc=5;int antes=c.dicho.size();c.posicion(l);
+     if(cuando<0&&c.dicho.size()>antes&&c.dicho.get(c.dicho.size()-1).startsWith("Al llegar"))cuando=SystemClock.reloj;
+     if(cruza<0&&t==4&&y<=0)cruza=SystemClock.reloj;
+    }
+   }
+   double seg=(cruza-cuando)/1000.;
+   require(cuando>0&&seg>=4&&seg*v<=Math.max(8*v,18)&&c.dicho.indexOf("De nuevo en la ruta")>c.dicho.indexOf(izq),"a "+v+" m/s el aviso llega "+seg+" s antes "+c.dicho);
+  }
+  // Apagar el interruptor a mitad de la vuelta: los giros vuelven en la siguiente posicion.
+  {NativeTurnsTest c=cruceT07(true,false);c.reincorporando=true;sentidoFuera=false;
+   try{Location l=new Location(0);l.lon=100/111195.;l.acc=5;SystemClock.reloj+=1000;c.posicion(l);require(!c.reincorporando,"apagado a mitad");}finally{sentidoFuera=true;}}
   // Con el interruptor apagado, la Pro hace lo de antes.
   sentidoFuera=false;
   try{require(!anda(cruceT07(true,true),frente).contains(der),"interruptor apagado");}finally{sentidoFuera=true;}

@@ -155,14 +155,17 @@ apagado no cambia nada.
 - **Fuera de la ruta se sigue tu rumbo** con el GPS (posiciones de hasta **35 m** de precisión de los últimos **15 s**; el rumbo sale
   de la más reciente que esté a más de **8 m** o de su precisión).
 - **Solo si te has alejado de verdad**: más de **25 m** o 1,5 veces la precisión. Un baile del GPS que te «saca» unos metros no cuenta.
-- **El giro antes de entrar.** Por la línea de tu rumbo se busca dónde vas a entrar (hasta **8 s** de marcha, a tu velocidad, como
-  mucho 20 m/s). Cuando faltan **6 s** o menos, una vez por salida: «Al llegar a la ruta, gira a la izquierda/derecha». El lado se
+- **El giro antes de entrar.** Por la línea de tu rumbo se busca dónde vas a entrar: el punto más cerca de la ruta (hasta **8 s** de
+  marcha a tu velocidad, como mucho 20 m/s, y nunca menos de 26 m). Cuando faltan **6 s** o menos, o los últimos **16 m** (andando
+  despacio «de nuevo en la ruta» salta a 11 m y si no llegaría antes que el aviso), una vez por salida: «Al llegar a la ruta, gira a la izquierda/derecha». El lado se
   calcula con TU rumbo contra el de la ruta en ese punto (los 20 m siguientes) en el sentido que llevabas: volviendo a un cruce desde el
-  otro lado, «derecha» pasa a ser «izquierda». Menos de **35°** (de frente), más de **150°** o un punto dudoso: no se dice nada.
+  otro lado, «derecha» pasa a ser «izquierda». Menos de **35°** (de frente), más de **150°** o un punto dudoso: no se dice nada, y no se gasta el aviso (el camino aún puede torcer).
 - **Al entrar no se dice ningún giro de la lista ni la llegada** hasta confirmar el sentido. Si entras ya a lo largo de la ruta y en tu
   sentido (menos de **45°**), no hay nada que confirmar. Si no: seguir en tu sentido se confirma con un avance de **10 m** o la
-  precisión (el 60 % sobre la ruta); dar la vuelta lo decide `decideSentido`, con sus 30 m y sus filtros. Como mucho **20 s** andando.
-- Al confirmar, los giros que ya te quedan detrás no se dicen (`callaLosDeDetras`).
+  precisión (el 60 % sobre la ruta); dar la vuelta lo decide `decideSentido`, con sus 30 m y sus filtros. Como mucho **20 s** andando
+  (parado no cuenta); al vencer, vuelve lo de siempre sin callar nada.
+- Al confirmar, y al entrar ya siguiendo la ruta, los giros que te quedan más de **20 m** detrás no se dicen (`callaLosDeDetras`).
+- Apagar el interruptor a mitad de una vuelta devuelve los giros en la siguiente posición.
 - Prueba fija: `vueltaALaRuta()` en `scripts/test-native-turns.py`. Ficha: `docs/fichas/T07-volver-a-la-ruta.md`.
 
 ## 5c. El sentido de la marcha (`decideSentido`)

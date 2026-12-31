@@ -27,6 +27,12 @@ y en la Pro; revisado con GPT el mismo día):
 | Batería entera | verde | OK |
 | Campo | sin hacer | PEND |
 
+**Revisión con GPT del código (31 dic 2026, segunda):** confirmados y corregidos: el aviso llegaba 13–14 s antes andando (se medía
+hasta 10 m de la ruta, no hasta donde entras); un intento sin frase gastaba el aviso; apagar el interruptor a mitad dejaba los giros
+callados; al entrar ya siguiendo la ruta no se callaban los giros que el atajo dejó atrás. Medido después, del aviso al cruce: 16 s a
+1 m/s (los últimos 16 m), 12 s a 5 km/h, 5 s a 18 km/h, 6 s a 40 km/h, 5 s a 72 km/h. simula-campo de la Pro, bosque andando: 77 avisos
+tarde (78 con la primera versión, 75 sin T07, margen 78,75).
+
 **Estado: EXPERIMENTAL PRO. Publicación: NO.**
 
 **Limitaciones:** el sentido «que quieres seguir» es el que llevabas al salir; si sales queriendo darte la vuelta, el giro de antes de
