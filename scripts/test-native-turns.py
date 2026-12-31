@@ -33,7 +33,7 @@ public class NativeTurnsTest {
  HashSet<String> warnedTurns=new HashSet<>();String upcomingTurn="";int sentido=1;
  double ultimoProgresoGiro=Double.NaN;long ultimoProgresoGiroMs=0;double velocidadSuave=10;
  double movSentido=Double.NaN,latSentido=Double.NaN,lonSentido=Double.NaN,topeSentido=Double.POSITIVE_INFINITY;long tSentido=0;boolean frenoSaltos=true;
-'''+re.search(r' static final double AVANCE_DECIDE_M=[^;]+;',src).group(0)+re.search(r' static final double FUERA_M=[^;]+;',src).group(0)+re.search(r' static final long RECUERDA_MS=[^;]+;',src).group(0)+re.search(r' long fueraDesde=0;boolean recordado=false;long ultimoDesvio=0;',src).group(0)+re.search(r' static final double ENTRADA_M=[^;]+;',src).group(0)+re.search(r' static final double SEGUIDO_MIN=[^;]+;',src).group(0)+''.join(re.search(x,src).group(0) for x in (r' final ArrayList<double\[\]> curvas=[^;]+;',r' long ultimaVozCurva=[^;]+;',r' static final double FRASE_CURVA_S=[^;]+;',r' static final double MISMA_CURVA_M=[^;]+;'))+'''
+'''+re.search(r' static final double AVANCE_DECIDE_M=[^;]+;',src).group(0)+re.search(r' static final double FUERA_M=[^;]+;',src).group(0)+re.search(r' static final long RECUERDA_MS=[^;]+;',src).group(0)+re.search(r' long fueraDesde=0;boolean recordado=false;long ultimoDesvio=0;',src).group(0)+re.search(r' static volatile boolean sentidoFuera=[^\n]*',src).group(0)+re.search(r' static final double ENTRADA_AVISO_S=[^\n]*',src).group(0)+re.search(r' static final double ENTRADA_M=[^;]+;',src).group(0)+re.search(r' static final double SEGUIDO_MIN=[^;]+;',src).group(0)+''.join(re.search(x,src).group(0) for x in (r' final ArrayList<double\[\]> curvas=[^;]+;',r' long ultimaVozCurva=[^;]+;',r' static final double FRASE_CURVA_S=[^;]+;',r' static final double MISMA_CURVA_M=[^;]+;'))+'''
  String fraseReintento=null;
  static class SystemClock {static long reloj=1000;static long elapsedRealtime(){return reloj;}}
  // La distancia de TiempoEnMarcha, que aqui no esta: la misma haversine.
@@ -57,8 +57,11 @@ public class NativeTurnsTest {
  void posicion(Location l,boolean decide){
   if(metrics.distance.length!=route.size())metrics.configure(route,Collections.emptyList());
   NavigationMetrics.Projection position=metrics.project(l.getLatitude(),l.getLongitude(),sentido,l.getAccuracy()<=35&&!offRoute);
+  boolean wasOff=offRoute;
   checkDeviation(l);
+  if(usaSentidoFuera())sigueFuera(l,position,wasOff);
   if(decide&&!offRoute&&l.getAccuracy()<=35&&position.distance()<=30)decideSentido(position.along(),l.getLatitude(),l.getLongitude());
+  if(reincorporando)return;
   int dichos=warnedTurns.size();
   checkTurns(l,position);
   checkCurvas(l,position,warnedTurns.size()!=dichos);
@@ -86,7 +89,7 @@ public class NativeTurnsTest {
  ' String siguienteManiobra(ArrayList<double[]> turns,int actual,boolean usaReves,double along)',
  ' String giroSeguido(ArrayList<double[]> turns,int actual,boolean usaReves)',' String giroSeguidoPro(ArrayList<double[]> turns,int actual,boolean usaReves)',' int seguidoDe(ArrayList<double[]> turns,int actual)',' double seguido()',' double desentenderse()',' double entrada(double v)',' double avisoLargo()',' double avisoCorto()',' double avisoVoz()',' double avisoYa()',' double avisoCurva()',
  ' void decideSentido(double along,double lat,double lon)',' void decideSentido(double along)',' void ponSentido(int s)',
- ' void olvidaSentido()',' void tonoBien()',' void vuelveALaRuta()',
+ ' void olvidaSentido()',' void tonoBien()',' void vuelveALaRuta()',' boolean usaSentidoFuera()',' boolean lejosDeVerdad(',' void sigueFuera(',' double[] rumboPropio(',' void avisaEntrada(',' static String fraseEntrada(',' static double difRumbo(',' static double rumboEntre(',' void confirmaVuelta(',' void callaLosDeDetras(',' void terminaVuelta()',
  ' static double[] puntoEn(ArrayList<double[]> ruta,double along)', ' static ArrayList<double[]> ventanasDeGiros(', ' static ArrayList<Double> posicionesDesdeGiro(',' void protegeAvisoRuta()',' String avisoSalida(Location l)',' void checkDeviation(Location l,boolean ramalEquivocado)',' double closest(double lat,double lon,double[] punto)', ' double closest(double lat,double lon)'))+'''
  // LAS CURVAS SOLAS, EN LA PRO: solo si hay que frenar, y sin pisar un cruce.
  // Recta de 300 m al norte y codo de 90 grados al este en el punto 60 (cada 5 m).
@@ -130,6 +133,47 @@ public class NativeTurnsTest {
    double falta=300;while(falta>0&&!CurvaBici.avisa(v,f[0],f[1],falta))falta-=1;
    require((falta-14)/v>5,"tiempo para frenar: "+falta/v);
   }
+ }
+ // T07, VOLVER A LA RUTA (31 dic 2026, docs/fichas/T07-volver-a-la-ruta.md). Recta de 300 m al este y,
+ // en C (punto 30), la ruta sigue al norte o al sur. Se anda a 5 m/s, una posicion por segundo.
+ static NativeTurnsTest cruceT07(boolean pro,boolean norte){
+  NativeTurnsTest c=new NativeTurnsTest();c.pro=pro;c.hayReves=true;c.velocidadSuave=5;
+  for(int x=0;x<=300;x+=10)c.route.add(new double[]{0,x/111195.});
+  for(int y=10;y<=300;y+=10)c.route.add(new double[]{(norte?y:-y)/111195.,300/111195.});
+  c.turns.add(new double[]{30,norte?-1:1,1,0,0});c.turnsReves.add(new double[]{30,norte?1:-1,1,0,0});
+  return c;
+ }
+ static ArrayList<String> anda(NativeTurnsTest c,double[][] tramo){
+  SystemClock.reloj=1000;
+  for(int t=1;t<tramo.length;t++){
+   double[] a=tramo[t-1],b=tramo[t];int n=Math.max(1,(int)(Math.hypot(b[0]-a[0],b[1]-a[1])/5));
+   for(int i=0;i<n;i++){
+    SystemClock.reloj+=1000;Location l=new Location(0);
+    l.lon=(a[0]+(b[0]-a[0])*i/n)/111195.;l.lat=(a[1]+(b[1]-a[1])*i/n)/111195.;l.acc=5;c.posicion(l);
+   }
+  }
+  return c.dicho;
+ }
+ static void vueltaALaRuta(){
+  String der="Al llegar a la ruta, gira a la derecha",izq="Al llegar a la ruta, gira a la izquierda";
+  // El ejemplo del autor: la ruta gira a la IZQUIERDA en C; ataja por el sur y llega a C de frente, desde el este.
+  double[][] frente={{0,0},{100,0},{100,-60},{400,-60},{400,0},{300,0},{300,200}};
+  ArrayList<String> d=anda(cruceT07(true,true),frente);
+  require(d.contains(der)&&!d.contains(izq),"de frente al cruce: derecha, no la izquierda de la lista "+d);
+  require(!d.contains("Gira a la izquierda ahora"),"ni el giro de la lista al volver "+d);
+  require(d.indexOf(der)<d.indexOf("De nuevo en la ruta"),"el giro, antes de entrar "+d);
+  require(!anda(cruceT07(false,true),frente).contains(der),"la publica, igual que antes");
+  // Pasarse el cruce (la ruta sigue al sur) y volver a el desde el este: a la izquierda.
+  d=anda(cruceT07(true,false),new double[][]{{0,0},{380,0},{300,0},{300,-200}});
+  require(d.contains(izq)&&!d.contains(der),"pasarse y volver: izquierda "+d);
+  // Volver a la ruta 30 m antes de C y seguir AL REVES: ningun giro con el sentido viejo ni uno de detras.
+  d=anda(cruceT07(true,false),new double[][]{{0,0},{150,0},{150,60},{270,60},{270,0},{250,0},{100,0}});
+  require(d.contains("Vas en sentido inverso, los giros van corregidos"),"confirma el sentido "+d);
+  for(String s:d)require(!s.startsWith("Gira a")&&!s.startsWith("En "),"ningun giro al volver al reves: "+d);
+  // Con el interruptor apagado, la Pro hace lo de antes.
+  sentidoFuera=false;
+  try{require(!anda(cruceT07(true,true),frente).contains(der),"interruptor apagado");}finally{sentidoFuera=true;}
+  System.out.println("PASS: T07, el giro para volver a la ruta sale con tu rumbo y no se dicen giros con el sentido viejo");
  }
  static NativeTurnsTest setup(){NativeTurnsTest c=new NativeTurnsTest();for(int m=0;m<=300;m+=10)c.route.add(new double[]{m/111195.,0});c.turns.add(new double[]{10,-1,1});c.turns.add(new double[]{18,1,1});return c;}
  static NativeTurnsTest setup2(){NativeTurnsTest c=new NativeTurnsTest();for(int m=0;m<=300;m+=10)c.route.add(new double[]{m/111195.,0});c.turns.add(new double[]{7,-1,1});c.turns.add(new double[]{17,1,1});return c;}
@@ -791,6 +835,7 @@ public class NativeTurnsTest {
   SystemClock.reloj=1000;
 
   curvasDeLaPro();
+  vueltaALaRuta();
   System.out.println("PASS Java: giro proximo, voz unica, inverso, giro pasado, cruce atras, cruce recien pasado, avisos con mala señal, ruta al reves sin la pagina y vuelta a la ruta");
  }
 }'''

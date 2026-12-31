@@ -69,7 +69,7 @@ public class TrackingService extends Service implements LocationListener {
   int n=0;for(File f:all)if(cierraGpxSiQuedoAbierto(f))n++;
   return n;
  }
- @Override public void onCreate(){super.onCreate();frenoSaltos=getSharedPreferences("tracking_live",MODE_PRIVATE).getBoolean("frenoSaltos",true);observacionesCruces=new ObservacionesCruces(this);manager=(LocationManager)getSystemService(LOCATION_SERVICE);audioModo=getSharedPreferences("tracking_live",MODE_PRIVATE).getString("audioModo","voz");arrancaVoz();((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(new NotificationChannel(channel,"Grabación de rutas",NotificationManager.IMPORTANCE_LOW));avisoHandler.postDelayed(refrescaAviso,5000);}
+ @Override public void onCreate(){super.onCreate();frenoSaltos=getSharedPreferences("tracking_live",MODE_PRIVATE).getBoolean("frenoSaltos",true);sentidoFuera=getSharedPreferences("tracking_live",MODE_PRIVATE).getBoolean("sentidoFuera",true);observacionesCruces=new ObservacionesCruces(this);manager=(LocationManager)getSystemService(LOCATION_SERVICE);audioModo=getSharedPreferences("tracking_live",MODE_PRIVATE).getString("audioModo","voz");arrancaVoz();((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(new NotificationChannel(channel,"Grabación de rutas",NotificationManager.IMPORTANCE_LOW));avisoHandler.postDelayed(refrescaAviso,5000);}
  final Runnable refrescaAviso=new Runnable(){
   @Override public void run(){
    if(!active)return;
@@ -1678,7 +1678,121 @@ public class TrackingService extends Service implements LocationListener {
  }
  // Al cambiar de ruta, callando: «vuelves al sentido de la ruta» en una ruta
  // que acabas de cargar no quiere decir nada.
- void olvidaSentido(){inicioCurva=Double.NaN;sentido=1;alongPrevio=Double.NaN;alongAcum=0;latSentido=Double.NaN;lonSentido=Double.NaN;movSentido=Double.NaN;tSentido=0;topeSentido=Double.POSITIVE_INFINITY;}
+ void olvidaSentido(){inicioCurva=Double.NaN;sentido=1;alongPrevio=Double.NaN;alongAcum=0;latSentido=Double.NaN;lonSentido=Double.NaN;movSentido=Double.NaN;tSentido=0;topeSentido=Double.POSITIVE_INFINITY;reincorporando=false;entradaDicha=false;alongVuelta=Double.NaN;maxFuera=0;rastroFuera.clear();}
+ // T07, EN PRUEBAS EN LA PRO (31 dic 2026): saber hacia donde vas tambien fuera de la ruta. El autor:
+ // «si atajo y mas adelante entro, deberia saber el sentido de la ruta antes de entrar, nada mas
+ // aproximarme; quiero que sepa donde voy aunque vaya fuera de ruta». Fuera de la ruta se sigue tu
+ // rumbo con el GPS; al acercarte, por la linea de tu rumbo se busca donde vas a entrar, y el lado
+ // se calcula con TU rumbo contra el de la ruta ahi, en el sentido que llevabas: volviendo a un
+ // cruce desde el otro lado, «derecha» pasa a ser «izquierda». Al entrar no se dice ningun giro
+ // de la lista hasta que tu avance sobre la ruta confirma el sentido (revision con GPT del mismo
+ // dia: con el sentido viejo decia «gira a la derecha» alejandote). docs/fichas/T07-volver-a-la-ruta.md
+ static volatile boolean sentidoFuera=true;boolean reincorporando=false,entradaDicha=false;int sentidoVuelta=1;double maxFuera=0;double alongVuelta=Double.NaN,latVuelta=Double.NaN,lonVuelta=Double.NaN;long tVuelta=0;final ArrayDeque<double[]> rastroFuera=new ArrayDeque<>();
+ static final double ENTRADA_AVISO_S=6,ENTRADA_ALCANCE_S=8;static final long RASTRO_MS=15_000,VUELTA_MAX_MS=20_000;
+ boolean usaSentidoFuera(){return pro&&sentidoFuera;}
+ void sigueFuera(Location l,NavigationMetrics.Projection position,boolean wasOff){
+  long now=SystemClock.elapsedRealtime();
+  if(l.getAccuracy()<=35)rastroFuera.addLast(new double[]{now,l.getLatitude(),l.getLongitude(),l.getAccuracy()});
+  while(!rastroFuera.isEmpty()&&(now-rastroFuera.peekFirst()[0]>RASTRO_MS||now<rastroFuera.peekFirst()[0]))rastroFuera.pollFirst();
+  if(offRoute){
+   if(!wasOff){entradaDicha=false;maxFuera=0;}
+   reincorporando=false;
+   if(l.getAccuracy()<=35)maxFuera=Math.max(maxFuera,position.distance());
+   if(!entradaDicha&&routeReached&&lejosDeVerdad(l))avisaEntrada(l,now);
+   return;
+  }
+  if(wasOff){
+   // UN BAILE DEL GPS NO ES UN DESVIO. Con GPS de bosque te «saca» unos metros sin que te muevas de
+   // la ruta; tratarlo como un desvio callaba giros y los daba tarde (simula-campo, bosque andando).
+   if(!lejosDeVerdad(l))return;
+   // Si entras andando ya a lo largo de la ruta y en tu sentido (el GPS te saco un momento, o atajaste
+   // y sigues de frente), no hay nada que confirmar: esperar haria llegar tarde el siguiente giro.
+   double[] r=rumboPropio(now,l.getLatitude(),l.getLongitude(),l.getAccuracy());
+   if(r!=null&&!position.ambiguous()&&Math.abs(difRumbo(route,metrics.total(),sentido,r[0],position.along()))<=45)return;
+   // Lo que se sabia del sentido es de antes de salir: se empieza de cero.
+   reincorporando=true;tVuelta=now;alongVuelta=Double.NaN;sentidoVuelta=sentido;
+   alongPrevio=Double.NaN;alongAcum=0;latSentido=Double.NaN;lonSentido=Double.NaN;movSentido=Double.NaN;tSentido=0;
+   return;
+  }
+  if(reincorporando)confirmaVuelta(l,position,now);
+ }
+ boolean lejosDeVerdad(Location l){return maxFuera>=Math.max(25,1.5*Math.min(35,l.getAccuracy()));}
+ /** Tu rumbo y tu velocidad por el GPS de los ultimos segundos: {rumbo,m/s}, o null si no te mueves lo bastante. */
+ double[] rumboPropio(long now,double lat,double lon,double acc){
+  Iterator<double[]> it=rastroFuera.descendingIterator();
+  while(it.hasNext()){
+   double[] f=it.next();
+   if(f[0]>=now)continue;
+   double d=TiempoEnMarcha.metros(f[1],f[2],lat,lon);
+   if(d>=Math.max(8,Math.max(f[3],acc)))return new double[]{rumboEntre(f[1],f[2],lat,lon),d*1000/(now-f[0])};
+  }
+  return null;
+ }
+ void avisaEntrada(Location l,long now){
+  double lat=l.getLatitude(),lon=l.getLongitude();
+  double[] r=rumboPropio(now,lat,lon,l.getAccuracy());
+  if(r==null||r[1]<0.7)return;
+  double v=Math.min(20,r[1]);
+  double cos=Math.cos(Math.toRadians(lat));
+  for(double m=0;m<=v*ENTRADA_ALCANCE_S;m+=4){
+   double pla=lat+m*Math.cos(Math.toRadians(r[0]))/111195,plo=lon+m*Math.sin(Math.toRadians(r[0]))/(111195*cos);
+   NavigationMetrics.Projection q=metrics.project(pla,plo,sentido,false);
+   if(q.distance()>10)continue;
+   if(q.ambiguous())return;
+   if(m/v>ENTRADA_AVISO_S)return;
+   entradaDicha=true;
+   String f=fraseEntrada(route,metrics.total(),sentido,r[0],q.along());
+   if(f!=null){protegeAvisoRuta();habla(f);}
+   return;
+  }
+ }
+ /** El giro para entrar en la ruta en el punto «along», llegando con «miRumbo», en el sentido «sentido». */
+ static String fraseEntrada(ArrayList<double[]> ruta,double total,int sentido,double miRumbo,double along){
+  double dif=difRumbo(ruta,total,sentido,miRumbo,along);
+  if(!Double.isFinite(dif)||Math.abs(dif)<35||Math.abs(dif)>150)return null;
+  return "Al llegar a la ruta, gira a la "+(dif<0?"izquierda":"derecha");
+ }
+ /** Cuanto tienes que girar (grados, negativo a la izquierda) para seguir la ruta desde «along» en «sentido». */
+ static double difRumbo(ArrayList<double[]> ruta,double total,int sentido,double miRumbo,double along){
+  double hasta=Math.max(0,Math.min(total-0.01,along+sentido*20));
+  double[] a=puntoEn(ruta,Math.max(0,Math.min(total-0.01,along))),b=puntoEn(ruta,hasta);
+  if(a==null||b==null||TiempoEnMarcha.metros(a[0],a[1],b[0],b[1])<5)return Double.NaN;
+  return ((rumboEntre(a[0],a[1],b[0],b[1])-miRumbo)%360+540)%360-180;
+ }
+ static double rumboEntre(double la1,double lo1,double la2,double lo2){
+  double y=(lo2-lo1)*Math.cos(Math.toRadians((la1+la2)/2)),x=la2-la1;
+  return (Math.toDegrees(Math.atan2(y,x))+360)%360;
+ }
+ // Se confirma el sentido con tu avance sobre la ruta desde que vuelves, no con lo de antes. Seguir en tu
+ // sentido se confirma con poco; DAR LA VUELTA lo decide decideSentido, que va aparte con sus 30 m y sus
+ // filtros de saltos: con un GPS de bosque, un solo tramo de 20 m lo daba la vuelta por error (simula-campo).
+ void confirmaVuelta(Location l,NavigationMetrics.Projection position,long now){
+  if(sentido!=sentidoVuelta){terminaVuelta();callaLosDeDetras(position.along());return;}
+  if(position.ambiguous()||l.getAccuracy()>35||position.distance()>30){
+   if(now-tVuelta>VUELTA_MAX_MS&&velocidadSuave>1)terminaVuelta();
+   return;
+  }
+  double lat=l.getLatitude(),lon=l.getLongitude();
+  if(!Double.isFinite(alongVuelta)){alongVuelta=position.along();latVuelta=lat;lonVuelta=lon;return;}
+  double mov=TiempoEnMarcha.metros(latVuelta,lonVuelta,lat,lon),neto=(position.along()-alongVuelta)*sentido;
+  if(mov<Math.max(10,l.getAccuracy())){if(now-tVuelta>VUELTA_MAX_MS&&velocidadSuave>1)terminaVuelta();return;}
+  // Aun entrando de lado, o hacia atras: se mide desde aqui.
+  if(neto<0.6*mov){alongVuelta=position.along();latVuelta=lat;lonVuelta=lon;return;}
+  terminaVuelta();
+  callaLosDeDetras(position.along());
+ }
+ // Al confirmar, los giros que ya te quedan detras no se dicen. checkTurns deja avisar un cruce recien
+ // pasado (el GPS llega tarde) y, al cambiar de sentido, decia «gira ahora» de uno a 40 m a tu espalda.
+ void callaLosDeDetras(double along){
+  boolean usaReves=sentido<0&&hayReves;
+  ArrayList<double[]> lista=usaReves?turnsReves:turns;
+  for(int k=0;k<lista.size();k++){
+   int i=(int)lista.get(k)[0];
+   if(i<0||i>=metrics.distance.length||(metrics.distance[i]-along)*sentido>=0)continue;
+   for(String f:new String[]{"1","v","3","curva"})warnedTurns.add((usaReves?"r":"")+k+":"+f);
+  }
+ }
+ void terminaVuelta(){reincorporando=false;alongVuelta=Double.NaN;}
  void vuelveALaRuta(){entradaAvisada=true;routeReached=true;offRoute=false;farSince=0;cercaDesde=0;fueraDesde=0;recordado=false;protegeAvisoRuta();updateNotice();tonoBien();habla("De nuevo en la ruta");}
  String avisoSalida(Location l){
   double[] inicio=route.get(0);
@@ -1939,7 +2053,7 @@ public class TrackingService extends Service implements LocationListener {
    int previousWarnings=warnedTurns.size();
    if(l.hasAccuracy()&&l.getAccuracy()<=60){
     NavigationMetrics.Projection position=metrics.project(l.getLatitude(),l.getLongitude(),sentido,l.getAccuracy()<=35&&!offRoute);
-    ConfirmaRamal.Cruce candidato=!offRoute&&!position.ambiguous()&&position.distance()<=12?cruceProximo(position.along()):null;
+    ConfirmaRamal.Cruce candidato=!offRoute&&!reincorporando&&!position.ambiguous()&&position.distance()<=12?cruceProximo(position.along()):null;
     int ramal=confirmaRamal.muestra(candidato,sentido,l.getLatitude(),l.getLongitude(),
      l.getAccuracy(),l.getElapsedRealtimeNanos()/1_000_000L);
     observaCruceConfirmado(l,candidato);
@@ -1948,9 +2062,10 @@ public class TrackingService extends Service implements LocationListener {
     if(pro&&!offRoute&&routeReached&&ramal>=0&&enAnilloDeRuta(l,position)){farSince=0;cercaDesde=0;ultimoDesvio=0;}
     else checkDeviation(l,ramal<0);
     if(pro)notaDesvio(l,position,wasOff);
+    if(usaSentidoFuera())sigueFuera(l,position,wasOff);
     // Antes de los giros, que el lado de este mismo aviso ya salga bien.
     if(!enReposo&&!offRoute&&!position.ambiguous()&&l.getAccuracy()<=35&&position.distance()<=30)decideSentido(position.along(),l.getLatitude(),l.getLongitude());
-    if(!enReposo&&entradaAnterior==entradaAvisada){
+    if(!enReposo&&!reincorporando&&entradaAnterior==entradaAvisada){
      int dichos=warnedTurns.size();
      checkTurns(l,position);
      checkCurvas(l,position,warnedTurns.size()!=dichos);
@@ -1958,7 +2073,7 @@ public class TrackingService extends Service implements LocationListener {
     // El final de la ruta se dice (AvisoLlegada): una vez, y solo si de
     // verdad la has andado, que en una circular se empieza en el final.
     llegada.posicion(l.getLatitude(),l.getLongitude(),l.getAccuracy());
-    if(!offRoute&&!position.ambiguous()&&l.getAccuracy()<=35&&position.distance()<=30){
+    if(!offRoute&&!reincorporando&&!position.ambiguous()&&l.getAccuracy()<=35&&position.distance()<=30){
      double total=metrics.total(),hecho=sentido>0?position.along():total-position.along();
      if(llegada.llega(hecho,total)){tonoBien();habla("Has llegado al final de la ruta");}
     }

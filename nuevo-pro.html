@@ -11826,6 +11826,13 @@ if(window.TrabakutikAndroid?.ponFrenoSaltos&&$('avisosCopiar')?.parentElement){
  b.addEventListener('click',()=>{window.TrabakutikAndroid.ponFrenoSaltos(!window.TrabakutikAndroid.frenoSaltos());pinta()});
  pinta();$('avisosCopiar').parentElement.appendChild(b);
 }
+// T07: el interruptor de «saber hacia donde vas fuera de la ruta», junto al anterior (solo la Pro).
+if(window.TrabakutikAndroid?.ponSentidoFuera&&$('avisosCopiar')?.parentElement){
+ const b=document.createElement('button');b.type='button';b.id='sentidoFuera';
+ const pinta=()=>{const si=window.TrabakutikAndroid.sentidoFuera();b.textContent='Giro al volver a la ruta (en pruebas): '+(si?'activado':'desactivado');b.setAttribute('aria-pressed',String(si))};
+ b.addEventListener('click',()=>{window.TrabakutikAndroid.ponSentidoFuera(!window.TrabakutikAndroid.sentidoFuera());pinta()});
+ pinta();$('avisosCopiar').parentElement.appendChild(b);
+}
 if(window.TrabakutikAndroid?.esAprendizajePrueba?.())fetch('data/ramales-ign.json').then(r=>r.ok?r.json():null).then(d=>{
  if(!d||!Array.isArray(d.ramales))return;
  ramalesOficiales=d.ramales;
