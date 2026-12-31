@@ -11,8 +11,13 @@ final class GuiaDinamica {
                      double precision, List<double[]> huella, List<Meta> metas, int sesion) {
         double[] ultimo() { return huella.get(huella.size()-1); }
     }
+    static final int PIE=1, BTT=2, AMBOS=3;
     record Nudo(int indice, int salidas, boolean especial) {}
-    record Opcion(List<double[]> camino, double metros, double[] cruce, double falta, String orden) {}
+    record Opcion(List<double[]> camino, double metros, double[] cruce, double falta, String orden, double rumboSegundo) {
+        Opcion(List<double[]> camino,double metros,double[] cruce,double falta,String orden){
+            this(camino,metros,cruce,falta,orden,Double.NaN);
+        }
+    }
     private record Muestra(long t, double[] p) {}
     private final Deque<Muestra> muestras = new ArrayDeque<>();
     private int perfil, sentido, sesion;
@@ -20,7 +25,7 @@ final class GuiaDinamica {
     private long ultimaConsulta, anteriorT, avisoT;
     private double[] anterior, avisado;
     private String orden;
-    private double rumboAnterior, faltaAnterior;
+    private double rumboAnterior, faltaAnterior, segundoAnterior;
     private List<Opcion> visibles = Collections.emptyList();
 
     static double distancia(double[] a, double[] b) {
@@ -43,9 +48,11 @@ final class GuiaDinamica {
 
     // Se recorren segmentos en el sentido elegido, sin volver al tramo anterior a la salida.
     // Una segunda pasada por el mismo lugar no sustituye a la primera por unos metros de GPS.
-    private static List<Meta> objetivos(List<double[]> pts,double[] d,double[] aqui,double origen,int dir) {
+    private static List<Meta> objetivos(List<double[]> pts,double[] d,double[] aqui,double origen,int dir,double rumbo,double velocidad) {
         List<Meta> metas=new ArrayList<>();
         double proximo=Double.NaN, mejor=2000;
+        double delante=Double.NaN, alcance=Math.min(600,Math.max(120,velocidad*60));
+        double este=Math.sin(Math.toRadians(rumbo)), norte=Math.cos(Math.toRadians(rumbo));
         double cos=Math.cos(Math.toRadians(aqui[0]));
         for(int k=1;k<d.length;k++){
             int i=dir==1?k:d.length-k;
@@ -54,6 +61,20 @@ final class GuiaDinamica {
             double[] a=pts.get(i-1), b=pts.get(i);
             double x=(b[1]-a[1])*cos,y=b[0]-a[0],l=x*x+y*y;
             if(l==0)continue;
+            // La prolongación solo elige otra meta para el mapa. No prueba que haya paso.
+            // Se recorren las visitas en orden y se conserva la primera en caso de empate.
+            double det=x*norte-y*este;
+            if(Math.abs(det)>1e-12){
+                double ax=(a[1]-aqui[1])*cos, ay=a[0]-aqui[0];
+                double u=(ay*este-ax*norte)/det;
+                if(u>=0&&u<=1){
+                    double avance=((ax+u*x)*este+(ay+u*y)*norte)*111195;
+                    double visita=d[i-1]+u*(d[i]-d[i-1]);
+                    if(avance>=8&&avance<alcance-5&&(visita-origen)*dir>=15){
+                        alcance=avance;delante=visita;
+                    }
+                }
+            }
             double f=Math.min(1,Math.max(0,((aqui[1]-a[1])*cos*x+(aqui[0]-a[0])*y)/l));
             double metros=d[i-1]+f*(d[i]-d[i-1]);
             if((metros-origen)*dir < -50)continue;
@@ -61,8 +82,15 @@ final class GuiaDinamica {
             if(error<mejor-5){mejor=error;proximo=metros;}
         }
         if(!Double.isFinite(proximo))return metas;
-        for(int adelante:new int[]{55,220,550}){
+        for(int adelante:new int[]{55,220,550,0}){
             double m=proximo+dir*adelante;
+            if(adelante==0){
+                if(!Double.isFinite(delante)||Math.abs(delante-proximo)<25)continue;
+                m=delante+dir*55;
+                boolean existe=false;
+                for(Meta otra:metas)if(Math.abs(otra.metro-m)<20)existe=true;
+                if(existe)continue;
+            }
             if((m-origen)*dir<25)continue;
             double[] p=sobre(pts,d,m);
             if(p==null||distancia(aqui,p)>2000)continue;
@@ -76,6 +104,7 @@ final class GuiaDinamica {
         }
         return metas;
     }
+    int sesion(){return sesion;}
     void corta() {
         sesion++;
         solicitada=null; muestras.clear(); ultimaConsulta=0; descarta();
@@ -86,9 +115,18 @@ final class GuiaDinamica {
 
     Solicitud posicion(int modo,int dir,long t,double[] p,double acc,double v,double origen,
                         List<double[]> ruta,double[] d) {
-        if(perfil!=modo||sentido!=dir){reinicia();perfil=modo;sentido=dir;}
-        if((modo!=1&&modo!=2)||Math.abs(dir)!=1||!(acc>0&&acc<=16)||!(v>=0.7&&v<=20)
-                ||!Double.isFinite(origen)||ruta.size()!=d.length||d.length<2){corta();return null;}
+        return muestra(modo,dir,t,p,acc,v,origen,ruta,d,false);
+    }
+    Solicitud libre(int modo,long t,double[] punto,double acc,double v){
+        return muestra(modo,1,t,punto,acc,v,0,null,null,true);
+    }
+    private Solicitud muestra(int modo,int dir,long t,double[] p,double acc,double v,double origen,
+                               List<double[]> ruta,double[] d,boolean libre){
+        if(sentido!=dir){reinicia();sentido=dir;}
+        // Un cambio de ritmo invalida el camino, pero no permite repetir el mismo cruce.
+        if(perfil!=modo){sesion++;solicitada=null;ultimaConsulta=0;descarta();perfil=modo;}
+        if((modo!=PIE&&modo!=BTT&&modo!=AMBOS)||Math.abs(dir)!=1||!(acc>0&&acc<=16)||!(v>=0.7&&v<=20)
+                ||!Double.isFinite(origen)||(!libre&&(ruta.size()!=d.length||d.length<2))){corta();return null;}
         Muestra ultima=muestras.peekLast();
         if(ultima!=null){
             double dt=(t-ultima.t)/1000.;
@@ -112,8 +150,8 @@ final class GuiaDinamica {
         if(solicitada!=null&&distancia(p,solicitada.ultimo())<4)return null;
         Collections.reverse(huella);
         ultimaConsulta=t;
-        List<Meta> metas=objetivos(ruta,d,p,origen,dir);
-        if(metas.isEmpty()){descarta();return null;}
+        List<Meta> metas=libre?Collections.emptyList():objetivos(ruta,d,p,origen,dir,bearing,v);
+        if(!libre&&metas.isEmpty()){descarta();return null;}
         solicitada=new Solicitud(t,modo,dir,v,bearing,acc,huella,metas,sesion);
         return solicitada;
     }
@@ -144,25 +182,46 @@ final class GuiaDinamica {
         // Final de la sugerencia al incorporarse. El resto del GPX conserva sus propios avisos.
         double enlace=total-unido;
         if(enlace<8)return null;
+        // El margen de encaje puede adelantar el enlace 9 m. Mantener suficiente
+        // salida para contrastar el rumbo después del nudo real, incluso con pocos puntos.
         List<double[]> enlaceMapa=new ArrayList<>();
-        for(int i=0;i<n&&d[i]<enlace+10;i++)enlaceMapa.add(forma.get(i));
-        enlaceMapa.add(sobre(forma,d,enlace+10));
+        for(int i=0;i<n&&d[i]<enlace+18;i++)enlaceMapa.add(forma.get(i));
+        enlaceMapa.add(sobre(forma,d,enlace+18));
         double[] cruce=null;
         String orden=null;
         double falta=Double.NaN;
-        for(Nudo nodo:nudos){
+        double segundo=Double.NaN;
+        for(int k=0;k<nudos.size();k++){
+            Nudo nodo=nudos.get(k);
             int i=nodo.indice;
             if(i<=0||i>=n-1||d[i]>enlace+9)continue;
             if(nodo.especial||nodo.salidas<1)return null;
             if(d[i]<5&&nodo.salidas>1)break;
             double[] centro=forma.get(i);
-            double[] llega=sobre(forma,d,Math.max(0,d[i]-12)), sale=sobre(forma,d,d[i]+12);
+            Nudo otro=k+1<nudos.size()?nudos.get(k+1):null;
+            int j=otro==null?-1:otro.indice;
+            boolean cerca=j>i&&j<n-1&&d[j]-d[i]<=12&&d[j]<=enlace+9&&otro.salidas>1;
+            double[] llega=sobre(forma,d,Math.max(0,d[i]-12)), sale=cerca?forma.get(j):sobre(forma,d,d[i]+12);
             double delta=giro(rumbo(llega,centro),rumbo(centro,sale));
             double ang=Math.abs(delta);
             if(ang>=150)return null;
             if(nodo.salidas<2&&ang<65)continue;
             cruce=centro; falta=d[i];
-            if(ang<18)orden="sigue de frente";
+            if(ang<18){
+                orden="sigue de frente";
+                // Una bifurcación recta justo antes de entrar no puede ocultar la entrada.
+                // Medir la salida del primer nudo sin invadir el segundo.
+                if(cerca){
+                    if(otro.especial||d[j]-d[i]<5||nodo.salidas<2)return null;
+                    double sale2=rumbo(sale,sobre(forma,d,d[j]+12));
+                    double delta2=giro(rumbo(centro,sale),sale2);
+                    if(Math.abs(delta2)>=150)return null;
+                    if(Math.abs(delta2)>=35){
+                        segundo=sale2;
+                        orden+=" y enseguida gira a la "+(delta2<0?"izquierda":"derecha");
+                    }else if(Math.abs(delta2)>=18)orden=null;
+                }
+            }
             else if(ang>=35)orden=(nodo.salidas>1?"gira":"curva")+" a la "+(delta<0?"izquierda":"derecha");
             break;
         }
@@ -175,9 +234,12 @@ final class GuiaDinamica {
             if(distancia(a,b)<9||distancia(b,c)<9)continue;
             double delta=giro(rumbo(a,b),rumbo(b,c));
             if(Math.abs(delta)<65||Math.abs(delta)>=150)continue;
-            cruce=b; falta=m; orden="curva a la "+(delta<0?"izquierda":"derecha");break;
+            cruce=b; falta=m; segundo=Double.NaN; orden="curva a la "+(delta<0?"izquierda":"derecha");break;
         }
-        return new Opcion(enlaceMapa,enlace,cruce,falta,orden);
+        return new Opcion(enlaceMapa,enlace,cruce,falta,orden,segundo);
+    }
+    private static boolean mismoSegundo(double a,double b){
+        return Double.isNaN(a)&&Double.isNaN(b)||Math.abs(giro(a,b))<20;
     }
     // En una horquilla dos salidas pueden ser ambas «a la izquierda».
     private static double salida(Opcion o) {
@@ -192,6 +254,9 @@ final class GuiaDinamica {
         return confirma(q,resultados,0);
     }
     String confirma(Solicitud q,List<Opcion> resultados,double avance){
+        return confirma(q,resultados,avance,true);
+    }
+    String confirma(Solicitud q,List<Opcion> resultados,double avance,boolean vozLibre){
         if(q==null||q!=solicitada||q.sesion!=sesion)return null;
         ArrayList<Opcion> opciones=new ArrayList<>();
         for(Opcion o:resultados)if(o!=null)opciones.add(o);
@@ -202,16 +267,16 @@ final class GuiaDinamica {
         if(a.orden==null){anterior=null;return null;}
         double sale=salida(a);
         for(Opcion b:opciones){
-            if(!a.orden.equals(b.orden)||distancia(a.cruce,b.cruce)>10
+            if(!a.orden.equals(b.orden)||!mismoSegundo(a.rumboSegundo,b.rumboSegundo)||distancia(a.cruce,b.cruce)>10
                     ||!(Math.abs(giro(sale,salida(b)))<20)){anterior=null;return null;}
         }
         boolean fiable=anterior!=null&&a.orden.equals(orden)&&distancia(anterior,a.cruce)<=10
             &&anteriorT<q.fecha&&q.fecha-anteriorT<=10000
-            &&Math.abs(giro(rumboAnterior,sale))<20&&a.falta<faltaAnterior;
-        rumboAnterior=sale; faltaAnterior=a.falta;
+            &&Math.abs(giro(rumboAnterior,sale))<20&&mismoSegundo(segundoAnterior,a.rumboSegundo)&&a.falta<faltaAnterior;
+        rumboAnterior=sale; segundoAnterior=a.rumboSegundo; faltaAnterior=a.falta;
         anterior=a.cruce; anteriorT=q.fecha; orden=a.orden;
         double quedan=a.falta-avance;
-        if(!fiable||quedan<Math.max(7,q.velocidad*3)||quedan>Math.max(32,q.velocidad*12))return null;
+        if(!vozLibre||!fiable||quedan<Math.max(7,q.velocidad*3)||quedan>Math.max(32,q.velocidad*12))return null;
         if(avisado!=null&&(q.fecha-avisoT<8000||distancia(avisado,a.cruce)<14&&q.fecha-avisoT<120000))return null;
         avisado=a.cruce; avisoT=q.fecha;
         return "Para volver a la ruta, en "+(Math.round(quedan/5)*5)+" metros, "+orden;

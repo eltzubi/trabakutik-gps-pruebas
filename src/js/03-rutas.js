@@ -231,8 +231,9 @@ function getTrackLayer(i){
  }
  return layers[i];
 }
-let indiceVistaRuta=-1,capaVistaRuta=null;
+let indiceVistaRuta=-1,capaVistaRuta=null,esperaVistaZoom=null;
 function cierraVistaRuta(){
+ if(esperaVistaZoom){map.off('zoomend',esperaVistaZoom);esperaVistaZoom=null}
  if(indiceVistaRuta<0)return;
  indiceVistaRuta=-1;
  capaVistaRuta?.remove();
@@ -254,6 +255,17 @@ function muestraVistaRuta(i){
  const ruta=tracks[i];
  if(!ruta||i===chosen||!puedeVerRutaEnMapa())return;
  cierraVistaRuta();
+ // Leaflet puede terminar el zoom anterior DESPUÉS de encuadrar el track.
+ // Esperar al zoom real antes de mostrar la ficha. Guiando nunca se recentra.
+ if(!guiaIniciada()&&map._animatingZoom){
+  const seleccion=chosen;
+  esperaVistaZoom=()=>{
+   esperaVistaZoom=null;
+   if(chosen===seleccion&&tracks[i]===ruta&&!guiaIniciada())muestraVistaRuta(i);
+  };
+  map.once('zoomend',esperaVistaZoom);
+  return;
+ }
  indiceVistaRuta=i;
  const puntos=ruta.points.map(p=>[p[0],p[1]]);
  const trazo={pane:'rutaActiva',interactive:false,lineCap:'round',lineJoin:'round',opacity:1};

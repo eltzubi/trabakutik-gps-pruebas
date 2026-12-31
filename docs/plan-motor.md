@@ -15,7 +15,7 @@ Las condiciones para aprobar, en `plan-maestro.md`; el resultado de cada tarea, 
 | **T04** Aprendizaje | A medias | `ObservacionesCruces` y `DesvioConVuelta` apuntan; nada se aplica solo. Falta que propongan la corrección |
 | **T06** Desvíos | Básico | `checkDeviation`, `ConfirmaRamal`, `DesvioConVuelta`, `ToleranciaRotonda`. Con GPS de bosque hay falsos «fuera»: ya se cuentan |
 | **T05** Tiempo de los avisos | Por velocidad | Las curvas de la Pro cuentan la frenada. No cuentan pendiente ni aceleración |
-| **T07** Volver a la ruta | **Experimental Pro** (31 dic 2026) | Giro antes de entrar con tu rumbo y sin giros con el sentido viejo. Ficha `T07-volver-a-la-ruta.md`; falta el campo |
+| **T07** Volver a la ruta | **Experimental Pro** (31 dic 2026) | Mapa libre y regreso automáticos con el ramal real. Fichas `T07-navegacion-dinamica.md` y `T07-volver-a-la-ruta.md`. Falta el campo |
 | **T08** Rendimiento | Falta medir en móvil | `project` recorre toda la ruta en cada posición |
 | **T09** Batería | Falta medir | Sin el gasto de una salida real no se toca |
 | **T11** Versiones | Siempre | Rama por tarea, Pro primero, batería en verde, y cada cambio se puede revertir solo |

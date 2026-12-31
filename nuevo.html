@@ -2467,8 +2467,9 @@ function getTrackLayer(i){
  }
  return layers[i];
 }
-let indiceVistaRuta=-1,capaVistaRuta=null;
+let indiceVistaRuta=-1,capaVistaRuta=null,esperaVistaZoom=null;
 function cierraVistaRuta(){
+ if(esperaVistaZoom){map.off('zoomend',esperaVistaZoom);esperaVistaZoom=null}
  if(indiceVistaRuta<0)return;
  indiceVistaRuta=-1;
  capaVistaRuta?.remove();
@@ -2490,6 +2491,17 @@ function muestraVistaRuta(i){
  const ruta=tracks[i];
  if(!ruta||i===chosen||!puedeVerRutaEnMapa())return;
  cierraVistaRuta();
+ // Leaflet puede terminar el zoom anterior DESPUÉS de encuadrar el track.
+ // Esperar al zoom real antes de mostrar la ficha. Guiando nunca se recentra.
+ if(!guiaIniciada()&&map._animatingZoom){
+  const seleccion=chosen;
+  esperaVistaZoom=()=>{
+   esperaVistaZoom=null;
+   if(chosen===seleccion&&tracks[i]===ruta&&!guiaIniciada())muestraVistaRuta(i);
+  };
+  map.once('zoomend',esperaVistaZoom);
+  return;
+ }
  indiceVistaRuta=i;
  const puntos=ruta.points.map(p=>[p[0],p[1]]);
  const trazo={pane:'rutaActiva',interactive:false,lineCap:'round',lineJoin:'round',opacity:1};
@@ -9511,7 +9523,7 @@ function indicacionesMapa(){
  const tanda=++mapaTanda;
  if(routePoints.length<3)return;
  if(!mapaEncendido()){
-  if(typeof perfilDinamico==='function'&&perfilDinamico())preparaMapa(routePoints,routeCumulative);
+  if(typeof regresoAutomatico==='function'&&regresoAutomatico())preparaMapa(routePoints,routeCumulative);
   return;
  }
  const pts=routePoints,cum=routeCumulative.slice(),base=junctions.slice(),trozos=trozosDeRuta(pts,cum),respuestas=[];
@@ -9588,19 +9600,17 @@ if(typeof window!=='undefined'&&window.TrabakutikMapa&&typeof document!=='undefi
 // T07. La voz y el cálculo pertenecen al servicio. La pantalla solo muestra las propuestas temporales.
 const capasDinamicas=[];
 let ultimaDinamica='',venceDinamica=0;
-function perfilDinamico(){
- try{return window.TrabakutikMapa?.perfilDesvio?.()||0}catch(e){return 0}
-}
+function regresoAutomatico(){return typeof window.TrabakutikMapa?.desvio==='function'}
 function borraDinamica(){
  clearTimeout(venceDinamica);
  while(capasDinamicas.length)map.removeLayer(capasDinamicas.pop());
  ultimaDinamica='';
 }
 function muestraDinamica(fuera){
- if(!fuera||!perfilDinamico()){if(ultimaDinamica)borraDinamica();return ''}
+ if(!fuera||!regresoAutomatico()){if(ultimaDinamica)borraDinamica();return ''}
  try{
   const crudo=window.TrabakutikMapa.desvio(),r=JSON.parse(crudo);
-  if(!r.caminos?.length){borraDinamica();return 'Fuera de ruta · sin enlace confirmado'}
+  if(!r.caminos?.length){borraDinamica();return 'Fuera de ruta · '+(r.texto||'Sin enlace confirmado')}
   if(crudo!==ultimaDinamica){
    borraDinamica();
    r.caminos.forEach((pts,i)=>{
@@ -9614,41 +9624,49 @@ function muestraDinamica(fuera){
  }catch(e){borraDinamica();return ''}
 }
 function ajustesDinamica(cont){
- if(!window.TrabakutikMapa?.ponPerfilDesvio)return;
-  const bloque=document.createElement('div'),titulo=document.createElement('strong'),fila=document.createElement('div'),nota=document.createElement('p');
-  titulo.id='tituloDinamica';titulo.textContent='Navegación fuera de ruta · en pruebas';
-  fila.setAttribute('role','group');fila.setAttribute('aria-labelledby',titulo.id);
-  bloque.id='dinamicaPro';nota.style.cssText='font-size:13px;line-height:1.35;margin:9px 0 0;color:var(--muted,#445868)';nota.setAttribute('role','status');
-  bloque.style.cssText='border:1px solid var(--line,#e0e6ea);padding:12px;margin:8px 0;border-radius:16px;background:var(--card,#fff);color:var(--ink,#102031);font-size:15px';
-  fila.style.cssText='display:flex;gap:6px;margin-top:8px';
-  let refresco=0;
-  const pinta=()=>{
-   clearTimeout(refresco);
-   if(!bloque.isConnected)return;
-   const perfil=perfilDinamico();
-   Array.from(fila.children).forEach((boton,k)=>{
-    boton.setAttribute('aria-pressed',String(k===perfil));boton.style.background=k===perfil?'#493bc8':'#e9edf4';boton.style.color=k===perfil?'#fff':'#203247';
-   });
-   const e=perfil?estadoMapa():{};
-   const estado=e.descargando?e.mensaje:e.cuadros?'Mapas guardados · '+e.mb+' MB':e.mensaje==='Mapa al día'?'Sin mapa para esta zona':e.mensaje||'Esperando el mapa';
-   nota.textContent=perfil?'Regreso por caminos de Euskadi. Las líneas discontinuas muestran opciones. Si hay dudas, no se indica lado. '+estado:
-     'Elige A pie o BTT para buscar caminos de regreso en Euskadi sin modificar el GPX.';
-   if(perfil&&e.descargando&&bloque.isConnected)refresco=setTimeout(pinta,2000);
-  };
-  ['Apagada','A pie','BTT'].forEach((texto,k)=>{
-   const boton=document.createElement('button');boton.type='button';boton.textContent=texto;
-   boton.style.cssText='flex:1;min-width:0;text-align:center;padding:10px 4px;min-height:44px';
-   boton.addEventListener('click',()=>{
-    if(perfilDinamico()===k)return;
-    window.TrabakutikMapa.ponPerfilDesvio(k);
-    borraDinamica();
-    if(k)preparaMapa(routePoints,routeCumulative);
-    pinta();
-   });
-   fila.appendChild(boton);
-  });
-  bloque.append(titulo,fila,nota);cont.appendChild(bloque);
-  pinta();
+ if(!regresoAutomatico())return;
+ const bloque=document.createElement('div'),titulo=document.createElement('strong'),nota=document.createElement('p');
+ bloque.id='dinamicaPro';
+ titulo.textContent='Navegación automática';
+ bloque.style.cssText='border:1px solid var(--line,#e0e6ea);padding:12px;margin:8px 0;border-radius:16px;background:var(--card,#fff);color:var(--ink,#102031);font-size:15px';
+ nota.style.cssText='font-size:14px;line-height:1.4;margin:6px 0 0';
+ nota.textContent='Sin ruta, el GPS muestra dónde vas. Si te desvías de una ruta, las líneas discontinuas indican posibles regresos. Con dudas sobre la salida, se omite el giro. Mapa local de Euskadi.';
+ bloque.append(titulo,nota);cont.appendChild(bloque);
+}
+
+// Sin GPX, un solo proveedor de posición. El servicio toma el relevo al grabar.
+// Solo se presenta un nombre confirmado. Nunca se mueve el GPS a la línea del camino.
+function caminoActual(pos){
+ const motor=window.TrabakutikMapa;
+ if(!motor?.viaLibre||simulandoNativo)return '';
+ try{
+  if(!fuenteNativa){
+   const c=pos.coords;
+   motor.posicionLibre(c.latitude,c.longitude,c.accuracy,Number.isFinite(c.speed)?c.speed:velocidadSuave,
+    Number.isFinite(pos.timestamp)?Date.now()-pos.timestamp:0);
+  }
+  return motor.viaLibre()||'Posición GPS';
+ }catch(e){return ''}
+}
+function ubicacionAutomatica(){
+ const motor=window.TrabakutikMapa;
+ if(!motor?.permisoLibre||gpsApagadoPorTi||recording||navegaNativo||fuenteNativa||simulandoNativo)return;
+ if(document.hidden){
+  if(vigilanciaLibre&&watch!==null){navigator.geolocation.clearWatch(watch);watch=null;motor.finLibre?.()}
+  vigilanciaLibre=false;
+  return;
+ }
+ if(mode!=='nav'||routePoints.length>1||watch!==null||Date.now()<apagadoHasta||!motor.permisoLibre())return;
+ // Si ya graba el teléfono, dejar que llegue su posición sin crear un segundo reloj.
+ try{if(JSON.parse(window.TrabakutikAndroid?.getPosition?.()||'{}').active)return}catch(e){return}
+ startGPS();
+ vigilanciaLibre=watch!==null;
+}
+let vigilanciaLibre=false;
+if(typeof window!=='undefined'&&window.TrabakutikMapa?.permisoLibre){
+ document.addEventListener('visibilitychange',ubicacionAutomatica);
+ setTimeout(ubicacionAutomatica,500);
+ setInterval(ubicacionAutomatica,5000);
 }
 // DONDE ESTAS EN LA RUTA, SIN PERDER EL HILO. Esto cogia el tramo mas cercano
 // de TODA la ruta, sin mirar por donde ibas hace un segundo. En una ruta que
@@ -10992,7 +11010,12 @@ function onFix(pos){
   const enlace=typeof muestraDinamica==='function'?muestraDinamica(alerted&&onRouteSeen&&guiaIniciada()):'';
   if(enlace)notice(enlace);
   else if(alerted)notice(textoFuera||'Fuera del recorrido · vuelve a la línea de la ruta')
- }else if(mode==='nav')notice(recording?'Grabando · sin ruta activa para navegar':'Ubicación encontrada · selecciona una ruta')}
+ }else if(mode==='nav'){
+  const via=typeof caminoActual==='function'?caminoActual(pos):'';
+  if(via)notice((recording?(pausado?'En pausa · ':'Grabando · '):'Mapa libre · ')+via);
+  else notice(recording?'Grabando · sin ruta activa para navegar':'Ubicación encontrada · selecciona una ruta')
+ }
+}
 // Recupera los puntos capturados por Android mientras la pantalla estuvo apagada.
 window.trabakutikSyncNative=()=>{
  // Recuperar los últimos puntos para guardar, sin reactivar el GPS ni la guía.
@@ -11803,6 +11826,8 @@ $('saveRecording').onclick=()=>{
 // en el mapa, que para eso la elegiste; con el boton de centrar vuelve a
 // encenderse el GPS cuando quieras.
 function apagaGps(){
+ try{window.TrabakutikMapa?.finLibre?.()}catch(e){}
+ if(typeof borraDinamica==='function')borraDinamica();
  // Bloquear primero las posiciones y sondeos que ya estaban pendientes.
  gpsApagadoPorTi=true;navegaNativo=false;giraNativo=false;
  try{window.speechSynthesis?.cancel()}catch(e){}
@@ -11897,13 +11922,6 @@ if(window.TrabakutikAndroid?.ponFrenoSaltos&&$('avisosCopiar')?.parentElement){
  const b=document.createElement('button');b.type='button';b.id='frenoSaltos';
  const pinta=()=>{const si=window.TrabakutikAndroid.frenoSaltos();b.textContent='Ignorar saltos del GPS (en pruebas): '+(si?'activado':'desactivado');b.setAttribute('aria-pressed',String(si))};
  b.addEventListener('click',()=>{window.TrabakutikAndroid.ponFrenoSaltos(!window.TrabakutikAndroid.frenoSaltos());pinta()});
- pinta();$('avisosCopiar').parentElement.appendChild(b);
-}
-// T07: el interruptor de «saber hacia donde vas fuera de la ruta», junto al anterior (solo la Pro).
-if(window.TrabakutikAndroid?.ponSentidoFuera&&$('avisosCopiar')?.parentElement){
- const b=document.createElement('button');b.type='button';b.id='sentidoFuera';
- const pinta=()=>{const si=window.TrabakutikAndroid.sentidoFuera();b.textContent='Giro al volver a la ruta (en pruebas): '+(si?'activado':'desactivado');b.setAttribute('aria-pressed',String(si))};
- b.addEventListener('click',()=>{window.TrabakutikAndroid.ponSentidoFuera(!window.TrabakutikAndroid.sentidoFuera());pinta()});
  pinta();$('avisosCopiar').parentElement.appendChild(b);
 }
 if(window.TrabakutikAndroid?.esAprendizajePrueba?.())fetch('data/ramales-ign.json').then(r=>r.ok?r.json():null).then(d=>{

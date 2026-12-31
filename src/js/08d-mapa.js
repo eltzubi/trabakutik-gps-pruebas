@@ -157,7 +157,7 @@ function indicacionesMapa(){
  const tanda=++mapaTanda;
  if(routePoints.length<3)return;
  if(!mapaEncendido()){
-  if(typeof perfilDinamico==='function'&&perfilDinamico())preparaMapa(routePoints,routeCumulative);
+  if(typeof regresoAutomatico==='function'&&regresoAutomatico())preparaMapa(routePoints,routeCumulative);
   return;
  }
  const pts=routePoints,cum=routeCumulative.slice(),base=junctions.slice(),trozos=trozosDeRuta(pts,cum),respuestas=[];

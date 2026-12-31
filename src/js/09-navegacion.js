@@ -1340,7 +1340,12 @@ function onFix(pos){
   const enlace=typeof muestraDinamica==='function'?muestraDinamica(alerted&&onRouteSeen&&guiaIniciada()):'';
   if(enlace)notice(enlace);
   else if(alerted)notice(textoFuera||'Fuera del recorrido · vuelve a la línea de la ruta')
- }else if(mode==='nav')notice(recording?'Grabando · sin ruta activa para navegar':'Ubicación encontrada · selecciona una ruta')}
+ }else if(mode==='nav'){
+  const via=typeof caminoActual==='function'?caminoActual(pos):'';
+  if(via)notice((recording?(pausado?'En pausa · ':'Grabando · '):'Mapa libre · ')+via);
+  else notice(recording?'Grabando · sin ruta activa para navegar':'Ubicación encontrada · selecciona una ruta')
+ }
+}
 // Recupera los puntos capturados por Android mientras la pantalla estuvo apagada.
 window.trabakutikSyncNative=()=>{
  // Recuperar los últimos puntos para guardar, sin reactivar el GPS ni la guía.

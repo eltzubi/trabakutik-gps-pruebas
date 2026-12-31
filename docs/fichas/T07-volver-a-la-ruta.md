@@ -55,7 +55,7 @@ entrar te lleva en el sentido de antes, y luego `decideSentido` lo corrige cuand
 lado. El punto de entrada se calcula en línea recta por tu rumbo: por un camino que se curva justo antes de la ruta puede elegir otro
 punto. Recorridos inventados, no de campo: falta probarlo en el móvil.
 
-## Revisión del ramal de entrada · 31 de diciembre de 2026
+## Antecedentes del ramal de entrada en PRO 1.2.73 · 31 de diciembre de 2026
 
 El autor pide que la maniobra dependa del camino por el que se llega al cruce y de la salida que sigue la ruta. Se conserva
 el interruptor «Giro al volver a la ruta» de PRO. Para volver al comportamiento anterior se puede apagar.
@@ -96,4 +96,4 @@ una vuelta al acercarse a una vía paralela, ese anuncio puede llegar antes del 
 puede necesitar una corrección. Con dos giros muy próximos conviene comprobar en el móvil tanto «y enseguida» como el momento
 del segundo «ahora». Falta probar en marcha, con pantalla bloqueada, la voz y los tiempos del teléfono. Sigue en pruebas en PRO.
 
-La opción para buscar caminos de regreso en PRO se documenta en [Navegación fuera de ruta](T07-navegacion-dinamica.md).
+El funcionamiento actual en PRO es automático, incluido el regreso. Sustituye los interruptores de las versiones anteriores. Véase [Navegación fuera de ruta](T07-navegacion-dinamica.md).

@@ -1152,12 +1152,6 @@ public class MainActivity extends Activity {
    getSharedPreferences("tracking_live",MODE_PRIVATE).edit().putBoolean("frenoSaltos",si).apply();
    TrackingService.frenoSaltos=si;
   }
-  // T07, en pruebas: saber hacia donde vas fuera de la ruta y decir el giro al volver. Encendido de serie.
-  @JavascriptInterface public boolean sentidoFuera(){return getSharedPreferences("tracking_live",MODE_PRIVATE).getBoolean("sentidoFuera",true);}
-  @JavascriptInterface public void ponSentidoFuera(boolean si){
-   getSharedPreferences("tracking_live",MODE_PRIVATE).edit().putBoolean("sentidoFuera",si).apply();
-   TrackingService.sentidoFuera=si;
-  }
   // El informe de cierres (en la publica, pulsacion larga en el titulo de la barra, que la Pro no tiene).
   @JavascriptInterface public void verInformeCierres(){runOnUiThread(()->CrashReport.show(MainActivity.this));}
   @JavascriptInterface public String readRecording(String nombre){

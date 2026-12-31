@@ -170,15 +170,20 @@ async function setup(context, menuApp = false) {
       assert.equal(await p.locator('#dinamicaPro').count(),0);
       await ctx.close();
     }
-    // T07. La PRO ofrece dos perfiles independientes del interruptor de carretera.
+    // T07. La PRO prepara los caminos sin pulsar nada, incluso tras actualizar desde apagada.
     {
       const ctx = await browser.newContext({viewport:{width:360,height:740}});
       await setup(ctx,true);
       await ctx.addInitScript(()=>{
-        let perfil=0;
+        window.preparaciones=0;
+        window.posicionesLibres=0;
+        window.vigilancias=0;
+        navigator.geolocation.watchPosition=cb=>{window.recibeLibre=cb;window.vigilancias++;return 1};
+        navigator.geolocation.clearWatch=()=>{window.vigilancias--};
         window.TrabakutikMapa={
-          perfilDesvio:()=>perfil, ponPerfilDesvio:k=>{perfil=k},
-          estado:()=>JSON.stringify({cuadros:2,mb:4}),prepara:()=>{},
+          permisoLibre:()=>true,posicionLibre:()=>window.posicionesLibres++,viaLibre:()=>"Pista de prueba",
+          perfilDesvio:()=>0, ponPerfilDesvio:()=>{throw Error("activación manual")},
+          estado:()=>JSON.stringify({cuadros:2,mb:4}),prepara:()=>window.preparaciones++,
           desvio:()=>JSON.stringify({texto:'Dos caminos',caminos:[[[43,-2],[43.001,-2]],[[43,-2],[43,-2.001]]]})
         };
       });
@@ -187,8 +192,11 @@ async function setup(context, menuApp = false) {
       p.on('pageerror',e=>errores.push(e.message));
       // La aplicación va dentro de un cierre. Se expone la prueba solo en esta respuesta local.
       await p.route(base+'nuevo-pro.html',route=>route.fulfill({contentType:'text/html',body:
-        fs.readFileSync(path.join(root,'nuevo-pro.html'),'utf8').replace('let ultimaDinamica=',`window.pruebaDesvio=()=>{
-            const antes=routePoints;
+        fs.readFileSync(path.join(root,'nuevo-pro.html'),'utf8').replace('let ultimaDinamica=',`window.pruebaEstado=()=>muestraDinamica(true);window.paraGpsLibre=()=>apagaGps();window.pruebaDesvio=()=>{
+            const antes=routePoints,dist=routeCumulative;
+            routePoints=[[43,-2],[43.0001,-2],[43.0002,-2]];routeCumulative=[0,11,22];
+            indicacionesMapa();
+            routePoints=antes;routeCumulative=dist;
             muestraDinamica(true);
             const capas=capasDinamicas.length;
             muestraDinamica(false);
@@ -197,22 +205,25 @@ async function setup(context, menuApp = false) {
         let ultimaDinamica=`)}));
       await p.goto(base+'nuevo-pro.html');
       await p.locator('#tbNav button:text-is("Ajustes")').click();
+      await p.waitForFunction(()=>window.vigilancias===1,null,{timeout:8500});
+      await p.evaluate(()=>window.recibeLibre({timestamp:Date.now(),coords:{latitude:43.1,longitude:-2.1,accuracy:4,speed:1.4,heading:1}}));
+      assert.equal(await p.evaluate(()=>window.posicionesLibres),1);
+      assert.match(await p.locator('#status').textContent(),/Pista de prueba/);
+      assert.equal(await p.evaluate(()=>window.__native.recording||window.__native.navigating),false,'no inicia grabación ni navegación');
       const zona=p.locator('#dinamicaPro');
       await zona.waitFor({timeout:8000});
-      assert.equal(await zona.locator('[aria-pressed=true]').innerText(),'Apagada');
-      for(const [perfil,k] of [['A pie',1],['BTT',2],['Apagada',0]]){
-        await zona.locator('button',{hasText:perfil}).click();
-        assert.equal(await p.evaluate(()=>window.TrabakutikMapa.perfilDesvio()),k);
-        assert.equal(await zona.locator('[aria-pressed=true]').innerText(),perfil);
-        if(k){
-          const n=await p.evaluate(()=>window.pruebaDesvio());
-          assert.deepEqual(n,[2,0,true,false]);
-        }
-      }
+      assert.equal(await zona.locator('button').count(),0,'no hay que activar ni elegir modo');
+      assert.match(await zona.innerText(),/automátic/i);
+      assert.equal(await p.locator('#sentidoFuera').count(),0);
+      assert.deepEqual(await p.evaluate(()=>window.pruebaDesvio()),[2,0,true,false]);
+      assert.ok(await p.evaluate(()=>window.preparaciones>0),'se prepara el mapa sin interruptores');
+      assert.match(await p.evaluate(()=>{window.TrabakutikMapa.desvio=()=>JSON.stringify({texto:'Sin mapa en esta zona',caminos:[]});return window.pruebaEstado()}),/Sin mapa en esta zona/);
       assert.equal(await zona.evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+      await p.evaluate(()=>{window.paraGpsLibre();document.dispatchEvent(new Event('visibilitychange'))});
+      assert.equal(await p.evaluate(()=>window.vigilancias),0,'parar se respeta');
       assert.deepEqual(errores,[]);
       await ctx.close();
-      console.log('PASS Chromium: navegación dinámica en PRO, dos perfiles, propuestas y apagado sin tocar el GPX');
+      console.log('PASS Chromium: navegación dinámica en PRO, automática, propuestas y retirada sin tocar el GPX');
     }
     // Accesos de la ruta elegida en Explorar, con el puente del APK.
     {

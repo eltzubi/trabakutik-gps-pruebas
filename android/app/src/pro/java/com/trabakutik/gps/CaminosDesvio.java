@@ -25,7 +25,25 @@ final class CaminosDesvio {
         if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180))throw new IllegalArgumentException();
         return new double[]{lat,lon};
     }
-    private static double[] reconoce(Solicitud q, Motor motor) throws Exception {
+    private record Ajuste(double[] punto,JSONObject via) {}
+    static CaminoLibre.Via camino(Solicitud q,Motor motor)throws Exception{
+        Ajuste ajuste=reconoce(q,motor);
+        if(ajuste==null)return null;
+        JSONObject via=ajuste.via();
+        long id=via.optLong("way_id",0);
+        if(id<=0)return null;
+        JSONArray nombres=via.optJSONArray("names");
+        String nombre=nombres==null?"":nombres.optString(0,"").trim();
+        if(nombre.isEmpty())nombre=switch(via.optString("use")){
+            case "track" -> "Pista";
+            case "path","footway","bridleway" -> "Sendero";
+            case "cycleway" -> "Vía ciclista";
+            case "road" -> "Carretera o calle";
+            default -> "Camino sin nombre";
+        };
+        return new CaminoLibre.Via(id,nombre.length()>60?nombre.substring(0,59)+"…":nombre);
+    }
+    private static Ajuste reconoce(Solicitud q, Motor motor) throws Exception {
         JSONArray gps=new JSONArray();
         for(double[] p:q.huella())gps.put(punto(p));
         JSONObject peticion=perfil(q).put("shape",gps).put("best_paths",2).put("shape_match","map_snap")
@@ -53,7 +71,7 @@ final class CaminosDesvio {
             ||"ferry".equals(via.optString("use"))||"none".equals(via.optString("traversability")))return null;
         double[] aqui={actual.getDouble("lat"),actual.getDouble("lon")};
         if(distancia(q.ultimo(),aqui)>Math.min(10,q.precision()+3))return null;
-        return aqui;
+        return new Ajuste(aqui,via);
     }
     private static Opcion lee(Solicitud q,Meta meta,JSONObject r,double[] aqui) throws Exception {
         double largo=r.getDouble("distance");
@@ -96,8 +114,9 @@ final class CaminosDesvio {
     }
     static List<Opcion> busca(Solicitud q,Motor motor) throws Exception {
         List<Opcion> resultado=new ArrayList<>();
-        double[] aqui=reconoce(q,motor);
-        if(aqui==null)return resultado;
+        Ajuste ajuste=reconoce(q,motor);
+        if(ajuste==null)return resultado;
+        double[] aqui=ajuste.punto();
         for(Meta meta:q.metas()){
             JSONArray puntos=new JSONArray().put(punto(aqui).put("heading",(int)q.rumbo())
                 .put("heading_tolerance",48).put("radius",10)).put(punto(meta.punto()).put("radius",10));

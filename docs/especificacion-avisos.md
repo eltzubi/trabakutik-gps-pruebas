@@ -149,8 +149,8 @@ Si el track se va y vuelve al mismo punto (**7 m**, sin alejarse de **50 m** ni 
 
 ## 5b4. Volver a la ruta (T07, en pruebas, solo la Pro, 31 dic 2026)
 
-Interruptor «Giro al volver a la ruta» en «Avisos y aprendizaje», encendido de serie. Con la pública y con el interruptor
-apagado no cambia nada.
+En PRO el seguimiento del ramal es automático. La proyección de llegada que se describe debajo identifica la visita.
+Con el mapa automático, la voz lateral en marcha real depende de los caminos confirmados del apartado siguiente.
 
 - **Fuera de la ruta se sigue tu rumbo** con el GPS (posiciones de hasta **35 m** de precisión de los últimos **15 s**; el rumbo sale
   de la más reciente que esté a más de **8 m** o de su precisión).
@@ -181,12 +181,16 @@ apagado no cambia nada.
   seguidas, se corrige una vez. Un hueco de señal de más de 3 s no cuenta como tiempo andando. La posición del regreso ya es la
   primera referencia para confirmar el sentido.
 - Al confirmar, y al entrar ya siguiendo la ruta, los giros que te quedan más de **20 m** detrás no se dicen (`callaLosDeDetras`).
-- Apagar el interruptor (también a mitad) lo deja todo de cero y devuelve los giros en la siguiente posición.
+- Al finalizar o cambiar de recorrido se descarta la visita anterior.
 - Prueba fija: `vueltaALaRuta()` en `scripts/test-native-turns.py`. Ficha: `docs/fichas/T07-volver-a-la-ruta.md`.
 
 ### Navegación dinámica fuera de ruta · T07 en pruebas para PRO
 
-Se elige en Ajustes → Navegación fuera de ruta, desactivada de serie. A pie y BTT usan perfiles diferentes de Valhalla en el móvil.
+Al seguir una ruta en PRO funciona automáticamente, incluso tras actualizar desde Apagada. La simulación interna
+sigue aislada de las posiciones reales. Se prepara el mapa de Euskadi sin tener que activar el mapa de carreteras.
+El servicio estima el perfil a partir de la marcha sostenida y el avance, con memoria temporal al reducir el ritmo en bici.
+Si el ritmo es incierto, solo propone caminos comunes a los dos perfiles. Se mantiene la alerta de salida independiente.
+Una orden que coincida con otra locución protegida necesita volver a validarse y seguir a tiempo para poder sonar.
 El servicio Android usa las últimas posiciones fiables para identificar la vía y contrasta conexiones por caminos con
 varios puntos por delante de la salida en el sentido de marcha. Las sugerencias se dibujan aparte sin modificar el GPX.
 Se exige continuidad sobre la ruta al final del enlace. No basta que las líneas se crucen o que se acerquen.
@@ -194,7 +198,15 @@ Se exige continuidad sobre la ruta al final del enlace. No basta que las líneas
 La orden se refiere a cómo volver. Se calcula por el ramal real de llegada y la salida propuesta tras dos cálculos
 coincidentes. Con caminos divergentes se muestran alternativas, sin imponer derecha o izquierda. Si falta mapa o señal,
 o la posición es dudosa, se conservan los avisos de estado y se omiten las órdenes laterales de reincorporación.
-La guía normal se recupera al volver. Al apagar este modo se recupera el ajuste anterior de T07.
+Al regresar se recupera la guía normal y se retira la propuesta. No se guarda ningún perfil manual.
+
+El sentido y la última posición fiable sobre la ruta delimitan el regreso. Para un atajo largo se comprueba también
+una meta después del cruce que queda en la prolongación de la marcha. Solo se indica el giro cuando el mapa reconoce
+la conexión y la salida en el sentido de esa visita. Se evita dar por dicho un giro tapado por el aviso de salida.
+
+Sin GPX y con permiso de ubicación en PRO, el mapa abierto sigue la posición sin iniciar una grabación. Se intenta
+identificar el camino de marcha tras dos lecturas coincidentes de la misma vía. Se conserva la posición del GPS si
+hay duda. Sin destino se omiten las órdenes laterales. El usuario puede apartar el mapa y detener la grabación.
 
 ## 5c. El sentido de la marcha (`decideSentido`)
 

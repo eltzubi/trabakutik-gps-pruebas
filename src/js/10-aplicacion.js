@@ -502,6 +502,8 @@ $('saveRecording').onclick=()=>{
 // en el mapa, que para eso la elegiste; con el boton de centrar vuelve a
 // encenderse el GPS cuando quieras.
 function apagaGps(){
+ try{window.TrabakutikMapa?.finLibre?.()}catch(e){}
+ if(typeof borraDinamica==='function')borraDinamica();
  // Bloquear primero las posiciones y sondeos que ya estaban pendientes.
  gpsApagadoPorTi=true;navegaNativo=false;giraNativo=false;
  try{window.speechSynthesis?.cancel()}catch(e){}
@@ -596,13 +598,6 @@ if(window.TrabakutikAndroid?.ponFrenoSaltos&&$('avisosCopiar')?.parentElement){
  const b=document.createElement('button');b.type='button';b.id='frenoSaltos';
  const pinta=()=>{const si=window.TrabakutikAndroid.frenoSaltos();b.textContent='Ignorar saltos del GPS (en pruebas): '+(si?'activado':'desactivado');b.setAttribute('aria-pressed',String(si))};
  b.addEventListener('click',()=>{window.TrabakutikAndroid.ponFrenoSaltos(!window.TrabakutikAndroid.frenoSaltos());pinta()});
- pinta();$('avisosCopiar').parentElement.appendChild(b);
-}
-// T07: el interruptor de «saber hacia donde vas fuera de la ruta», junto al anterior (solo la Pro).
-if(window.TrabakutikAndroid?.ponSentidoFuera&&$('avisosCopiar')?.parentElement){
- const b=document.createElement('button');b.type='button';b.id='sentidoFuera';
- const pinta=()=>{const si=window.TrabakutikAndroid.sentidoFuera();b.textContent='Giro al volver a la ruta (en pruebas): '+(si?'activado':'desactivado');b.setAttribute('aria-pressed',String(si))};
- b.addEventListener('click',()=>{window.TrabakutikAndroid.ponSentidoFuera(!window.TrabakutikAndroid.sentidoFuera());pinta()});
  pinta();$('avisosCopiar').parentElement.appendChild(b);
 }
 if(window.TrabakutikAndroid?.esAprendizajePrueba?.())fetch('data/ramales-ign.json').then(r=>r.ok?r.json():null).then(d=>{

@@ -72,7 +72,7 @@ public class TrackingService extends Service implements LocationListener {
   int n=0;for(File f:all)if(cierraGpxSiQuedoAbierto(f))n++;
   return n;
  }
- @Override public void onCreate(){super.onCreate();if(pro)mapaDesvio=MapaRutas.crea(this);frenoSaltos=getSharedPreferences("tracking_live",MODE_PRIVATE).getBoolean("frenoSaltos",true);sentidoFuera=getSharedPreferences("tracking_live",MODE_PRIVATE).getBoolean("sentidoFuera",true);observacionesCruces=new ObservacionesCruces(this);manager=(LocationManager)getSystemService(LOCATION_SERVICE);audioModo=getSharedPreferences("tracking_live",MODE_PRIVATE).getString("audioModo","voz");arrancaVoz();((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(new NotificationChannel(channel,"Grabación de rutas",NotificationManager.IMPORTANCE_LOW));avisoHandler.postDelayed(refrescaAviso,5000);}
+ @Override public void onCreate(){super.onCreate();if(pro)mapaDesvio=MapaRutas.crea(this);frenoSaltos=getSharedPreferences("tracking_live",MODE_PRIVATE).getBoolean("frenoSaltos",true);observacionesCruces=new ObservacionesCruces(this);manager=(LocationManager)getSystemService(LOCATION_SERVICE);audioModo=getSharedPreferences("tracking_live",MODE_PRIVATE).getString("audioModo","voz");arrancaVoz();((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(new NotificationChannel(channel,"Grabación de rutas",NotificationManager.IMPORTANCE_LOW));avisoHandler.postDelayed(refrescaAviso,5000);}
  final Runnable refrescaAviso=new Runnable(){
   @Override public void run(){
    if(!active)return;
@@ -2230,6 +2230,10 @@ public class TrackingService extends Service implements LocationListener {
    l.getElapsedRealtimeNanos()/1_000_000L,l.hasAccuracy()?l.getAccuracy():0,
    l.hasSpeed()?l.getSpeed():Double.NaN,l.getLatitude(),l.getLongitude());
   if(recording&&!pausado)bateriaFixes++;
+  if(mapaDesvio!=null&&recording&&!simulando&&(!navigating||route.size()<2)){
+   mapaDesvio.posicionLibre(l.getLatitude(),l.getLongitude(),l.hasAccuracy()?l.getAccuracy():0,
+    enReposo?0:velocidadSuave,SystemClock.elapsedRealtime()-l.getElapsedRealtimeNanos()/1_000_000L);
+  }
   String liveMetrics="{}";
   // La Pro deja de vigilar la ruta en cuanto ha avisado de la llegada.
   if(navigating&&route.size()>1&&!(pro&&llegada.avisado())){
@@ -2248,14 +2252,14 @@ public class TrackingService extends Service implements LocationListener {
     else checkDeviation(l,ramal<0);
     if(pro&&wasOff&&!offRoute)metrics.esperaSentidoSubida();
     if(pro)notaDesvio(l,position,wasOff);
-    desvioConMapa=mapaDesvio!=null&&mapaDesvio.perfilDesvio()!=0&&!simulando;
+    desvioConMapa=mapaDesvio!=null&&!simulando;
     if(desvioConMapa){
      long reloj=SystemClock.elapsedRealtime(),edad=reloj-l.getElapsedRealtimeNanos()/1_000_000L;
      boolean fiable=edad>=0&&edad<=3000&&l.getAccuracy()>0&&l.getAccuracy()<=16&&!position.ambiguous()
-       &&(offRoute?routeReached&&!enReposo&&position.distance()>=22:position.distance()<=12);
+       &&(offRoute?routeReached&&!enReposo&&position.distance()>Math.max(11,l.getAccuracy()+4):position.distance()<=12);
      String indicacion=mapaDesvio.posicion(sentido,reloj,new double[]{l.getLatitude(),l.getLongitude()},
-       l.getAccuracy(),velocidadSuave,offRoute,fiable,position.along(),route,metrics.distance);
-     if(indicacion!=null&&offRoute&&reloj>=avisoRutaHasta&&mapaDesvio.perfilDesvio()!=0){
+       l.getAccuracy(),velocidadSuave,offRoute,fiable,position.along(),route,metrics.distance,reloj>=avisoRutaHasta);
+     if(indicacion!=null&&offRoute&&reloj>=avisoRutaHasta){
       protegeAvisoRuta();pitidos(1,300,ToneGenerator.TONE_PROP_BEEP,100);
       // Al salir de la consulta ya se está avanzando. Una orden tardía no se reintenta.
       if(!habla(indicacion))fraseReintento=null;

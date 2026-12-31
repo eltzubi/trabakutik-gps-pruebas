@@ -35,40 +35,94 @@ final class MapaRutas {
   return instancia;
  }
  private final ControlDesvio control;
- private volatile int perfil,revision;
+ private final CaminoLibre libre;
+ private volatile String motivo="",estadoLibre="";
+ private volatile boolean sinCuadro,frenado;
+ private final Object cola=new Object();
+ private record Descarga(double lat,double lon,String puntos){}
+ private Descarga pendiente;
+ private String zona="";
+ private long proximaRevision;
  private MapaRutas(Context c){
   contexto=c;carpeta=new File(c.getFilesDir(),"mapa");
-  perfil=c.getSharedPreferences("tracking_live",0).getInt("perfilDesvio",0);
-  control=new ControlDesvio(java.util.concurrent.Executors.newSingleThreadExecutor(),this::enlaces);
+  java.util.concurrent.Executor hilo=java.util.concurrent.Executors.newSingleThreadExecutor();
+  control=new ControlDesvio(hilo,this::enlaces);
+  libre=new CaminoLibre(hilo,this::camino);
  }
- @JavascriptInterface public int perfilDesvio(){return perfil;}
- @JavascriptInterface public void ponPerfilDesvio(int modo){
-  if(modo<0||modo>2)return;
-  contexto.getSharedPreferences("tracking_live",0).edit().putInt("perfilDesvio",modo).apply();
-  perfil=modo;revision++;
+ private static long ahora(){return android.os.SystemClock.elapsedRealtime();}
+ @JavascriptInterface public boolean permisoLibre(){
+  return contexto.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)==android.content.pm.PackageManager.PERMISSION_GRANTED;
  }
  @JavascriptInterface public String desvio(){
-  return perfil==0?"{}":control.estado(android.os.SystemClock.elapsedRealtime(),revision);
+  String opciones=control.estado(ahora(),0);
+  if(!"{}".equals(opciones))return opciones;
+  return "{\"texto\":"+JSONObject.quote(estado(motivo))+",\"caminos\":[]}";
  }
- String avisoDesvio(){return perfil==0?"":control.aviso(android.os.SystemClock.elapsedRealtime(),revision);}
- void limpiaDesvio(){control.limpia();}
- void senalMala(){control.malaSenal();}
+ private String estado(String respaldo){
+  if(frenado)return "Mapa detenido por un fallo anterior";
+  if(sinCuadro)return descargando?"Preparando el mapa":"Sin mapa local de esta zona";
+  return respaldo;
+ }
+ String avisoDesvio(){
+  String texto=control.aviso(ahora(),0);
+  return texto.isEmpty()?estado(motivo):texto;
+ }
+ void limpiaDesvio(){control.limpia();finLibre();motivo="";}
+ void senalMala(){control.malaSenal();motivo="Esperando mejor señal GPS";}
  String posicion(int sentido,long t,double[] punto,double acc,double v,boolean fuera,boolean fiable,
-                 double metro,List<double[]> ruta,double[] d){
-  return control.posicion(perfil,revision,sentido,t,punto,acc,v,fuera,fiable,metro,ruta,d);
+                 double metro,List<double[]> ruta,double[] d,boolean vozLibre){
+  if(fiable)aseguraZona(punto[0],punto[1],t);
+  motivo=!fuera?"":!fiable||acc>16?"Esperando posición fiable":v<0.7?"Esperando movimiento":
+    "Sin enlace confirmado";
+  return control.automatica(sentido,t,punto,acc,v,fuera,fiable,metro,ruta,d,vozLibre);
  }
 
- private synchronized List<GuiaDinamica.Opcion> enlaces(GuiaDinamica.Solicitud q)throws Exception{
+ // La página y la grabación son fuentes excluyentes. No se crea una grabación para seguir el mapa.
+ @JavascriptInterface public void posicionLibre(double lat,double lon,double acc,double v,long edad){
+  if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180&&acc>0&&acc<=16&&edad>=0&&edad<=3000)){
+   libre.limpia();estadoLibre="Esperando posición fiable";return;
+  }
+  long t=ahora();
+  aseguraZona(lat,lon,t);
+  estadoLibre=v<0.7?"Posición GPS":"Identificando camino";
+  libre.posicion(t,new double[]{lat,lon},acc,v);
+ }
+ @JavascriptInterface public String viaLibre(){
+  String nombre=libre.nombre(ahora());
+  return nombre.isEmpty()?estado(estadoLibre):nombre;
+ }
+ @JavascriptInterface public void finLibre(){libre.limpia();estadoLibre="";}
+ private void aseguraZona(double lat,double lon,long t){
+  synchronized(cola){
+   if(t<proximaRevision)return;
+   proximaRevision=t+60000;
+   String nueva=CuadrosMapa.nombre(2,lat,lon);
+   if(nueva.equals(zona)&&"Mapa al día".equals(mensaje))return;
+   if(descargando)return;
+   zona=nueva;
+   prepara(lat,lon,"[]");
+  }
+ }
+ private final CaminosDesvio.Motor adaptador=new CaminosDesvio.Motor(){
+  public String traza(String json){return motor.traceAttributesRaw(json);}
+  public String calcula(String json){return motor.routeRaw(json);}
+ };
+ private interface Consulta<T>{T ejecuta()throws Exception;}
+ private synchronized <T> T consulta(GuiaDinamica.Solicitud q,Consulta<T> busca,T vacio)throws Exception{
+  double[] p=q.ultimo();
+  File cuadro=new File(new File(carpeta,"cuadros"),CuadrosMapa.nombre(2,p[0],p[1]));
+  sinCuadro=!cuadro.isFile();
+  if(sinCuadro)return vacio;
   File senal=new File(carpeta,"probando");
-  if(q.perfil()!=perfil||!new File(carpeta,"cuadros").isDirectory()||!senal.createNewFile())
-   return Collections.emptyList();
-  try{
-   abre();
-   return CaminosDesvio.busca(q,new CaminosDesvio.Motor(){
-    public String traza(String json){return motor.traceAttributesRaw(json);}
-    public String calcula(String json){return motor.routeRaw(json);}
-   });
-  }finally{senal.delete();}
+  frenado=!senal.createNewFile();
+  if(frenado)return vacio;
+  try{abre();return busca.ejecuta();}finally{senal.delete();}
+ }
+ private List<GuiaDinamica.Opcion> enlaces(GuiaDinamica.Solicitud q)throws Exception{
+  return consulta(q,()->CaminosDesvio.busca(q,adaptador),Collections.emptyList());
+ }
+ private CaminoLibre.Via camino(GuiaDinamica.Solicitud q)throws Exception{
+  return consulta(q,()->CaminosDesvio.camino(q,adaptador),null);
  }
 
  @JavascriptInterface public String estado(){
@@ -81,17 +135,31 @@ final class MapaRutas {
 
  /** puntos: [[lat,lon],…] de la ruta (puede ir vacio). Baja en segundo plano lo que falte. */
  @JavascriptInterface public void prepara(double lat,double lon,String puntos){
-  synchronized(this){if(descargando)return;descargando=true;}
-  new Thread(()->{
+  synchronized(cola){
+   pendiente=new Descarga(lat,lon,puntos);
+   if(descargando)return;
+   descargando=true;
+  }
+  new Thread(this::descargas,"Mapa local").start();
+ }
+ // Si la ruta cambia durante la descarga, preparar la última en cuanto termine.
+ private void descargas(){
+  while(true){
+   Descarga tarea;
+   synchronized(cola){
+    tarea=pendiente;pendiente=null;
+    if(tarea==null){descargando=false;return;}
+   }
    try{
     Set<String> quiero=new LinkedHashSet<>();
+    double lat=tarea.lat(),lon=tarea.lon();
     if(Math.abs(lat)>0.001||Math.abs(lon)>0.001)quiero.addAll(CuadrosMapa.alrededor(lat,lon,RADIO_KM));
+    String puntos=tarea.puntos();
     JSONArray p=new JSONArray(puntos==null||puntos.isEmpty()?"[]":puntos);
     for(int i=0;i<p.length();i++)quiero.addAll(CuadrosMapa.alrededor(p.getJSONArray(i).getDouble(0),p.getJSONArray(i).getDouble(1),1));
     baja(quiero);
    }catch(Exception e){mensaje="No se pudo bajar el mapa";}
-   finally{descargando=false;}
-  }).start();
+  }
  }
 
  private void baja(Set<String> quiero)throws Exception{
@@ -163,7 +231,7 @@ final class MapaRutas {
   }finally{senal.delete();}
  }
 
- @JavascriptInterface public void reintenta(){new File(carpeta,"probando").delete();mensaje="";}
+ @JavascriptInterface public synchronized void reintenta(){new File(carpeta,"probando").delete();frenado=false;mensaje="";}
 
  private void abre()throws Exception{
   if(motor!=null)return;

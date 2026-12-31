@@ -54,3 +54,16 @@ La última orden del bloque incluye las anteriores y las comprobaciones del nave
 - Deja la ficha del cambio en `docs/fichas/`. Anota causa, alcance, evidencia, comparación antes y después, límites, forma de revertir y decisiones del autor. Usa el catálogo y los registros existentes como fuente común.
 - La integración y la publicación deben bloquear las regresiones. Comprueba qué controles están realmente activos antes de afirmar que existe ese bloqueo. Si la batería falla, no subas el cambio. Si la cobertura está incompleta o faltan pruebas obligatorias, no declares aprobada la versión.
 - Primero la Pro, con interruptor para experimentos. La pública solo recibe mejoras aprobadas por el autor con las pruebas de campo correspondientes. Mantén recuperable la última versión estable. Nunca publiques por iniciativa propia.
+
+
+## Conservación de la PRO automática · 31 de diciembre de 2026
+
+Por indicación del autor, conserva la [guía automática y el mapa sin GPX](fichas/T07-navegacion-dinamica.md),
+el giro según la entrada real, los cruces cercanos, la protección de la subida única y las correcciones anteriores.
+No retires funciones ya incorporadas ni recuperes interruptores para esta guía salvo petición expresa del autor.
+Esta decisión específica sustituye la regla general de activación manual para este caso en PRO.
+
+Antes de preparar otra APK, comprueba que la rama de partida contiene estas mejoras o intégralas y repite
+las pruebas. Incluye `tests/guia_dinamica.py`, la simulación nativa, la prueba de la interfaz y la batería completa.
+Comprueba el instalador firmado, el paquete PRO, el HTML incluido y la presencia de las clases nativas.
+Conserva una referencia a la última APK comprobada. Un cambio en la web por sí solo no actualiza la PRO instalada.
