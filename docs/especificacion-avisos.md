@@ -165,6 +165,9 @@ apagado no cambia nada.
   sentido (menos de **45°**), no hay nada que confirmar. Si no: seguir en tu sentido se confirma con un avance de **10 m** o la
   precisión (el 60 % sobre la ruta); dar la vuelta lo decide `decideSentido`, con sus 30 m y sus filtros. Como mucho **20 s** andando
   (parado no cuenta: pararse a mirar en el cruce no lo gasta); al vencer, vuelve lo de siempre sin callar nada.
+- **Si el camino tuerce después del aviso** y vas a entrar por otro sitio (a más de 20 m) con el giro al otro lado, dos posiciones
+  seguidas, se corrige una vez. Un hueco de señal de más de 3 s no cuenta como tiempo andando. La posición del regreso ya es la
+  primera referencia para confirmar el sentido.
 - Al confirmar, y al entrar ya siguiendo la ruta, los giros que te quedan más de **20 m** detrás no se dicen (`callaLosDeDetras`).
 - Apagar el interruptor (también a mitad) lo deja todo de cero y devuelve los giros en la siguiente posición.
 - Prueba fija: `vueltaALaRuta()` en `scripts/test-native-turns.py`. Ficha: `docs/fichas/T07-volver-a-la-ruta.md`.

@@ -1687,7 +1687,7 @@ public class TrackingService extends Service implements LocationListener {
  // cruce desde el otro lado, «derecha» pasa a ser «izquierda». Al entrar no se dice ningun giro
  // de la lista hasta que tu avance sobre la ruta confirma el sentido (revision con GPT del mismo
  // dia: con el sentido viejo decia «gira a la derecha» alejandote). docs/fichas/T07-volver-a-la-ruta.md
- static volatile boolean sentidoFuera=true;boolean reincorporando=false,entradaDicha=false;int sentidoVuelta=1;double maxFuera=0;long tUltimoVuelta=0,andadoVuelta=0;double alongVuelta=Double.NaN,latVuelta=Double.NaN,lonVuelta=Double.NaN;long tVuelta=0;final ArrayDeque<double[]> rastroFuera=new ArrayDeque<>();
+ static volatile boolean sentidoFuera=true;boolean reincorporando=false,entradaDicha=false;int sentidoVuelta=1;double maxFuera=0;long tUltimoVuelta=0,andadoVuelta=0;String entradaFrase=null;double entradaAlong=Double.NaN;int entradaOtra=0,entradaCambios=0;double alongVuelta=Double.NaN,latVuelta=Double.NaN,lonVuelta=Double.NaN;long tVuelta=0;final ArrayDeque<double[]> rastroFuera=new ArrayDeque<>();
  static final double ENTRADA_AVISO_S=6,ENTRADA_ALCANCE_S=8,DETRAS_M=20;static final long RASTRO_MS=15_000,VUELTA_MAX_MS=20_000;
  boolean usaSentidoFuera(){return pro&&sentidoFuera;}
  void sigueFuera(Location l,NavigationMetrics.Projection position,boolean wasOff){
@@ -1695,10 +1695,10 @@ public class TrackingService extends Service implements LocationListener {
   if(l.getAccuracy()<=35)rastroFuera.addLast(new double[]{now,l.getLatitude(),l.getLongitude(),l.getAccuracy()});
   while(!rastroFuera.isEmpty()&&(now-rastroFuera.peekFirst()[0]>RASTRO_MS||now<rastroFuera.peekFirst()[0]))rastroFuera.pollFirst();
   if(offRoute){
-   if(!wasOff){entradaDicha=false;maxFuera=0;}
+   if(!wasOff){entradaDicha=false;maxFuera=0;entradaFrase=null;entradaAlong=Double.NaN;entradaOtra=0;entradaCambios=0;}
    reincorporando=false;
    if(l.getAccuracy()<=35)maxFuera=Math.max(maxFuera,position.distance());
-   if(!entradaDicha&&routeReached&&lejosDeVerdad(l))avisaEntrada(l,now);
+   if((!entradaDicha||entradaCambios<1)&&routeReached&&lejosDeVerdad(l))avisaEntrada(l,now);
    return;
   }
   if(wasOff){
@@ -1711,6 +1711,9 @@ public class TrackingService extends Service implements LocationListener {
    if(r!=null&&!position.ambiguous()&&Math.abs(difRumbo(route,metrics.total(),sentido,r[0],position.along()))<=45){callaLosDeDetras(position.along());return;}
    // Lo que se sabia del sentido es de antes de salir: se empieza de cero.
    reincorporando=true;tVuelta=now;tUltimoVuelta=now;andadoVuelta=0;alongVuelta=Double.NaN;sentidoVuelta=sentido;
+   // La posicion del regreso ya vale de primera referencia si es buena: esperar a la siguiente costaba un segundo
+   // (20 m a 72 km/h) y un giro a 30 m de la entrada se quedaba en el silencio.
+   if(!position.ambiguous()&&l.getAccuracy()<=35&&position.distance()<=30){alongVuelta=position.along();latVuelta=l.getLatitude();lonVuelta=l.getLongitude();}
    alongPrevio=Double.NaN;alongAcum=0;latSentido=Double.NaN;lonSentido=Double.NaN;movSentido=Double.NaN;tSentido=0;
    return;
   }
@@ -1741,7 +1744,7 @@ public class TrackingService extends Service implements LocationListener {
   double regreso=Math.max(11,l.getAccuracy()+4)+1;
   double cruceM=Double.NaN,cercaM=Double.NaN,cercaD=10,regresoM=Double.NaN;
   NavigationMetrics.Projection cruceQ=null,cercaQ=null;boolean subiendo=false;
-  for(double m=0;m<=Math.max(v*ENTRADA_ALCANCE_S,40);m+=2){
+  for(double m=0;m<=Math.max(v*ENTRADA_ALCANCE_S,120);m+=2){
    double pla=lat+m*Math.cos(Math.toRadians(r[0]))/111195,plo=lon+m*Math.sin(Math.toRadians(r[0]))/(111195*cos);
    NavigationMetrics.Projection q=metrics.project(pla,plo,sentido,false);
    double d=q.distance();
@@ -1756,7 +1759,13 @@ public class TrackingService extends Service implements LocationListener {
   if(!yaToca||mejorQ.ambiguous())return;
   String f=fraseEntrada(route,metrics.total(),sentido,r[0],mejorQ.along());
   // Sin frase (de frente, o un punto dudoso) no se gasta: el camino aun puede torcer hacia la ruta.
-  if(f!=null){entradaDicha=true;protegeAvisoRuta();habla(f);}
+  if(f==null)return;
+  if(!entradaDicha){entradaDicha=true;entradaFrase=f;entradaAlong=mejorQ.along();entradaOtra=0;protegeAvisoRuta();habla(f);return;}
+  // YA DICHO, PERO EL CAMINO HA TORCIDO: si ahora vas a entrar por otro sitio (a mas de 20 m) con el giro al
+  // otro lado, y lo dicen dos posiciones seguidas, se corrige una vez (revision con GPT, 31 dic 2026).
+  if(!f.equals(entradaFrase)&&Math.abs(mejorQ.along()-entradaAlong)>20){
+   if(++entradaOtra>=2){entradaCambios++;entradaFrase=f;entradaAlong=mejorQ.along();entradaOtra=0;protegeAvisoRuta();habla(f);}
+  }else entradaOtra=0;
  }
  /** El giro para entrar en la ruta en el punto «along», llegando con «miRumbo», en el sentido «sentido». */
  static String fraseEntrada(ArrayList<double[]> ruta,double total,int sentido,double miRumbo,double along){
@@ -1783,7 +1792,8 @@ public class TrackingService extends Service implements LocationListener {
   // Plazo: 20 s ANDANDO sin poder confirmar y se vuelve a lo de siempre, para no dejarte sin avisos. Parado no
   // cuenta (pararse a mirar en el cruce no lo gasta). Sin callar nada: con GPS de bosque, callar «los de detras»
   // con una posicion sin confirmar se llevaba uno de delante (simula-campo, bosque andando).
-  if(now>tUltimoVuelta&&velocidadSuave>0.5)andadoVuelta+=now-tUltimoVuelta;
+  // Un hueco de senal (mas de 3 s sin posicion) no cuenta como tiempo andando.
+  if(now>tUltimoVuelta&&now-tUltimoVuelta<=3000&&velocidadSuave>0.5)andadoVuelta+=now-tUltimoVuelta;
   tUltimoVuelta=now;
   if(andadoVuelta>VUELTA_MAX_MS){terminaVuelta();return;}
   if(position.ambiguous()||l.getAccuracy()>35||position.distance()>30)return;

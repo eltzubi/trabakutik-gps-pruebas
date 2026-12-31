@@ -155,12 +155,13 @@ public class NativeTurnsTest {
   }
   return c.dicho;
  }
- static void anda1(NativeTurnsTest c,double[][] tramo,double v){
+ static void anda1(NativeTurnsTest c,double[][] tramo,double v){anda1(c,tramo,v,5);}
+ static void anda1(NativeTurnsTest c,double[][] tramo,double v,float acc){
   for(int t=1;t<tramo.length;t++){
    double[] a=tramo[t-1],b=tramo[t];int n=Math.max(1,(int)(Math.hypot(b[0]-a[0],b[1]-a[1])/v));
    for(int i=0;i<n;i++){
     SystemClock.reloj+=1000;Location l=new Location(0);
-    l.lon=(a[0]+(b[0]-a[0])*i/n)/111195.;l.lat=(a[1]+(b[1]-a[1])*i/n)/111195.;l.acc=5;c.posicion(l);
+    l.lon=(a[0]+(b[0]-a[0])*i/n)/111195.;l.lat=(a[1]+(b[1]-a[1])*i/n)/111195.;l.acc=acc;c.posicion(l);
    }
   }
  }
@@ -213,6 +214,28 @@ public class NativeTurnsTest {
    c.velocidadSuave=5;anda1(c,new double[][]{{270,0},{100,0}},5);
    require(c.dicho.contains("Vas en sentido inverso, los giros van corregidos"),"tras la parada confirma el sentido "+c.dicho);
    for(String x:c.dicho)require(!x.startsWith("Gira a")&&!x.startsWith("En "),"ningun giro viejo tras la parada: "+c.dicho);}
+  // En diagonal (37 grados), a 2,2 m/s y con el GPS diciendo 30 m de precision: el regreso salta a 34 m de la
+  // ruta y con 40 m de alcance no se veia la entrada (revision GPT, ronda 3).
+  {NativeTurnsTest c=cruceT07(true,false);c.velocidadSuave=2.2;SystemClock.reloj=1000;double ang=37;
+   double ex=150-100/Math.tan(Math.toRadians(ang));
+   anda1(c,new double[][]{{0,0},{30,0},{30,100},{ex,100},{150+10*Math.cos(Math.toRadians(ang)),-10*Math.sin(Math.toRadians(ang))}},2.2,30);
+   int a=c.dicho.indexOf(izq),b=c.dicho.indexOf("De nuevo en la ruta");
+   require(a>=0&&a<b,"diagonal con GPS de 30 m: el giro antes del regreso "+c.dicho);}
+  // EL ATAJO TUERCE DESPUES DEL AVISO. Dos tramos de la ruta, los dos hacia el norte, a x=0 y x=100. Voy hacia
+  // el de x=0 (derecha), y antes de llegar me doy la vuelta hacia el de x=100 (izquierda): se corrige.
+  {NativeTurnsTest c=new NativeTurnsTest();c.pro=true;c.hayReves=true;c.velocidadSuave=5;SystemClock.reloj=1000;
+   double[][] r={{0,-200},{0,400},{500,400},{500,-400},{100,-400},{100,200}};
+   for(int t=1;t<r.length;t++){double[] a=r[t-1],b=r[t];int n=(int)(Math.hypot(b[0]-a[0],b[1]-a[1])/10);
+    for(int i=0;i<n;i++)c.route.add(new double[]{(a[1]+(b[1]-a[1])*i/n)/111195.,(a[0]+(b[0]-a[0])*i/n)/111195.});}
+   c.route.add(new double[]{200/111195.,100/111195.});
+   anda1(c,new double[][]{{0,-100},{0,-60},{50,-60},{50,0},{28,0},{100,0},{100,40}},5);
+   int a=c.dicho.indexOf(der),b=c.dicho.indexOf(izq),e=c.dicho.indexOf("De nuevo en la ruta");
+   require(a>=0&&b>a&&e>b,"primero derecha, al torcer izquierda, y despues el regreso: "+c.dicho);}
+  // Entrar de lado, 60 s SIN SENAL y seguir al reves: el hueco no cuenta como tiempo andando.
+  {NativeTurnsTest c=cruceT07(true,false);SystemClock.reloj=1000;
+   anda1(c,new double[][]{{0,0},{150,0},{150,60},{270,60},{270,0}},5);
+   SystemClock.reloj+=60000;anda1(c,new double[][]{{270,0},{100,0}},5);
+   for(String x:c.dicho)require(!x.startsWith("Gira a")&&!x.startsWith("En "),"ningun giro viejo tras el corte: "+c.dicho);}
   // Apagar el interruptor a mitad de la vuelta: los giros vuelven en la siguiente posicion.
   {NativeTurnsTest c=cruceT07(true,false);c.reincorporando=true;sentidoFuera=false;
    try{Location l=new Location(0);l.lon=100/111195.;l.acc=5;SystemClock.reloj+=1000;c.posicion(l);require(!c.reincorporando,"apagado a mitad");}finally{sentidoFuera=true;}}
