@@ -41,7 +41,7 @@ perpendicular: 14 s a 1 m/s, 10 s a 5 km/h, 6 s a 18 y 40 km/h, 5 s a 72 km/h; s
 **Cuarta tanda (ronda 3 de GPT):** corregido: el aviso se corrige una vez si el atajo tuerce hacia otra entrada con el giro al
 otro lado (prueba que falla sin el arreglo); el alcance de búsqueda nunca baja de 120 m (diagonal con GPS de 30 m; la prueba no
 reproduce el fallo con 40 m, se deja como guarda); un corte de señal no gasta el plazo; la posición del regreso ya es la primera
-referencia. No aceptado: «pasar a 2 m de un tramo no es cruzarlo» — a 2 m ese tramo se pisa (el regreso salta a 11 m) y el giro
+referencia. Pruebas que fallan sin su arreglo: atajo que tuerce, corte de 60 s sin señal, y a 72 km/h el giro a 30 m de la entrada. No aceptado: «pasar a 2 m de un tramo no es cruzarlo» — a 2 m ese tramo se pisa (el regreso salta a 11 m) y el giro
 para seguirlo desde ahí es el bueno.
 
 **Límites que quedan:** con precisión de 20–35 m andando despacio puede no haber rumbo propio en 15 s y entonces no dice nada; la
