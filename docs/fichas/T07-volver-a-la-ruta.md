@@ -54,3 +54,44 @@ lo corrija; `maxFuera` y el rumbo no filtran saltos.
 entrar te lleva en el sentido de antes, y luego `decideSentido` lo corrige cuando avanzas. Parado sin rumbo de los últimos 15 s no dice
 lado. El punto de entrada se calcula en línea recta por tu rumbo: por un camino que se curva justo antes de la ruta puede elegir otro
 punto. Recorridos inventados, no de campo: falta probarlo en el móvil.
+
+## Revisión del ramal de entrada · 31 de diciembre de 2026
+
+El autor pide que la maniobra dependa del camino por el que se llega al cruce y de la salida que sigue la ruta. Se conserva
+el interruptor «Giro al volver a la ruta» de PRO. Para volver al comportamiento anterior se puede apagar.
+
+### Fallo reproducido en la versión 1.2.72
+
+La ruta llegaba desde el oeste y salía al norte. En el recorrido de prueba a 18 km/h se llegaba desde el este por un atajo.
+A los 118 segundos el servicio decía «Al llegar a la ruta, gira a la derecha». A los 122 decía «De nuevo en la ruta».
+A los 128 decía «Gira a la izquierda ahora» para ese mismo cruce, ya 20 m detrás. La lista aún lo consideraba pendiente.
+La prueba anterior buscaba texto en una simulación que devolvía códigos numéricos para esos giros.
+
+### Regla y controles permanentes
+
+El servicio compara el rumbo real con la entrada y la salida de esta visita. Si cambia el ramal, descarta solo la maniobra
+original de ese índice, también en la flecha, las curvas y los avisos encadenados. Se conserva el margen general de 20 m para
+lecturas tardías. Al invertir el sentido, cambiar de ruta, salir de nuevo o apagar T07 se limpia la asociación.
+
+| Llegada a la misma salida norte | Resultado en la simulación de PRO |
+|---|---|
+| Desde el oeste, por el recorrido | Izquierda |
+| Desde el este, por el atajo | Derecha sin la izquierda posterior |
+| Desde el sur | Sigue recto sin orden lateral |
+| Segunda visita desde el oeste | Recupera la izquierda |
+
+En `scripts/test-native-turns.py`, `vueltaALaRuta()` usa el texto real de `fraseGiro`. Se prueban las tres llegadas a cinco
+velocidades, las geometrías en espejo, el recorrido inverso, la segunda visita y giros a 10, 20 y 30 m. Se verifica tanto
+el texto como el índice de la segunda maniobra. A pie, al esperar la confirmación completa, el «ahora» de un segundo cruce
+a 10 m llegaba unos 4 m tarde. La prueba exige que suene antes de pasar el cruce en las nueve combinaciones de entrada y distancia.
+Se confirma también por rumbo y avance real sobre la salida identificada. Una vía paralela a 10 m provocaba una falsa inversión y dos órdenes con
+el sentido equivocado. Ahora se comprueba hacia qué cruce se avanza mientras los dos caminos son distinguibles.
+Una posición con precisión de 50 m en un camino paralelo ya no genera un giro ni consume el aviso posterior.
+`tests/fuera_ruta_igual.py` verifica el orden de la cola de voz y la prioridad de una nueva salida.
+
+### Pendiente de campo
+
+Los ejemplos son sintéticos. Dos caminos más próximos que el error del GPS pueden ser indistinguibles. Si ya se ha anunciado
+una vuelta al acercarse a una vía paralela, ese anuncio puede llegar antes del cruce real. Un atajo que cambia de dirección
+puede necesitar una corrección. Con dos giros muy próximos conviene comprobar en el móvil tanto «y enseguida» como el momento
+del segundo «ahora». Falta probar en marcha, con pantalla bloqueada, la voz y los tiempos del teléfono. Sigue en pruebas en PRO.

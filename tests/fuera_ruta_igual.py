@@ -109,11 +109,16 @@ public class VozRutaTest {
  boolean vozFallida(){return false;}
  void reiniciaVoz(String m){reinicios++;}
  String avisoRutaPendiente=null;boolean navigating=true;boolean vozLista=true;TextToSpeech voz=new TextToSpeech();long avisoRutaHasta=5000;
+ boolean pro=false,sentidoFuera=true;
  String modo="voz";String modoAudio(){return modo;}
  void protegeAvisoRuta(){avisoRutaHasta=SystemClock.reloj+4000;}
  String idFraseVoz(){return "prueba";}
 ''' + metodo(' boolean habla(String texto)') + metodo(' void entregaAvisoRutaPendiente()') + '''
  public static void main(String[] args){
+  VozRutaTest atajo=new VozRutaTest();atajo.pro=true;
+  atajo.habla("Al llegar a la ruta, gira a la derecha");atajo.habla("De nuevo en la ruta");
+  atajo.habla("Atención, fuera del recorrido");
+  if(!atajo.voz.colas.equals(Arrays.asList(1,1,0)))throw new AssertionError("no cortar el lado del atajo "+atajo.voz.colas);
   VozRutaTest v=new VozRutaTest();
   v.habla("De nuevo en la ruta");v.habla("Gira a la derecha");
   v.habla("Atención, fuera del recorrido");

@@ -70,6 +70,7 @@ public class TrackingRegression {
  static class ToneGenerator{static final int TONE_PROP_BEEP=1;}
  void protegeAvisoRuta(){}
  void updateNotice(){}void pitidos(int n,int ms){beeps++;}void pitidos(int n,int ms,int tono,int volumen){pitidos(n,ms);}boolean pro=false;boolean habla(String s){return true;}void hablaGiro(String s,String siguiente){}
+ int indiceEntrada=-1;
  NavigationMetrics metrics=new NavigationMetrics();
  void checkTurns(Location l){
   if(metrics.distance.length!=route.size())metrics.configure(route,Collections.emptyList());

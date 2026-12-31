@@ -155,16 +155,28 @@ apagado no cambia nada.
 - **Fuera de la ruta se sigue tu rumbo** con el GPS (posiciones de hasta **35 m** de precisión de los últimos **15 s**; el rumbo sale
   de la más reciente que esté a más de **8 m** o de su precisión).
 - **Solo si te has alejado de verdad**: más de **25 m** o 1,5 veces la precisión. Un baile del GPS que te «saca» unos metros no cuenta.
-- **El giro antes de entrar.** Por la línea de tu rumbo (hasta **8 s** de marcha, como mucho 20 m/s, nunca menos de 40 m) se busca
+- **El giro antes de entrar.** Por la línea de tu rumbo (hasta **8 s** de marcha, como mucho 20 m/s, nunca menos de **120 m**) se busca
   dónde CRUZAS la ruta (a 3 m o menos) o, si no la cruzas, el punto más cerca a 10 m o menos (te acercas de lado); y dónde saltaría
   «de nuevo en la ruta». Se dice **6 s** antes de entrar o, si el regreso salta antes (andando, o entrando en diagonal), justo antes
   de él (a 2 s o 3 m), una vez por salida: «Al llegar a la ruta, gira a la izquierda/derecha». El lado se
-  calcula con TU rumbo contra el de la ruta en ese punto (los 20 m siguientes) en el sentido que llevabas: volviendo a un cruce desde el
+  calcula con TU rumbo contra el de la ruta en ese punto (hasta 20 m, sin rebasar el siguiente giro) en el sentido que llevabas. Volviendo a un cruce desde el
   otro lado, «derecha» pasa a ser «izquierda». Menos de **35°** (de frente), más de **150°** o un punto dudoso: no se dice nada, y no se gasta el aviso (el camino aún puede torcer).
+- **Decide el ramal de entrada de esta pasada.** La posición actual y el historial deben tener precisión válida de hasta **35 m**.
+  Se busca un único índice a un máximo de **5 m** sobre el recorrido. Se admite la previsión de los últimos **3 s** si concuerda
+  con la posición y el rumbo. Si llegas con una diferencia de **35° o más** respecto a la entrada original, el giro de la lista
+  en ese índice queda atendido, incluso cuando sigues recto. Otro cruce o una nueva visita tienen su propio aviso.
+  Si el giro siguiente está muy cerca, la voz puede adelantarlo con «y enseguida». El mensaje «De nuevo en la ruta» se pone
+  detrás de la indicación de entrada para que puedas oír el lado.
+- **Caminos paralelos.** Si al volver aún te separa del camino más que el error del GPS, la proyección puede avanzar al revés.
+  Si el rumbo difiere más de **150°** y apunta a un cruce del trazado en los próximos **120 m** con margen lateral de **5 m**,
+  se vuelve a evaluar en cada posición. Mientras se cumpla, se aplazan la inversión y la confirmación. Si dos lecturas identifican
+  esa otra entrada, al acercarte se puede dar una corrección. La cercanía aún puede adelantar el mensaje «De nuevo en la ruta».
 - **Al entrar no se dice ningún giro de la lista ni la llegada** hasta confirmar el sentido. Si entras ya a lo largo de la ruta y en tu
   sentido (menos de **45°**), no hay nada que confirmar. Si no: seguir en tu sentido se confirma con un avance de **10 m** o la
-  precisión (el 60 % sobre la ruta); dar la vuelta lo decide `decideSentido`, con sus 30 m y sus filtros. Como mucho **20 s** andando
-  (parado no cuenta: pararse a mirar en el cruce no lo gasta); al vencer, vuelve lo de siempre sin callar nada.
+  precisión (el 60 % sobre la ruta). Si ya se identificó el ramal, también se confirma sobre la salida tras avanzar de 5 a 20 m,
+  al menos la precisión del GPS, con un rumbo que coincida dentro de 45°. Así se avisa a tiempo del siguiente giro cercano.
+  Dar la vuelta lo decide `decideSentido`, con sus 30 m y sus filtros. Como mucho **20 s** andando
+  (parado no cuenta: pararse a mirar en el cruce no lo gasta); al vencer se reanudan los avisos pendientes.
 - **Si el camino tuerce después del aviso** y vas a entrar por otro sitio (a más de 20 m) con el giro al otro lado, dos posiciones
   seguidas, se corrige una vez. Un hueco de señal de más de 3 s no cuenta como tiempo andando. La posición del regreso ya es la
   primera referencia para confirmar el sentido.

@@ -79,7 +79,27 @@ final class NavigationMetrics {
     private long motionTime, movingMillis, lastMovement;
     private int direction = 1;
 
+    // Tras un desvío, esperar avance real en el sentido que va a hablar.
+    // El primer paso puede unir dos ramas distantes. Nunca cuenta.
+    private boolean esperaSubida, primerPaso;
+    private double avanceSubida;
+    private int sentidoConfirmado;
+
+    void esperaSentidoSubida() {
+        esperaSubida = primerPaso = true;
+        avanceSubida = 0;
+        sentidoConfirmado = 0;
+    }
+
+    void pasoSubida(double paso, double minimo) {
+        if (!esperaSubida) return;
+        if (primerPaso) { primerPaso = false; return; }
+        avanceSubida += paso;
+        sentidoConfirmado = Math.abs(avanceSubida) >= minimo ? (avanceSubida > 0 ? 1 : -1) : 0;
+    }
+
     void configure(List<double[]> route, List<Water> sources) {
+        esperaSubida = false;
         points = route;
         int n = points.size();
         distance = new double[n];
@@ -392,11 +412,12 @@ final class NavigationMetrics {
     }
 
     Notice nextNotice(double along, int dir, double rejoinedAt) {
+        if (esperaSubida && sentidoConfirmado == dir) esperaSubida = false;
         Event best = null;
         double nearest = Double.POSITIVE_INFINITY;
         for (Event event : events) {
             boolean water = event.direction == 0;
-            if (!water && event.direction != dir) continue;
+            if (!water && (esperaSubida || event.direction != dir)) continue;
             // LA FUENTE SE APUNTA POR DONDE PASA, no solo por su nombre. Con
             // -1 todos los avisos de una misma fuente eran la misma entrada,
             // asi que se cantaba una vez y ya: en una ida y vuelta, al volver
