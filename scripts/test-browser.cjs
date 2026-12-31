@@ -157,6 +157,18 @@ async function setup(context, menuApp = false) {
   const base = "http://127.0.0.1:" + server.address().port + "/";
   try {
     browser = await chromium.launch({ headless: true, executablePath:process.env.GPS_CHROMIUM_PATH||undefined, args: ["--no-sandbox","--disable-dev-shm-usage","--no-zygote"] });
+    // En la publica no hay «Avisos del recorrido» en Ajustes: solo la Pro (31 dic 2026).
+    {
+      const ctx = await browser.newContext({ viewport: { width: 360, height: 710 } });
+      await setup(ctx);
+      await ctx.addInitScript(() => { window.__conMenu = true; });
+      const p = await ctx.newPage();
+      await p.goto(base + 'nuevo.html');
+      await p.locator('#tbNav button:text-is("Ajustes")').click();
+      await p.locator('#tbLista button:has-text("Mapa base")').waitFor();
+      assert.equal(await p.locator('#tbLista button:has-text("Avisos del recorrido")').count(), 0, 'la publica no lo tiene');
+      await ctx.close();
+    }
     // Accesos de la ruta elegida en Explorar, con el puente del APK.
     {
       const ctx = await browser.newContext({ viewport: { width: 360, height: 710 } });

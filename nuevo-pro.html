@@ -15159,7 +15159,8 @@ if(typeof module==='object'&&module?.exports)module.exports={idsHistorial,rutasR
   fila('Orientación',cursoArriba?'Rumbo arriba':'Norte arriba',()=>{$('orient').click();render()});
   fila('Sonido',audioModo+' · Toca para cambiar',()=>{$('audioMode').click();render()});
   fila('Rutas de fondo',otherTracksVisible?'Visibles':'Ocultas',()=>{$('eye').click();render()});
-  fila('Avisos del recorrido',routePoints.length>1?'Revisar giros de ida y vuelta':'Elegir ruta para revisar los giros',()=>{
+  // Solo la Pro: revisar los giros es trabajo de pruebas, no para todos (lo pidio el autor el 31 dic 2026).
+  if(window.TrabakutikAndroid?.esAprendizajePrueba?.())fila('Avisos del recorrido',routePoints.length>1?'Revisar giros de ida y vuelta':'Elegir ruta para revisar los giros',()=>{
    if(routePoints.length<2){abrir(1,true);return}
    volver();abreGirosRuta(false);
   });
