@@ -43,15 +43,39 @@ final class CaminosDesvio {
         };
         return new CaminoLibre.Via(id,nombre.length()>60?nombre.substring(0,59)+"…":nombre);
     }
+    // A veces Meili no encuentra una secuencia entre las aristas de la huella.
+    // Reagrupar las mismas muestras una sola vez. Una respuesta dudosa nunca se
+    // sustituye buscando otra que guste más. Los dos intentos son una sola lectura.
+    private static JSONObject ajusta(JSONObject peticion,Solicitud q,Motor motor) throws Exception {
+        for(int intento=0;intento<2;intento++){
+            if(intento==1){
+                if(!(q.precision()>0&&q.precision()<=8)||q.huella().size()<6
+                  ||!(distancia(q.huella().get(0),q.ultimo())>=20))return null;
+                peticion.getJSONObject("trace_options").put("interpolation_distance",15);
+            }
+            String texto;
+            try{texto=motor.traza(peticion.toString());}
+            catch(Exception e){
+                if(!falloAjuste(e.getMessage()))return null;
+                continue;
+            }
+            JSONObject datos=new JSONObject(texto);
+            if(datos.has("matched_points"))return datos;
+            if(datos.length()!=0&&!falloAjuste(datos.optString("error")))return null;
+        }
+        return null;
+    }
+    private static boolean falloAjuste(String error){
+        return error!=null&&(error.contains("Map Match algorithm failed to find path")
+            ||error.contains("map_snap algorithm failed to snap"));
+    }
     private static Ajuste reconoce(Solicitud q, Motor motor) throws Exception {
         JSONArray gps=new JSONArray();
         for(double[] p:q.huella())gps.put(punto(p));
         JSONObject peticion=perfil(q).put("shape",gps).put("best_paths",2).put("shape_match","map_snap")
             .put("trace_options",new JSONObject().put("search_radius",24).put("gps_accuracy",Math.max(4,q.precision())));
-        String texto;
-        try{texto=motor.traza(peticion.toString());}catch(Exception sinVia){return null;}
-        JSONObject r=new JSONObject(texto);
-        if(r.optJSONArray("matched_points")==null)return null;
+        JSONObject r=ajusta(peticion,q,motor);
+        if(r==null||r.optJSONArray("matched_points")==null)return null;
         JSONArray matches=r.getJSONArray("matched_points"),alts=r.optJSONArray("alternate_paths");
         int n=matches.length();
         if(n<3||n!=gps.length()||r.optDouble("confidence_score",0)<0.7)return null;

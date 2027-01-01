@@ -108,3 +108,66 @@ incluso si el GPX y el mapa se acercan unos metros antes del cruce.
   de lado entre los anunciados. Otras maniobras de aproximación quedan fuera de ese recuento.
 - Los ensayos locales usan ejecución síncrona y posiciones simuladas. El simulador de la aplicación sigue
   aislado del GPS real. Quedan por comprobar las instrucciones en campo y la voz con pantalla bloqueada.
+
+## Recuperar la guía a tiempo tras un fallo de ajuste
+
+31 de diciembre de 2026. Revisión de PRO sobre 1.2.75, commit `fa8f529`, catálogo `368ae5b` y los mismos cuadros
+locales de Euskadi, con Valhalla 3.9.1. El autor pide investigar los problemas detectados sin esperar otra petición.
+La pública, los avisos del GPX, las visitas de Osma y el trazado se mantienen.
+
+**Causa.** En algunos ramales Meili devolvía «Map Match algorithm failed to find path» para muestras válidas
+de la propia vía. El primer fallo interrumpía la secuencia de confirmación. En el ensayo a 5 m/s de Garai
+y Matiena se llegaba a recuperar el enlace a 28 m. Volver a consultar tres segundos después y consumir
+el resultado al segundo siguiente dejaba 8 m, por debajo del margen de voz de tres segundos.
+
+**Regla.** Con una huella suficientemente precisa y larga, ante un error de ajuste reconocido o respuesta
+vacía, se repite una vez con las mismas muestras y `interpolation_distance` de 15 m en lugar del valor
+por defecto de 10 m. Este parámetro afecta a cómo el mapa agrupa puntos intermedios. Se conservan
+los dos caminos candidatos, las restricciones de modo y los límites de distancia. No se repite un ajuste
+que ya aporta resultados, tampoco si son ambiguos. La respuesta cuenta una sola vez. Si una consulta sin
+enlace va seguida de una propuesta clara dentro de la ventana crítica, se permite comprobarla a partir
+del segundo siguiente con otra posición. Se mantienen los requisitos de avance, coincidencia y tiempo de voz.
+Después vuelve la cadencia normal. El seguimiento sin GPX solo participa en el ajuste de vía.
+
+**Pruebas reproducibles.** `python3 tests/guia_dinamica.py` cubre el aviso a tiempo en ambos sentidos y
+el silencio si la segunda lectura contradice a la primera. En la JVM, usar org.json 20240303 para la
+prueba de `CaminosDesvio`. Android proporciona su propia implementación. Con `JSON_JAR` definido, la batería
+ejecuta también `python3 tests/ajuste_mapa.py`. Verifica que solo cambie la interpolación interna del segundo
+intento y que la vía paralela, la señal deficiente, el modo incompatible y la distancia excesiva no se acepten.
+Ambos fallos se reprodujeron antes del arreglo.
+
+```bash
+export JSON_JAR=/ruta/local/json-20240303.jar
+python3 tests/ajuste_mapa.py
+python3 tests/guia_dinamica.py
+bash scripts/bateria.sh
+```
+
+**Comparación en ordenador.** Los ensayos locales usan ejecución síncrona y desvío simulado. No son un
+inventario de todos los cruces de campo ni una medida del porcentaje de acierto en el monte.
+
+- En 76 entradas laterales se mantienen las 58 indicaciones anteriores y se recuperan 10. En las 68
+  con indicación a menos de 12 m del centro coincide el lado previsto. Lekeitio y Garai–Matiena recuperan ambos
+  sentidos a pie y en BTT. Trabakua–Deba recupera ambos en BTT. Las 14 maniobras de aproximación en otros
+  puntos se cuentan aparte. Se repitió aplicando la proyección de NavigationMetrics con el filtro de ambigüedad
+  y distancia del servicio para una precisión de 5 m. No hubo cambios en esas 76 entradas.
+- Pendientes de confirmar en el terreno, 4 en Baldaburu–Akarregi con varios cruces seguidos y un aviso de
+  aproximación a unos 20 m de la entrada, 2 de BTT en Galdaramiño sin enlace ciclista confirmado y 2 de
+  BTT en Trabakua, Aixola y Berriz (`zaldibar`) con ajustes ambiguos o mal encajados. No imponer un lado.
+- En otros 304 ensayos se preservaron las 137 indicaciones de entrada anteriores y se llegó a 152 sin
+  discrepancias de lado en la zona evaluada. Con lecturas cada 2 s se pasó de 51 a 56, con oscilación
+  de alrededor de un metro de 57 a 62 y con un hueco de señal de 29 a 34. En los 76 con posición
+  marcada como no fiable se mantuvo el silencio.
+- En las 86 rutas, dos muestras por sentido y modo, de 688 ensayos se identificó alguna vía sin GPX
+  en 566 frente a 562. En retorno simulado hubo alguna propuesta en 548 frente a 547 y una indicación
+  en 146 frente a 142. Se conservan las secuencias anteriores. Cuatro cambian solo de distancia de aviso.
+  Las nuevas frases son una curva a la izquierda en Astarlokoatxa, una derecha en Mundioko Koba,
+  seguir de frente en San Cristóbal–Oiz y una derecha en Zengotita–Iturzuri. Se compararon con la
+  geometría de los enlaces de mapa. No son órdenes asignadas al GPX ni correcciones por nombre.
+- Las llamadas locales al motor pasaron de 39040 a 41602 en los 688 ensayos de regreso y de 12437
+  a 14228 en mapa libre. La repetición está limitada y se realiza en el hilo del mapa. Falta medir
+  el efecto en consumo, latencia y voz en un teléfono con pantalla bloqueada.
+
+**Reversión.** Conservar la revisión `fa8f529`. Si el cambio empeora un caso, reproducirlo, revertir en una
+rama de prueba los cambios de ajuste y confirmación de esta revisión y repetir la batería antes de compilar
+con un número superior. No desinstalar la aplicación ni eliminar grabaciones para volver atrás.

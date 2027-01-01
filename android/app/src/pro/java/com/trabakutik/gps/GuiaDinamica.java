@@ -25,6 +25,7 @@ final class GuiaDinamica {
     private long ultimaConsulta, anteriorT, avisoT;
     private double[] anterior, avisado;
     private String orden;
+    private boolean sinEnlace, adelanta;
     private double rumboAnterior, faltaAnterior, segundoAnterior;
     private List<Opcion> visibles = Collections.emptyList();
 
@@ -110,7 +111,7 @@ final class GuiaDinamica {
         solicitada=null; muestras.clear(); ultimaConsulta=0; descarta();
     }
     void reinicia() { corta(); avisado=null; avisoT=0; }
-    void descarta() { visibles=Collections.emptyList(); anterior=null; orden=null; }
+    void descarta() { sinEnlace=false; adelanta=false; visibles=Collections.emptyList(); anterior=null; orden=null; }
     List<Opcion> opciones(){ return visibles; }
 
     Solicitud posicion(int modo,int dir,long t,double[] p,double acc,double v,double origen,
@@ -135,7 +136,7 @@ final class GuiaDinamica {
         muestras.addLast(new Muestra(t,p));
         while(muestras.size()>1&&(t-muestras.peekFirst().t>20000||muestras.size()>24))
             muestras.removeFirst();
-        if(muestras.size()<3||t-ultimaConsulta<3000)return null;
+        if(muestras.size()<3||t-ultimaConsulta<(adelanta?1000:3000))return null;
         List<double[]> huella=new ArrayList<>();
         Iterator<Muestra> it=muestras.descendingIterator();
         double bearing=Double.NaN;
@@ -149,6 +150,7 @@ final class GuiaDinamica {
         if(huella.size()<3||!Double.isFinite(bearing))return null;
         if(solicitada!=null&&distancia(p,solicitada.ultimo())<4)return null;
         Collections.reverse(huella);
+        adelanta=false;
         ultimaConsulta=t;
         List<Meta> metas=libre?Collections.emptyList():objetivos(ruta,d,p,origen,dir,bearing,v);
         if(!libre&&metas.isEmpty()){descarta();return null;}
@@ -261,7 +263,9 @@ final class GuiaDinamica {
         ArrayList<Opcion> opciones=new ArrayList<>();
         for(Opcion o:resultados)if(o!=null)opciones.add(o);
         opciones.sort(Comparator.comparingDouble(Opcion::metros));
-        if(opciones.isEmpty()){descarta();return null;}
+        boolean recuperado=sinEnlace;
+        sinEnlace=false;
+        if(opciones.isEmpty()){descarta();sinEnlace=true;return null;}
         visibles=opciones;
         Opcion a=opciones.get(0);
         if(a.orden==null){anterior=null;return null;}
@@ -275,8 +279,15 @@ final class GuiaDinamica {
             &&Math.abs(giro(rumboAnterior,sale))<20&&mismoSegundo(segundoAnterior,a.rumboSegundo)&&a.falta<faltaAnterior;
         rumboAnterior=sale; segundoAnterior=a.rumboSegundo; faltaAnterior=a.falta;
         anterior=a.cruce; anteriorT=q.fecha; orden=a.orden;
+        // El mapa vuelve a reconocer el ramal. El ciclo normal de 3 s más la
+        // lectura del resultado en el siguiente GPS puede dejar el aviso fuera
+        // de tiempo. Adelantar una confirmación si aún cabe, sin saltarse filtros.
         double quedan=a.falta-avance;
-        if(!vozLibre||!fiable||quedan<Math.max(7,q.velocidad*3)||quedan>Math.max(32,q.velocidad*12))return null;
+        double minimo=Math.max(7,q.velocidad*3);
+        if(recuperado&&q.precision<=8&&a.falta<minimo+4*q.velocidad
+            &&quedan>=minimo+q.velocidad&&
+            (avisado==null||distancia(avisado,a.cruce)>=14))adelanta=true;
+        if(!vozLibre||!fiable||quedan<minimo||quedan>Math.max(32,q.velocidad*12))return null;
         if(avisado!=null&&(q.fecha-avisoT<8000||distancia(avisado,a.cruce)<14&&q.fecha-avisoT<120000))return null;
         avisado=a.cruce; avisoT=q.fecha;
         return "Para volver a la ruta, en "+(Math.round(quedan/5)*5)+" metros, "+orden;

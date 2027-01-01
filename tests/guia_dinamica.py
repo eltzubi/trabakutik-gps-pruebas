@@ -225,6 +225,30 @@ class Marcha {
    if(f!=null){exige(f.contains("izquierda"),"lado con GPS espaciado");dice++;}
   }
   exige(dice==1,"la consulta siguiente no debe borrar el giro confirmado cada tres segundos");
+  // El mapa vuelve a reconocer el ramal cuando solo faltan 28 m a 5 m/s.
+  // El siguiente ciclo normal tardaría 3 s y su resultado llegaría tras otros 5 m.
+  for(int lado:new int[]{1,-1})for(boolean conflicto:new boolean[]{false,true}){
+   List<Long> fechas=new ArrayList<>();
+   ControlDesvio justo=new ControlDesvio(Runnable::run,q->{
+    fechas.add(q.fecha());
+    if(q.ultimo()[1]*111195<71||q.ultimo()[1]*111195>=100)return List.of();
+    Opcion a=vuelta(q,lado);
+    if(conflicto&&q.ultimo()[1]*111195>74)
+     return List.of(a,new Opcion(a.camino(),a.metros(),a.cruce(),a.falta(),"dudosa"));
+    return List.of(a);
+   });
+   int frases=0;
+   for(int i=0;i<13;i++){
+    String f=justo.posicion(2,1,lado,1000+i*1000,p(47+i*5,0),5,5,true,true,500,ruta,dist);
+    if(f!=null){
+     frases++;
+     exige(i==7&&f.contains("en 20 metros, gira a la "+(lado==1?"izquierda":"derecha")),"anticipar sin cambiar de lado "+f);
+    }
+   }
+   exige(frases==(conflicto?0:1),"confirmación a tiempo tras recuperar la vía "+fechas);
+   exige(fechas.equals(List.of(3000L,6000L,7000L,10000L,13000L)),"un solo cálculo adelantado "+fechas);
+  }
+  System.out.println("OK: al recuperar la vía, confirmar a tiempo o abstenerse ante conflicto");
   // Una bifurcación recta 9 m antes de la entrada no puede tapar el giro.
   for(int dir:new int[]{1,-1}){
    GuiaDinamica seguida=new GuiaDinamica();int vecesDoble=0;

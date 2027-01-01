@@ -14,6 +14,13 @@ paso node scripts/test-browser.cjs
 paso python3 scripts/test-native-turns.py
 paso python3 tests/subida_unica.py
 paso python3 tests/guia_dinamica.py
+# El adaptador de Valhalla usa org.json de Android. En la JVM se comprueba con la
+# dependencia local indicada en T07. La batería nunca intenta descargar un JAR.
+if [ -n "${JSON_JAR:-}" ]; then
+  paso python3 tests/ajuste_mapa.py
+else
+  echo "PENDIENTE: ajuste del mapa PRO. Define JSON_JAR para ejecutar tests/ajuste_mapa.py"
+fi
 for t in regression_tracking sin_senal_gps silencio background_lifecycle giros_limite grabaciones_borrar caida_sos barometro llegada fuera_ruta_igual tiempo_marcha informe_fallo voz_activada voz_reintento caida_aviso simulacion_grabar firma_flujo frase_info_giro frase_unica entrada_gpx tolerancia_rotonda diagnostico_grabacion copia_marcas; do
   paso timeout 300 python3 "tests/$t.py"
 done

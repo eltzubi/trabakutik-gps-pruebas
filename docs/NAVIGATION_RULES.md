@@ -67,3 +67,9 @@ Antes de preparar otra APK, comprueba que la rama de partida contiene estas mejo
 las pruebas. Incluye `tests/guia_dinamica.py`, la simulación nativa, la prueba de la interfaz y la batería completa.
 Comprueba el instalador firmado, el paquete PRO, el HTML incluido y la presencia de las clases nativas.
 Conserva una referencia a la última APK comprobada. Un cambio en la web por sí solo no actualiza la PRO instalada.
+
+Por indicación del autor, investiga de oficio los fallos reproducibles y los silencios dudosos que descubras
+al probar. Compara los casos uno por uno con la última PRO comprobada. Un recuento global favorable puede
+ocultar un giro perdido. Mantén los casos sin resolver en la ficha con su causa conocida o la incertidumbre.
+Para cambios de reconocimiento de vías usa también la prueba del adaptador con `JSON_JAR` descrita en T07.
+Si falta esta prueba, el resultado del adaptador sigue pendiente.

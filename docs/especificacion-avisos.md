@@ -195,6 +195,15 @@ El servicio Android usa las últimas posiciones fiables para identificar la vía
 varios puntos por delante de la salida en el sentido de marcha. Las sugerencias se dibujan aparte sin modificar el GPX.
 Se exige continuidad sobre la ruta al final del enlace. No basta que las líneas se crucen o que se acerquen.
 
+Si el mapa local no consigue ajustar la huella, se admite un único reintento con los mismos puntos y el mismo
+perfil, al menos seis posiciones, avance de 20 m y precisión de 8 m o mejor. Cambia la interpolación interna
+de 10 a 15 m. Se mantienen la búsqueda de alternativas y todos los filtros. Una respuesta con vías ambiguas,
+mal ajuste o modo incompatible se descarta sin reintentar. Los dos intentos cuentan como una sola observación.
+Para hablar hacen falta dos observaciones independientes, con avance hacia el mismo cruce y salida coincidente.
+Tras una consulta sin enlace, si reaparece una maniobra clara y esperar el ciclo normal consumiría el margen
+de voz, la siguiente posición válida puede adelantar una sola comprobación. Se mantienen los requisitos
+de distancia recorrida, antelación, señal, sentido, vigencia de la respuesta y ausencia de alternativas en conflicto.
+
 La orden se refiere a cómo volver. Se calcula por el ramal real de llegada y la salida propuesta tras dos cálculos
 coincidentes. Con caminos divergentes se muestran alternativas, sin imponer derecha o izquierda. Si falta mapa o señal,
 o la posición es dudosa, se conservan los avisos de estado y se omiten las órdenes laterales de reincorporación.
