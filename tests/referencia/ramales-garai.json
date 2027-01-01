@@ -1,0 +1,165 @@
+{
+  "cruces": [
+    {
+      "ruta": "zengotitagarai",
+      "sentido": "ida",
+      "km": 5.282,
+      "llega": 267,
+      "sale": 264,
+      "dijo": {
+        "texto": "Gira a la derecha",
+        "fecha": "2027-01-01"
+      },
+      "debia": {
+        "accion": "de-frente"
+      },
+      "fuente": "1 de enero de 2027. Orden de entrada y giro a la izquierda confirmados por el autor. Ver T07-ramales-garai y prueba de voz."
+    },
+    {
+      "ruta": "zengotitagarai",
+      "sentido": "ida",
+      "km": 5.361,
+      "llega": 228,
+      "sale": 235,
+      "dijo": {
+        "texto": "Sigue recto por la derecha",
+        "fecha": "2027-01-01"
+      },
+      "debia": {
+        "accion": "de-frente"
+      },
+      "fuente": "1 de enero de 2027. Referencia de la primera fila de hayas tomada de la ficha publicada. Ver T07-ramales-garai y prueba de voz."
+    },
+    {
+      "ruta": "zengotitagarai",
+      "sentido": "ida",
+      "km": 5.836,
+      "llega": 224,
+      "sale": 246,
+      "dijo": {
+        "texto": "Gira a la derecha",
+        "fecha": "2027-01-01"
+      },
+      "debia": {
+        "accion": "de-frente"
+      },
+      "fuente": "1 de enero de 2027. El autor confirma pasar la parrilla antes de girar a la izquierda al pinar. Ver T07-ramales-garai y prueba de voz."
+    },
+    {
+      "ruta": "axmakurandikoa",
+      "sentido": "ida",
+      "km": 4.656,
+      "llega": 246,
+      "sale": 266,
+      "dijo": {
+        "texto": "Gira a la derecha",
+        "fecha": "2027-01-01"
+      },
+      "debia": {
+        "accion": "de-frente"
+      },
+      "fuente": "Comparación del trazado publicado con la entrada y el sendero del hayedo. Comprobación en simulador, sin marca propia en campo. Ver T07-ramales-garai."
+    },
+    {
+      "ruta": "garaimatiena",
+      "sentido": "ida",
+      "km": 4.589,
+      "llega": 246,
+      "sale": 273,
+      "dijo": {
+        "texto": "Sin aviso",
+        "fecha": "2027-01-01"
+      },
+      "debia": {
+        "accion": "de-frente"
+      },
+      "fuente": "Comparación del trazado publicado con la entrada y el sendero del hayedo. Comprobación en simulador, sin marca propia en campo. Ver T07-ramales-garai."
+    },
+    {
+      "ruta": "iturrizuri",
+      "sentido": "vuelta",
+      "km": 4.785,
+      "llega": 261,
+      "sale": 269,
+      "dijo": {
+        "texto": "Sin aviso",
+        "fecha": "2027-01-01"
+      },
+      "debia": {
+        "accion": "de-frente"
+      },
+      "fuente": "Comparación del trazado publicado con la entrada y el sendero del hayedo. Comprobación en simulador, sin marca propia en campo. Ver T07-ramales-garai."
+    },
+    {
+      "ruta": "sancristobal",
+      "sentido": "ida",
+      "km": 4.782,
+      "llega": 258,
+      "sale": 265,
+      "dijo": {
+        "texto": "Gira a la derecha",
+        "fecha": "2027-01-01"
+      },
+      "debia": {
+        "accion": "de-frente"
+      },
+      "fuente": "Comparación del trazado publicado con la entrada y el sendero del hayedo. Comprobación en simulador, sin marca propia en campo. Ver T07-ramales-garai."
+    },
+    {
+      "ruta": "zenarruza",
+      "sentido": "vuelta",
+      "km": 26.723,
+      "llega": 245,
+      "sale": 270,
+      "dijo": {
+        "texto": "Sin aviso",
+        "fecha": "2027-01-01"
+      },
+      "debia": {
+        "accion": "de-frente"
+      },
+      "fuente": "Comparación del trazado publicado con la entrada y el sendero del hayedo. Comprobación en simulador, sin marca propia en campo. Ver T07-ramales-garai."
+    }
+  ],
+  "marcas": [
+    {
+      "ruta": "zengotitagarai",
+      "km": 5.282,
+      "sentido": 1,
+      "que": "mal-indicado",
+      "boton": "Sobra",
+      "aviso": "Gira a la derecha",
+      "esperada": "Entra en el hayedo y allí toma el sendero de la izquierda",
+      "margen": 4,
+      "lugar": null,
+      "fecha": "2027-01-01 08:49",
+      "nota": "El autor aclara que hay ramales y el aviso está mal indicado. Conservar la decisión con referencias del recorrido publicado. El autor confirma entrar en el hayedo y girar a la izquierda. Pendiente comprobar la voz en campo."
+    },
+    {
+      "ruta": "zengotitagarai",
+      "km": 5.361,
+      "sentido": 1,
+      "que": "mal-indicado",
+      "boton": "Sobra",
+      "aviso": "Sigue recto por la derecha",
+      "esperada": "Sigue el sendero junto a la primera fila de hayas",
+      "margen": 4,
+      "lugar": null,
+      "fecha": "2027-01-01 08:50",
+      "nota": "El autor aclara que hay ramales y el aviso está mal indicado. Conservar la decisión con referencias del recorrido publicado. La ficha de la ruta indica el sendero junto a la primera fila de hayas. Pendiente comprobar la voz en campo."
+    },
+    {
+      "ruta": "zengotitagarai",
+      "km": 5.836,
+      "sentido": 1,
+      "que": "mal-indicado",
+      "boton": "Sobra",
+      "aviso": "Gira a la derecha",
+      "esperada": "Cruza la parrilla y luego gira a la izquierda al pinar",
+      "margen": 4,
+      "lugar": null,
+      "fecha": "2027-01-01 08:50",
+      "nota": "El autor aclara que hay ramales y el aviso está mal indicado. Conservar la decisión con referencias del recorrido publicado. El autor confirma cruzar la parrilla y girar después a la izquierda al pinar. Pendiente comprobar la voz en campo."
+    }
+  ]
+}

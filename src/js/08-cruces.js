@@ -1634,6 +1634,47 @@ function zigzagTrasGiro(pv,cruce,ruta,metro){
  if(!ramas.some(r=>{const x=rel(r-llega);return Math.abs(x)>=45&&Math.abs(x)<=135&&(x>0?'derecha':'izquierda')!==lado}))return null;
  return {grados:Math.abs(giro),lado,mantente:false,recto:true,zigzag:true};
 }
+// Cada fila fija la ruta, sentido, versión (puntos y metros) y tres referencias
+// [índice, metros, rumbo al llegar, rumbo al salir] en el sentido indicado.
+// Solo estas seis pasadas comparten la entrada Y el sendero del hayedo.
+// Ver docs/fichas/T07-ramales-garai.md. No extrapolar por proximidad.
+const PASOS_HAYEDO={
+ 'axmakurandikoa.html':{sentido:1,n:1120,metros:26093,pasos:[[243,4656,243,257],[247,4694,267,225],[248,4764,225,236]]},
+ 'garaimatiena.html':{sentido:1,n:1392,metros:30839,pasos:[[227,4589,240,280],[228,4604,280,262],[233,4650,222,227]]},
+ 'iturrizuri.html':{sentido:-1,n:674,metros:10234,pasos:[[345,4785,261,270],[344,4762,270,256],[341,4723,234,223]]},
+ 'sancristobal.html':{sentido:1,n:1166,metros:26937,pasos:[[199,4782,253,293],[201,4802,262,223],[202,4844,223,227]]},
+ 'zenarruza.html':{sentido:-1,n:1299,metros:30506,pasos:[[1150,26723,245,278],[1149,26707,278,255],[1147,26684,218,226]]},
+ 'zengotitagarai.html':{sentido:1,n:1451,metros:30941,pasos:[[246,5282,258,264],[247,5326,264,222],[250,5361,221,238],[291,5836,226,247]]},
+};
+function ramalesGarai(lista,pts,cum,sentido=1){
+ if(!lista||typeof chosen!=='number'||typeof tracks==='undefined')return lista;
+ const href=tracks[chosen]?.href,r=PASOS_HAYEDO[href];
+ if(!r||sentido!==r.sentido||pts.length!==r.n||Math.abs(cum[r.n-1]-r.metros)>3)return lista;
+ const coincide=([i,m,llega,sale])=>Math.abs(cum[i]-m)<2&&
+  Math.abs(difRumbo(bearingBetween(pts[i-sentido],pts[i]),llega))<5&&
+  Math.abs(difRumbo(bearingBetween(pts[i],pts[i+sentido]),sale))<5;
+ if(!r.pasos.every(coincide))return lista;
+ // Se indica la secuencia completa ANTES del giro. Una flecha lateral
+ // aquí llevaría a coger un ramal demasiado pronto.
+ const avisos=[[r.pasos[0][0],'Entra en el hayedo y allí toma el sendero de la izquierda']];
+ if(href==='zengotitagarai.html')avisos.push(
+  [250,'Sigue el sendero junto a la primera fila de hayas'],
+  [291,'Cruza la parrilla y luego gira a la izquierda al pinar']
+ );
+ const resultado=lista.slice();
+ for(const [i,frase] of avisos){
+  const cerca=resultado.filter(j=>Math.abs(j.along-cum[i])<=15);
+  const previo=cerca[0];
+  if(cerca.length>1||previo&&(previo.i!==i||previo.manual||previo.rotonda||previo.retorno||previo.hito))continue;
+  const aviso={i,point:pts[i],along:cum[i],angle:0,cruce:true,manual:true,deFrente:true,frase};
+  if(sentido<0)aviso.reves=true;
+  // El seguimiento del ramal continúa activo sin heredar el lado antiguo.
+  if(previo?.ramales)aviso.ramales=previo.ramales;
+  if(previo)resultado[resultado.indexOf(previo)]=aviso;
+  else resultado.push(aviso);
+ }
+ return resultado.sort((a,b)=>sentido*(a.i-b.i));
+}
 function computeJunctions(){
  const pts=routePoints,n=pts.length;
  const cum=[0];for(let k=1;k<n;k++)cum[k]=cum[k-1]+dist(pts[k-1],pts[k]);
@@ -1702,6 +1743,10 @@ function computeJunctions(){
  if(typeof filtraMicroapartes==='function'){
   junctions=filtraMicroapartes(junctions,pts,cum,crucesOsm,rotondasOsm);
   if(junctionsReves)junctionsReves=filtraMicroapartes(junctionsReves,pts,cum,crucesOsm,rotondasOsm);
+ }
+ if(typeof ramalesGarai==='function'){
+  junctions=ramalesGarai(junctions,pts,cum,1);
+  junctionsReves=ramalesGarai(junctionsReves,pts,cum,-1);
  }
  // Con la ruta general y esperando al fino no se avisa de nada (ver rutaFinaPendiente en 03-rutas.js).
  if(typeof esperandoRutaFina==='function'&&esperandoRutaFina()){junctions=[];junctionsReves=null}
@@ -2588,7 +2633,7 @@ function resuelveRotondas(pts){
 }
 // Punto de avance sobre la ruta, no solo distancia en línea recta.
 // Para las pruebas: en la pagina «module» no existe y esto no hace nada.
-if(typeof module==='object'&&module&&module.exports){module.exports={filtraMicroapartes,apartesDe,quitaApartes,quitaRetrocesos,completaElorrioConfirmado,completaDonagarai,completaRamalesOficiales,corrigeLados,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,esCurvaSola,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
+if(typeof module==='object'&&module&&module.exports){module.exports={ramalesGarai,filtraMicroapartes,apartesDe,quitaApartes,quitaRetrocesos,completaElorrioConfirmado,completaDonagarai,completaRamalesOficiales,corrigeLados,zigzagTrasGiro,girosGemelos,trazadoRevisado,juntaAvisosPegados,ramalesQueConfunden,juntaAvisosDelMismoSitio,teselasDeRuta,fueraDeZona,cargaTeselas,avisoDeCruces,cargaIndiceTeselas,juntaZonas,aplicaZona,ConfirmaRamalWeb,distARuta,eligePorForma,decideCrucePorCalle,salidaDeRotonda,textoSalida,ladoFlecha,actualizaVelocidad,distanciasDeAviso,pitidos,callaYa,closestMeters,resetJunctionView,guardaZona,zonaGuardada,descifraRamas,descifraZona,bajaZona,cargaZonaCruces,aplicaCruces,enviaGirosNativos,esCurvaSola,difRumbo,decideCruce,girosEnNodo,espaciaParaGiros,quitaPicos,quitaRetrocesosLargos,nudosDe,garabatosDe,nudosDeExtremos,quitaCurvasDeNudos,computeJunctions,detectaCurvasDelTrack,calculaCrucesDe,resuelveRotondas};
  Object.defineProperty(module.exports,'rotondasOsm',{get:()=>rotondasOsm,set:v=>{rotondasOsm=v}});
  Object.defineProperty(module.exports,'ramalesOficiales',{get:()=>ramalesOficiales,set:v=>{ramalesOficiales=v}});
  Object.defineProperty(module.exports,'avisosManuales',{get:()=>avisosManuales,set:v=>{avisosManuales=v}});

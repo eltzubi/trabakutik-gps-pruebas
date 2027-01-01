@@ -16,6 +16,7 @@
 // siguen vivas. Las que sigan vivas, y solo esas, pasan a cruces-revisados.json
 // con lo que DEBIA hacer, que lo dice el autor.
 //
+// «mal-indicado» conserva el aviso. La marca solo se resuelve si hay exactamente una frase correcta.
 // DOS CAMPOS OPCIONALES (27 dic 2026). «mirada»: la marca ya se estudio y se queda como esta (fecha y por que); sigue
 // saliendo y contando como viva, pero aparte de las que esperan trabajo. «margen»: metros a los que un aviso es el de
 // esta marca, si con los 40 de siempre se cuela otro que esta bien.
@@ -143,6 +144,7 @@ if(!hayDatos()){
  process.exit(2);
 }
 const {marcas}=JSON.parse(fs.readFileSync(MARCAS,'utf8'));
+marcas.push(...JSON.parse(fs.readFileSync(path.join(RAIZ,'tests/referencia/ramales-garai.json'),'utf8')).marcas);
 const cache=new Map();
 let vivas=0,miradas=0,resueltas=0,sinTrazado=0;
 const estado={};
@@ -168,7 +170,7 @@ for(const m of marcas){
    // comprobaban contra los avisos de la ida y no valian para nada. Los dos
    // listados llevan el «along» medido en la ida, asi que el kilometro de la
    // marca sirve igual para los dos.
-   const suelta=l=>l.map(j=>({m:j.along,t:decision(j),g:j.angle,nodo:!!j.nodo}));
+   const suelta=l=>l.map(j=>({m:j.along,t:decision(j),frase:j.frase,g:j.angle,nodo:!!j.nodo}));
    cache.set(clave,{pts,cum,avisos:suelta(c.junctions),avisosReves:c.junctionsReves?suelta(c.junctionsReves):null});
   }
  }
@@ -187,6 +189,7 @@ for(const m of marcas){
  // Una marca contada de viva voz no trae kilometro: se apunta igual, que es
  // la fuente fechada, y se dice que falta el dato en vez de escribir «null».
  const cabeza=m.ruta+((m.grabacion||m.porPunto)?' (por el punto, en tu grabacion)':Number.isFinite(m.km)?' km '+String(m.km).replace('.',','):' (sin kilometro)')+' · '+(
+  m.que==='mal-indicado'?'mal indicado «'+m.aviso+'»':
   m.que==='sobraba'?'sobraba «'+m.aviso+'»':
   m.que==='amontonado'?'se amontonaron '+(m.veces||'varios')+' avisos «'+m.aviso+'» (bastaba '+(m.deja||1)+')':
   'faltó un aviso')+' · '+m.fecha;
@@ -261,13 +264,14 @@ for(const m of marcas){
  // izquierdas; sin el lado, cualquier aviso cercano la daba por resuelta.
  const radio=Number.isFinite(m.margen)?m.margen:CERCA_M;
  const suyo=cerca.filter(a=>Math.abs(a.m-aqui)<=radio&&!(m.que==='falto'&&m.lado&&!String(a.t).includes(m.lado)));
- const bien=m.que==='sobraba'?!suyo.length
+ const bien=m.que==='mal-indicado'?!!m.esperada&&suyo.length===1&&suyo[0].frase===m.esperada
+  :m.que==='sobraba'?!suyo.length
   :m.que==='amontonado'?(suyo.length>0&&suyo.length<=(m.deja||1))
   :!!suyo.length;
  if(bien)resueltas++;else{vivas++;if(m.mirada)miradas++}
  estado[id]=gpxQueFalta?'sin':bien?'resuelta':'viva';
  console.log('\n'+cabeza+fuera);
- console.log('   hoy: '+(bien?'RESUELTA':'SIGUE')+(suyo.length?' · '+suyo.length+' aviso'+(suyo.length>1?'s':'')+': '+suyo.map(a=>'«'+a.t+' '+Math.round(a.g)+'°»').join(', '):' · sin aviso a '+radio+' m'));
+ console.log('   hoy: '+(bien?'RESUELTA':'SIGUE')+(suyo.length?' · '+suyo.length+' aviso'+(suyo.length>1?'s':'')+': '+suyo.map(a=>'«'+(m.que==='mal-indicado'&&a.frase?a.frase:a.t)+' '+Math.round(a.g)+'°»').join(', '):' · sin aviso a '+radio+' m'));
  if(!bien&&m.mirada)console.log('   YA MIRADA, se queda asi · '+m.mirada);
  if(gpxQueFalta)console.log('   (falta su GPX en tests/referencia/trazados/: esto es con la ruta publicada y no cuenta para el candado)');
  for(const a of cerca)if(!suyo.includes(a))

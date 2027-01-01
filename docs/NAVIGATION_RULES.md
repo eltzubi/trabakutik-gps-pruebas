@@ -54,3 +54,11 @@ La última orden del bloque incluye las anteriores y las comprobaciones del nave
 - Deja la ficha del cambio en `docs/fichas/`. Anota causa, alcance, evidencia, comparación antes y después, límites, forma de revertir y decisiones del autor. Usa el catálogo y los registros existentes como fuente común.
 - La integración y la publicación deben bloquear las regresiones. Comprueba qué controles están realmente activos antes de afirmar que existe ese bloqueo. Si la batería falla, no subas el cambio. Si la cobertura está incompleta o faltan pruebas obligatorias, no declares aprobada la versión.
 - Primero la Pro, con interruptor para experimentos. La pública solo recibe mejoras aprobadas por el autor con las pruebas de campo correspondientes. Mantén recuperable la última versión estable. Nunca publiques por iniciativa propia.
+
+## Hayedo de Iturzuri y parrilla de Garai · 1 de enero de 2027
+
+Consultar [las seis pasadas y sus excepciones](fichas/T07-ramales-garai.md).
+Si el autor aclara que «Sobra» significa que se indicó mal un ramal, conservar la
+decisión y comprobar su frase. Verificar además el arranque en sentido inverso
+desde la propia zona y las dos fases de la tarjeta. No trasladar una orden por
+proximidad al mismo cruce.

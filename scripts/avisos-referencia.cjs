@@ -216,6 +216,7 @@ function cumple(debia,avisos){
 // --- 1. los revisados --------------------------------------------------------
 function compruebaRevisados(){
  const lista=JSON.parse(fs.readFileSync(REVISADOS,'utf8')).cruces;
+ lista.push(...JSON.parse(fs.readFileSync(path.join(RAIZ,'tests/referencia/ramales-garai.json'),'utf8')).cruces);
  let mal=0,pendientes=0;
  for(const e of lista){
   const r=avisosDe(e.ruta),donde=`${e.ruta} ${e.sentido} km ${km(e.km*1000)}`;

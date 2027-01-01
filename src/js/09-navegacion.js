@@ -236,7 +236,7 @@ function siguienteManiobra(lista,actual,along,sentido){
  const km=Math.round(metros/100)/10;
  return maniobra+' a '+String(km).replace('.',',')+(km===1?' kilómetro':' kilómetros');
 }
-function junctionGuidance(p,accuracy,progress){
+function junctionGuidance(p,accuracy,progress,giroSimulado=false){
  const moviendose=sigueMoviendose(p,Date.now());
  // Los giros y el zoom de cruces esperan al inicio de la salida.
  // Yendo al reves, la lista calculada al reves (ver computeJunctions). Si
@@ -285,6 +285,15 @@ function junctionGuidance(p,accuracy,progress){
  if(!best){
   if(junctionActive>=0)resetJunctionView();
   return;
+ }
+ // Igual que en TrackingService. Al empezar a mitad del recorrido la
+ // primera posición todavía no distingue la ida de la vuelta.
+ if(!curvaConfirmada&&!giroSimulado){
+  const otra=lista===junctions?junctionsReves:junctions;
+  if(best.turn.frase||otra?.some(g=>g.i===best.turn.i&&g.frase)){
+   if(junctionActive>=0)resetJunctionView();
+   return;
+  }
  }
  if(junctionActive!==best.j){
   if(junctionActive>=0)resetJunctionView();
@@ -421,7 +430,7 @@ function junctionGuidance(p,accuracy,progress){
   }
   if(fase!=='v')notice(fase==='3'
         ?(esCruce?'En el cruce · sigue la línea de la ruta':'En el giro · sigue la línea de la ruta')
-        :(turn.deFrente?'Sigue de frente':turn.rotonda?'Rotonda':turn.mantente?textoDeRamal(turn,lado,alReves):esCruce?'Gira a la '+lado:'Curva cerrada')
+        :(turn.deFrente&&turn.frase?turn.frase:turn.deFrente?'Sigue de frente':turn.rotonda?'Rotonda':turn.mantente?textoDeRamal(turn,lado,alReves):esCruce?'Gira a la '+lado:'Curva cerrada')
          +' a '+Math.round(d1/5)*5+' m · sigue la línea de la ruta');
  }
  if(ahead< -(d2+5))resetJunctionView();
@@ -1331,7 +1340,7 @@ function onFix(pos){
    if(enAnillo){farSince=0;cercaDesdePag=0;ultimoDesvioPag=0}
    else updateOffRoute(d,pos.coords.accuracy,p,ramal<0);
    pintaEstadoTrack(d,alerted,true);
-   junctionGuidance(p,pos.coords.accuracy,progreso);
+   junctionGuidance(p,pos.coords.accuracy,progreso,giroSimulado);
    if(alerted){liveProfileAlong=null;liveNativeMetrics=null;}
   }
   paintNavigationMetrics();
