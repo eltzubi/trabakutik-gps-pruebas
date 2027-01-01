@@ -73,3 +73,11 @@ al probar. Compara los casos uno por uno con la última PRO comprobada. Un recue
 ocultar un giro perdido. Mantén los casos sin resolver en la ficha con su causa conocida o la incertidumbre.
 Para cambios de reconocimiento de vías usa también la prueba del adaptador con `JSON_JAR` descrita en T07.
 Si falta esta prueba, el resultado del adaptador sigue pendiente.
+
+## Hayedo de Iturzuri y parrilla de Garai · 1 de enero de 2027
+
+Consultar [las seis pasadas y sus excepciones](fichas/T07-ramales-garai.md).
+Si el autor aclara que «Sobra» significa que se indicó mal un ramal, conservar la
+decisión y comprobar su frase. Verificar además el arranque en sentido inverso
+desde la propia zona y las dos fases de la tarjeta. No trasladar una orden por
+proximidad al mismo cruce.

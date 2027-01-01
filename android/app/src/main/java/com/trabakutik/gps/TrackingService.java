@@ -1460,6 +1460,16 @@ public class TrackingService extends Service implements LocationListener {
     k++;
    }
   }
+  // El sentido inicial es provisional. Una frase ligada a una entrada
+  // concreta no se invierte al girar el móvil. Esperar avance fiable en
+  // ese sentido, también si la otra lista da una orden en el mismo punto.
+  // El simulador por giros ya fija el sentido de cada ventana.
+  if(mejor>=0&&pro&&!curvaConfirmada&&ventanasSim.isEmpty()&&!frasesDeGiro.isEmpty()){
+   int indice=(int)turns.get(mejor)[0];
+   for(double[] conFrase:frasesDeGiro.keySet()){
+    if((int)conFrase[0]==indice){mejor=-1;break;}
+   }
+  }
   // UN SOLO giro por posicion. Anunciando todos los que caian en la
   // ventana, dos cruces seguidos sonaban pisados -«izquierda» y
   // «derecha» de una tirada- y no habia forma de saber cual era cual.

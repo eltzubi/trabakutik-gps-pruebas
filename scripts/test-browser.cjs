@@ -157,6 +157,42 @@ async function setup(context, menuApp = false) {
   const base = "http://127.0.0.1:" + server.address().port + "/";
   try {
     browser = await chromium.launch({ headless: true, executablePath:process.env.GPS_CHROMIUM_PATH||undefined, args: ["--no-sandbox","--disable-dev-shm-usage","--no-zygote"] });
+    // Llegar al aviso debe mostrar la tarjeta completa. La voz nativa puede
+    // seguir funcionando aunque el DOM falle a mitad de junctionGuidance.
+    for(const pro of [false,true]){
+      const ctx=await browser.newContext({viewport:{width:320,height:640},isMobile:true,hasTouch:true});
+      await setup(ctx,pro);
+      const p=await ctx.newPage();
+      const html=fs.readFileSync(path.join(root,'nuevo.html'),'utf8');
+      await p.route(base+'nuevo.html',r=>r.fulfill({contentType:'text/html',body:
+        html.replace('})();\n</script>',`
+          window.pruebaFicha=(frase)=>{
+            window.__native.active=true;window.__native.navigating=true;
+            gpsApagadoPorTi=false;navegaNativo=true;mode='nav';alerted=false;
+            routePoints=[[1,1],[1.001,1],[1.002,1]];
+            routeCumulative=[0,111,222];sentidoRuta=1;
+            junctions=[{i:1,point:routePoints[1],along:111,angle:0,deFrente:true,cruce:true,frase}];
+            junctionGuidance(routePoints[1],5,{along:90,distance:0,ambiguous:false});
+            const primera=document.getElementById('turnHint').classList.contains('hidden');
+            junctionGuidance(routePoints[1],5,{along:110,distance:0,ambiguous:false});
+            return primera;
+          };
+        })();\n</script>`)}));
+      await p.goto(base+'nuevo.html');
+      const texto=pro?'Entra en el hayedo y allí toma el sendero de la izquierda':'Continúa por este camino';
+      // Leer la misma actualización, antes de que otra posición de la app
+      // simulada o la carga del catálogo cambien la ruta en el siguiente ciclo.
+      const estado=await p.evaluate(t=>{
+        const espera=window.pruebaFicha(t);
+        const tarjeta=document.getElementById('turnHint');
+        return [espera,document.getElementById('turnDirection').textContent,
+          tarjeta.getBoundingClientRect().height>0,tarjeta.querySelectorAll('.turn-fases i.on').length,
+          tarjeta.querySelectorAll('.turn-rot span.on').length];
+      },texto);
+      assert.deepEqual(estado,[pro,texto,true,2,2]);
+      await ctx.close();
+    }
+    console.log('PASS Chromium: tarjeta de giro con las dos fases en pública y PRO');
     // En la publica no hay «Avisos del recorrido» en Ajustes: solo la Pro (31 dic 2026).
     {
       const ctx = await browser.newContext({ viewport: { width: 360, height: 710 } });

@@ -117,7 +117,7 @@ def comprueba_osma(directorio):
         raise AssertionError('\n'.join(fallos))
 
 
-def comprueba_giros(directorio):
+def comprueba_giros(directorio, pro=False):
     # Marcas del autor del 24, 27 y 28 de diciembre. Metros del trazado publicado,
     # también en la vuelta. Una sola decisión por cruce, con su tipo y matiz.
     derecha, izquierda = (1, 1, 0), (-1, 1, 0)
@@ -131,6 +131,15 @@ def comprueba_giros(directorio):
         ('iturreta', 1416, sigue_dcha, None),
         ('vueltaoiz', 23715, sigue_dcha, None),
     ]
+    if pro:
+        casos.extend(('zengotitagarai', m, (0, 7, 0), None) for m in (5282, 5361, 5836))
+        casos.extend([
+            ('axmakurandikoa', 4656, (0, 7, 0), None),
+            ('garaimatiena', 4589, (0, 7, 0), (1, 2, 0)),
+            ('iturrizuri', 4785, (1, 2, 0), (0, 7, 0)),
+            ('sancristobal', 4782, (0, 7, 0), (-1, 1, 0)),
+            ('zenarruza', 26723, (1, 2, 0), (0, 7, 0)),
+        ])
     fallos = []
     for nombre, metro, ida, vuelta in casos:
         _, _, giros = lee(directorio / (nombre + '.txt'))
@@ -181,12 +190,36 @@ def comprueba_frases(directorio, pro):
     if pro:
         urdaixa += ['gira a la izquierda', 'Gira a la izquierda ahora']
     casos.append(('garaiurdaixa', 5350, 5530, urdaixa))
+    if pro:
+        # Frases completas en el puente y en la voz. Cambiar solo el lado o
+        # silenciar la marca no resuelve estas decisiones encadenadas.
+        garai = ['Entra en el hayedo y allí toma el sendero de la izquierda',
+                 'Sigue el sendero junto a la primera fila de hayas',
+                 'Cruza la parrilla y luego gira a la izquierda al pinar']
+        esperado = [f for frase in garai for f in [frase[0].lower()+frase[1:], frase]]
+        casos.append(('zengotitagarai', 5100, 5880, esperado))
+        casos.append(('axmakurandikoa', 4591, 4691, esperado[:2]))
+        casos.append(('garaimatiena', 4524, 4624, esperado[:2]))
+        casos.append(('iturrizuri', 4850, 4750, esperado[:2]))
+        casos.append(('sancristobal', 4717, 4817, esperado[:2]))
+        casos.append(('zenarruza', 26788, 26688, esperado[:2]))
+        casos.append(('zengotitagarai', 6210, 5330, [
+            'sigue recto por la derecha', 'Sigue recto por la derecha ahora']))
     fallos = []
     with tempfile.TemporaryDirectory() as tmp:
         fuente = Path(tmp) / 'NativeTurnsTest.java'
         subprocess.run([sys.executable, 'scripts/test-native-turns.py', '--replay', '--saca',
                         str(fuente)] + (['--pro'] if pro else []), check=True)
         subprocess.run(['javac', '-d', tmp, str(fuente)], check=True)
+        if pro:
+            # La primera posición no da el sentido. Al arrancar ya en marcha
+            # y hacia atrás, ni la parrilla ni el hayedo quedan por delante.
+            for a, b in [(5592, 5227), (5850, 5450), (5260, 4990)]:
+                filas = reproduce(tmp, directorio / 'zengotitagarai.txt', a, b, 60)
+                if any(re.search('hayedo|hayas|parrilla', voz) for _, _, voz in filas):
+                    fallos.append(f'Garai al revés desde {a} m recibió una frase de ida')
+                if not any('Vas en sentido inverso' in voz for _, _, voz in filas):
+                    fallos.append(f'Garai desde {a} m no reconoció el sentido inverso')
         for nombre, a, b, esperado in casos:
             filas = reproduce(tmp, directorio / (nombre + '.txt'), a, b, 5)
             frases = [re.sub(r'En \d+ metros, ', '', texto) for _, _, texto in filas
@@ -201,5 +234,5 @@ def comprueba_frases(directorio, pro):
 if __name__ == '__main__':
     ruta = Path(sys.argv[1])
     comprueba_osma(ruta)
-    comprueba_giros(ruta)
+    comprueba_giros(ruta, '--pro' in sys.argv)
     comprueba_frases(ruta, '--pro' in sys.argv)
