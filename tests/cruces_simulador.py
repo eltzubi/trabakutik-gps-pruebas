@@ -104,12 +104,13 @@ def comprueba_osma(directorio):
                         fallos.append(f'{sitio} {sentido}: sigue en la general, sobra {cerca}')
                     continue
                 lado = 1 if destino == 'pista' else -1
-                if not cerca and aviso == 'pendiente':
+                esperado = aviso[sentido] if isinstance(aviso, dict) else aviso
+                if not cerca and esperado == 'pendiente':
                     pendientes.append(f'{sitio} {sentido} {origen} → {destino}')
                 elif len(cerca) != 1 or cerca[0][1:] != (lado, 1, 0):
                     fallos.append(f'{sitio} {sentido}: {origen} → {destino}, giros {cerca}')
-                elif aviso != 'pendiente' and abs(cerca[0][0] - aviso) > 15:
-                    fallos.append(f'{sitio} {sentido}: el giro se desplazó desde {aviso} hasta {cerca[0][0]:.0f}')
+                elif esperado != 'pendiente' and abs(cerca[0][0] - esperado) > 15:
+                    fallos.append(f'{sitio} {sentido}: el giro se desplazó desde {esperado} hasta {cerca[0][0]:.0f}')
     print(f'Osma: {len(catalogo)} rutas, {total} pasos en ambos sentidos')
     for p in pendientes:
         print('PENDIENTE de validar, sin aviso:', p)
@@ -220,6 +221,15 @@ def comprueba_frases(directorio, pro):
                 fallos.append(f'Garai al revés desde {a} m recibió una frase de ida')
             if not any('Vas en sentido inverso' in voz for _, _, voz in filas):
                 fallos.append(f'Garai desde {a} m no reconoció el sentido inverso')
+        # Osma. El regreso de Garai por la general pasa al lado de la
+        # pista. Arrancar en sentido inverso sin un sentido preestablecido
+        # debe reconocer esa visita sin mandar entrar por la pista.
+        for velocidad in (5, 18, 40):
+            filas = reproduce(tmp, directorio / 'zengotitagarai.txt', 29193, 28970, velocidad)
+            if any('gira a la derecha' in voz.lower() for _, _, voz in filas):
+                fallos.append(f'Garai al revés por la general, falsa derecha a {velocidad} km/h')
+            if not any('Vas en sentido inverso' in voz for _, _, voz in filas):
+                fallos.append(f'Garai por la general, sentido incorrecto a {velocidad} km/h')
         for nombre, a, b, esperado in casos:
             filas = reproduce(tmp, directorio / (nombre + '.txt'), a, b, 5)
             frases = [re.sub(r'En \d+ metros, ', '', texto) for _, _, texto in filas

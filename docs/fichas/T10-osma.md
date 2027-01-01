@@ -1,5 +1,21 @@
 # T10 · Cruce de Osma hacia Zengotitagane
 
+## Actualización del 1 de enero de 2027
+
+El autor confirmó la derecha desde Trabakua al dejar la general hacia la pista.
+Se mantienen las nueve entradas ya indicadas. Se añaden las cuatro que faltaban
+al invertir axmakuriturrizuri, exigente, garaimaguna y zenarruza. Las salidas
+a la general en el sentido publicado de estas cuatro siguen pendientes y sin
+aviso. Los 62 pasos que continúan por la general en ambos sentidos conservan
+el silencio. El siguiente cruce de la pista se trata por separado.
+
+En el arranque inverso se protege la continuidad entre pasadas paralelas en
+Java y en la web. La prueba reproduce el salto entre los kilómetros 29 y 1,89.
+La referencia vigente es tests/referencia/pasos-osma.json. Se esperan 84
+comprobaciones y cuatro pendientes en cada versión. Queda la escucha en móvil.
+
+## Informe histórico anterior a esta confirmación
+
 Revisión de la salida de la general hacia la pista. Código de partida `b26196b`, trazados de Rutas-Mallabia `368ae5b8`. No se ha modificado el motor, la aplicación ni los datos de las rutas.
 
 **86 rutas revisadas, 28 pasan por el cruce y 58 no.** En el sentido publicado hay 44 pasos, repartidos en 9 entradas a la pista, 4 salidas de la pista y 31 continuaciones por la general. De las 28 rutas, 16 pasan dos veces. Ninguna entra y sale por esa pista en el mismo recorrido publicado. Al invertir la ruta las salidas se convierten en entradas, cambia el orden y se conserva la identidad de cada paso.

@@ -93,7 +93,10 @@ function progressOnRoute(p,reliable=true){
   (c.along-ref)*sentidoRuta>=-12&&(c.along-ref)*sentidoRuta<=40&&c.error<=bestEf+5);
  const ambiguous=!hayContinuidad&&bestEf<15&&candidatos.some(c=>
   Math.abs(c.along-along)>25&&c.error-bestEf<5);
- if(Number.isFinite(cerca)&&cercaEf<=bestEf+12){best=cerca;along=alongCerca}
+ // Misma protección que NavigationMetrics al empezar al revés en
+ // dos pasadas paralelas y distantes en el recorrido.
+ const sigueEncima=reliable&&ref!==null&&step<=40&&cerca<=2&&best>=cerca+6&&Math.abs(alongCerca-along)>100;
+ if(Number.isFinite(cerca)&&(cercaEf<=bestEf+12||sigueEncima)){best=cerca;along=alongCerca}
  // EL FINAL DE UN CIRCUITO NO ES SU PRINCIPIO. Si la ruta acaba donde empezo
  // y ya ibas por los ultimos CIERRE_M, volver a la salida es TERMINAR: sin
  // esto el tramo mas cercano era el del km 0 y todo se ponia a empezar otra

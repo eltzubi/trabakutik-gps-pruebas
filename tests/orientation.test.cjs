@@ -257,3 +257,13 @@ test('En una ruta de ida y vuelta, el tramo que va hacia donde te mueves: no se 
  const a0=d.progressOnRoute(punto(2,600)).along;let a1;for(let y=590;y>=480;y-=10)a1=d.progressOnRoute(punto(2,y)).along;
  assert(a1<a0-100,'bajando por una ruta que va hacia arriba, el avance baja: '+Math.round(a0)+' -> '+Math.round(a1));
 });
+
+test('Osma al revés mantiene la visita correcta en dos tramos paralelos a menos de ocho metros',()=>{
+ const route=[punto(0,0),punto(0,500),punto(7.7,500),punto(7.7,0)];
+ const c=nav({routePoints:route,routeCumulative:[0,500,507.7,1007.7],ultimoAlong:null,ultimoPuntoAlong:null,sentidoRuta:1,R:Math.PI/180});
+ for(const y of [100,109,119,129,139]){
+  const p=c.progressOnRoute(punto(7.7,y));
+  assert.equal(p.ambiguous,false);
+  assert(Math.abs(p.along-(1007.7-y))<.1,'mantener la visita de regreso hasta confirmar el sentido');
+ }
+});

@@ -101,6 +101,6 @@ En esta lista el kilómetro localiza la mayor aproximación al cruce.
 Seguir [el protocolo común](../NAVIGATION_RULES.md). Ejecutar
 `bash scripts/bateria.sh` con el catálogo y Chromium. Comprobar el audio real,
 los tiempos y la pantalla bloqueada en el campo. Mantener como pendientes las
-ocho pasadas de Osma sin validar. Recordar que la APK pública carga nuevo.html
+cuatro salidas de Osma sin validar (véase T10). Recordar que la APK pública carga nuevo.html
 desde GitHub Pages. Para actualizar la protección del sentido en el servicio
 nativo hace falta instalar la APK nueva además de abrir con conexión.

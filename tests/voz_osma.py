@@ -52,7 +52,8 @@ def ventanas(tmp, datos, pasos):
             for signo, sentido in [(1, 'publicado'), (-1, 'inverso')]:
                 fichero = tmp / f'{ruta}-{metro}-{sentido}.txt'
                 destino = despues if signo == 1 else antes
-                ficheros[fichero] = (ruta, metro, sentido, giro, destino)
+                esperado = giro['ida' if signo == 1 else 'vuelta'] if isinstance(giro, dict) else giro
+                ficheros[fichero] = (ruta, metro, sentido, esperado, destino)
                 with fichero.open('w', encoding='utf-8') as f:
                     f.write(original.read_text(encoding='utf-8'))
                     for s in range(165):

@@ -305,7 +305,13 @@ final class NavigationMetrics {
             rival |= Math.abs(c[0] - nearestAlong) > 25 && c[1] - nearestEf < 5;
         }
         boolean ambiguous = !continuous && nearestEf < 15 && rival;
-        Projection result = Double.isFinite(nearby) && nearbyEf <= nearestEf + 12
+        // Al arrancar en sentido inverso, la penalización por rumbo se
+        // aplica antes de saber el sentido. Evitar el salto a otra visita
+        // lejana si el GPS sigue claramente sobre el segmento actual.
+        boolean sigueEncima = reliable && hasReference && step <= 40
+                && nearby <= 2 && nearest >= nearby + 6
+                && Math.abs(nearbyAlong - nearestAlong) > 100;
+        Projection result = Double.isFinite(nearby) && (nearbyEf <= nearestEf + 12 || sigueEncima)
                 ? new Projection(nearbyAlong, nearby, ambiguous) : new Projection(nearestAlong, nearest, ambiguous);
         // EL FINAL DE UN CIRCUITO NO ES SU PRINCIPIO. Si la ruta acaba a menos
         // de 150 m de donde empieza y ya ibas por los ultimos CIERRE_M, volver

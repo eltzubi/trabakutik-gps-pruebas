@@ -62,3 +62,18 @@ Si el autor aclara que «Sobra» significa que se indicó mal un ramal, conserva
 decisión y comprobar su frase. Verificar además el arranque en sentido inverso
 desde la propia zona y las dos fases de la tarjeta. No trasladar una orden por
 proximidad al mismo cruce.
+
+## Correcciones de campo en Pro y pública
+
+El autor pide trasladar también a la pública las correcciones de giros,
+entradas y salidas que confirme en Pro. Registrar en la ficha el acceso, la
+salida, el sentido y la pasada confirmados. Revisar todas las rutas que
+comparten la maniobra en ambos sentidos, incluidas las que siguen recto o
+llegan por un atajo. Una confirmación de entrada no confirma la salida inversa.
+Conservar las dudas como pendientes y separar los experimentos exclusivos de Pro.
+
+Proteger los giros del simulador y las frases de Java en ambas versiones.
+Comparar las diferencias por ruta, ejecutar la batería completa y comprobar
+su código de salida antes de subir. Verificar la publicación y distinguir las
+pruebas simuladas de la escucha real en móvil. Respetar cualquier instrucción
+posterior del autor que limite el alcance.
